@@ -44,7 +44,7 @@
     "validate": "node src/cli/index.js validate",
     "validate:strict": "node src/cli/index.js validate --strict",
     "serve": "node src/cli/index.js serve",
-    "test": "node --test tests"
+    "test": "node --test tests/*.test.js"
   },
   "repository": {
     "type": "git",
