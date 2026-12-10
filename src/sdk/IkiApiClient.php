@@ -1,0 +1,362 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Official Zero-Dependency PHP 8+ Client for IkiApi Open API (GitHub Pages / jsDelivr).
+ * Maintained by RizukiDesz (https://www.rizuku.my.id/) - MIT License.
+ */
+class IkiApiClient
+{
+    private string $baseUrl;
+    private int $timeoutSec;
+    /** @var array<string, mixed> */
+    private array $cache = [];
+
+    public function __construct(
+        string $baseUrl = 'https://rizuku-v2.github.io/iki-api-id',
+        int $timeoutSec = 15
+    ) {
+        $this->baseUrl = rtrim($baseUrl, '/');
+        $this->timeoutSec = max(1, $timeoutSec);
+    }
+
+    public function clearCache(): void
+    {
+        $this->cache = [];
+    }
+
+    /**
+     * @return mixed
+     */
+    public function fetchJson(string $relativePath, bool $useCache = true)
+    {
+        $clean = str_starts_with($relativePath, '/') ? $relativePath : '/' . $relativePath;
+        $url = $this->baseUrl . $clean;
+
+        if ($useCache && array_key_exists($url, $this->cache)) {
+            return $this->cache[$url];
+        }
+
+        $context = stream_context_create([
+            'http' => [
+                'method' => 'GET',
+                'timeout' => $this->timeoutSec,
+                'ignore_errors' => true,
+                'header' => "Accept: application/json\r\nUser-Agent: IkiApiPHPSDK/1.2\r\n",
+            ],
+        ]);
+
+        $raw = @file_get_contents($url, false, $context);
+        if ($raw === false) {
+            throw new RuntimeException("Gagal mengambil URL: {$url}");
+        }
+
+        $statusCode = 200;
+        if (isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $m)) {
+            $statusCode = (int) $m[1];
+        }
+
+        if ($statusCode === 404) {
+            return null;
+        }
+        if ($statusCode < 200 || $statusCode >= 300) {
+            throw new RuntimeException("HTTP {$statusCode} pada {$clean}");
+        }
+
+        $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+        if ($useCache) {
+            if (count($this->cache) >= 120) {
+                array_shift($this->cache);
+            }
+            $this->cache[$url] = $decoded;
+        }
+
+        return $decoded;
+    }
+
+    public function getCatalog(): ?array
+    {
+        return $this->fetchJson('/v1/catalog.json');
+    }
+
+    public function getNationalAnalytics(): ?array
+    {
+        return $this->fetchJson('/v1/analytics/national.json');
+    }
+
+    public function getProvinces(bool $national = true): array
+    {
+        $path = $national ? '/v1/wilayah/national/provinces.json' : '/v1/wilayah/provinces.json';
+        return $this->fetchJson($path) ?? [];
+    }
+
+    public function getRegencies(?string $provinceCode = null, string $by = 'dapodik'): array
+    {
+        if ($provinceCode === null || trim($provinceCode) === '') {
+            return $this->fetchJson('/v1/wilayah/national/regencies-all.json') ?? [];
+        }
+        $clean = rawurlencode(trim($provinceCode));
+        $path = ($by === 'kemendagri' || $by === 'dagri')
+            ? "/v1/wilayah/by-dagri/regencies/{$clean}.json"
+            : "/v1/wilayah/national/regencies/{$clean}.json";
+        return $this->fetchJson($path) ?? [];
+    }
+
+    public function getSchoolByNpsn(string $rawNpsn): ?array
+    {
+        $npsn = preg_replace('/[^A-Z0-9]+/', '', strtoupper($rawNpsn));
+        if ($npsn === null || strlen($npsn) !== 8) {
+            return null;
+        }
+        $p2 = substr($npsn, 0, 2);
+        $p5 = substr($npsn, 0, 5);
+        $shard = $this->fetchJson("/v1/schools/npsn/{$p2}/{$p5}.json");
+        if (!is_array($shard)) {
+            return null;
+        }
+        return $shard[$npsn] ?? null;
+    }
+
+    public function getPostalCode(string $rawPostal): ?array
+    {
+        $code = preg_replace('/\D+/', '', $rawPostal);
+        if ($code === null || strlen($code) !== 5) {
+            return null;
+        }
+        $p3 = substr($code, 0, 3);
+        $shard = $this->fetchJson("/v1/postal/{$p3}.json");
+        if (!is_array($shard)) {
+            return null;
+        }
+        return $shard[$code] ?? null;
+    }
+
+    public static function haversineKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $r = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+        $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+        return 2 * $r * atan2(sqrt($a), sqrt(1 - $a));
+    }
+
+    public function findNearbySchools(
+        float $lat,
+        float $lng,
+        float $radiusKm = 5.0,
+        string $stage = '',
+        int $limit = 30,
+        string $status = '',
+        string $accreditation = ''
+    ): array {
+        $radius = max(0.1, min(100.0, $radiusKm));
+        $maxItems = max(1, min(200, $limit));
+        $manifest = $this->fetchJson('/v1/geo-index/manifest.json') ?? [];
+        $step = (float) ($manifest['step_deg'] ?? 0.25);
+        $tilesMap = $manifest['tiles'] ?? [];
+
+        $latDelta = $radius / 111.0;
+        $cosLat = max(0.1, cos(deg2rad($lat)));
+        $lngDelta = $radius / (111.32 * $cosLat);
+
+        $minLa = (int) floor(($lat - $latDelta) / $step);
+        $maxLa = (int) floor(($lat + $latDelta) / $step);
+        $minLn = (int) floor(($lng - $lngDelta) / $step);
+        $maxLn = (int) floor(($lng + $lngDelta) / $step);
+
+        $stageUpper = strtoupper(trim($stage));
+        $statusUpper = strtoupper(trim($status));
+        $accUpper = strtoupper(trim($accreditation));
+        $hits = [];
+        $cands = [];
+
+        for ($la = $minLa; $la <= $maxLa; $la++) {
+            for ($ln = $minLn; $ln <= $maxLn; $ln++) {
+                $key = "{$la}_{$ln}";
+                if (empty($tilesMap[$key])) continue;
+                $cLa = ($la + 0.5) * $step;
+                $cLn = ($ln + 0.5) * $step;
+                $dLa = ($cLa - $lat) * 111.0;
+                $dLn = ($cLn - $lng) * 111.32 * cos(deg2rad($lat));
+                $cands[] = ['key' => $key, 'd' => $dLa * $dLa + $dLn * $dLn];
+            }
+        }
+        usort($cands, static fn($a, $b) => $a['d'] <=> $b['d']);
+        $cands = array_slice($cands, 0, 36);
+
+        foreach ($cands as $c) {
+            $key = $c['key'];
+                $tile = $this->fetchJson("/v1/geo-index/tiles/{$key}.json");
+                if (!is_array($tile) || empty($tile['items'])) {
+                    continue;
+                }
+                foreach ($tile['items'] as $item) {
+                    if ($stageUpper !== '' && strtoupper((string) ($item['g'] ?? '')) !== $stageUpper) {
+                        continue;
+                    }
+                    if ($statusUpper !== '' && strtoupper((string) ($item['s'] ?? '')) !== $statusUpper) {
+                        continue;
+                    }
+                    if ($accUpper !== '' && strtoupper((string) ($item['a'] ?? '')) !== $accUpper) {
+                        continue;
+                    }
+                    $dist = self::haversineKm($lat, $lng, (float) $item['lt'], (float) $item['lg']);
+                    if ($dist <= $radius) {
+                        $hits[] = [
+                            'npsn' => $item['n'],
+                            'name' => $item['m'],
+                            'stage' => $item['g'] ?? null,
+                            'status' => $item['s'] ?? null,
+                            'accreditation' => $item['a'] ?? null,
+                            'address' => $item['ad'] ?? null,
+                            'postal_code' => $item['zp'] ?? null,
+                            'coordinates' => ['lat' => $item['lt'], 'lng' => $item['lg']],
+                            'province_code' => $item['pc'] ?? null,
+                            'regency_code' => $item['rc'] ?? null,
+                            'district_name' => $item['dn'] ?? null,
+                            'distance_km' => round($dist, 3),
+                        ];
+                    }
+                }
+        }
+
+        usort($hits, static fn(array $a, array $b): int => $a['distance_km'] <=> $b['distance_km']);
+        return [
+            'ok' => true,
+            'meta' => [
+                'origin' => ['lat' => $lat, 'lng' => $lng],
+                'radius_km' => $radius,
+                'total_within_radius' => count($hits),
+                'returned' => min(count($hits), $maxItems),
+            ],
+            'total_within_radius' => count($hits),
+            'data' => array_slice($hits, 0, $maxItems),
+        ];
+    }
+
+    public function getSummary(): ?array
+    {
+        return $this->fetchJson('/v1/summary.json');
+    }
+
+    public function getQualityReport(): ?array
+    {
+        return $this->fetchJson('/v1/quality-report.json');
+    }
+
+    public function getDiffLatest(): ?array
+    {
+        return $this->fetchJson('/v1/diff-latest.json');
+    }
+
+    public function getChangelog(): ?array
+    {
+        return $this->fetchJson('/v1/changelog.json');
+    }
+
+    public function getCrosswalk(): ?array
+    {
+        return $this->fetchJson('/v1/wilayah/crosswalk.json');
+    }
+
+    public function getDistricts(string $regencyCode): array
+    {
+        $clean = rawurlencode(trim($regencyCode));
+        return $this->fetchJson("/v1/wilayah/districts/{$clean}.json") ?? [];
+    }
+
+    public function getRankings(): ?array
+    {
+        return $this->fetchJson('/v1/analytics/rankings.json');
+    }
+
+    public function getProvinceAnalytics(string $provinceCode): ?array
+    {
+        $clean = rawurlencode(trim($provinceCode));
+        return $this->fetchJson("/v1/analytics/province/{$clean}.json");
+    }
+
+    public function searchWilayah(string $q = '', string $level = 'all', int $limit = 20): array
+    {
+        $index = $this->fetchJson('/v1/search/wilayah.json') ?? [];
+        $norm = static function (string $s): string {
+            $s = strtolower($s);
+            $s = (string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
+            return trim(preg_replace('/[^a-z0-9]+/', ' ', $s) ?? '');
+        };
+        $qn = $norm($q);
+        $out = [];
+        $scan = function (array $arr) use (&$out, $qn, $norm, $limit): bool {
+            foreach ($arr as $it) {
+                $hay = $norm(($it['n'] ?? '') . ' ' . ($it['ns'] ?? '') . ' ' . ($it['c'] ?? ''));
+                if ($qn === '' || str_contains($hay, $qn)) {
+                    $out[] = $it;
+                    if (count($out) >= max(1, min(200, $limit))) return true;
+                }
+            }
+            return false;
+        };
+        if ($level === 'all' || $level === 'province') {
+            if ($scan($index['provinces'] ?? [])) return $out;
+        }
+        if ($level === 'all' || $level === 'regency') {
+            if ($scan($index['regencies'] ?? [])) return $out;
+        }
+        if ($level === 'all' || $level === 'district') {
+            $scan($index['districts'] ?? []);
+        }
+        return $out;
+    }
+
+    public function searchPostalCodes(string $q = '', int $limit = 20): array
+    {
+        $idx = $this->fetchJson('/v1/postal/index.json') ?? [];
+        $items = $idx['items'] ?? [];
+        if (trim($q) === '') return array_slice($items, 0, max(1, min(200, $limit)));
+        $out = [];
+        foreach ($items as $it) {
+            $hay = strtolower(($it['code'] ?? '') . ' ' . ($it['regency_name'] ?? '') . ' ' . ($it['province_name'] ?? ''));
+            if (str_contains($hay, strtolower($q))) {
+                $out[] = $it;
+                if (count($out) >= max(1, min(200, $limit))) break;
+            }
+        }
+        return $out;
+    }
+
+    public function searchSchools(string $q = '', string $regencyCode = '', string $provinceCode = '', string $stage = '', int $page = 1, int $limit = 20): array
+    {
+        if (preg_match('/^(\d{8}|[A-Z]\d{7})$/i', trim($q))) {
+            $one = $this->getSchoolByNpsn(trim($q));
+            $list = $one ? [$one] : [];
+            return ['ok' => true, 'meta' => ['total' => count($list), 'page' => 1], 'data' => $list];
+        }
+        $codes = [];
+        if (trim($regencyCode) !== '') {
+            $codes = [trim($regencyCode)];
+        } else {
+            $manifest = $this->fetchJson('/v1/search/manifest.json') ?? [];
+            $regs = $manifest['regencies'] ?? [];
+            if (trim($provinceCode) !== '') {
+                foreach ($regs as $r) {
+                    if (($r['province_code'] ?? '') === trim($provinceCode)) $codes[] = $r['code'];
+                }
+            } else {
+                $codes = array_slice(array_column($regs, 'code'), 0, 12);
+            }
+        }
+        $matched = [];
+        foreach ($codes as $rc) {
+            $shard = $this->fetchJson('/v1/search/regency/' . rawurlencode($rc) . '.json');
+            if (!is_array($shard) || empty($shard['items'])) continue;
+            foreach ($shard['items'] as $it) {
+                if ($stage !== '' && strtoupper((string)($it['g'] ?? '')) !== strtoupper($stage)) continue;
+                if (trim($q) !== '' && stripos(($it['m'] ?? '') . ' ' . ($it['n'] ?? ''), trim($q)) === false) continue;
+                $matched[] = $it;
+            }
+        }
+        $total = count($matched);
+        $offset = (max(1, $page) - 1) * max(1, min(100, $limit));
+        return ['ok' => true, 'meta' => ['total' => $total, 'page' => $page], 'data' => array_slice($matched, $offset, max(1, min(100, $limit)))];
+    }
+}

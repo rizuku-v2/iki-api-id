@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Runtime & Scraper Cache
+.cache/
+checkpoints/
+data/raw/
+data/tmp/
+dist/
+logs/
+*.log
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+
+# Patch archives (dirapikan, jangan dihapus - tetap di-ignore)
+*.zip
+archives/
+

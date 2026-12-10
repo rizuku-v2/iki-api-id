@@ -1,0 +1,187 @@
+import { readdir, rm } from "node:fs/promises";
+import path from "node:path";
+import { ensureDir, readJsonSafe, writeJsonAtomic } from "./fs-utils.js";
+
+function sanitizeJobName(jobName) {
+  const cleaned = String(jobName || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "-");
+  if (!cleaned) {
+    throw new Error("Nama job checkpoint tidak valid.");
+  }
+  return cleaned;
+}
+
+export class CheckpointManager {
+  constructor(baseDir) {
+    if (!baseDir) {
+      throw new Error("baseDir wajib diisi untuk CheckpointManager.");
+    }
+    this.baseDir = baseDir;
+    this.locks = new Map();
+  }
+
+  async withLock(jobName, fn) {
+    const key = sanitizeJobName(jobName);
+    const prev = this.locks.get(key) || Promise.resolve();
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    const tail = prev.then(() => gate);
+    this.locks.set(key, tail);
+
+    await prev;
+    try {
+      return await fn(key);
+    } finally {
+      release();
+      if (this.locks.get(key) === tail) {
+        this.locks.delete(key);
+      }
+    }
+  }
+
+  getFilePath(jobName) {
+    return path.join(this.baseDir, `${sanitizeJobName(jobName)}.checkpoint.json`);
+  }
+
+  async loadUnlocked(cleanJobName) {
+    const filePath = path.join(this.baseDir, `${cleanJobName}.checkpoint.json`);
+    const data = await readJsonSafe(filePath, null);
+    if (data) return data;
+
+    return {
+      job: cleanJobName,
+      version: 1,
+      status: "idle",
+      startedAt: null,
+      updatedAt: null,
+      completedKeys: [],
+      failedKeys: {},
+      cursor: null,
+      stats: {
+        processed: 0,
+        succeeded: 0,
+        failed: 0,
+      },
+      meta: {},
+    };
+  }
+
+  async saveUnlocked(cleanJobName, state) {
+    await ensureDir(this.baseDir);
+    const filePath = path.join(this.baseDir, `${cleanJobName}.checkpoint.json`);
+    const payload = {
+      ...state,
+      job: cleanJobName,
+      updatedAt: new Date().toISOString(),
+    };
+    await writeJsonAtomic(filePath, payload, { pretty: true });
+    return payload;
+  }
+
+  async load(jobName) {
+    return this.withLock(jobName, (key) => this.loadUnlocked(key));
+  }
+
+  async save(jobName, state) {
+    return this.withLock(jobName, (key) => this.saveUnlocked(key, state));
+  }
+
+  async markStarted(jobName, meta = {}) {
+    return this.withLock(jobName, async (key) => {
+      const current = await this.loadUnlocked(key);
+      return this.saveUnlocked(key, {
+        ...current,
+        status: "running",
+        startedAt: current.startedAt || new Date().toISOString(),
+        meta: { ...current.meta, ...meta },
+      });
+    });
+  }
+
+  async markKeyDone(jobName, itemKey, extraStats = {}) {
+    return this.withLock(jobName, async (key) => {
+      const current = await this.loadUnlocked(key);
+      const completed = new Set(current.completedKeys);
+      const isNew = !completed.has(itemKey);
+      completed.add(itemKey);
+      delete current.failedKeys[itemKey];
+
+      return this.saveUnlocked(key, {
+        ...current,
+        completedKeys: Array.from(completed),
+        stats: {
+          ...current.stats,
+          ...extraStats,
+          processed: current.stats.processed + (isNew ? 1 : 0),
+          succeeded: completed.size,
+          failed: Object.keys(current.failedKeys).length,
+        },
+      });
+    });
+  }
+
+  async markKeyFailed(jobName, itemKey, errorMessage) {
+    return this.withLock(jobName, async (key) => {
+      const current = await this.loadUnlocked(key);
+      const prev = current.failedKeys[itemKey] || { attempts: 0 };
+      current.failedKeys[itemKey] = {
+        attempts: prev.attempts + 1,
+        lastError: String(errorMessage || "Unknown error"),
+        failedAt: new Date().toISOString(),
+      };
+
+      return this.saveUnlocked(key, {
+        ...current,
+        stats: {
+          ...current.stats,
+          failed: Object.keys(current.failedKeys).length,
+        },
+      });
+    });
+  }
+
+  async markCompleted(jobName, { partial = false } = {}) {
+    return this.withLock(jobName, async (key) => {
+      const current = await this.loadUnlocked(key);
+      const hasErrors = Object.keys(current.failedKeys).length > 0;
+      const status = partial
+        ? hasErrors
+          ? "partial_with_errors"
+          : "partial"
+        : hasErrors
+          ? "completed_with_errors"
+          : "completed";
+      return this.saveUnlocked(key, {
+        ...current,
+        status,
+      });
+    });
+  }
+
+  async reset(jobName) {
+    return this.withLock(jobName, async (key) => {
+      const filePath = path.join(this.baseDir, `${key}.checkpoint.json`);
+      await rm(filePath, { force: true });
+    });
+  }
+
+  async listJobs() {
+    try {
+      const entries = await readdir(this.baseDir);
+      const jobs = [];
+      for (const file of entries.sort()) {
+        if (!file.endsWith(".checkpoint.json")) continue;
+        const state = await readJsonSafe(path.join(this.baseDir, file), null);
+        if (state) jobs.push(state);
+      }
+      return jobs;
+    } catch (err) {
+      if (err && err.code === "ENOENT") return [];
+      throw err;
+    }
+  }
+}

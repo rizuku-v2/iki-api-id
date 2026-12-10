@@ -1,0 +1,575 @@
+export class IkiApiError extends Error {
+  constructor(message, { status = null, url = "" } = {}) {
+    super(message);
+    this.name = "IkiApiError";
+    this.status = status;
+    this.url = url;
+  }
+}
+
+function normalizeQuery(str) {
+  return String(str ?? "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+export function haversineKm(lat1, lng1, lat2, lng2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function expandSearchItem(item, meta) {
+  return {
+    npsn: item.n,
+    name: item.m,
+    stage: item.g,
+    status: item.s,
+    accreditation: item.a,
+    district_code: item.dc,
+    district_name: item.dn,
+    address: item.ad,
+    postal_code: item.pc,
+    coordinates:
+      item.lt !== null && item.lg !== null ? { lat: item.lt, lng: item.lg } : null,
+    stats:
+      item.st !== null || item.tc !== null
+        ? { students: item.st, teachers: item.tc }
+        : null,
+    province_code: meta.province_code,
+    province_name: meta.province_name,
+    regency_code: meta.regency_code,
+    regency_name: meta.regency_name,
+  };
+}
+
+function expandTileItem(item, distanceKm) {
+  return {
+    npsn: item.n,
+    name: item.m,
+    stage: item.g,
+    status: item.s,
+    accreditation: item.a,
+    address: item.ad,
+    postal_code: item.zp,
+    coordinates: { lat: item.lt, lng: item.lg },
+    province_code: item.pc,
+    province_name: item.pn,
+    regency_code: item.rc,
+    regency_name: item.rn,
+    district_code: item.dc,
+    district_name: item.dn,
+    distance_km: Number(distanceKm.toFixed(3)),
+  };
+}
+
+export class IkiApiClient {
+  constructor(options = {}) {
+    const defaultBase =
+      typeof options === "string"
+        ? options
+        : options.baseUrl || "https://rizuku-v2.github.io/iki-api-id";
+    this.baseUrl = String(defaultBase).replace(/\/+$/, "");
+    this.fetchImpl = (typeof options === "object" && options.fetchImpl) || globalThis.fetch;
+    this.maxCacheEntries =
+      typeof options === "object" && Number.isInteger(options.maxCacheEntries)
+        ? Math.max(10, options.maxCacheEntries)
+        : 150;
+    this.cache = new Map();
+
+    if (typeof this.fetchImpl !== "function") {
+      throw new Error("fetch API tidak tersedia di runtime ini.");
+    }
+  }
+
+  clearCache() {
+    this.cache.clear();
+  }
+
+  async fetchJson(relativePath, { useCache = true } = {}) {
+    const cleanRel = relativePath.startsWith("/") ? relativePath : `/${relativePath}`;
+    const url = `${this.baseUrl}${cleanRel}`;
+
+    if (useCache && this.cache.has(url)) {
+      const cached = this.cache.get(url);
+      this.cache.delete(url);
+      this.cache.set(url, cached);
+      return cached;
+    }
+
+    const fetchFn = this.fetchImpl;
+    const res = await fetchFn(url, {
+      headers: { Accept: "application/json" },
+    });
+
+    if (!res.ok) {
+      throw new IkiApiError(`HTTP ${res.status} pada ${cleanRel}`, {
+        status: res.status,
+        url,
+      });
+    }
+
+    const data = await res.json();
+    if (useCache) {
+      if (this.cache.size >= this.maxCacheEntries) {
+        const oldestKey = this.cache.keys().next().value;
+        this.cache.delete(oldestKey);
+      }
+      this.cache.set(url, data);
+    }
+    return data;
+  }
+
+  getCatalog() {
+    return this.fetchJson("/v1/catalog.json");
+  }
+
+  getSummary() {
+    return this.fetchJson("/v1/summary.json");
+  }
+
+  getQualityReport() {
+    return this.fetchJson("/v1/quality-report.json");
+  }
+
+  getDiffLatest() {
+    return this.fetchJson("/v1/diff-latest.json");
+  }
+
+  getChangelog() {
+    return this.fetchJson("/v1/changelog.json");
+  }
+
+  getNationalAnalytics() {
+    return this.fetchJson("/v1/analytics/national.json");
+  }
+
+  getRankings() {
+    return this.fetchJson("/v1/analytics/rankings.json");
+  }
+
+  getProvinceAnalytics(provinceCode) {
+    if (!provinceCode) throw new Error("provinceCode wajib diisi.");
+    return this.fetchJson(
+      `/v1/analytics/province/${encodeURIComponent(String(provinceCode).trim())}.json`
+    );
+  }
+
+  getCrosswalk() {
+    return this.fetchJson("/v1/wilayah/crosswalk.json");
+  }
+
+  getProvinces({ national = true } = {}) {
+    return this.fetchJson(
+      national ? "/v1/wilayah/national/provinces.json" : "/v1/wilayah/provinces.json"
+    );
+  }
+
+  getRegencies(provinceCode, { by = "dapodik" } = {}) {
+    if (!provinceCode) {
+      return this.fetchJson("/v1/wilayah/national/regencies-all.json");
+    }
+    const clean = encodeURIComponent(String(provinceCode).trim());
+    if (by === "kemendagri" || by === "dagri") {
+      return this.fetchJson(`/v1/wilayah/by-dagri/regencies/${clean}.json`);
+    }
+    return this.fetchJson(`/v1/wilayah/national/regencies/${clean}.json`);
+  }
+
+  getDistricts(regencyCode) {
+    if (!regencyCode) throw new Error("regencyCode wajib diisi.");
+    return this.fetchJson(`/v1/wilayah/districts/${encodeURIComponent(String(regencyCode).trim())}.json`);
+  }
+
+  getProvinceGeoJson(kemendagriCode = null) {
+    if (!kemendagriCode) {
+      return this.fetchJson("/v1/geojson/provinces.geojson");
+    }
+    return this.fetchJson(
+      `/v1/geojson/provinsi/${encodeURIComponent(String(kemendagriCode).trim())}.geojson`
+    );
+  }
+
+  getRegencyGeoJson(provinceKemendagriCode) {
+    if (!provinceKemendagriCode) throw new Error("provinceKemendagriCode wajib diisi.");
+    return this.fetchJson(
+      `/v1/geojson/kabupaten/${encodeURIComponent(String(provinceKemendagriCode).trim())}.geojson`
+    );
+  }
+
+  async getPostalCode(rawPostalCode) {
+    const code = String(rawPostalCode ?? "").replace(/\D+/g, "");
+    if (code.length !== 5) return null;
+    try {
+      const shard = await this.fetchJson(`/v1/postal/${code.slice(0, 3)}.json`);
+      return shard[code] || null;
+    } catch (err) {
+      if (err instanceof IkiApiError && err.status === 404) return null;
+      throw err;
+    }
+  }
+
+  async searchPostalCodes(query, { limit = 20 } = {}) {
+    const idx = await this.fetchJson("/v1/postal/index.json");
+    const q = normalizeQuery(query);
+    const maxItems = Math.max(1, Math.min(200, limit));
+    const results = [];
+    for (const item of idx.items || []) {
+      const hay = normalizeQuery(
+        `${item.code} ${item.regency_name || ""} ${item.province_name || ""} ${(item.districts || []).join(" ")}`
+      );
+      if (!q || hay.includes(q)) {
+        results.push(item);
+        if (results.length >= maxItems) break;
+      }
+    }
+    return results;
+  }
+
+  async getSchoolByNpsn(rawNpsn) {
+    const npsn = String(rawNpsn ?? "")
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, "");
+    if (npsn.length !== 8) return null;
+
+    const p2 = npsn.slice(0, 2);
+    const p5 = npsn.slice(0, 5);
+    try {
+      const shard = await this.fetchJson(`/v1/schools/npsn/${p2}/${p5}.json`);
+      return shard[npsn] || null;
+    } catch (err) {
+      if (err instanceof IkiApiError && err.status === 404) return null;
+      throw err;
+    }
+  }
+
+  getSchoolsByDistrict(provinceCode, districtCode) {
+    return this.fetchJson(
+      `/v1/schools/district/${encodeURIComponent(provinceCode)}/${encodeURIComponent(districtCode)}.json`
+    );
+  }
+
+  async findNearbySchools({
+    lat,
+    lng,
+    radiusKm = 5,
+    stage = "",
+    status = "",
+    accreditation = "",
+    limit = 30,
+  } = {}) {
+    const latNum = Number(lat);
+    const lngNum = Number(lng);
+    if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) {
+      throw new Error("Parameter lat dan lng numerik wajib diisi.");
+    }
+    const radius = Math.max(0.1, Math.min(100, Number(radiusKm) || 5));
+    const maxItems = Math.max(1, Math.min(200, Number.parseInt(String(limit), 10) || 30));
+
+    const manifest = await this.fetchJson("/v1/geo-index/manifest.json");
+    const step = Number(manifest.step_deg) || 0.25;
+    const availableTiles = manifest.tiles || {};
+
+    const latDelta = radius / 111.0;
+    const cosLat = Math.max(0.1, Math.cos((latNum * Math.PI) / 180));
+    const lngDelta = radius / (111.32 * cosLat);
+
+    const minLatIdx = Math.floor((latNum - latDelta) / step);
+    const maxLatIdx = Math.floor((latNum + latDelta) / step);
+    const minLngIdx = Math.floor((lngNum - lngDelta) / step);
+    const maxLngIdx = Math.floor((lngNum + lngDelta) / step);
+
+    const tileKeys = [];
+    for (let la = minLatIdx; la <= maxLatIdx; la += 1) {
+      for (let ln = minLngIdx; ln <= maxLngIdx; ln += 1) {
+        const key = `${la}_${ln}`;
+        if (availableTiles[key]) {
+          const cLa = (la + 0.5) * step;
+          const cLn = (ln + 0.5) * step;
+          const dLat = (cLa - latNum) * 111.0;
+          const dLng = (cLn - lngNum) * 111.32 * Math.cos((latNum * Math.PI) / 180);
+          tileKeys.push({ key, approx: dLat * dLat + dLng * dLng });
+        }
+      }
+    }
+    tileKeys.sort((a, b) => a.approx - b.approx);
+    const MAX_TILES_PER_QUERY = 36;
+    const tilesTotalAvailable = tileKeys.length;
+    const cappedKeys = tileKeys.slice(0, MAX_TILES_PER_QUERY).map((t) => t.key);
+    const tilesTruncated = tilesTotalAvailable > cappedKeys.length;
+
+    const tiles = [];
+    const TILE_BATCH = 8;
+    for (let i = 0; i < cappedKeys.length; i += TILE_BATCH) {
+      const batch = cappedKeys.slice(i, i + TILE_BATCH);
+      const got = await Promise.all(
+        batch.map((k) => this.fetchJson(`/v1/geo-index/tiles/${k}.json`).catch(() => null))
+      );
+      tiles.push(...got);
+    }
+
+    const stageUpper = String(stage || "").trim().toUpperCase();
+    const statusUpper = String(status || "").trim().toUpperCase();
+    const accUpper = String(accreditation || "").trim().toUpperCase();
+
+    const hits = [];
+    for (const tile of tiles) {
+      if (!tile || !Array.isArray(tile.items)) continue;
+      for (const item of tile.items) {
+        if (stageUpper && String(item.g || "").toUpperCase() !== stageUpper) continue;
+        if (statusUpper && String(item.s || "").toUpperCase() !== statusUpper) continue;
+        if (accUpper && String(item.a || "").toUpperCase() !== accUpper) continue;
+
+        const dist = haversineKm(latNum, lngNum, item.lt, item.lg);
+        if (dist <= radius) {
+          hits.push(expandTileItem(item, dist));
+        }
+      }
+    }
+
+    hits.sort((a, b) => a.distance_km - b.distance_km || a.npsn.localeCompare(b.npsn));
+
+    return {
+      ok: true,
+      meta: {
+        origin: { lat: latNum, lng: lngNum },
+        radius_km: radius,
+        total_within_radius: hits.length,
+        returned: Math.min(hits.length, maxItems),
+        tiles_scanned: tiles.filter(Boolean).length,
+        tiles_total_available: tilesTotalAvailable,
+        tiles_truncated: tilesTruncated,
+      },
+      data: hits.slice(0, maxItems),
+    };
+  }
+
+  async searchWilayah(query, { level = "all", limit = 20 } = {}) {
+    const index = await this.fetchJson("/v1/search/wilayah.json");
+    const q = normalizeQuery(query);
+    const maxItems = Math.max(1, Math.min(200, limit));
+    const matches = [];
+
+    const checkList = (arr, typeName) => {
+      for (const item of arr || []) {
+        const haystack = normalizeQuery(`${item.n} ${item.ns || ""} ${item.c} ${item.d || ""} ${item.b || ""}`);
+        if (!q || haystack.includes(q)) {
+          matches.push({
+            level: typeName,
+            code: item.c,
+            kemendagri_code: item.d || null,
+            bps_code: item.b || null,
+            name: item.n,
+            province_code: item.pc || null,
+            province_name: item.pn || null,
+            regency_code: item.rc || null,
+            school_count: item.sc ?? null,
+          });
+          if (matches.length >= maxItems) return true;
+        }
+      }
+      return false;
+    };
+
+    if (level === "all" || level === "province") {
+      if (checkList(index.provinces, "province")) return matches;
+    }
+    if (level === "all" || level === "regency") {
+      if (checkList(index.regencies, "regency")) return matches;
+    }
+    if (level === "all" || level === "district") {
+      checkList(index.districts, "district");
+    }
+    return matches;
+  }
+
+  async resolveCandidateRegencyCodes({ q, regencyCode, provinceCode }) {
+    if (regencyCode) return [String(regencyCode).trim()];
+
+    const manifest = await this.fetchJson("/v1/search/manifest.json");
+    const available = manifest.regencies || [];
+    const availableSet = new Set(available.map((r) => r.code));
+
+    if (provinceCode) {
+      const pClean = String(provinceCode).trim();
+      const inProv = available.filter((r) => r.province_code === pClean).map((r) => r.code);
+      // Anti-OOM nasional: 1 provinsi max 34 kab/kota masih aman (34 x ~15k = ~500k scan, paginasi 100)
+      return inProv.slice(0, 34);
+    }
+
+    if (available.length <= 6) {
+      return available.map((r) => r.code);
+    }
+
+    const tokens = normalizeQuery(q)
+      .split(" ")
+      .filter((t) => t.length >= 3 && !/^\d+$/.test(t));
+
+    if (tokens.length > 0) {
+      const counts = new Map();
+      const fetchedPrefixes = new Set();
+      for (const tok of tokens.slice(0, 3)) {
+        const p2 = tok.slice(0, 2);
+        if (fetchedPrefixes.has(p2)) continue;
+        fetchedPrefixes.add(p2);
+        try {
+          const mapObj = await this.fetchJson(`/v1/search/tokens/${p2}.json`);
+          for (const [k, regs] of Object.entries(mapObj)) {
+            if (k.startsWith(tok)) {
+              for (const rc of regs) {
+                if (availableSet.has(rc)) {
+                  counts.set(rc, (counts.get(rc) || 0) + 1);
+                }
+              }
+            }
+          }
+        } catch {
+          // Prefix shard tidak ditemukan, lanjut ke token berikutnya
+        }
+      }
+      if (counts.size > 0) {
+        return Array.from(counts.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 12)
+          .map(([rc]) => rc);
+      }
+    }
+
+    return available.slice(0, 12).map((r) => r.code);
+  }
+
+  async searchSchools({
+    q = "",
+    npsn = "",
+    provinceCode = "",
+    regencyCode = "",
+    districtCode = "",
+    stage = "",
+    status = "",
+    accreditation = "",
+    hasCoordinates = false,
+    page = 1,
+    limit = 20,
+  } = {}) {
+    const safePage = Math.max(1, Number.parseInt(String(page), 10) || 1);
+    const safeLimit = Math.max(1, Math.min(100, Number.parseInt(String(limit), 10) || 20));
+
+    const cleanNpsn = String(npsn || "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
+    const qAsNpsn = !cleanNpsn && /^(\d{8}|[A-Z]\d{7})$/i.test(String(q).trim())
+      ? String(q).trim().toUpperCase()
+      : "";
+    const exactNpsn = cleanNpsn.length === 8 ? cleanNpsn : qAsNpsn;
+
+    if (exactNpsn) {
+      const one = await this.getSchoolByNpsn(exactNpsn);
+      const list = one ? [one] : [];
+      return {
+        ok: true,
+        meta: {
+          total: list.length,
+          page: 1,
+          limit: safeLimit,
+          total_pages: list.length ? 1 : 0,
+          shards_scanned: 1,
+        },
+        data: list,
+      };
+    }
+
+    const candidateCodes = await this.resolveCandidateRegencyCodes({
+      q,
+      regencyCode,
+      provinceCode,
+    });
+    // Anti-OOM: jangan scan >12 shard sekaligus (nasional 514). Provinsi sudah dibatasi 34 di atas,
+    // tapi untuk query tanpa filter tetap 12. Sisa pakai token routing / filter provinsi.
+    const MAX_SHARDS_PER_QUERY = 12;
+    const cappedCodes = candidateCodes.slice(0, MAX_SHARDS_PER_QUERY);
+    const shardsCapped = candidateCodes.length > cappedCodes.length;
+
+    const shards = [];
+    const SHARD_BATCH = 4;
+    for (let i = 0; i < cappedCodes.length; i += SHARD_BATCH) {
+      const batch = cappedCodes.slice(i, i + SHARD_BATCH);
+      const got = await Promise.all(
+        batch.map((code) =>
+          this.fetchJson(`/v1/search/regency/${encodeURIComponent(code)}.json`).catch(() => null)
+        )
+      );
+      shards.push(...got);
+    }
+
+    const qNorm = normalizeQuery(q);
+    const qTerms = qNorm ? qNorm.split(" ") : [];
+    const stageUpper = String(stage || "").trim().toUpperCase();
+    const statusUpper = String(status || "").trim().toUpperCase();
+    const accUpper = String(accreditation || "").trim().toUpperCase();
+    const distFilter = String(districtCode || "").trim();
+
+    const matched = [];
+    const MAX_MATCHED = 5000;
+    let truncated = false;
+
+    for (const shard of shards) {
+      if (!shard || !Array.isArray(shard.items)) continue;
+      for (const item of shard.items) {
+        if (stageUpper && String(item.g || "").toUpperCase() !== stageUpper) continue;
+        if (statusUpper && String(item.s || "").toUpperCase() !== statusUpper) continue;
+        if (accUpper && String(item.a || "").toUpperCase() !== accUpper) continue;
+        if (distFilter && item.dc !== distFilter) continue;
+        if (hasCoordinates && (item.lt === null || item.lg === null)) continue;
+
+        if (qTerms.length > 0) {
+          const hay = normalizeQuery(`${item.n} ${item.m} ${item.dn || ""} ${item.ad || ""}`);
+          let allHit = true;
+          for (const term of qTerms) {
+            if (!hay.includes(term)) {
+              allHit = false;
+              break;
+            }
+          }
+          if (!allHit) continue;
+        }
+
+        matched.push(expandSearchItem(item, shard));
+        if (matched.length >= MAX_MATCHED) {
+          truncated = true;
+          break;
+        }
+      }
+      if (truncated) break;
+    }
+
+    const total = matched.length;
+    const totalPages = Math.ceil(total / safeLimit);
+    const offset = (safePage - 1) * safeLimit;
+    const pageData = matched.slice(offset, offset + safeLimit);
+
+    return {
+      ok: true,
+      meta: {
+        total,
+        page: safePage,
+        limit: safeLimit,
+        total_pages: totalPages,
+        shards_scanned: shards.filter(Boolean).length,
+        shards_requested: candidateCodes.length,
+        shards_capped: shardsCapped,
+        truncated,
+      },
+      data: pageData,
+    };
+  }
+}
+
+export function createIkiApiClient(options = {}) {
+  return new IkiApiClient(options);
+}

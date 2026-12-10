@@ -1,0 +1,69 @@
+{
+  "name": "iki-api-id",
+  "version": "1.2.0",
+  "description": "Free-cost GitHub-native validated open data platform, multi-language SDKs (JS/TS/Python/PHP), embeddable Web Components, analytics, GeoJSON, GPS proximity & SQLite FTS5 for Indonesian schools & regions.",
+  "type": "module",
+  "main": "src/cli/index.js",
+  "exports": {
+    ".": {
+      "types": "./src/sdk/iki-api.d.ts",
+      "import": "./src/sdk/iki-api.mjs"
+    },
+    "./sdk": {
+      "types": "./src/sdk/iki-api.d.ts",
+      "import": "./src/sdk/iki-api.mjs"
+    },
+    "./widgets": "./src/widgets/iki-api-widgets.mjs"
+  },
+  "bin": {
+    "iki-api": "./src/cli/index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/cli/index.js",
+    "doctor": "node src/cli/index.js doctor",
+    "status": "node src/cli/index.js status",
+    "probe": "node src/cli/index.js probe",
+    "scrape:schools": "node src/cli/index.js scrape schools",
+    "scrape:schools:national": "node src/cli/index.js scrape schools --regency-concurrency 3 --concurrency 8 --delay 80",
+    "scrape:schools:sample": "node src/cli/index.js scrape schools --province 020000 --regency 026600 --enrich --limit-enrich 30",
+    "scrape:wilayah": "node src/cli/index.js scrape wilayah",
+    "enrich:schools": "node src/cli/index.js enrich schools",
+    "build:schools": "node src/cli/index.js build schools",
+    "build:wilayah": "node src/cli/index.js build wilayah",
+    "build:search": "node src/cli/index.js build search",
+    "build:geo": "node src/cli/index.js build geo",
+    "build:analytics": "node src/cli/index.js build analytics",
+    "build:db": "node src/cli/index.js build db",
+    "build:quality": "node src/cli/index.js build quality",
+    "build:diff": "node src/cli/index.js build diff",
+    "build:docs": "node src/cli/index.js build docs",
+    "build:all": "node src/cli/index.js build all",
+    "validate": "node src/cli/index.js validate",
+    "validate:strict": "node src/cli/index.js validate --strict",
+    "serve": "node src/cli/index.js serve",
+    "test": "node --test tests"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rizuku-v2/iki-api-id.git"
+  },
+  "keywords": [
+    "indonesia",
+    "sekolah",
+    "dapodik",
+    "kemendikdasmen",
+    "wilayah",
+    "kode-pos",
+    "geojson",
+    "analytics",
+    "web-components",
+    "sqlite-fts5",
+    "open-data",
+    "static-api"
+  ],
+  "author": "RizukiDesz <https://www.rizuku.my.id/>",
+  "license": "MIT"
+}

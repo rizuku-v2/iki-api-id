@@ -1,0 +1,454 @@
+import {
+  cleanWhitespace,
+  normalizeAccreditation,
+  normalizeAddress,
+  normalizeCoordinate,
+  normalizeNonNegativeInt,
+  normalizeNpsn,
+  normalizeSchoolName,
+  normalizeStatus,
+  normalizeWilayahCode,
+  normalizeWilayahName,
+  slugify,
+} from "../utils/normalizer.js";
+
+function isOverseasProvince(provCode, provName) {
+  const code = String(provCode || "");
+  return (
+    code === "350000" ||
+    code === "990000" ||
+    /luar negeri/i.test(String(provName || ""))
+  );
+}
+
+function cleanNullableText(val) {
+  const s = cleanWhitespace(val);
+  if (!s || s === "-" || s === "0" || s.toLowerCase() === "tidak ada") return null;
+  return s;
+}
+
+function cleanNullableCodeSegment(val) {
+  const s = cleanWhitespace(val);
+  if (!s || s === "-" || s === "0" || s === "00" || s === "000") return null;
+  return s;
+}
+
+export function normalizeRegencyMatchKey(rawName) {
+  return cleanWhitespace(rawName)
+    .toLowerCase()
+    .replace(/^(kabupaten|kab\.?|kota)\s+/i, "")
+    .replace(/\badm\.?\s+/gi, "")
+    .replace(/\bkepulauan\b/gi, "kep")
+    .replace(/\bkep\.?\b/gi, "kep")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+export function buildRegencyQueryCandidates(portalRegencyName) {
+  const clean = cleanWhitespace(portalRegencyName);
+  if (!clean) return [];
+
+  const candidates = [];
+  const add = (val) => {
+    const v = cleanWhitespace(val);
+    if (v && !candidates.includes(v)) candidates.push(v);
+  };
+
+  const skStyle = clean
+    .replace(/^Kabupaten\s+Adm\.?\s+Kep\.?\s+/i, "Kab. Kepulauan ")
+    .replace(/^Kabupaten\s+/i, "Kab. ")
+    .replace(/^Kota\s+Adm\.?\s+/i, "Kota ");
+  add(skStyle);
+
+  add(clean.replace(/^Kabupaten\s+/i, "Kab. "));
+  add(clean);
+
+  return candidates;
+}
+
+export function mapPortalDistrict(row) {
+  const code = normalizeWilayahCode(row.kodeWilayah);
+  if (!code) return null;
+  const level = Number.parseInt(String(row.levelWilayah ?? 0), 10) || 0;
+  const parentCode = row.parentKodeWilayah ? normalizeWilayahCode(row.parentKodeWilayah) : null;
+  const nameRaw = cleanWhitespace(row.namaWilayah || "");
+  const name = normalizeWilayahName(nameRaw);
+
+  return {
+    code,
+    parent_code: parentCode,
+    bps_code: cleanWhitespace(row.kodeWilayahBps || "") || null,
+    level,
+    name,
+    name_raw: nameRaw,
+    slug: cleanWhitespace(row.slugNamaWilayah || "") || slugify(name),
+    is_overseas: level === 1 ? isOverseasProvince(code, name) : false,
+  };
+}
+
+export function mapSekolahKitaRow(row, context = {}) {
+  const npsn = normalizeNpsn(row.npsn);
+  const rawName = cleanWhitespace(row.nama ?? row.sekolah ?? "");
+  if (!npsn || !rawName) return null;
+
+  const provinceName = normalizeWilayahName(row.provinsi ?? context.provinceName ?? "");
+  const regencyName = normalizeWilayahName(row.kabupaten ?? context.regencyName ?? "");
+  const districtName = normalizeWilayahName(row.kecamatan ?? context.districtName ?? "");
+
+  const provinceCode = normalizeWilayahCode(row.kode_provinsi ?? context.provinceCode) || null;
+  const regencyCode = normalizeWilayahCode(row.kode_kabupaten ?? context.regencyCode) || null;
+  const districtCode =
+    normalizeWilayahCode(row.kode_kecamatan ?? context.districtCode) ||
+    (regencyCode && districtName ? `${regencyCode}-${slugify(districtName)}` : null);
+
+  const overseas = isOverseasProvince(provinceCode, provinceName);
+  const lat = normalizeCoordinate(row.lintang ?? row.lat, "lat", { allowGlobal: overseas });
+  const lng = normalizeCoordinate(row.bujur ?? row.lng, "lng", { allowGlobal: overseas });
+
+  const postalCode = cleanWhitespace(row.kode_pos || "").replace(/\D+/g, "");
+  const primaryPhoto = cleanWhitespace(row.path_file || "") || null;
+
+  return {
+    npsn,
+    name: normalizeSchoolName(rawName),
+    name_raw: rawName,
+    stage: cleanWhitespace(row.bentuk_pendidikan ?? row.bentuk ?? "").toUpperCase() || null,
+    status: normalizeStatus(row.status_sekolah ?? row.status),
+    accreditation: normalizeAccreditation(row.akreditasi),
+    address: normalizeAddress(row.alamat_jalan ?? row.alamat),
+    rt: cleanNullableCodeSegment(row.rt),
+    rw: cleanNullableCodeSegment(row.rw),
+    hamlet: cleanNullableText(row.nama_dusun),
+    postal_code: postalCode.length === 5 ? postalCode : null,
+    coordinates: lat !== null && lng !== null ? { lat, lng } : null,
+    photo_url: primaryPhoto,
+    photos: primaryPhoto ? [primaryPhoto] : [],
+    region: {
+      dapodik: {
+        province_code: provinceCode,
+        province_name: provinceName || null,
+        regency_code: regencyCode,
+        regency_name: regencyName || null,
+        district_code: districtCode,
+        district_name: districtName || null,
+      },
+    },
+    contact: {
+      phone: null,
+      email: null,
+      website: null,
+    },
+    foundation: {
+      id: null,
+      name: null,
+    },
+    curriculum: null,
+    schedule: null,
+    infrastructure: {
+      land_owned_m2: null,
+      land_unowned_m2: null,
+      electricity_watt: null,
+      electricity_source: null,
+      internet_primary: null,
+      internet_secondary: null,
+      feasible_classrooms_pct: null,
+    },
+    stats: {
+      students: null,
+      students_male: null,
+      students_female: null,
+      teachers: null,
+      teachers_male: null,
+      teachers_female: null,
+      study_groups: null,
+      student_teacher_ratio: null,
+      student_rombel_ratio: null,
+      rombel_classroom_ratio: null,
+      certified_teachers_pct: null,
+      asn_teachers_pct: null,
+    },
+    source: {
+      provider: "sekolah-kita-kemendikdasmen-2026",
+      semester_id: null,
+      semester_label: null,
+      school_id: cleanWhitespace(row.sekolah_id || "") || null,
+      enriched: false,
+    },
+  };
+}
+
+export function mergeFullDetailIntoSchool(baseSchool, fullDetailPayload) {
+  const data = fullDetailPayload?.data ?? fullDetailPayload ?? {};
+  const sp = Array.isArray(data.sekolah) ? data.sekolah[0] || {} : {};
+  const ptk = Array.isArray(data.ptk) ? data.ptk[0] || {} : {};
+  const rasioSiswa = Array.isArray(data.rasio_siswa) ? data.rasio_siswa[0] || {} : {};
+  const rasioGuru = Array.isArray(data.rasio_siswa_guru) ? data.rasio_siswa_guru[0] || {} : {};
+  const rasioRk = Array.isArray(data.rasio_rombel_ruang_kelas)
+    ? data.rasio_rombel_ruang_kelas[0] || {}
+    : {};
+  const pctGuru = Array.isArray(data.persentase_guru) ? data.persentase_guru[0] || {} : {};
+  const pctRk = Array.isArray(data.persentase_ruang_kelas_layak)
+    ? data.persentase_ruang_kelas_layak[0] || {}
+    : {};
+  const kur = Array.isArray(data.kurikulum) ? data.kurikulum[0] || {} : {};
+  const fotoList = Array.isArray(data.foto_sekolah)
+    ? data.foto_sekolah.map((f) => cleanWhitespace(f?.path_file || "")).filter(Boolean)
+    : [];
+
+  const provCode = baseSchool.region?.dapodik?.province_code || null;
+  const provName = baseSchool.region?.dapodik?.province_name || sp.provinsi || null;
+  const overseas = isOverseasProvince(provCode, provName);
+
+  const lat = normalizeCoordinate(sp.lintang, "lat", { allowGlobal: overseas });
+  const lng = normalizeCoordinate(sp.bujur, "lng", { allowGlobal: overseas });
+  const coordinates =
+    lat !== null && lng !== null ? { lat, lng } : baseSchool.coordinates ?? null;
+
+  const postalRaw = cleanWhitespace(sp.kode_pos || "").replace(/\D+/g, "");
+  const postalCode = postalRaw.length === 5 ? postalRaw : baseSchool.postal_code ?? null;
+
+  const guruL = normalizeNonNegativeInt(ptk.ptk_guru_l);
+  const guruP = normalizeNonNegativeInt(ptk.ptk_guru_p);
+  const totalTeachers =
+    guruL !== null || guruP !== null ? (guruL ?? 0) + (guruP ?? 0) : baseSchool.stats?.teachers ?? null;
+
+  const mergedPhotos = Array.from(
+    new Set([...(baseSchool.photos || []), ...fotoList].filter(Boolean))
+  );
+
+  const toNumberOrNull = (v) => {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+
+  return {
+    ...baseSchool,
+    accreditation: normalizeAccreditation(sp.akreditasi) ?? baseSchool.accreditation ?? null,
+    address: normalizeAddress(sp.alamat_jalan) ?? baseSchool.address ?? null,
+    rt: cleanNullableCodeSegment(sp.rt) ?? baseSchool.rt ?? null,
+    rw: cleanNullableCodeSegment(sp.rw) ?? baseSchool.rw ?? null,
+    hamlet: cleanNullableText(sp.nama_dusun) ?? cleanNullableText(baseSchool.hamlet),
+    postal_code: postalCode,
+    coordinates,
+    photo_url: mergedPhotos[0] || baseSchool.photo_url || null,
+    photos: mergedPhotos,
+    contact: {
+      phone: cleanNullableText(sp.nomor_telepon),
+      email: cleanNullableText(sp.email)?.toLowerCase() ?? null,
+      website: cleanNullableText(sp.website),
+    },
+    foundation: {
+      id: cleanNullableText(sp.yayasan_id),
+      name: sp.yayasan ? normalizeSchoolName(sp.yayasan) : null,
+    },
+    curriculum: cleanNullableText(kur.kurikulum),
+    schedule: cleanNullableText(sp.waktu_penyelenggaraan),
+    infrastructure: {
+      land_owned_m2: normalizeNonNegativeInt(sp.luas_tanah_milik),
+      land_unowned_m2: normalizeNonNegativeInt(sp.luas_tanah_bukan_milik),
+      electricity_watt: normalizeNonNegativeInt(sp.daya_listrik),
+      electricity_source: cleanWhitespace(sp.sumber_listrik || "") || null,
+      internet_primary: cleanWhitespace(sp.akses_internet || "") || null,
+      internet_secondary: cleanWhitespace(sp.akses_internet_2 || "") || null,
+      feasible_classrooms_pct: toNumberOrNull(pctRk.rasio),
+    },
+    stats: {
+      students: normalizeNonNegativeInt(rasioSiswa.jml_pd),
+      students_male: normalizeNonNegativeInt(rasioSiswa.jml_pd_l),
+      students_female: normalizeNonNegativeInt(rasioSiswa.jml_pd_p),
+      teachers: totalTeachers,
+      teachers_male: guruL,
+      teachers_female: guruP,
+      study_groups: normalizeNonNegativeInt(rasioSiswa.jml_rombel),
+      student_teacher_ratio: toNumberOrNull(rasioGuru.rasio_siswa_guru),
+      student_rombel_ratio: toNumberOrNull(rasioSiswa.rasio_siswa_rombel),
+      rombel_classroom_ratio: toNumberOrNull(rasioRk.rasio_rombel_ruang_kelas),
+      certified_teachers_pct: toNumberOrNull(pctGuru.persentase_guru_sertifikasi),
+      asn_teachers_pct: toNumberOrNull(pctGuru.persentase_guru_ASN),
+    },
+    source: {
+      ...baseSchool.source,
+      semester_id: cleanWhitespace(sp.semester_id || kur.semester_id || "") || null,
+      semester_label: cleanWhitespace(sp.semester_keterangan || "") || null,
+      enriched: true,
+      enriched_at: new Date().toISOString(),
+    },
+  };
+}
+
+export class KemendikdasmenAdapter {
+  constructor({
+    httpClient,
+    sekolahKitaUrl = "https://sekolah.data.kemendikdasmen.go.id",
+    portalDataUrl = "https://api.data.belajar.id/data-portal-backend",
+    pageSize = 100,
+    logger = null,
+  } = {}) {
+    if (!httpClient) {
+      throw new Error("httpClient wajib diisi untuk KemendikdasmenAdapter.");
+    }
+    this.http = httpClient;
+    this.sekolahKitaUrl = sekolahKitaUrl.replace(/\/+$/, "");
+    this.portalDataUrl = portalDataUrl.replace(/\/+$/, "");
+    this.pageSize = Math.max(1, Math.min(pageSize, 100));
+    this.logger = logger;
+  }
+
+  getPortalHeaders() {
+    return {
+      Origin: "https://data.kemendikdasmen.go.id",
+      Referer: "https://data.kemendikdasmen.go.id/",
+    };
+  }
+
+  getSekolahKitaHeaders() {
+    return {
+      Origin: this.sekolahKitaUrl,
+      Referer: `${this.sekolahKitaUrl}/sekolah`,
+      "Content-Type": "application/json",
+    };
+  }
+
+  async fetchPortalWilayah() {
+    const url = `${this.portalDataUrl}/v2/districts`;
+    const payload = await this.http.getJson(url, { headers: this.getPortalHeaders() });
+    const rawList = Array.isArray(payload?.districts) ? payload.districts : [];
+    const mapped = rawList.map(mapPortalDistrict).filter(Boolean);
+
+    const provinces = mapped.filter((w) => w.level === 1);
+    const regencies = mapped.filter((w) => w.level === 2);
+    return { provinces, regencies, all: mapped, raw: rawList };
+  }
+
+  async fetchProvinceGeoJson() {
+    const url = `${this.portalDataUrl}/v2/geojson/provinsi`;
+    const payload = await this.http.getJson(url, { headers: this.getPortalHeaders() });
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload?.features)) return payload.features;
+    if (Array.isArray(payload?.data)) return payload.data;
+    return [];
+  }
+
+  async fetchRegencyGeoJson(provinceDapodikCode = null) {
+    const url = provinceDapodikCode
+      ? `${this.portalDataUrl}/v2/geojson/kabupaten?kode_provinsi=${encodeURIComponent(provinceDapodikCode)}`
+      : `${this.portalDataUrl}/v2/geojson/kabupaten`;
+    const payload = await this.http.getJson(url, {
+      headers: this.getPortalHeaders(),
+      maxRetries: 1,
+    });
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload?.features)) return payload.features;
+    if (Array.isArray(payload?.data)) return payload.data;
+    return [];
+  }
+
+  async fetchBentukPendidikan() {
+    const url = `${this.sekolahKitaUrl}/v1/sekolah-service/referensi/bentuk-pendidikan`;
+    const payload = await this.http.getJson(url, { headers: this.getSekolahKitaHeaders() });
+    return Array.isArray(payload?.data) ? payload.data : [];
+  }
+
+  async searchSchoolsPage({
+    page = 0,
+    size = this.pageSize,
+    keyword = "",
+    kabupatenKota = "",
+    bentukPendidikan = "",
+    statusSekolah = "",
+  } = {}) {
+    const url = `${this.sekolahKitaUrl}/v1/sekolah-service/sekolah/cari-sekolah`;
+    const body = {
+      page,
+      size: Math.min(100, Math.max(1, size)),
+      keyword,
+      kabupaten_kota: kabupatenKota,
+      bentuk_pendidikan: bentukPendidikan,
+      status_sekolah: statusSekolah,
+    };
+
+    const payload = await this.http.request(url, {
+      method: "POST",
+      headers: this.getSekolahKitaHeaders(),
+      body: JSON.stringify(body),
+      responseType: "json",
+    });
+
+    const total = Number.parseInt(String(payload?.total ?? 0), 10) || 0;
+    const rows = Array.isArray(payload?.data) ? payload.data : [];
+    return { total, rows, raw: payload };
+  }
+
+  async searchRegencyFirstPage(portalRegencyName, extraFilters = {}) {
+    const candidates = buildRegencyQueryCandidates(portalRegencyName);
+    let lastRes = { total: 0, rows: [], queryUsed: candidates[0] || portalRegencyName };
+
+    for (const candidate of candidates) {
+      const res = await this.searchSchoolsPage({
+        page: 0,
+        size: this.pageSize,
+        kabupatenKota: candidate,
+        ...extraFilters,
+      });
+      lastRes = { ...res, queryUsed: candidate };
+      if (res.total > 0 || res.rows.length > 0) {
+        return lastRes;
+      }
+    }
+    return lastRes;
+  }
+
+  async fetchSchoolFullDetail(schoolUuid) {
+    if (!schoolUuid) {
+      throw new Error("schoolUuid wajib diisi untuk fetchSchoolFullDetail.");
+    }
+    const url = `${this.sekolahKitaUrl}/v1/sekolah-service/sekolah/full-detail/${encodeURIComponent(
+      schoolUuid
+    )}`;
+    return this.http.getJson(url, {
+      headers: {
+        Origin: this.sekolahKitaUrl,
+        Referer: `${this.sekolahKitaUrl}/profil-sekolah/${encodeURIComponent(schoolUuid)}`,
+      },
+    });
+  }
+
+  async probe() {
+    const started = Date.now();
+    const [wilayah, bentuk, nationalCountRes, depokRes, geoProvinces] = await Promise.all([
+      this.fetchPortalWilayah(),
+      this.fetchBentukPendidikan(),
+      this.searchSchoolsPage({ page: 0, size: 1, keyword: "" }),
+      this.searchSchoolsPage({ page: 0, size: 5, kabupatenKota: "Kota Depok" }),
+      this.fetchProvinceGeoJson().catch(() => []),
+    ]);
+
+    const pickedRow =
+      depokRes.rows.find((r) => r.akreditasi === "A") ||
+      depokRes.rows[0] ||
+      nationalCountRes.rows[0] ||
+      null;
+
+    const baseSample = pickedRow ? mapSekolahKitaRow(pickedRow) : null;
+    let enrichedSample = baseSample;
+    if (baseSample?.source?.school_id) {
+      const detailPayload = await this.fetchSchoolFullDetail(baseSample.source.school_id);
+      enrichedSample = mergeFullDetailIntoSchool(baseSample, detailPayload);
+    }
+
+    return {
+      ok: wilayah.provinces.length > 0 && nationalCountRes.total > 0,
+      elapsedMs: Date.now() - started,
+      portalDataUrl: this.portalDataUrl,
+      sekolahKitaUrl: this.sekolahKitaUrl,
+      provincesCount: wilayah.provinces.length,
+      regenciesCount: wilayah.regencies.length,
+      geoProvincesCount: geoProvinces.length,
+      bentukCount: bentuk.length,
+      totalSchoolsAvailable: nationalCountRes.total,
+      depokFilterCount: depokRes.total,
+      sampleSchool: enrichedSample,
+    };
+  }
+}

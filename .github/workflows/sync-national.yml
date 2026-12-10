@@ -1,0 +1,161 @@
+name: Sync National Data & Deploy Pages/Releases
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Mode sinkronisasi nasional"
+        required: true
+        default: "national-index"
+        type: choice
+        options:
+          - national-index
+          - province-enriched
+          - wilayah-only
+      province_code:
+        description: "Kode provinsi Dapodik (khusus mode province-enriched, mis. 020000 untuk Jabar)"
+        required: false
+        default: "020000"
+        type: string
+      publish_release:
+        description: "Upload arsip .gz, SQLite FTS5 & SHA256SUMS.txt ke GitHub Releases (tag: latest)"
+        required: false
+        default: true
+        type: boolean
+  schedule:
+    # Jalan otomatis tiap tanggal 1 jam 19:00 UTC (02:00 WIB)
+    - cron: "0 19 1 * *"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "nusadata-pages"
+  cancel-in-progress: false
+
+jobs:
+  scrape-wilayah:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Scrape 38 Provinsi, 514 Kab/Kota & 552 GeoJSON
+        run: npm run scrape:wilayah
+      - name: Upload raw wilayah artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-wilayah
+          path: data/raw/wilayah
+          retention-days: 1
+
+  scrape-schools-matrix:
+    if: ${{ github.event_name == 'schedule' || inputs.mode != 'wilayah-only' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Scrape shard ${{ matrix.shard }}/8
+        run: |
+          if [ "${{ inputs.mode }}" = "province-enriched" ]; then
+            node src/cli/index.js scrape schools               --province "${{ inputs.province_code }}"               --shard "${{ matrix.shard }}/8"               --enrich               --regency-concurrency 2               --concurrency 8               --delay 80
+          else
+            node src/cli/index.js scrape schools               --shard "${{ matrix.shard }}/8"               --regency-concurrency 3               --concurrency 8               --delay 80
+          fi
+      - name: Upload shard ${{ matrix.shard }} artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-schools-shard-${{ matrix.shard }}
+          path: data/raw/schools/regencies
+          if-no-files-found: ignore
+          retention-days: 1
+
+  build-and-publish:
+    needs: [scrape-wilayah, scrape-schools-matrix]
+    if: always() && needs.scrape-wilayah.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Restore snapshot baseline cache for diff tracking
+        uses: actions/cache@v4
+        with:
+          path: data/baselines
+          key: nusadata-baseline-${{ github.run_id }}
+          restore-keys: |
+            nusadata-baseline-
+
+      - name: Download raw wilayah
+        uses: actions/download-artifact@v4
+        with:
+          name: raw-wilayah
+          path: data/raw/wilayah
+
+      - name: Download all school shards
+        if: ${{ needs.scrape-schools-matrix.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          pattern: raw-schools-shard-*
+          path: data/raw/schools/regencies
+          merge-multiple: true
+
+      - name: Build Full Validated API, GPS/Postal, Search SDK, SQLite FTS5 & Studio UI
+        env:
+          NODE_OPTIONS: "--max-old-space-size=6144"
+        run: |
+          npm run build:all
+          npm run validate:strict
+
+      - name: Prepare lean GitHub Pages bundle (exclude heavy .gz releases)
+        run: |
+          mkdir -p _site
+          cp -r dist/v1 _site/v1
+          cp -r dist/sdk _site/sdk
+          cp -r dist/widgets _site/widgets
+          cp dist/index.html _site/index.html
+          cp dist/openapi.json _site/openapi.json
+          cp dist/manifest.webmanifest _site/manifest.webmanifest
+          cp dist/sw.js _site/sw.js
+          cp dist/.nojekyll _site/.nojekyll
+          du -sh _site
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Publish validated datasets & SHA256SUMS to GitHub Releases (latest)
+        if: ${{ github.event_name == 'schedule' || inputs.publish_release == true }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="latest"
+          DATE_STR=$(date -u +"%Y-%m-%d %H:%M UTC")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/releases/* --clobber
+            gh release edit "$TAG" --notes "NusaData Validated Open Dataset Snapshot — updated $DATE_STR"
+          else
+            gh release create "$TAG" dist/releases/*               --title "NusaData Latest Validated Open Datasets"               --notes "NusaData Validated Open Dataset Snapshot — updated $DATE_STR"
+          fi

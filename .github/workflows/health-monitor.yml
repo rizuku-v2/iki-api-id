@@ -1,0 +1,39 @@
+name: NusaData Live Health Monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Cek otomatis setiap hari jam 00:00 UTC (07:00 WIB)
+    - cron: "0 0 * * *"
+
+jobs:
+  check-health:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Probe upstream Kemendikdasmen 2026 APIs
+        run: npm run probe
+
+      - name: Verify live GitHub Pages Static API (non-blocking before first deploy)
+        run: |
+          node -e '
+            const urls = [
+              "https://rizukurizu.github.io/nusadata/v1/catalog.json",
+              "https://rizukurizu.github.io/nusadata/v1/quality-report.json",
+              "https://rizukurizu.github.io/nusadata/sdk/nusadata.mjs",
+              "https://rizukurizu.github.io/nusadata/widgets/nusadata-widgets.mjs"
+            ];
+            Promise.all(urls.map(async (u) => {
+              const t0 = Date.now();
+              try {
+                const r = await fetch(u);
+                console.log(`${r.ok ? "OK" : "WARN"} [${r.status}] ${Date.now() - t0}ms ${u}`);
+              } catch (e) {
+                console.log(`WARN [ERR] ${u}: ${e.message}`);
+              }
+            }));
+          '

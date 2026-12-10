@@ -1,0 +1,93 @@
+name: Rolling Full-Detail Enrich (Province Batch)
+
+on:
+  workflow_dispatch:
+    inputs:
+      province_code:
+        description: "Kode provinsi Dapodik untuk full-detail enrich (mis. 010000 DKI, 020000 Jabar, 030000 Jateng)"
+        required: true
+        default: "010000"
+        type: string
+      concurrency:
+        description: "Paralel HTTP per shard (disarankan 6-8)"
+        required: false
+        default: "6"
+        type: string
+      delay_ms:
+        description: "Jeda antar request ms (disarankan 100-150)"
+        required: false
+        default: "120"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  enrich-province-matrix:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Restore enriched raw cache for province ${{ inputs.province_code }}
+        uses: actions/cache@v4
+        with:
+          path: data/raw/schools/regencies
+          key: nusadata-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-${{ github.run_id }}
+          restore-keys: |
+            nusadata-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-
+
+      - name: Scrape & Enrich shard ${{ matrix.shard }}/4 for province ${{ inputs.province_code }}
+        run: |
+          node src/cli/index.js scrape schools             --province "${{ inputs.province_code }}"             --shard "${{ matrix.shard }}/4"             --enrich             --regency-concurrency 2             --concurrency "${{ inputs.concurrency }}"             --delay "${{ inputs.delay_ms }}"
+
+      - name: Upload enriched shard ${{ matrix.shard }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: enriched-${{ inputs.province_code }}-shard-${{ matrix.shard }}
+          path: data/raw/schools/regencies
+          if-no-files-found: ignore
+          retention-days: 3
+
+  publish-province-bundle:
+    needs: [enrich-province-matrix]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Scrape wilayah & GeoJSON
+        run: npm run scrape:wilayah
+
+      - name: Download enriched province shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: enriched-${{ inputs.province_code }}-shard-*
+          path: data/raw/schools/regencies
+          merge-multiple: true
+
+      - name: Build validated province bundle & SQLite FTS5
+        run: |
+          npm run build:all
+          npm run validate:strict
+
+      - name: Upload enriched province release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="prov-${{ inputs.province_code }}"
+          DATE_STR=$(date -u +"%Y-%m-%d %H:%M UTC")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/releases/* --clobber
+            gh release edit "$TAG" --notes "NusaData Enriched Province ${{ inputs.province_code }} — updated $DATE_STR"
+          else
+            gh release create "$TAG" dist/releases/*               --title "NusaData Enriched Province ${{ inputs.province_code }}"               --notes "NusaData Enriched Province ${{ inputs.province_code }} — updated $DATE_STR"
+          fi

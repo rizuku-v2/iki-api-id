@@ -1,0 +1,417 @@
+import http from "node:http";
+import crypto from "node:crypto";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { createIkiApiClient, IkiApiError } from "../sdk/iki-api.mjs";
+
+function createLocalFsFetch(distDir) {
+  const rootResolved = path.resolve(distDir);
+  return async (urlStr) => {
+    const cleanRel = urlStr.replace(/^https?:\/\/[^/]+\/?/, "");
+    const safeRel = path.normalize(cleanRel).replace(/^(\.\.(?:[/\\]|$))+/, "");
+    const fullPath = path.resolve(rootResolved, safeRel);
+    if (!fullPath.startsWith(rootResolved + path.sep) && fullPath !== rootResolved) {
+      return { ok: false, status: 403, json: async () => ({ error: "Forbidden path" }) };
+    }
+    try {
+      const text = await readFile(fullPath, "utf8");
+      return {
+        ok: true,
+        status: 200,
+        json: async () => JSON.parse(text),
+      };
+    } catch (err) {
+      if (err && err.code === "ENOENT") {
+        return { ok: false, status: 404, json: async () => ({ error: "Not found" }) };
+      }
+      throw err;
+    }
+  };
+}
+
+class SlidingWindowLimiter {
+  constructor({ windowMs = 60000, maxRequests = 120 } = {}) {
+    this.windowMs = windowMs;
+    this.maxRequests = maxRequests;
+    this.buckets = new Map();
+  }
+
+  check(ip) {
+    if (this.maxRequests <= 0) return { allowed: true, remaining: Infinity };
+    const now = Date.now();
+    const cutoff = now - this.windowMs;
+    let timestamps = this.buckets.get(ip) || [];
+    timestamps = timestamps.filter((t) => t > cutoff);
+
+    if (timestamps.length >= this.maxRequests) {
+      this.buckets.set(ip, timestamps);
+      return { allowed: false, remaining: 0, retryAfterSec: Math.ceil(this.windowMs / 1000) };
+    }
+
+    timestamps.push(now);
+    this.buckets.set(ip, timestamps);
+    if (this.buckets.size > 5000) {
+      const oldestKey = this.buckets.keys().next().value;
+      this.buckets.delete(oldestKey);
+    }
+    return { allowed: true, remaining: this.maxRequests - timestamps.length };
+  }
+}
+
+function sendJson(req, res, statusCode, payload, { cacheSeconds = 300 } = {}) {
+  const body = JSON.stringify(payload);
+  const etag = `"${crypto.createHash("sha1").update(body).digest("hex").slice(0, 16)}"`;
+
+  const headers = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-API-Key",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": statusCode === 200 ? `public, max-age=${cacheSeconds}` : "no-store",
+    ETag: etag,
+  };
+
+  if (statusCode === 200 && req.headers["if-none-match"] === etag) {
+    res.writeHead(304, headers);
+    res.end();
+    return;
+  }
+
+  res.writeHead(statusCode, headers);
+  res.end(body);
+}
+
+export function createIkiApiServer({
+  distDir,
+  apiKey = "",
+  rateLimitPerMinute = 120,
+  logger = null,
+} = {}) {
+  if (!distDir) {
+    throw new Error("distDir wajib diisi untuk createIkiApiServer.");
+  }
+
+  const startedAt = Date.now();
+  const client = createIkiApiClient({
+    baseUrl: "http://local.dist",
+    fetchImpl: createLocalFsFetch(distDir),
+    maxCacheEntries: 300,
+  });
+  const limiter = new SlidingWindowLimiter({
+    windowMs: 60000,
+    maxRequests: rateLimitPerMinute,
+  });
+
+  const server = http.createServer(async (req, res) => {
+    if (req.method === "OPTIONS") {
+      res.writeHead(204, {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-API-Key",
+        "Access-Control-Max-Age": "86400",
+      });
+      res.end();
+      return;
+    }
+
+    if (req.method !== "GET") {
+      sendJson(req, res, 405, { ok: false, error: "Method Not Allowed. Hanya GET didukung." });
+      return;
+    }
+
+    const clientIp =
+      String(req.headers["x-forwarded-for"] || "")
+        .split(",")[0]
+        .trim() ||
+      req.socket?.remoteAddress ||
+      "unknown";
+
+    const rl = limiter.check(clientIp);
+    if (!rl.allowed) {
+      res.setHeader("Retry-After", String(rl.retryAfterSec));
+      sendJson(req, res, 429, {
+        ok: false,
+        error: "Terlalu banyak request. Coba lagi sebentar.",
+      });
+      return;
+    }
+
+    const url = new URL(req.url || "/", "http://localhost");
+    const pathname = url.pathname.replace(/\/+$/, "") || "/";
+    const params = url.searchParams;
+
+    // Optional API key protection (skip for / and /v1/health)
+    if (apiKey && pathname !== "/" && pathname !== "/v1/health") {
+      const headerKey = String(req.headers["x-api-key"] || "").trim();
+      const authHeader = String(req.headers.authorization || "");
+      const bearerKey = authHeader.toLowerCase().startsWith("bearer ")
+        ? authHeader.slice(7).trim()
+        : "";
+      if (headerKey !== apiKey && bearerKey !== apiKey) {
+        sendJson(req, res, 401, {
+          ok: false,
+          error: "Unauthorized. Sertakan header X-API-Key atau Authorization: Bearer <key>.",
+        });
+        return;
+      }
+    }
+
+    try {
+      if (pathname === "/" || pathname === "/v1/health") {
+        const catalog = await client.getCatalog().catch(() => null);
+        sendJson(
+          req,
+          res,
+          200,
+          {
+            ok: true,
+            service: "IkiApi Self-Hosted REST API",
+            version: "1.2.0",
+            uptime_sec: Math.floor((Date.now() - startedAt) / 1000),
+            maintainer: "RizukiDesz (https://www.rizuku.my.id/)",
+            dataset_generated_at: catalog?.generated_at || null,
+            endpoints: [
+              "GET /v1/health",
+              "GET /v1/schools?q=&province_code=&regency_code=&district_code=&stage=&status=&accreditation=&has_coordinates=&page=&limit=",
+              "GET /v1/schools/nearby?lat=&lng=&radius=5&stage=&status=&accreditation=&limit=30",
+              "GET /v1/schools/:npsn",
+              "GET /v1/wilayah/provinces",
+              "GET /v1/wilayah/regencies?province_code=&by=dapodik|kemendagri",
+              "GET /v1/wilayah/districts?regency_code=",
+              "GET /v1/wilayah/search?q=&level=all|province|regency|district&limit=20",
+              "GET /v1/wilayah/crosswalk",
+              "GET /v1/postal/:code",
+              "GET /v1/postal?q=&limit=20",
+              "GET /v1/geojson/provinces",
+              "GET /v1/geojson/provinsi/:dagriCode",
+              "GET /v1/geojson/kabupaten/:dagriCode",
+              "GET /v1/quality",
+              "GET /v1/diff",
+              "GET /v1/changelog",
+              "GET /v1/analytics/national",
+              "GET /v1/analytics/rankings",
+              "GET /v1/analytics/province/:code",
+              "GET /openapi.json",
+            ],
+          },
+          { cacheSeconds: 10 }
+        );
+        return;
+      }
+
+      if (pathname === "/openapi.json") {
+        const spec = await client.fetchJson("/openapi.json");
+        sendJson(req, res, 200, spec);
+        return;
+      }
+
+      if (pathname === "/v1/schools/nearby") {
+        const lat = Number(params.get("lat"));
+        const lng = Number(params.get("lng"));
+        if (!params.has("lat") || !params.has("lng") || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+          sendJson(req, res, 400, {
+            ok: false,
+            error: "Parameter numerik 'lat' dan 'lng' wajib diisi. Contoh: ?lat=-6.3951&lng=106.8146&radius=5",
+          });
+          return;
+        }
+        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+          sendJson(req, res, 400, {
+            ok: false,
+            error: "Parameter 'lat' harus -90..90 dan 'lng' -180..180.",
+          });
+          return;
+        }
+        const result = await client.findNearbySchools({
+          lat,
+          lng,
+          radiusKm: Number(params.get("radius") || params.get("radius_km") || 5),
+          stage: params.get("stage") || params.get("grade") || "",
+          status: params.get("status") || "",
+          accreditation: params.get("accreditation") || "",
+          limit: Number(params.get("limit") || 30),
+        });
+        sendJson(req, res, 200, result);
+        return;
+      }
+
+      if (pathname === "/v1/schools") {
+        const result = await client.searchSchools({
+          q: params.get("q") || params.get("name") || params.get("keyword") || "",
+          npsn: params.get("npsn") || "",
+          provinceCode: params.get("province_code") || "",
+          regencyCode: params.get("regency_code") || "",
+          districtCode: params.get("district_code") || "",
+          stage: params.get("stage") || params.get("grade") || "",
+          status: params.get("status") || "",
+          accreditation: params.get("accreditation") || "",
+          hasCoordinates: params.get("has_coordinates") === "true",
+          page: Number(params.get("page") || 1),
+          limit: Number(params.get("limit") || 20),
+        });
+        sendJson(req, res, 200, result);
+        return;
+      }
+
+      const schoolMatch = pathname.match(/^\/v1\/schools\/([A-Za-z0-9]{8})$/);
+      if (schoolMatch) {
+        const school = await client.getSchoolByNpsn(schoolMatch[1]);
+        if (!school) {
+          sendJson(req, res, 404, { ok: false, error: `Sekolah dengan NPSN ${schoolMatch[1]} tidak ditemukan.` });
+          return;
+        }
+        sendJson(req, res, 200, { ok: true, data: school });
+        return;
+      }
+
+      if (pathname === "/v1/wilayah/provinces") {
+        const national = params.get("scope") !== "schools";
+        const data = await client.getProvinces({ national });
+        sendJson(req, res, 200, { ok: true, total: data.length, data });
+        return;
+      }
+
+      if (pathname === "/v1/wilayah/regencies") {
+        const provCode = params.get("province_code") || "";
+        const by = params.get("by") === "kemendagri" ? "kemendagri" : "dapodik";
+        const data = await client.getRegencies(provCode || undefined, { by });
+        sendJson(req, res, 200, { ok: true, total: data.length, data });
+        return;
+      }
+
+      if (pathname === "/v1/wilayah/districts") {
+        const regCode = params.get("regency_code") || "";
+        if (!regCode) {
+          sendJson(req, res, 400, { ok: false, error: "Parameter 'regency_code' wajib diisi." });
+          return;
+        }
+        const data = await client.getDistricts(regCode);
+        sendJson(req, res, 200, { ok: true, total: data.length, data });
+        return;
+      }
+
+      if (pathname === "/v1/wilayah/search") {
+        const q = params.get("q") || "";
+        const level = params.get("level") || "all";
+        const limit = Number(params.get("limit") || 20);
+        const data = await client.searchWilayah(q, { level, limit });
+        sendJson(req, res, 200, { ok: true, total: data.length, data });
+        return;
+      }
+
+      if (pathname === "/v1/wilayah/crosswalk") {
+        const data = await client.getCrosswalk();
+        sendJson(req, res, 200, { ok: true, data });
+        return;
+      }
+
+      if (pathname === "/v1/postal") {
+        const q = params.get("q") || "";
+        const limit = Number(params.get("limit") || 20);
+        const data = await client.searchPostalCodes(q, { limit });
+        sendJson(req, res, 200, { ok: true, total: data.length, data });
+        return;
+      }
+
+      const postalMatch = pathname.match(/^\/v1\/postal\/(\d{5})$/);
+      if (postalMatch) {
+        const data = await client.getPostalCode(postalMatch[1]);
+        if (!data) {
+          sendJson(req, res, 404, { ok: false, error: `Kode pos ${postalMatch[1]} tidak ditemukan.` });
+          return;
+        }
+        sendJson(req, res, 200, { ok: true, data });
+        return;
+      }
+
+      if (pathname === "/v1/geojson/provinces") {
+        const data = await client.getProvinceGeoJson();
+        sendJson(req, res, 200, data);
+        return;
+      }
+
+      const geoProvMatch = pathname.match(/^\/v1\/geojson\/provinsi\/([A-Za-z0-9_-]+)$/);
+      if (geoProvMatch) {
+        const data = await client.getProvinceGeoJson(geoProvMatch[1]);
+        sendJson(req, res, 200, data);
+        return;
+      }
+
+      const geoKabMatch = pathname.match(/^\/v1\/geojson\/kabupaten\/([A-Za-z0-9_-]+)$/);
+      if (geoKabMatch) {
+        const data = await client.getRegencyGeoJson(geoKabMatch[1]);
+        sendJson(req, res, 200, data);
+        return;
+      }
+
+      if (pathname === "/v1/quality") {
+        const data = await client.getQualityReport();
+        sendJson(req, res, 200, { ok: true, data });
+        return;
+      }
+
+      if (pathname === "/v1/diff") {
+        const data = await client.getDiffLatest();
+        sendJson(req, res, 200, { ok: true, data });
+        return;
+      }
+
+      if (pathname === "/v1/changelog") {
+        const data = await client.getChangelog();
+        sendJson(req, res, 200, { ok: true, data });
+        return;
+      }
+
+      if (pathname === "/v1/analytics/national") {
+        const data = await client.getNationalAnalytics();
+        sendJson(req, res, 200, { ok: true, data });
+        return;
+      }
+
+      if (pathname === "/v1/analytics/rankings") {
+        const data = await client.getRankings();
+        sendJson(req, res, 200, { ok: true, data });
+        return;
+      }
+
+      const analyticsProvMatch = pathname.match(/^\/v1\/analytics\/province\/([A-Za-z0-9_-]+)$/);
+      if (analyticsProvMatch) {
+        const data = await client.getProvinceAnalytics(analyticsProvMatch[1]);
+        sendJson(req, res, 200, { ok: true, data });
+        return;
+      }
+
+      sendJson(req, res, 404, { ok: false, error: `Endpoint tidak ditemukan: ${pathname}` });
+    } catch (err) {
+      if (err instanceof IkiApiError && err.status === 404) {
+        sendJson(req, res, 404, { ok: false, error: "Resource tidak ditemukan di dist/v1." });
+        return;
+      }
+      logger?.error(`API error pada ${pathname}: ${err.message}`);
+      sendJson(req, res, 500, { ok: false, error: "Internal server error." });
+    }
+  });
+
+  return { server, client };
+}
+
+export async function startIkiApiServer({
+  distDir,
+  host = "127.0.0.1",
+  port = 8787,
+  apiKey = "",
+  rateLimitPerMinute = 120,
+  logger = null,
+} = {}) {
+  const { server } = createIkiApiServer({ distDir, apiKey, rateLimitPerMinute, logger });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, host, resolve);
+  });
+  const addr = server.address();
+  const actualPort = typeof addr === "object" && addr ? addr.port : port;
+  logger?.info(`IkiApi REST API aktif di http://${host}:${actualPort} (dist=${distDir})`);
+  return { server, host, port: actualPort };
+}

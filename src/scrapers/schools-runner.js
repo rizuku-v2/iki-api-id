@@ -1,0 +1,572 @@
+import { readdir } from "node:fs/promises";
+import path from "node:path";
+import { ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
+import {
+  mapSekolahKitaRow,
+  mergeFullDetailIntoSchool,
+  normalizeRegencyMatchKey,
+} from "./kemendikdasmen-adapter.js";
+import { normalizeWilayahCode } from "../utils/normalizer.js";
+
+const MAX_ES_WINDOW = 10000;
+const AUTO_SAVE_BATCH = 50;
+
+export function parseShardSpec(rawSpec) {
+  if (!rawSpec || typeof rawSpec !== "string") return null;
+  const match = rawSpec.trim().match(/^(\d+)\/(\d+)$/);
+  if (!match) {
+    throw new Error(`Format --shard tidak valid: '${rawSpec}'. Gunakan format <index>/<total>, contoh: 1/8`);
+  }
+  const index = Number.parseInt(match[1], 10);
+  const total = Number.parseInt(match[2], 10);
+  if (total < 1 || index < 1 || index > total) {
+    throw new Error(`Nilai --shard di luar jangkauan: '${rawSpec}'. Index harus antara 1 sampai ${total}.`);
+  }
+  return { index, total, label: `${index}/${total}` };
+}
+
+export function sliceItemsByShard(sortedItems, shardSpec) {
+  if (!shardSpec) return sortedItems;
+  const { index, total } = shardSpec;
+  return sortedItems.filter((_, idx) => idx % total === index - 1);
+}
+
+function formatEta(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "-";
+  const s = Math.round(seconds);
+  if (s < 60) return `${s}d`;
+  const m = Math.floor(s / 60);
+  const remS = s % 60;
+  if (m < 60) return `${m}m ${remS}d`;
+  const h = Math.floor(m / 60);
+  return `${h}j ${m % 60}m`;
+}
+
+async function runPool(items, concurrency, workerFn, shouldStopFn = () => false) {
+  const limit = Math.max(1, concurrency);
+  let cursor = 0;
+
+  async function worker() {
+    while (cursor < items.length) {
+      if (shouldStopFn()) return;
+      const idx = cursor;
+      cursor += 1;
+      await workerFn(items[idx], idx);
+    }
+  }
+
+  const runners = Array.from({ length: Math.min(limit, items.length) }, () => worker());
+  await Promise.all(runners);
+}
+
+export class SchoolsScraperRunner {
+  constructor({
+    adapter,
+    checkpoints,
+    rawDir,
+    concurrency = 4,
+    regencyConcurrency = 1,
+    pageSize = 100,
+    logger = null,
+    jobName = "schools-kemendikdasmen-2026",
+  } = {}) {
+    if (!adapter || !checkpoints || !rawDir) {
+      throw new Error("adapter, checkpoints, dan rawDir wajib diisi untuk SchoolsScraperRunner.");
+    }
+    this.adapter = adapter;
+    this.checkpoints = checkpoints;
+    this.rawDir = rawDir;
+    this.concurrency = Math.max(1, concurrency);
+    this.regencyConcurrency = Math.max(1, regencyConcurrency);
+    this.pageSize = Math.min(100, pageSize);
+    this.logger = logger;
+    this.jobName = jobName;
+    this.stopRequested = false;
+  }
+
+  requestStop() {
+    this.stopRequested = true;
+  }
+
+  getSchoolsRawDir() {
+    return path.join(this.rawDir, "schools");
+  }
+
+  getRegencyFilePath(regencyCode) {
+    return path.join(this.getSchoolsRawDir(), "regencies", `${regencyCode}.json`);
+  }
+
+  async enrichSchoolsList(schools, { label = "schools", limitEnrich = null, onCheckpointSave = null } = {}) {
+    const out = [...schools];
+    const targetIndices = [];
+    for (let i = 0; i < out.length; i += 1) {
+      const s = out[i];
+      if (s?.source?.school_id && !s?.source?.enriched) {
+        targetIndices.push(i);
+        if (limitEnrich && targetIndices.length >= limitEnrich) break;
+      }
+    }
+
+    if (targetIndices.length === 0) {
+      return { schools: out, enrichedNow: 0, failedNow: 0, remainingUnenriched: 0 };
+    }
+
+    const totalUnenrichedAll = out.filter((s) => s?.source?.school_id && !s?.source?.enriched).length;
+    this.logger?.info(
+      `[Enrich ${label}] Memulai full-detail untuk ${targetIndices.length}/${totalUnenrichedAll} sekolah (concurrency=${this.concurrency})...`
+    );
+
+    const startedAt = Date.now();
+    let doneCount = 0;
+    let enrichedNow = 0;
+    let failedNow = 0;
+    let lastLogTime = startedAt;
+    let sinceLastSave = 0;
+    let saveChain = Promise.resolve();
+
+    const triggerSave = () => {
+      if (!onCheckpointSave) return Promise.resolve();
+      const snapshot = [...out];
+      saveChain = saveChain.then(() => onCheckpointSave(snapshot));
+      return saveChain;
+    };
+
+    await runPool(
+      targetIndices,
+      this.concurrency,
+      async (schoolIdx) => {
+        const school = out[schoolIdx];
+        try {
+          const detail = await this.adapter.fetchSchoolFullDetail(school.source.school_id);
+          out[schoolIdx] = mergeFullDetailIntoSchool(school, detail);
+          enrichedNow += 1;
+        } catch (err) {
+          failedNow += 1;
+          this.logger?.debug(`Detail gagal untuk ${school.npsn}: ${err.message}`);
+        } finally {
+          doneCount += 1;
+          sinceLastSave += 1;
+
+          const now = Date.now();
+          if (
+            doneCount === targetIndices.length ||
+            doneCount % 25 === 0 ||
+            now - lastLogTime >= 3000
+          ) {
+            lastLogTime = now;
+            const elapsedSec = Math.max(0.1, (now - startedAt) / 1000);
+            const rate = doneCount / elapsedSec;
+            const etaSec = rate > 0 ? (targetIndices.length - doneCount) / rate : -1;
+            const pct = ((doneCount / targetIndices.length) * 100).toFixed(1);
+            this.logger?.info(
+              `[Enrich ${label}] ${doneCount}/${targetIndices.length} (${pct}%) | ${rate.toFixed(1)} sek/dtk | ETA ${formatEta(etaSec)} | gagal=${failedNow}`
+            );
+          }
+
+          if (onCheckpointSave && sinceLastSave >= AUTO_SAVE_BATCH) {
+            sinceLastSave = 0;
+            await triggerSave();
+          }
+        }
+      },
+      () => this.stopRequested
+    );
+
+    await saveChain;
+    if (onCheckpointSave && sinceLastSave > 0) {
+      await triggerSave();
+    }
+
+    const remainingUnenriched = out.filter((s) => s?.source?.school_id && !s?.source?.enriched).length;
+    return { schools: out, enrichedNow, failedNow, remainingUnenriched };
+  }
+
+  async crawlRegencyIndex(regency, province) {
+    const first = await this.adapter.searchRegencyFirstPage(regency.name);
+    const queryUsed = first.queryUsed;
+
+    const existingRaw = await readJsonSafe(this.getRegencyFilePath(regency.code), null);
+    const existingEnrichedByNpsn = new Map();
+    if (existingRaw && Array.isArray(existingRaw.schools)) {
+      for (const s of existingRaw.schools) {
+        if (s?.npsn && s?.source?.enriched) {
+          existingEnrichedByNpsn.set(s.npsn, s);
+        }
+      }
+    }
+
+    const byNpsn = new Map();
+    const addRows = (rows) => {
+      for (const rawRow of rows) {
+        const mapped = mapSekolahKitaRow(rawRow, {
+          provinceCode: province?.code || regency.parent_code,
+          provinceName: province?.name || rawRow.provinsi,
+          regencyCode: regency.code,
+          regencyName: regency.name,
+        });
+        if (!mapped || byNpsn.has(mapped.npsn)) continue;
+        const prevEnriched = existingEnrichedByNpsn.get(mapped.npsn);
+        byNpsn.set(mapped.npsn, prevEnriched || mapped);
+      }
+    };
+
+    const paginateSlice = async (initialRes, extraFilters = {}, sliceLabel = "") => {
+      addRows(initialRes.rows);
+      const isTruncated = initialRes.total > MAX_ES_WINDOW;
+      const cappedTotal = Math.min(initialRes.total, MAX_ES_WINDOW);
+      if (isTruncated) {
+        this.logger?.warn(
+          `[Index ${regency.name}${sliceLabel ? ` [${sliceLabel}]` : ""}] TRUNCATED: total ${initialRes.total} > ES window ${MAX_ES_WINDOW}, hanya ${cappedTotal} pertama yang diambil. Butuh split lanjutan per-bentuk.`
+        );
+      }
+      const totalPages = Math.max(1, Math.ceil(cappedTotal / this.pageSize));
+      const tag = sliceLabel ? `${regency.name} [${sliceLabel}]` : regency.name;
+      if (this.regencyConcurrency === 1) {
+        this.logger?.info(
+          `[Index ${tag}] ${initialRes.total.toLocaleString("id-ID")} sekolah (${totalPages} hal, query="${queryUsed}")`
+        );
+      }
+
+      const pageNumbers = Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => i + 1);
+      const innerConcurrency = Math.max(1, Math.ceil(this.concurrency / this.regencyConcurrency));
+      let completedPages = 1;
+      let lastLog = Date.now();
+
+      await runPool(
+        pageNumbers,
+        innerConcurrency,
+        async (pageNum) => {
+          const pageRes = await this.adapter.searchSchoolsPage({
+            page: pageNum,
+            size: this.pageSize,
+            kabupatenKota: queryUsed,
+            ...extraFilters,
+          });
+          addRows(pageRes.rows);
+          completedPages += 1;
+          const now = Date.now();
+          if (
+            this.regencyConcurrency === 1 &&
+            (completedPages === totalPages || completedPages % 5 === 0 || now - lastLog >= 2500)
+          ) {
+            lastLog = now;
+            this.logger?.info(
+              `[Index ${tag}] Halaman ${completedPages}/${totalPages} (${byNpsn.size.toLocaleString("id-ID")} sekolah unik)`
+            );
+          }
+        },
+        () => this.stopRequested
+      );
+    };
+
+    if (first.total <= MAX_ES_WINDOW) {
+      await paginateSlice(first);
+    } else {
+      this.logger?.warn(
+        `[Index ${regency.name}] Total ${first.total} > ${MAX_ES_WINDOW}, auto-split NEGERI + SWASTA...`
+      );
+      for (const statusFilter of ["NEGERI", "SWASTA"]) {
+        if (this.stopRequested) break;
+        const subFirst = await this.adapter.searchSchoolsPage({
+          page: 0,
+          size: this.pageSize,
+          kabupatenKota: queryUsed,
+          statusSekolah: statusFilter,
+        });
+        await paginateSlice(subFirst, { statusSekolah: statusFilter }, statusFilter);
+      }
+    }
+
+    const schools = Array.from(byNpsn.values()).sort((a, b) => a.npsn.localeCompare(b.npsn));
+    return {
+      queryUsed,
+      reportedTotal: first.total,
+      schools,
+    };
+  }
+
+  async run(options = {}) {
+    const provinceFilter = options.province ? normalizeWilayahCode(options.province) : null;
+    const regencyFilter = options.regency ? normalizeWilayahCode(options.regency) : null;
+    const shardSpec = options.shard ? parseShardSpec(options.shard) : null;
+    const limitRegencies =
+      Number.isInteger(options.limitRegencies) && options.limitRegencies > 0
+        ? options.limitRegencies
+        : Number.isInteger(options.limit) && options.limit > 0
+          ? options.limit
+          : null;
+    const limitEnrich =
+      Number.isInteger(options.limitEnrich) && options.limitEnrich > 0 ? options.limitEnrich : null;
+    const enrich = Boolean(options.enrich);
+    const retryFailedOnly = Boolean(options.retryFailedOnly);
+    const fresh = Boolean(options.fresh);
+    const isPartialScope = Boolean(
+      provinceFilter || regencyFilter || limitRegencies || limitEnrich || shardSpec
+    );
+
+    const effectiveJobName = shardSpec
+      ? `${this.jobName}-shard-${shardSpec.index}-of-${shardSpec.total}`
+      : this.jobName;
+
+    const schoolsRawDir = this.getSchoolsRawDir();
+    await ensureDir(path.join(schoolsRawDir, "regencies"));
+
+    if (fresh) {
+      await this.checkpoints.reset(effectiveJobName);
+    }
+
+    if (retryFailedOnly) {
+      const existingState = await this.checkpoints.load(effectiveJobName);
+      if (Object.keys(existingState.failedKeys || {}).length === 0) {
+        this.logger?.info("Tidak ada kab/kota gagal di checkpoint untuk di-retry.");
+        return {
+          stoppedEarly: false,
+          shard: shardSpec?.label || null,
+          totalTargetRegencies: 0,
+          skippedRegencies: 0,
+          processedNow: 0,
+          failedNow: 0,
+          schoolsScrapedNow: 0,
+          schoolsEnrichedNow: 0,
+          checkpointStatus: existingState.status,
+        };
+      }
+    }
+
+    this.logger?.info("Mengambil indeks 38 provinsi & 514 kab/kota dari Portal Data Kemendikdasmen...");
+    const { provinces, regencies } = await this.adapter.fetchPortalWilayah();
+    await writeJsonAtomic(path.join(schoolsRawDir, "provinces.json"), provinces, { pretty: true });
+    await writeJsonAtomic(path.join(schoolsRawDir, "regencies.json"), regencies, { pretty: true });
+
+    const provByCode = new Map(provinces.map((p) => [p.code, p]));
+
+    let targetRegencies = [...regencies].sort((a, b) => a.code.localeCompare(b.code));
+    if (provinceFilter) {
+      targetRegencies = targetRegencies.filter((r) => r.parent_code === provinceFilter);
+    }
+    if (regencyFilter) {
+      targetRegencies = targetRegencies.filter((r) => r.code === regencyFilter);
+    }
+    if (shardSpec) {
+      targetRegencies = sliceItemsByShard(targetRegencies, shardSpec);
+    }
+    if (limitRegencies) {
+      targetRegencies = targetRegencies.slice(0, limitRegencies);
+    }
+
+    if (targetRegencies.length === 0) {
+      if (shardSpec) {
+        this.logger?.info(`Shard ${shardSpec.label} tidak memiliki kab/kota tersisa untuk diproses (selesai).`);
+        return {
+          stoppedEarly: false,
+          shard: shardSpec.label,
+          totalTargetRegencies: 0,
+          skippedRegencies: 0,
+          processedNow: 0,
+          failedNow: 0,
+          schoolsScrapedNow: 0,
+          schoolsEnrichedNow: 0,
+          checkpointStatus: "skipped_empty_shard",
+        };
+      }
+      throw new Error("Tidak ada kab/kota yang cocok dengan filter wilayah.");
+    }
+
+    let state = await this.checkpoints.markStarted(effectiveJobName, {
+      provider: "sekolah-kita-kemendikdasmen-2026-partitioned",
+      shard: shardSpec?.label || null,
+      enrich,
+      regencyConcurrency: this.regencyConcurrency,
+      filters: { province: provinceFilter, regency: regencyFilter, limitRegencies, limitEnrich },
+    });
+
+    const completedSet = new Set(state.completedKeys || []);
+    const failedKeysSet = new Set(Object.keys(state.failedKeys || {}));
+
+    const pendingRegencies = targetRegencies.filter((reg) => {
+      if (retryFailedOnly) return failedKeysSet.has(reg.code);
+      if (regencyFilter) return true;
+      return !completedSet.has(reg.code);
+    });
+
+    const skippedRegencies = targetRegencies.length - pendingRegencies.length;
+    this.logger?.info(
+      `Target kab/kota: ${targetRegencies.length}${shardSpec ? ` (shard ${shardSpec.label})` : ""} | Skip: ${skippedRegencies} | Proses: ${pendingRegencies.length} | regencyParallel=${this.regencyConcurrency} | enrich=${enrich}`
+    );
+
+    const startedAt = Date.now();
+    let schoolsScrapedNow = 0;
+    let schoolsEnrichedNow = 0;
+    let regenciesSucceededNow = 0;
+    let regenciesFailedNow = 0;
+
+    await runPool(
+      pendingRegencies,
+      this.regencyConcurrency,
+      async (reg) => {
+        const prov = provByCode.get(reg.parent_code) || null;
+        const targetFilePath = this.getRegencyFilePath(reg.code);
+
+        try {
+          const indexRes = await this.crawlRegencyIndex(reg, prov);
+          if (this.stopRequested) return;
+
+          const savePayload = async (schoolsList) => {
+            const enrichedTotal = schoolsList.filter((s) => s?.source?.enriched).length;
+            await writeJsonAtomic(targetFilePath, {
+              scraped_at: new Date().toISOString(),
+              enriched: schoolsList.length > 0 && enrichedTotal === schoolsList.length,
+              enriched_count: enrichedTotal,
+              query_used: indexRes.queryUsed,
+              province: prov ? { code: prov.code, name: prov.name } : { code: reg.parent_code, name: null },
+              regency: { code: reg.code, name: reg.name, bps_code: reg.bps_code },
+              reported_total: indexRes.reportedTotal,
+              total: schoolsList.length,
+              schools: schoolsList,
+            });
+          };
+
+          await savePayload(indexRes.schools);
+
+          let finalSchools = indexRes.schools;
+          let fullyCompleted = true;
+
+          if (enrich && finalSchools.length > 0 && !this.stopRequested) {
+            const enrichRes = await this.enrichSchoolsList(finalSchools, {
+              label: reg.name,
+              limitEnrich,
+              onCheckpointSave: savePayload,
+            });
+            finalSchools = enrichRes.schools;
+            schoolsEnrichedNow += enrichRes.enrichedNow;
+            await savePayload(finalSchools);
+            if (this.stopRequested || enrichRes.remainingUnenriched > 0) {
+              fullyCompleted = false;
+            }
+          }
+
+          if (fullyCompleted && !this.stopRequested) {
+            await this.checkpoints.markKeyDone(effectiveJobName, reg.code);
+          }
+
+          schoolsScrapedNow += finalSchools.length;
+          regenciesSucceededNow += 1;
+
+          const doneTotal = regenciesSucceededNow + regenciesFailedNow;
+          const elapsedSec = Math.max(0.1, (Date.now() - startedAt) / 1000);
+          const rate = doneTotal / elapsedSec;
+          const etaSec = rate > 0 ? (pendingRegencies.length - doneTotal) / rate : -1;
+
+          this.logger?.info(
+            `[${doneTotal}/${pendingRegencies.length}] ${reg.name} (${reg.code}): ${finalSchools.length.toLocaleString("id-ID")} sek | total=${schoolsScrapedNow.toLocaleString("id-ID")} | ETA ${formatEta(etaSec)}`
+          );
+        } catch (err) {
+          regenciesFailedNow += 1;
+          await this.checkpoints.markKeyFailed(effectiveJobName, reg.code, err.message);
+          this.logger?.warn(`Gagal ${reg.name} (${reg.code}): ${err.message}`);
+        }
+      },
+      () => this.stopRequested
+    );
+
+    if (!this.stopRequested) {
+      state = await this.checkpoints.markCompleted(effectiveJobName, { partial: isPartialScope });
+    } else {
+      state = await this.checkpoints.load(effectiveJobName);
+      this.logger?.warn("Scraping dihentikan dengan aman. Semua progres terakhir sudah tersimpan di disk.");
+    }
+
+    return {
+      stoppedEarly: this.stopRequested,
+      shard: shardSpec?.label || null,
+      totalTargetRegencies: targetRegencies.length,
+      skippedRegencies,
+      processedNow: regenciesSucceededNow,
+      failedNow: regenciesFailedNow,
+      schoolsScrapedNow,
+      schoolsEnrichedNow,
+      checkpointStatus: state.status,
+    };
+  }
+
+  async enrichExistingRawFiles({
+    province = null,
+    regency = null,
+    shard = null,
+    limitFiles = null,
+    limitEnrich = null,
+  } = {}) {
+    const regenciesDir = path.join(this.getSchoolsRawDir(), "regencies");
+    const provinceFilter = province ? normalizeWilayahCode(province) : null;
+    const regencyFilter = regency ? normalizeWilayahCode(regency) : null;
+    const shardSpec = shard ? parseShardSpec(shard) : null;
+
+    let files = [];
+    try {
+      files = (await readdir(regenciesDir))
+        .filter((f) => f.endsWith(".json"))
+        .sort();
+    } catch (err) {
+      if (err && err.code === "ENOENT") {
+        throw new Error("Belum ada data mentah di data/raw/schools/regencies/. Jalankan scrape dulu.");
+      }
+      throw err;
+    }
+
+    if (regencyFilter) {
+      files = files.filter((f) => f === `${regencyFilter}.json`);
+    } else if (provinceFilter) {
+      const prefix = provinceFilter.slice(0, 2);
+      files = files.filter((f) => f.startsWith(prefix));
+    }
+    if (shardSpec) {
+      files = sliceItemsByShard(files, shardSpec);
+    }
+    if (limitFiles && limitFiles > 0) {
+      files = files.slice(0, limitFiles);
+    }
+
+    let filesUpdated = 0;
+    let schoolsEnriched = 0;
+
+    for (let i = 0; i < files.length; i += 1) {
+      if (this.stopRequested) break;
+      const filePath = path.join(regenciesDir, files[i]);
+      const payload = await readJsonSafe(filePath, null);
+      if (!payload || !Array.isArray(payload.schools)) continue;
+
+      const savePayload = async (schoolsList) => {
+        const enrichedTotal = schoolsList.filter((s) => s?.source?.enriched).length;
+        await writeJsonAtomic(filePath, {
+          ...payload,
+          enriched: schoolsList.length > 0 && enrichedTotal === schoolsList.length,
+          enriched_count: enrichedTotal,
+          enriched_at: new Date().toISOString(),
+          schools: schoolsList,
+        });
+      };
+
+      const enrichRes = await this.enrichSchoolsList(payload.schools, {
+        label: payload.regency?.name || files[i],
+        limitEnrich,
+        onCheckpointSave: savePayload,
+      });
+
+      if (enrichRes.enrichedNow > 0) {
+        await savePayload(enrichRes.schools);
+        filesUpdated += 1;
+        schoolsEnriched += enrichRes.enrichedNow;
+      }
+    }
+
+    return {
+      stoppedEarly: this.stopRequested,
+      shard: shardSpec?.label || null,
+      filesScanned: files.length,
+      filesUpdated,
+      schoolsEnriched,
+    };
+  }
+}
+
+export { normalizeRegencyMatchKey };

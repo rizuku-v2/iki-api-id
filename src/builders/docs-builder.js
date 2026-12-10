@@ -1,0 +1,1037 @@
+import path from "node:path";
+import { atomicWriteFile, ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
+
+function buildOpenApiSpec(catalog, baseUrl) {
+  return {
+    openapi: "3.1.0",
+    info: {
+      title: "IkiApi Validated Open API",
+      version: "1.2.0",
+      description:
+        "Platform open data GitHub-Native (Rp 0) untuk data satuan pendidikan Indonesia (Kemendikdasmen 2026), wilayah administratif (Dapodik/Kemendagri/BPS), kode pos, 552 poligon GeoJSON, pencarian radius GPS, analitik pendidikan, embeddable Web Components, multi-language SDK (JS/TS/Python/PHP), dan dump SQLite FTS5/SQL.",
+      contact: {
+        name: "RizukiDesz",
+        url: "https://www.rizuku.my.id/",
+      },
+      license: {
+        name: "MIT",
+        url: "https://github.com/rizuku-v2/iki-api-id/blob/main/LICENSE.md",
+      },
+    },
+    servers: [
+      { url: baseUrl, description: "GitHub Pages Static API" },
+      {
+        url: "https://cdn.jsdelivr.net/gh/rizuku-v2/iki-api-id@gh-pages",
+        description: "jsDelivr Global CDN Mirror",
+      },
+      { url: "http://127.0.0.1:8787", description: "Self-Hosted Local/VPS REST API (npm run serve)" },
+    ],
+    paths: {
+      "/v1/catalog.json": { get: { summary: "Manifest gabungan seluruh modul & status validasi", responses: { "200": { description: "JSON catalog" } } } },
+      "/v1/quality-report.json": { get: { summary: "Laporan validasi & skor kelengkapan data nasional", responses: { "200": { description: "JSON quality report" } } } },
+      "/v1/analytics/national.json": { get: { summary: "Agregasi analitik pendidikan nasional (akreditasi, rasio guru-siswa, infrastruktur)", responses: { "200": { description: "National analytics" } } } },
+      "/v1/analytics/rankings.json": { get: { summary: "Peringkat provinsi & kab/kota berdasarkan jumlah sekolah & akreditasi A", responses: { "200": { description: "Rankings JSON" } } } },
+      "/v1/analytics/province/{province_code}.json": {
+        get: {
+          summary: "Analitik lengkap per provinsi & breakdown kab/kota",
+          parameters: [{ name: "province_code", in: "path", required: true, schema: { type: "string", example: "020000" } }],
+          responses: { "200": { description: "Province analytics" } },
+        },
+      },
+      "/v1/diff-latest.json": { get: { summary: "Perubahan data terbaru sejak snapshot sebelumnya", responses: { "200": { description: "JSON diff" } } } },
+      "/v1/changelog.json": { get: { summary: "Riwayat 30 snapshot terakhir", responses: { "200": { description: "JSON changelog" } } } },
+      "/v1/summary.json": { get: { summary: "Statistik ringkas sekolah per jenjang & status", responses: { "200": { description: "JSON summary" } } } },
+      "/v1/search/manifest.json": { get: { summary: "Manifest shard pencarian zero-backend", responses: { "200": { description: "Search manifest" } } } },
+      "/v1/search/wilayah.json": { get: { summary: "Indeks autocomplete wilayah nasional", responses: { "200": { description: "Wilayah search index" } } } },
+      "/v1/search/regency/{regency_code}.json": {
+        get: {
+          summary: "Shard pencarian sekolah per kab/kota",
+          parameters: [{ name: "regency_code", in: "path", required: true, schema: { type: "string", example: "026600" } }],
+          responses: { "200": { description: "Compact searchable school list" } },
+        },
+      },
+      "/v1/geo-index/manifest.json": { get: { summary: "Manifest tile spasial 0.25 derajat untuk radius GPS", responses: { "200": { description: "Geo spatial manifest" } } } },
+      "/v1/geo-index/tiles/{tile_key}.json": {
+        get: {
+          summary: "Tile koordinat sekolah untuk query radius Haversine tanpa backend",
+          parameters: [{ name: "tile_key", in: "path", required: true, schema: { type: "string", example: "-26_427" } }],
+          responses: { "200": { description: "Tile JSON" } },
+        },
+      },
+      "/v1/postal/index.json": { get: { summary: "Indeks seluruh kode pos terpetakan", responses: { "200": { description: "Postal index" } } } },
+      "/v1/postal/{prefix3}.json": {
+        get: {
+          summary: "Lookup kode pos 5 digit & daftar sekolah di dalamnya",
+          parameters: [{ name: "prefix3", in: "path", required: true, schema: { type: "string", example: "164" } }],
+          responses: { "200": { description: "Key-value map kode pos" } },
+        },
+      },
+      "/v1/wilayah/national/provinces.json": { get: { summary: "Daftar 38 provinsi nasional", responses: { "200": { description: "Array provinsi" } } } },
+      "/v1/wilayah/by-dagri/regencies/{province_kemendagri_code}.json": {
+        get: {
+          summary: "Daftar kab/kota berdasarkan kode Kemendagri 2 digit",
+          parameters: [{ name: "province_kemendagri_code", in: "path", required: true, schema: { type: "string", example: "32" } }],
+          responses: { "200": { description: "Array kabupaten/kota" } },
+        },
+      },
+      "/v1/wilayah/crosswalk.json": { get: { summary: "Kamus konversi silang kode Dapodik <-> Kemendagri <-> BPS", responses: { "200": { description: "Crosswalk object" } } } },
+      "/v1/schools/district/{province_code}/{district_code}.json": {
+        get: {
+          summary: "Daftar sekolah lengkap dalam satu kecamatan",
+          parameters: [
+            { name: "province_code", in: "path", required: true, schema: { type: "string", example: "020000" } },
+            { name: "district_code", in: "path", required: true, schema: { type: "string", example: "026600-kec-pancoran-mas" } },
+          ],
+          responses: { "200": { description: "Objek kecamatan beserta array sekolah" } },
+        },
+      },
+      "/v1/schools/npsn/{prefix2}/{prefix5}.json": {
+        get: {
+          summary: "Lookup detail sekolah berdasarkan NPSN (sharded 2/5 karakter)",
+          parameters: [
+            { name: "prefix2", in: "path", required: true, schema: { type: "string", example: "20" } },
+            { name: "prefix5", in: "path", required: true, schema: { type: "string", example: "20223" } },
+          ],
+          responses: { "200": { description: "Key-value map NPSN -> objek sekolah" } },
+        },
+      },
+      "/v1/geojson/provinces.geojson": { get: { summary: "FeatureCollection GeoJSON 38 provinsi Indonesia", responses: { "200": { description: "GeoJSON FeatureCollection" } } } },
+      "/v1/geojson/provinsi/{province_kemendagri_code}.geojson": {
+        get: {
+          summary: "Poligon GeoJSON 1 provinsi berdasarkan kode Kemendagri",
+          parameters: [{ name: "province_kemendagri_code", in: "path", required: true, schema: { type: "string", example: "32" } }],
+          responses: { "200": { description: "GeoJSON Feature" } },
+        },
+      },
+      "/v1/geojson/kabupaten/{province_kemendagri_code}.geojson": {
+        get: {
+          summary: "Poligon GeoJSON seluruh kab/kota dalam 1 provinsi",
+          parameters: [{ name: "province_kemendagri_code", in: "path", required: true, schema: { type: "string", example: "32" } }],
+          responses: { "200": { description: "GeoJSON FeatureCollection kab/kota" } },
+        },
+      },
+      "/sdk/iki-api.mjs": { get: { summary: "Official Zero-Dependency ESM SDK (JS/TS)", responses: { "200": { description: "ES Module" } } } },
+      "/sdk/iki-api.py": { get: { summary: "Official Zero-Dependency Python 3 SDK", responses: { "200": { description: "Python Module" } } } },
+      "/sdk/IkiApiClient.php": { get: { summary: "Official Zero-Dependency PHP 8+ SDK", responses: { "200": { description: "PHP Class" } } } },
+      "/widgets/iki-api-widgets.mjs": { get: { summary: "Drop-in Web Components (<iki-api-region-picker>, <iki-api-school-picker>)", responses: { "200": { description: "Web Components ES Module" } } } },
+      "/v1/schools": { get: { summary: "REST: cari sekolah (q, province_code, regency_code, stage, status, page, limit) — Self-Host/Edge", responses: { "200": { description: "Search result" } } } },
+      "/v1/schools/nearby": { get: { summary: "REST: sekolah terdekat radius GPS (lat, lng, radius) — Self-Host/Edge", responses: { "200": { description: "Nearby result" } } } },
+      "/v1/wilayah/districts": { get: { summary: "REST: daftar kecamatan per kab/kota (?regency_code=) — Self-Host/Edge", responses: { "200": { description: "Array kecamatan" } } } },
+      "/v1/postal": { get: { summary: "REST: cari kode pos (?q=, limit=) — Self-Host/Edge", responses: { "200": { description: "Postal search" } } } },
+      "/v1/quality": { get: { summary: "REST: laporan quality-report — Self-Host/Edge", responses: { "200": { description: "Quality report" } } } },
+      "/v1/changelog": { get: { summary: "REST: changelog snapshot — Self-Host/Edge", responses: { "200": { description: "Changelog" } } } },
+    },
+    "x-generated-at": catalog?.generated_at || new Date().toISOString(),
+  };
+}
+
+function buildWebManifest() {
+  return {
+    name: "IkiApi Studio — Indonesian Open Data API",
+    short_name: "IkiApi",
+    description: "Offline-ready Indonesian schools, regions, postal codes, analytics & 552 GeoJSON explorer.",
+    start_url: "./",
+    display: "standalone",
+    background_color: "#0a1019",
+    theme_color: "#111a27",
+    lang: "id",
+  };
+}
+
+function buildServiceWorker(versionStamp) {
+  return `const CACHE_NAME = "iki-api-studio-${versionStamp}";
+const CORE_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./openapi.json",
+  "./sdk/iki-api.mjs",
+  "./widgets/iki-api-widgets.mjs"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Network-first for metadata/catalog, stale-while-revalidate for static shards & geojson
+  const isFreshMeta = url.pathname.endsWith("/catalog.json") || url.pathname.endsWith("/quality-report.json");
+  if (isFreshMeta) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      const networkFetch = fetch(event.request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || networkFetch;
+    })
+  );
+});
+`;
+}
+
+function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "https://rizuku-v2.github.io/iki-api-id" } = {}) {
+  const releaseBase = `https://github.com/${repoSlug}/releases/latest/download`;
+  const template = String.raw`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111a27" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>IkiApi Studio v1.2 — Validated Indonesian Schools, Regions, Analytics & GeoJSON API</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #0a1019;
+      --surface: #111a27;
+      --surface-2: #172334;
+      --border: #243449;
+      --text: #e6eef8;
+      --muted: #93a7c0;
+      --mint: #7ee2b8;
+      --sky: #85d4ff;
+      --amber: #f7d788;
+      --coral: #fda4af;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #122338 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    a { color: var(--sky); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 18px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .dot {
+      width: 12px; height: 12px; border-radius: 999px;
+      background: var(--mint); box-shadow: 0 0 14px var(--mint);
+    }
+    h1 { margin: 0; font-size: 1.48rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--mint); font-weight: 600;
+    }
+    .badge.sky { color: var(--sky); }
+    .badge.amber { color: var(--amber); }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 13px; margin: 22px 0;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 18px;
+    }
+    .stat-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: var(--mint); }
+    .stat-val.sky { color: var(--sky); }
+    .stat-val.amber { color: var(--amber); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
+    .tab-btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.86rem;
+    }
+    .tab-btn.active { background: #14362d; border-color: #2f7a66; color: var(--mint); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--sky); }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    input, select, button {
+      font-family: inherit; font-size: 0.9rem; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 8px 11px;
+    }
+    input, select { width: 100%; }
+    button.action {
+      cursor: pointer; background: #14362d; border-color: #2b705e; color: var(--mint); font-weight: 600;
+    }
+    button.action:hover { background: #1b483c; }
+    button.secondary {
+      cursor: pointer; background: #183044; border-color: #2e5d80; color: var(--sky); font-weight: 600;
+    }
+    button.amber {
+      cursor: pointer; background: #332a14; border-color: #705c2b; color: var(--amber); font-weight: 600;
+    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .field { margin-bottom: 10px; }
+
+    .result-list { display: grid; gap: 10px; margin-top: 14px; }
+    .school-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .school-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .school-name { font-weight: 700; color: var(--text); font-size: 0.96rem; }
+    .pill {
+      font-size: 0.74rem; padding: 2px 8px; border-radius: 999px;
+      background: #102536; border: 1px solid var(--border); color: var(--sky); font-family: var(--mono);
+    }
+    .pill.mint { color: var(--mint); background: #0f2c24; }
+    .pill.amber { color: var(--amber); background: #2d2613; }
+    .school-meta { font-size: 0.82rem; color: var(--muted); margin-top: 5px; }
+
+    pre {
+      margin: 10px 0 0; padding: 13px; border-radius: 10px;
+      background: #070c14; border: 1px solid var(--border);
+      color: #cfe8dc; font-family: var(--mono); font-size: 0.79rem;
+      overflow: auto; max-height: 370px; white-space: pre-wrap; word-break: break-word;
+    }
+    #map {
+      height: 440px; width: 100%; border-radius: 10px;
+      border: 1px solid var(--border); background: #08111c;
+    }
+    .bar-row { margin-bottom: 9px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 3px; }
+    .bar-track { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--mint), var(--sky)); }
+    .bar-fill.amber { background: linear-gradient(90deg, var(--amber), var(--coral)); }
+
+    .dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .dl-btn {
+      display: block; padding: 11px 14px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--amber); font-family: var(--mono); font-size: 0.8rem;
+    }
+    .dl-btn:hover { border-color: var(--amber); text-decoration: none; }
+    footer {
+      margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.82rem; display: flex; flex-wrap: wrap;
+      justify-content: space-between; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>IkiApi Studio · Open API v1</h1>
+        </div>
+        <p class="subtitle">IkiApi Open API v1 — Offline-Ready Platform Sekolah Indonesia, Wilayah (Dapodik · Kemendagri · BPS), Kode Pos, Analitik, 552 GeoJSON &amp; Drop-in Web Components.</p>
+      </div>
+      <div class="badges">
+        <span class="badge" id="badge-status">VALIDATED</span>
+        <span class="badge sky" id="badge-pwa">PWA OFFLINE</span>
+        <a class="badge sky" href="./sdk/iki-api.mjs" target="_blank">JS/TS SDK</a>
+        <a class="badge sky" href="./sdk/iki-api.py" target="_blank">Python SDK</a>
+        <a class="badge sky" href="./sdk/IkiApiClient.php" target="_blank">PHP SDK</a>
+        <a class="badge amber" href="./openapi.json" target="_blank">OpenAPI 3.1</a>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="card">
+        <div class="stat-label">Sekolah Tervalidasi</div>
+        <div class="stat-val" id="st-schools">...</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Skor Validitas</div>
+        <div class="stat-val sky" id="st-validity">...</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Provinsi / Kab-Kota</div>
+        <div class="stat-val amber" id="st-wilayah">...</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Kode Pos / Geo Tile</div>
+        <div class="stat-val sky" id="st-postal-geo">...</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Update Terakhir</div>
+        <div class="stat-val" style="font-size:0.92rem;color:var(--text)" id="st-updated">...</div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="search">1. Pencarian &amp; Export</button>
+      <button class="tab-btn" data-tab="wilayah">2. Wilayah &amp; Kode Pos</button>
+      <button class="tab-btn" data-tab="map">3. Peta GeoJSON &amp; GPS</button>
+      <button class="tab-btn" data-tab="analytics">4. Analitik Pendidikan</button>
+      <button class="tab-btn" data-tab="widgets">5. Live Web Components</button>
+      <button class="tab-btn" data-tab="quality">6. Validasi &amp; Diff</button>
+      <button class="tab-btn" data-tab="dev">7. Multi-SDK &amp; Releases</button>
+    </nav>
+
+    <section class="panel active" id="panel-search">
+      <div class="card">
+        <h2>Zero-Backend School Search &amp; One-Click Export (via <code>iki-api.mjs</code>)</h2>
+        <div class="grid-3">
+          <div class="field">
+            <label for="f-q">Nama Sekolah / NPSN / Alamat</label>
+            <input id="f-q" placeholder="Contoh: SMAN 1 atau 20223819" />
+          </div>
+          <div class="field">
+            <label for="f-reg">Kabupaten / Kota (Shard)</label>
+            <select id="f-reg"><option value="">Semua shard tersedia</option></select>
+          </div>
+          <div class="field">
+            <label for="f-stage">Jenjang</label>
+            <select id="f-stage"><option value="">Semua jenjang</option></select>
+          </div>
+          <div class="field">
+            <label for="f-status">Status</label>
+            <select id="f-status">
+              <option value="">Negeri &amp; Swasta</option>
+              <option value="N">Negeri (N)</option>
+              <option value="S">Swasta (S)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-acc">Akreditasi</label>
+            <select id="f-acc">
+              <option value="">Semua akreditasi</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+            </select>
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;gap:8px">
+            <button class="action" id="btn-search" style="width:100%">Cari Sekolah</button>
+          </div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <span id="search-meta" style="font-size:0.84rem;color:var(--muted)">Siap mencari tanpa backend...</span>
+          <div class="row">
+            <button class="amber" id="btn-export-csv">Export CSV</button>
+            <button class="amber" id="btn-export-geo">Export GeoJSON</button>
+            <button class="secondary" id="btn-prev" disabled>&larr; Prev</button>
+            <button class="secondary" id="btn-next" disabled>Next &rarr;</button>
+          </div>
+        </div>
+        <div class="result-list" id="search-results"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-wilayah">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Cari Wilayah (Dapodik · Kemendagri · BPS)</h2>
+          <div class="row field">
+            <input id="w-q" placeholder="Contoh: Depok, 3276, Jawa Barat..." style="flex:1" />
+            <button class="action" id="btn-w-search">Cari</button>
+          </div>
+          <pre id="out-w-search">Ketik nama provinsi/kabupaten/kecamatan atau kode BPS/Kemendagri.</pre>
+        </div>
+        <div class="card">
+          <h2>Lookup Kode Pos 5 Digit</h2>
+          <div class="row field">
+            <input id="p-q" placeholder="Contoh: 16432 atau Cimanggis" style="flex:1" />
+            <button class="action" id="btn-p-search">Cek Kode Pos</button>
+          </div>
+          <pre id="out-p-search">Masukkan 5 digit kode pos (mis. 16432) atau nama wilayah.</pre>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Konversi Silang Kode (Crosswalk)</h2>
+        <pre id="out-crosswalk">Memuat crosswalk...</pre>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-map">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <h2 style="margin:0">Peta Interaktif 552 GeoJSON &amp; Cari Sekolah Terdekat (GPS)</h2>
+          <div class="row">
+            <select id="map-prov" style="width:auto;min-width:190px"><option value="">38 Provinsi (Nasional)</option></select>
+            <select id="map-radius" style="width:auto">
+              <option value="2">Radius 2 km</option>
+              <option value="5" selected>Radius 5 km</option>
+              <option value="10">Radius 10 km</option>
+              <option value="20">Radius 20 km</option>
+            </select>
+            <button class="action" id="btn-map-depok">Demo Radius Depok</button>
+            <button class="secondary" id="btn-map-reset">Reset</button>
+          </div>
+        </div>
+        <div id="map"></div>
+        <p id="map-info" class="subtitle" style="margin-top:10px">Klik poligon provinsi untuk zoom batas kab/kota, atau klik kanan di mana saja pada peta untuk mencari sekolah dalam radius GPS terpilih.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-analytics">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Distribusi Akreditasi &amp; Rasio Pendidikan</h2>
+          <div id="analytics-bars">Memuat /v1/analytics/national.json ...</div>
+        </div>
+        <div class="card">
+          <h2>Ringkasan Analitik &amp; Peringkat Wilayah</h2>
+          <pre id="out-analytics">Memuat /v1/analytics/rankings.json ...</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-widgets">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Demo Langsung: <code>&lt;iki-api-region-picker&gt;</code></h2>
+          <iki-api-region-picker id="demo-region-widget" base-url="."></iki-api-region-picker>
+          <pre id="out-widget-region">Pilih wilayah di atas untuk melihat payload event 'iki-api-change'.</pre>
+        </div>
+        <div class="card">
+          <h2>Demo Langsung: <code>&lt;iki-api-school-picker&gt;</code></h2>
+          <iki-api-school-picker id="demo-school-widget" base-url="."></iki-api-school-picker>
+          <pre id="out-widget-school">Cari &amp; klik sekolah di atas untuk melihat payload event 'iki-api-select'.</pre>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Cara Pasang 1 Baris di Website Kamu (HTML / React / Vue / Laravel / PHP)</h2>
+        <pre>&lt;script type="module" src="__PAGES_BASE_URL__/widgets/iki-api-widgets.mjs"&gt;&lt;/script&gt;
+
+&lt;iki-api-region-picker theme="dark"&gt;&lt;/iki-api-region-picker&gt;
+&lt;iki-api-school-picker regency-code="026600" stage="SMA"&gt;&lt;/iki-api-school-picker&gt;</pre>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-quality">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Kelengkapan Field Data Sekolah</h2>
+          <div id="quality-bars">Memuat laporan validasi...</div>
+        </div>
+        <div class="card">
+          <h2>Ringkasan Validasi &amp; Snapshot Diff Terbaru</h2>
+          <pre id="out-quality">Memuat /v1/quality-report.json ...</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-dev">
+      <div class="card">
+        <h2>Multi-Language Zero-Dependency SDKs &amp; Snippets</h2>
+        <div class="row" style="margin-bottom:10px">
+          <button class="secondary" data-lang="sdk">JS/TS SDK</button>
+          <button class="secondary" data-lang="python">Python SDK</button>
+          <button class="secondary" data-lang="php">PHP SDK</button>
+          <button class="secondary" data-lang="nearby">GPS Nearby</button>
+          <button class="secondary" data-lang="selfhost">Self-Host / Docker</button>
+          <button class="secondary" data-lang="curl">cURL</button>
+        </div>
+        <pre id="code-snippet"></pre>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h2>Unduh Full Dataset Tervalidasi (GitHub Releases — Gratis)</h2>
+        <div class="dl-grid">
+          <a class="dl-btn" href="__RELEASE_BASE__/schools-full.ndjson.gz">schools-full.ndjson.gz</a>
+          <a class="dl-btn" href="__RELEASE_BASE__/schools-full.csv.gz">schools-full.csv.gz</a>
+          <a class="dl-btn" href="__RELEASE_BASE__/wilayah-indonesia.json.gz">wilayah-indonesia.json.gz</a>
+          <a class="dl-btn" href="__RELEASE_BASE__/wilayah-indonesia.csv.gz">wilayah-indonesia.csv.gz</a>
+          <a class="dl-btn" href="__RELEASE_BASE__/provinces-indonesia.geojson.gz">provinces-indonesia.geojson.gz</a>
+          <a class="dl-btn" href="__RELEASE_BASE__/regencies-indonesia.geojson.gz">regencies-indonesia.geojson.gz</a>
+          <a class="dl-btn" href="__RELEASE_BASE__/iki-api-seed.sql.gz">iki-api-seed.sql.gz</a>
+          <a class="dl-btn" href="__RELEASE_BASE__/iki-api.sqlite.gz">iki-api.sqlite.gz (FTS5)</a>
+          <a class="dl-btn" href="__RELEASE_BASE__/SHA256SUMS.txt">SHA256SUMS.txt</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Maintained by <a href="https://www.rizuku.my.id/" target="_blank">RizukiDesz</a> · MIT License</span>
+      <span>Base URL: <code>__PAGES_BASE_URL__</code></span>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="./widgets/iki-api-widgets.mjs"></script>
+  <script type="module">
+    import { createIkiApiClient } from "./sdk/iki-api.mjs";
+
+    const client = createIkiApiClient({ baseUrl: "." });
+    const fmt = (n) => (typeof n === "number" ? n.toLocaleString("id-ID") : "-");
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    let currentPage = 1;
+    let mapInstance = null;
+    let geoLayer = null;
+    let nearbyLayer = null;
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + name));
+      if (name === "map") initMapOnce();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function getCurrentSearchFilters() {
+      return {
+        q: document.getElementById("f-q").value,
+        regencyCode: document.getElementById("f-reg").value,
+        stage: document.getElementById("f-stage").value,
+        status: document.getElementById("f-status").value,
+        accreditation: document.getElementById("f-acc").value,
+      };
+    }
+
+    function downloadBlob(filename, mimeType, textContent) {
+      const blob = new Blob([textContent], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function exportFiltered(format) {
+      const filters = getCurrentSearchFilters();
+      const res = await client.searchSchools({ ...filters, page: 1, limit: 100 });
+      const rows = res.data || [];
+      if (rows.length === 0) {
+        alert("Tidak ada data sekolah untuk diekspor dengan filter saat ini.");
+        return;
+      }
+
+      if (format === "csv") {
+        const csvEsc = (v) => {
+          const s = String(v ?? "");
+          return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        };
+        const header = "npsn,name,stage,status,accreditation,address,postal_code,lat,lng,district_name,regency_name,province_name";
+        const body = rows.map((s) =>
+          [
+            s.npsn, s.name, s.stage, s.status, s.accreditation, s.address, s.postal_code,
+            s.coordinates?.lat ?? "", s.coordinates?.lng ?? "", s.district_name, s.regency_name, s.province_name,
+          ].map(csvEsc).join(",")
+        ).join("\n");
+        downloadBlob("iki-api-filtered-schools.csv", "text/csv;charset=utf-8", header + "\n" + body + "\n");
+        return;
+      }
+
+      const geo = {
+        type: "FeatureCollection",
+        features: rows
+          .filter((s) => s.coordinates && typeof s.coordinates.lat === "number")
+          .map((s) => ({
+            type: "Feature",
+            properties: {
+              npsn: s.npsn, name: s.name, stage: s.stage, status: s.status,
+              accreditation: s.accreditation, address: s.address, district_name: s.district_name,
+            },
+            geometry: { type: "Point", coordinates: [s.coordinates.lng, s.coordinates.lat] },
+          })),
+      };
+      downloadBlob("iki-api-filtered-schools.geojson", "application/geo+json;charset=utf-8", JSON.stringify(geo, null, 2));
+    }
+
+    document.getElementById("btn-export-csv").addEventListener("click", () => exportFiltered("csv"));
+    document.getElementById("btn-export-geo").addEventListener("click", () => exportFiltered("geojson"));
+
+    document.getElementById("demo-region-widget").addEventListener("iki-api-change", (ev) => {
+      document.getElementById("out-widget-region").textContent = JSON.stringify(ev.detail, null, 2);
+    });
+    document.getElementById("demo-school-widget").addEventListener("iki-api-select", (ev) => {
+      document.getElementById("out-widget-school").textContent = JSON.stringify(ev.detail, null, 2);
+    });
+
+    async function runSearch(page = 1) {
+      currentPage = page;
+      const metaEl = document.getElementById("search-meta");
+      const listEl = document.getElementById("search-results");
+      metaEl.textContent = "Mencari di shard statis...";
+
+      try {
+        const res = await client.searchSchools({ ...getCurrentSearchFilters(), page, limit: 12 });
+        metaEl.textContent =
+          "Ditemukan " + fmt(res.meta.total) + " sekolah | Halaman " +
+          res.meta.page + "/" + Math.max(1, res.meta.total_pages) +
+          " (" + res.meta.shards_scanned + " shard dipindai)";
+
+        document.getElementById("btn-prev").disabled = res.meta.page <= 1;
+        document.getElementById("btn-next").disabled = res.meta.page >= res.meta.total_pages;
+
+        if (res.data.length === 0) {
+          listEl.innerHTML = '<div class="school-card">Tidak ada sekolah yang cocok dengan filter ini.</div>';
+          return;
+        }
+
+        listEl.innerHTML = res.data.map((s) => {
+          const acc = s.accreditation ? '<span class="pill amber">Akred ' + esc(s.accreditation) + '</span>' : "";
+          const st = s.status === "N" ? "Negeri" : s.status === "S" ? "Swasta" : "-";
+          const coordText = s.coordinates ? " · GPS " + s.coordinates.lat + ", " + s.coordinates.lng : "";
+          const statText = s.stats && s.stats.students !== null ? " · Siswa " + fmt(s.stats.students) : "";
+          return '<div class="school-card">' +
+            '<div class="school-head">' +
+              '<span class="school-name">' + esc(s.name) + '</span>' +
+              '<div class="row"><span class="pill mint">' + esc(s.npsn) + '</span><span class="pill">' + esc(s.stage || "-") + ' · ' + esc(st) + '</span>' + acc + '</div>' +
+            '</div>' +
+            '<div class="school-meta">' + esc(s.address || "Alamat belum tersedia") + ' — ' +
+              esc([s.district_name, s.regency_name, s.province_name].filter(Boolean).join(", ")) +
+              esc(coordText + statText) +
+            '</div>' +
+          '</div>';
+        }).join("");
+      } catch (err) {
+        metaEl.textContent = "Gagal mencari: " + err.message;
+      }
+    }
+
+    document.getElementById("btn-search").addEventListener("click", () => runSearch(1));
+    document.getElementById("f-q").addEventListener("keydown", (e) => { if (e.key === "Enter") runSearch(1); });
+    document.getElementById("btn-prev").addEventListener("click", () => runSearch(Math.max(1, currentPage - 1)));
+    document.getElementById("btn-next").addEventListener("click", () => runSearch(currentPage + 1));
+
+    document.getElementById("btn-w-search").addEventListener("click", async () => {
+      const out = document.getElementById("out-w-search");
+      try {
+        const rows = await client.searchWilayah(document.getElementById("w-q").value, { limit: 25 });
+        out.textContent = JSON.stringify(rows, null, 2);
+      } catch (err) {
+        out.textContent = "Error: " + err.message;
+      }
+    });
+
+    document.getElementById("btn-p-search").addEventListener("click", async () => {
+      const raw = document.getElementById("p-q").value.trim();
+      const out = document.getElementById("out-p-search");
+      try {
+        if (/^\d{5}$/.test(raw)) {
+          const rec = await client.getPostalCode(raw);
+          out.textContent = rec ? JSON.stringify(rec, null, 2) : "Kode pos " + raw + " belum tercatat.";
+        } else {
+          const list = await client.searchPostalCodes(raw, { limit: 20 });
+          out.textContent = JSON.stringify(list, null, 2);
+        }
+      } catch (err) {
+        out.textContent = "Error: " + err.message;
+      }
+    });
+
+    async function initMapOnce() {
+      const infoEl = document.getElementById("map-info");
+      if (typeof window.L === "undefined") {
+        infoEl.textContent = "Leaflet CDN tidak termuat (mode offline). File GeoJSON tetap tersedia di /v1/geojson/provinces.geojson.";
+        return;
+      }
+      if (!mapInstance) {
+        mapInstance = window.L.map("map").setView([-2.5, 118.0], 5);
+        window.L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+          attribution: "&copy; OpenStreetMap &copy; CARTO",
+          maxZoom: 18,
+        }).addTo(mapInstance);
+        mapInstance.on("contextmenu", (ev) => plotNearbyAt(ev.latlng.lat, ev.latlng.lng));
+        await loadProvincePolygons();
+      } else {
+        setTimeout(() => mapInstance.invalidateSize(), 120);
+      }
+    }
+
+    async function plotNearbyAt(lat, lng) {
+      const radiusKm = Number(document.getElementById("map-radius").value || 5);
+      const infoEl = document.getElementById("map-info");
+      infoEl.textContent = "Mencari sekolah dalam radius " + radiusKm + " km...";
+      try {
+        const res = await client.findNearbySchools({ lat, lng, radiusKm, limit: 60 });
+        if (nearbyLayer) nearbyLayer.remove();
+        nearbyLayer = window.L.layerGroup().addTo(mapInstance);
+
+        window.L.circle([lat, lng], {
+          radius: radiusKm * 1000, color: "#7ee2b8", weight: 1.5, fillColor: "#7ee2b8", fillOpacity: 0.1,
+        }).addTo(nearbyLayer);
+
+        for (const s of res.data) {
+          window.L.circleMarker([s.coordinates.lat, s.coordinates.lng], {
+            radius: 5, color: "#f7d788", fillColor: "#85d4ff", fillOpacity: 0.85,
+          })
+            .bindPopup("<strong>" + esc(s.name) + "</strong><br/>NPSN: " + esc(s.npsn) + " (" + esc(s.stage || "-") + ")<br/>Jarak: " + esc(s.distance_km) + " km")
+            .addTo(nearbyLayer);
+        }
+
+        mapInstance.setView([lat, lng], radiusKm <= 5 ? 13 : 11);
+        infoEl.textContent = "Ditemukan " + fmt(res.meta.total_within_radius) + " sekolah dalam radius " + radiusKm + " km (" + res.meta.tiles_scanned + " tile).";
+      } catch (err) {
+        infoEl.textContent = "Gagal mencari radius GPS: " + err.message;
+      }
+    }
+
+    async function loadProvincePolygons() {
+      const fc = await client.getProvinceGeoJson();
+      if (geoLayer) geoLayer.remove();
+      if (nearbyLayer) nearbyLayer.remove();
+      geoLayer = window.L.geoJSON(fc, {
+        style: { color: "#85d4ff", weight: 1.2, fillColor: "#7ee2b8", fillOpacity: 0.16 },
+        onEachFeature: (feat, layer) => {
+          const p = feat.properties || {};
+          layer.bindTooltip((p.name || "-") + " (Dagri: " + (p.kemendagri_code || "-") + ")");
+          layer.on("click", () => { if (p.kemendagri_code) loadKabupatenPolygons(p.kemendagri_code, p.name); });
+        },
+      }).addTo(mapInstance);
+      mapInstance.fitBounds(geoLayer.getBounds(), { padding: [16, 16] });
+    }
+
+    async function loadKabupatenPolygons(dagriCode, labelName = "") {
+      const infoEl = document.getElementById("map-info");
+      infoEl.textContent = "Memuat batas kab/kota kode Kemendagri " + dagriCode + "...";
+      try {
+        const fc = await client.getRegencyGeoJson(dagriCode);
+        if (geoLayer) geoLayer.remove();
+        geoLayer = window.L.geoJSON(fc, {
+          style: { color: "#f7d788", weight: 1.3, fillColor: "#85d4ff", fillOpacity: 0.2 },
+          onEachFeature: (feat, layer) => {
+            const p = feat.properties || {};
+            layer.bindPopup("<strong>" + esc(p.name || "-") + "</strong><br/>Dapodik: " + esc(p.dapodik_code || "-") + "<br/>Kemendagri: " + esc(p.kemendagri_code || "-") + "<br/>BPS: " + esc(p.bps_code || "-"));
+          },
+        }).addTo(mapInstance);
+        mapInstance.fitBounds(geoLayer.getBounds(), { padding: [18, 18] });
+        infoEl.textContent = "Menampilkan " + (fc.features?.length || 0) + " poligon kab/kota di " + (labelName || dagriCode) + ".";
+      } catch (err) {
+        infoEl.textContent = "Gagal memuat GeoJSON kab/kota: " + err.message;
+      }
+    }
+
+    document.getElementById("map-prov").addEventListener("change", (e) => {
+      if (!e.target.value) loadProvincePolygons();
+      else loadKabupatenPolygons(e.target.value, e.target.options[e.target.selectedIndex].text);
+    });
+    document.getElementById("btn-map-reset").addEventListener("click", () => {
+      document.getElementById("map-prov").value = "";
+      loadProvincePolygons();
+    });
+    document.getElementById("btn-map-depok").addEventListener("click", () => plotNearbyAt(-6.3951, 106.8146));
+
+    const SNIPPETS = {
+      sdk: 'import { createIkiApiClient } from "__PAGES_BASE_URL__/sdk/iki-api.mjs";\n\n' +
+        'const api = createIkiApiClient();\n' +
+        'const analytics = await api.getNationalAnalytics();\n' +
+        'const sma = await api.searchSchools({ regencyCode: "026600", stage: "SMA", accreditation: "A" });\n' +
+        'console.log(analytics.rates_pct, sma.meta);',
+      python: '# Unduh 1 file zero-dependency SDK: curl -O __PAGES_BASE_URL__/sdk/iki-api.py\n' +
+        'from iki-api import IkiApiClient\n\n' +
+        'api = IkiApiClient()\n' +
+        'school = api.get_school_by_npsn("20223819")\n' +
+        'nearby = api.find_nearby_schools(-6.3951, 106.8146, radius_km=3, stage="SMA")\n' +
+        'print(school["name"], nearby["meta"])',
+      php: '<?php\n// Unduh 1 file zero-dependency SDK: curl -O __PAGES_BASE_URL__/sdk/IkiApiClient.php\n' +
+        'require_once "IkiApiClient.php";\n\n' +
+        '$api = new IkiApiClient();\n' +
+        '$school = $api->getSchoolByNpsn("20223819");\n' +
+        '$nearby = $api->findNearbySchools(-6.3951, 106.8146, 3.0, "SMA");\n' +
+        'print_r([$school["name"] ?? null, $nearby["total_within_radius"]]);',
+      nearby: 'import { createIkiApiClient } from "__PAGES_BASE_URL__/sdk/iki-api.mjs";\n\n' +
+        'const api = createIkiApiClient();\n' +
+        'const nearby = await api.findNearbySchools({ lat: -6.3951, lng: 106.8146, radiusKm: 3, stage: "SMA" });\n' +
+        'console.log(nearby.meta, nearby.data);',
+      selfhost: '# Self-Hosted REST API (zero-dependency, port 8787)\nnpm run serve\n\n' +
+        '# Docker Compose di VPS\ndocker compose up -d --build\n\n' +
+        '# Cloudflare Workers Edge Rp 0\nnpx wrangler deploy -c workers/wrangler.toml',
+      curl: 'curl -s "__PAGES_BASE_URL__/v1/analytics/national.json" | jq ".rates_pct"\n' +
+        'curl -s "__PAGES_BASE_URL__/v1/schools/npsn/20/20223.json" | jq ".\"20223819\""',
+    };
+
+    function showSnippet(lang) {
+      document.getElementById("code-snippet").textContent = SNIPPETS[lang] || SNIPPETS.sdk;
+    }
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => showSnippet(btn.dataset.lang));
+    });
+    showSnippet("sdk");
+
+    async function bootstrap() {
+      try {
+        const [catalog, quality, diff, analytics, rankings, searchManifest, crosswalk, provinces] = await Promise.all([
+          client.getCatalog().catch(() => null),
+          client.getQualityReport().catch(() => null),
+          client.getDiffLatest().catch(() => null),
+          client.getNationalAnalytics().catch(() => null),
+          client.getRankings().catch(() => null),
+          client.fetchJson("/v1/search/manifest.json").catch(() => null),
+          client.getCrosswalk().catch(() => null),
+          client.getProvinces({ national: true }).catch(() => []),
+        ]);
+
+        const sch = catalog?.modules?.schools;
+        const wil = catalog?.modules?.wilayah_geojson;
+        const post = catalog?.modules?.postal;
+        const geoIdx = catalog?.modules?.geo_spatial;
+
+        document.getElementById("st-schools").textContent = fmt(sch?.totals?.schools ?? 0);
+        document.getElementById("st-wilayah").textContent =
+          fmt(wil?.totals?.provinces ?? 0) + " / " + fmt(wil?.totals?.regencies ?? 0);
+        document.getElementById("st-postal-geo").textContent =
+          fmt(post?.totals?.unique_postal_codes ?? 0) + " / " + fmt(geoIdx?.totals?.tiles ?? 0);
+        document.getElementById("st-updated").textContent =
+          (catalog?.generated_at || "").slice(0, 19).replace("T", " ") + " UTC";
+
+        if (analytics) {
+          const rates = analytics.rates_pct || {};
+          const barEntries = [
+            ["Akreditasi A", rates.accreditation_a_pct],
+            ["Terakreditasi (A/B/C)", rates.accredited_abc_pct],
+            ["Sekolah Negeri", rates.negeri_pct],
+            ["Sekolah Swasta", rates.swasta_pct],
+            ["Punya Koordinat GPS", rates.coordinates_pct],
+            ["Listrik PLN", rates.pln_pct],
+            ["Akses Internet", rates.internet_pct],
+          ];
+          document.getElementById("analytics-bars").innerHTML = barEntries.map(([label, val]) =>
+            '<div class="bar-row"><div class="bar-head"><span>' + esc(label) + '</span><span>' + esc(val ?? 0) + '%</span></div>' +
+            '<div class="bar-track"><div class="bar-fill amber" style="width:' + Math.min(100, val ?? 0) + '%"></div></div></div>'
+          ).join("");
+          document.getElementById("out-analytics").textContent = JSON.stringify({
+            totals: analytics.totals,
+            ratios: analytics.ratios,
+            by_accreditation: analytics.by_accreditation,
+            top_regencies: (rankings?.top_regencies_by_schools || []).slice(0, 8),
+          }, null, 2);
+        }
+
+        if (quality) {
+          document.getElementById("st-validity").textContent = quality.schools.validity_rate_pct + "%";
+          const badge = document.getElementById("badge-status");
+          badge.textContent = quality.overall_status === "passed" ? "VALIDATED PASS" : "CHECK WARNINGS";
+
+          const barsHtml = Object.entries(quality.schools.completeness_pct || {}).map(([k, v]) =>
+            '<div class="bar-row"><div class="bar-head"><span>' + esc(k) + '</span><span>' + esc(v) + '%</span></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, v) + '%"></div></div></div>'
+          ).join("");
+          document.getElementById("quality-bars").innerHTML = barsHtml || "Belum ada metrik sekolah.";
+          document.getElementById("out-quality").textContent = JSON.stringify({
+            overall_status: quality.overall_status,
+            schools_tiers: quality.schools.tiers,
+            warning_counts: quality.schools.warning_counts,
+            wilayah_geojson: quality.wilayah_geojson?.totals,
+            latest_diff: diff?.totals || null,
+          }, null, 2);
+        }
+
+        if (searchManifest) {
+          const regSel = document.getElementById("f-reg");
+          for (const r of searchManifest.regencies || []) {
+            const opt = document.createElement("option");
+            opt.value = r.code;
+            opt.textContent = (r.name || r.code) + " (" + fmt(r.total) + ")";
+            regSel.appendChild(opt);
+          }
+          const stageSel = document.getElementById("f-stage");
+          for (const st of searchManifest.facets?.stages || []) {
+            const opt = document.createElement("option");
+            opt.value = st;
+            opt.textContent = st;
+            stageSel.appendChild(opt);
+          }
+        }
+
+        if (crosswalk) {
+          document.getElementById("out-crosswalk").textContent = JSON.stringify({
+            totals: crosswalk.totals,
+            sample_prov_dapodik_to_dagri: Object.fromEntries(Object.entries(crosswalk.provinces_dapodik_to_kemendagri || {}).slice(0, 6)),
+            sample_reg_dapodik_to_dagri: Object.fromEntries(Object.entries(crosswalk.regencies_dapodik_to_kemendagri || {}).slice(0, 6)),
+          }, null, 2);
+        }
+
+        const mapProv = document.getElementById("map-prov");
+        for (const p of provinces) {
+          if (!p.kemendagri_code) continue;
+          const opt = document.createElement("option");
+          opt.value = p.kemendagri_code;
+          opt.textContent = p.name + " (" + p.kemendagri_code + ")";
+          mapProv.appendChild(opt);
+        }
+
+        await runSearch(1);
+      } catch (err) {
+        document.getElementById("search-meta").textContent = "Mode preview offline (" + err.message + ")";
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
+`;
+  return template
+    .replaceAll("__REPO_SLUG__", repoSlug)
+    .replaceAll("__PAGES_BASE_URL__", pagesBaseUrl)
+    .replaceAll("__RELEASE_BASE__", releaseBase);
+}
+
+export async function buildDocsSite({
+  distDir,
+  repoSlug = "rizuku-v2/iki-api-id",
+  pagesBaseUrl = "https://rizuku-v2.github.io/iki-api-id",
+  logger = null,
+} = {}) {
+  if (!distDir) {
+    throw new Error("distDir wajib diisi untuk buildDocsSite.");
+  }
+  await ensureDir(distDir);
+
+  const catalog = await readJsonSafe(path.join(distDir, "v1", "catalog.json"), null);
+  const openApiSpec = buildOpenApiSpec(catalog, pagesBaseUrl);
+  const html = buildDocsHtml({ repoSlug, pagesBaseUrl });
+  const manifest = buildWebManifest();
+  const versionStamp = (catalog?.generated_at || new Date().toISOString()).replace(/[^0-9]/g, "").slice(0, 12);
+  const swCode = buildServiceWorker(versionStamp);
+
+  await writeJsonAtomic(path.join(distDir, "openapi.json"), openApiSpec, { pretty: true });
+  await writeJsonAtomic(path.join(distDir, "manifest.webmanifest"), manifest, { pretty: true });
+  await atomicWriteFile(path.join(distDir, "sw.js"), swCode);
+  await atomicWriteFile(path.join(distDir, "index.html"), html);
+  await atomicWriteFile(path.join(distDir, ".nojekyll"), "");
+
+  logger?.info("IkiApi Studio v1.2 PWA (index.html, openapi.json, manifest.webmanifest, sw.js) selesai dibuat.");
+  return {
+    files: ["index.html", "openapi.json", "manifest.webmanifest", "sw.js", ".nojekyll"],
+  };
+}

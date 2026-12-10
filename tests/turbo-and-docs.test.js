@@ -1,0 +1,165 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import os from "node:os";
+import path from "node:path";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { HttpClient } from "../src/core/http-client.js";
+import { CheckpointManager } from "../src/core/checkpoint.js";
+import { readJsonSafe, writeJsonAtomic } from "../src/core/fs-utils.js";
+import { parseShardSpec, sliceItemsByShard } from "../src/scrapers/schools-runner.js";
+import { KemendikdasmenAdapter } from "../src/scrapers/kemendikdasmen-adapter.js";
+import { WilayahScraperRunner } from "../src/scrapers/wilayah-runner.js";
+import { buildWilayahStaticApi } from "../src/builders/wilayah-builder.js";
+import { buildDocsSite } from "../src/builders/docs-builder.js";
+
+test("parseShardSpec & sliceItemsByShard mempartisi 514 item tanpa tumpang tindih dan tanpa hilang", () => {
+  const items = Array.from({ length: 514 }, (_, i) => i + 1);
+  const seen = new Set();
+
+  for (let k = 1; k <= 8; k += 1) {
+    const spec = parseShardSpec(`${k}/8`);
+    const part = sliceItemsByShard(items, spec);
+    assert.ok(part.length >= 64 && part.length <= 65);
+    for (const v of part) {
+      assert.equal(seen.has(v), false);
+      seen.add(v);
+    }
+  }
+  assert.equal(seen.size, 514);
+
+  assert.throws(() => parseShardSpec("0/8"));
+  assert.throws(() => parseShardSpec("9/8"));
+  assert.throws(() => parseShardSpec("invalid"));
+});
+
+test("HttpClient adaptive throttling menaikkan delay saat 429 dan memulihkannya saat sukses", async () => {
+  let calls = 0;
+  const mockFetch = async () => {
+    calls += 1;
+    if (calls === 1) {
+      return { ok: false, status: 429, headers: new Headers(), body: { cancel: async () => {} } };
+    }
+    return { ok: true, status: 200, headers: new Headers(), json: async () => ({ ok: true }) };
+  };
+
+  const client = new HttpClient({
+    minDelayMs: 10,
+    maxRetries: 2,
+    baseBackoffMs: 5,
+    fetchImpl: mockFetch,
+  });
+
+  await client.getJson("https://example.local/test");
+  assert.equal(client.getMetrics().throttled, 1);
+  assert.ok(client.getMetrics().currentMinDelayMs > 10);
+});
+
+test("WilayahScraperRunner & builder mengisi 100% kemendagri_code, bbox, centroid, & crosswalk kab/kota", async () => {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "iki-api-v060-wil-"));
+  try {
+    const mockFetch = async (urlStr) => {
+      const url = new URL(urlStr);
+      if (url.pathname.endsWith("/v2/districts")) {
+        return {
+          ok: true,
+          status: 200,
+          headers: new Headers(),
+          json: async () => ({
+            districts: [
+              { kodeWilayah: "020000", parentKodeWilayah: "360", namaWilayah: "Jawa Barat", levelWilayah: 1, kodeWilayahBps: "32" },
+              { kodeWilayah: "026600", parentKodeWilayah: "020000", namaWilayah: "Kota Depok", levelWilayah: 2, kodeWilayahBps: "3276" },
+            ],
+          }),
+        };
+      }
+      if (url.pathname.endsWith("/v2/geojson/provinsi")) {
+        return {
+          ok: true,
+          status: 200,
+          headers: new Headers(),
+          json: async () => [
+            {
+              kode: "020000",
+              nama: "Jawa Barat",
+              kodeDagri: "32",
+              polygon: { type: "Polygon", coordinates: [[[106.4, -7.8], [108.8, -7.8], [108.8, -5.9], [106.4, -5.9], [106.4, -7.8]]] },
+            },
+          ],
+        };
+      }
+      if (url.pathname.endsWith("/v2/geojson/kabupaten")) {
+        return {
+          ok: true,
+          status: 200,
+          headers: new Headers(),
+          json: async () => [
+            {
+              kode: "026600",
+              nama: "Kota Depok",
+              kodeDagri: "3276",
+              polygon: { type: "Polygon", coordinates: [[[106.72, -6.45], [106.92, -6.45], [106.92, -6.31], [106.72, -6.31], [106.72, -6.45]]] },
+            },
+          ],
+        };
+      }
+      if (url.pathname.endsWith("/referensi/bentuk-pendidikan")) {
+        return {
+          ok: true,
+          status: 200,
+          headers: new Headers(),
+          json: async () => ({ status_code: 200, data: [{ bentuk_pendidikan_id: 1, nama: "TK" }] }),
+        };
+      }
+      return { ok: false, status: 404, headers: new Headers(), body: { cancel: async () => {} } };
+    };
+
+    const http = new HttpClient({ minDelayMs: 0, maxRetries: 0, fetchImpl: mockFetch });
+    const adapter = new KemendikdasmenAdapter({ httpClient: http });
+    const checkpoints = new CheckpointManager(path.join(tmpDir, "cp"));
+    const runner = new WilayahScraperRunner({ adapter, checkpoints, rawDir: path.join(tmpDir, "raw") });
+
+    const res = await runner.run();
+    assert.equal(res.regenciesWithKemendagri, 1);
+    assert.equal(res.bentukCount, 1);
+
+    await buildWilayahStaticApi({ rawDir: path.join(tmpDir, "raw"), distDir: path.join(tmpDir, "dist") });
+
+    const regs = await readJsonSafe(path.join(tmpDir, "dist", "v1", "wilayah", "national", "regencies-all.json"));
+    assert.equal(regs[0].kemendagri_code, "3276");
+    assert.equal(regs[0].has_geojson, true);
+    assert.ok(Array.isArray(regs[0].bbox));
+
+    const cw = await readJsonSafe(path.join(tmpDir, "dist", "v1", "wilayah", "crosswalk.json"));
+    assert.equal(cw.regencies_dapodik_to_kemendagri["026600"], "3276");
+    assert.equal(cw.regencies_kemendagri_to_dapodik["3276"], "026600");
+
+    const bentuk = await readJsonSafe(path.join(tmpDir, "dist", "v1", "referensi", "bentuk-pendidikan.json"));
+    assert.equal(bentuk.length, 1);
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("buildDocsSite menghasilkan index.html dark mode, openapi.json 3.1, dan .nojekyll", async () => {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "iki-api-docs-"));
+  try {
+    await writeJsonAtomic(path.join(tmpDir, "v1", "catalog.json"), {
+      name: "IkiApi Open API",
+      generated_at: "2026-12-03T12:00:00.000Z",
+      modules: {},
+    });
+
+    await buildDocsSite({ distDir: tmpDir });
+    const html = await readFile(path.join(tmpDir, "index.html"), "utf8");
+    const openapi = await readJsonSafe(path.join(tmpDir, "openapi.json"));
+    const nojekyll = await readFile(path.join(tmpDir, ".nojekyll"), "utf8");
+
+    assert.ok(html.includes("IkiApi Open API v1"));
+    assert.ok(html.includes("RizukiDesz"));
+    assert.equal(openapi.openapi, "3.1.0");
+    assert.ok(openapi.paths["/v1/geojson/provinces.geojson"]);
+    assert.equal(nojekyll, "");
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+});

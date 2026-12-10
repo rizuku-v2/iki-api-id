@@ -1,0 +1,204 @@
+const UPPERCASE_TOKENS = new Set([
+  "SD", "SDN", "SDS", "SDIT", "SDK", "SDI", "SDMP",
+  "SMP", "SMPN", "SMPS", "SMPIT", "SMPK", "SMPI",
+  "SMA", "SMAN", "SMAS", "SMAIT", "SMAK", "SMAI",
+  "SMK", "SMKN", "SMKS", "SMKIT", "SMKK", "SMKI",
+  "SLB", "SLBN", "SLBS",
+  "TK", "TKN", "TKS", "TKIT", "TKK", "TKI",
+  "KB", "TPA", "SPS", "PAUD", "PAUDQ", "PKBM", "SKB", "SPK",
+  "MIN", "MIS", "MAN", "MAK",
+  "PP", "YPI", "YP", "YPAC", "PGRI", "NU", "MUH", "IT", "AI", "BPK", "LPK",
+  "DKI", "DIY", "NTB", "NTT", "NAD", "RI", "TNI", "POLRI", "BUMN", "SILN",
+  "RT", "RW", "KM",
+]);
+
+// Singkatan jenjang yang bisa bertabrakan dengan kata nama tempat (mis. "Pancoran Mas")
+// Hanya dipertahankan kapital penuh saat berada di kata pertama nama sekolah.
+const FIRST_WORD_ONLY_UPPERCASE = new Set([
+  "RA", "BA", "TA", "MI", "MA", "MAS",
+]);
+
+const REGION_UPPERCASE_TOKENS = new Set([
+  "DKI", "DI", "DIY", "NTB", "NTT", "NAD", "RI",
+]);
+
+const MIXED_CASE_TOKENS = new Map([
+  ["mts", "MTs"],
+  ["mtsn", "MTsN"],
+  ["mtss", "MTsS"],
+  ["al", "Al"],
+  ["ar", "Ar"],
+  ["as", "As"],
+  ["at", "At"],
+  ["az", "Az"],
+  ["an", "An"],
+]);
+
+const LOWERCASE_PARTICLES = new Set([
+  "di", "ke", "dari", "dan", "yang", "untuk", "pada", "dalam", "atau", "bin", "binti",
+]);
+
+const ROMAN_REGEX = /^(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX)$/i;
+
+function formatSubWord(subWord, isFirstWord, { regionMode = false } = {}) {
+  if (!subWord) return "";
+  const match = subWord.match(/^([^A-Za-z0-9]*)([A-Za-z0-9]+)([^A-Za-z0-9]*)$/);
+  if (!match) return subWord;
+
+  const [, lead, core, trail] = match;
+  const lower = core.toLowerCase();
+  const upper = core.toUpperCase();
+
+  if (regionMode) {
+    if (REGION_UPPERCASE_TOKENS.has(upper)) {
+      return `${lead}${upper}${trail}`;
+    }
+    if (!isFirstWord && LOWERCASE_PARTICLES.has(lower)) {
+      return `${lead}${lower}${trail}`;
+    }
+    if (ROMAN_REGEX.test(core)) {
+      return `${lead}${upper}${trail}`;
+    }
+    return `${lead}${lower.charAt(0).toUpperCase()}${lower.slice(1)}${trail}`;
+  }
+
+  if (MIXED_CASE_TOKENS.has(lower)) {
+    return `${lead}${MIXED_CASE_TOKENS.get(lower)}${trail}`;
+  }
+  if (UPPERCASE_TOKENS.has(upper)) {
+    return `${lead}${upper}${trail}`;
+  }
+  if (isFirstWord && FIRST_WORD_ONLY_UPPERCASE.has(upper)) {
+    return `${lead}${upper}${trail}`;
+  }
+  if (ROMAN_REGEX.test(core)) {
+    return `${lead}${upper}${trail}`;
+  }
+  if (!isFirstWord && LOWERCASE_PARTICLES.has(lower)) {
+    return `${lead}${lower}${trail}`;
+  }
+  if (/^\d+[a-z]+$/i.test(core)) {
+    return `${lead}${upper}${trail}`;
+  }
+
+  return `${lead}${lower.charAt(0).toUpperCase()}${lower.slice(1)}${trail}`;
+}
+
+function formatWords(cleaned, options = {}) {
+  const words = cleaned.split(" ");
+  return words
+    .map((word, index) => {
+      if (word.includes("-")) {
+        return word
+          .split("-")
+          .map((part, partIdx) => formatSubWord(part, index === 0 && partIdx === 0, options))
+          .join("-");
+      }
+      if (word.includes("/")) {
+        return word
+          .split("/")
+          .map((part, partIdx) => formatSubWord(part, index === 0 && partIdx === 0, options))
+          .join("/");
+      }
+      return formatSubWord(word, index === 0, options);
+    })
+    .join(" ");
+}
+
+export function cleanWhitespace(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/[\u00A0\t\r\n]+/g, " ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+export function normalizeSchoolName(rawName) {
+  const cleaned = cleanWhitespace(rawName);
+  if (!cleaned) return "";
+  return formatWords(cleaned, { regionMode: false });
+}
+
+export function normalizeNpsn(rawNpsn) {
+  const cleaned = String(rawNpsn ?? "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "");
+  if (/^\d{8}$/.test(cleaned)) return cleaned;
+  if (/^[A-Z]\d{7}$/.test(cleaned)) return cleaned;
+  return null;
+}
+
+export function normalizeWilayahCode(rawCode) {
+  const digits = String(rawCode ?? "").replace(/\D+/g, "");
+  if (!digits) return null;
+  if (digits.length === 6) return digits;
+  if (digits.length > 6) return digits.slice(0, 6);
+  return digits.padEnd(6, "0");
+}
+
+export function normalizeWilayahName(rawName) {
+  const cleaned = cleanWhitespace(rawName);
+  if (!cleaned) return "";
+  return formatWords(cleaned, { regionMode: true })
+    .replace(/\bProv\.?(?=\s)/gi, "Prov.")
+    .replace(/\bKab\.?(?=\s)/gi, "Kab.")
+    .replace(/\bKec\.?(?=\s)/gi, "Kec.")
+    .replace(/\bAdm\.?(?=\s)/gi, "Adm.")
+    .replace(/\bKep\.?(?=\s)/gi, "Kep.")
+    .replace(/\bD\.k\.i\./gi, "DKI")
+    .replace(/\bD\.i\./gi, "DI");
+}
+
+export function normalizeStatus(rawStatus) {
+  const val = cleanWhitespace(rawStatus).toUpperCase();
+  if (val === "N" || val === "NEGERI" || val === "1") return "N";
+  if (val === "S" || val === "SWASTA" || val === "2") return "S";
+  return null;
+}
+
+export function normalizeAccreditation(rawAcc) {
+  const val = cleanWhitespace(rawAcc).toUpperCase();
+  if (["A", "B", "C"].includes(val)) return val;
+  if (val === "TT" || val === "TIDAK TERAKREDITASI") return "TT";
+  if (val === "BT" || val === "BELUM TERAKREDITASI" || val === "-" || !val) return null;
+  return val;
+}
+
+export function normalizeCoordinate(value, type = "lat", { allowGlobal = false } = {}) {
+  if (value === null || value === undefined || value === "") return null;
+  const num = Number.parseFloat(String(value).replace(",", "."));
+  if (!Number.isFinite(num) || num === 0) return null;
+
+  if (allowGlobal) {
+    if (type === "lat" && (num < -90 || num > 90)) return null;
+    if (type === "lng" && (num < -180 || num > 180)) return null;
+  } else {
+    if (type === "lat" && (num < -12 || num > 7)) return null;
+    if (type === "lng" && (num < 94 || num > 142)) return null;
+  }
+  return Number(num.toFixed(6));
+}
+
+export function normalizeAddress(rawAddress) {
+  const cleaned = cleanWhitespace(rawAddress);
+  if (!cleaned || cleaned === "-" || cleaned === "0") return null;
+  return normalizeSchoolName(cleaned)
+    .replace(/\bJl\.?(?=\s|$)/gi, "Jl.")
+    .replace(/\bGg\.?(?=\s|$)/gi, "Gg.")
+    .replace(/\bNo\.?(?=\s|$)/gi, "No.");
+}
+
+export function normalizeNonNegativeInt(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const num = Number.parseInt(String(value), 10);
+  return Number.isFinite(num) && num >= 0 ? num : null;
+}
+
+export function slugify(text) {
+  return cleanWhitespace(text)
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}

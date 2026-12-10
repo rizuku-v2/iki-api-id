@@ -1,0 +1,387 @@
+"""Official Zero-Dependency Python Client for IkiApi Open API (GitHub Pages / jsDelivr).
+
+Maintained by RizukiDesz (https://www.rizuku.my.id/) - MIT License.
+Compatible with Python 3.9+ using standard library only.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import OrderedDict
+from typing import Any, Callable, Dict, List, Optional
+
+
+class IkiApiError(Exception):
+    def __init__(self, message: str, status: Optional[int] = None, url: str = "") -> None:
+        super().__init__(message)
+        self.status = status
+        self.url = url
+
+
+def _normalize_query(text: Any) -> str:
+    raw = str(text or "").lower()
+    norm = unicodedata.normalize("NFKD", raw)
+    stripped = "".join(ch for ch in norm if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]+", " ", stripped).strip()
+
+
+def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    r = 6371.0
+    d_lat = math.radians(lat2 - lat1)
+    d_lng = math.radians(lng2 - lng1)
+    a = (
+        math.sin(d_lat / 2.0) ** 2
+        + math.cos(math.radians(lat1))
+        * math.cos(math.radians(lat2))
+        * math.sin(d_lng / 2.0) ** 2
+    )
+    return 2.0 * r * math.atan2(math.sqrt(a), math.sqrt(1.0 - a))
+
+
+class IkiApiClient:
+    def __init__(
+        self,
+        base_url: str = "https://rizuku-v2.github.io/iki-api-id",
+        timeout: float = 15.0,
+        max_cache_entries: int = 120,
+        fetcher: Optional[Callable[[str], Any]] = None,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+        self.max_cache_entries = max(10, int(max_cache_entries))
+        self._fetcher = fetcher
+        self._cache: "OrderedDict[str, Any]" = OrderedDict()
+
+    def clear_cache(self) -> None:
+        self._cache.clear()
+
+    def fetch_json(self, relative_path: str, use_cache: bool = True) -> Any:
+        clean = relative_path if relative_path.startswith("/") else f"/{relative_path}"
+        url = f"{self.base_url}{clean}"
+
+        if use_cache and url in self._cache:
+            self._cache.move_to_end(url)
+            return self._cache[url]
+
+        if self._fetcher is not None:
+            data = self._fetcher(url)
+        else:
+            req = urllib.request.Request(
+                url,
+                headers={
+                    "Accept": "application/json",
+                    "User-Agent": "IkiApiPythonSDK/1.2 (+https://github.com/rizuku-v2/iki-api-id)",
+                },
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as exc:
+                raise IkiApiError(f"HTTP {exc.code} pada {clean}", status=exc.code, url=url) from exc
+            except urllib.error.URLError as exc:
+                raise IkiApiError(f"Network error pada {clean}: {exc.reason}", url=url) from exc
+
+        if use_cache:
+            if len(self._cache) >= self.max_cache_entries:
+                self._cache.popitem(last=False)
+            self._cache[url] = data
+        return data
+
+    def get_catalog(self) -> Dict[str, Any]:
+        return self.fetch_json("/v1/catalog.json")
+
+    def get_quality_report(self) -> Dict[str, Any]:
+        return self.fetch_json("/v1/quality-report.json")
+
+    def get_national_analytics(self) -> Dict[str, Any]:
+        return self.fetch_json("/v1/analytics/national.json")
+
+    def get_province_analytics(self, province_code: str) -> Dict[str, Any]:
+        code = urllib.parse.quote(str(province_code).strip(), safe="")
+        return self.fetch_json(f"/v1/analytics/province/{code}.json")
+
+    def get_rankings(self) -> Dict[str, Any]:
+        return self.fetch_json("/v1/analytics/rankings.json")
+
+    def get_provinces(self, national: bool = True) -> List[Dict[str, Any]]:
+        path = "/v1/wilayah/national/provinces.json" if national else "/v1/wilayah/provinces.json"
+        return self.fetch_json(path)
+
+    def get_regencies(self, province_code: Optional[str] = None, by: str = "dapodik") -> List[Dict[str, Any]]:
+        if not province_code:
+            return self.fetch_json("/v1/wilayah/national/regencies-all.json")
+        code = urllib.parse.quote(str(province_code).strip(), safe="")
+        if by in ("kemendagri", "dagri"):
+            return self.fetch_json(f"/v1/wilayah/by-dagri/regencies/{code}.json")
+        return self.fetch_json(f"/v1/wilayah/national/regencies/{code}.json")
+
+    def get_school_by_npsn(self, raw_npsn: str) -> Optional[Dict[str, Any]]:
+        npsn = re.sub(r"[^A-Z0-9]+", "", str(raw_npsn or "").upper())
+        if len(npsn) != 8:
+            return None
+        try:
+            shard = self.fetch_json(f"/v1/schools/npsn/{npsn[:2]}/{npsn[:5]}.json")
+            return shard.get(npsn)
+        except IkiApiError as exc:
+            if exc.status == 404:
+                return None
+            raise
+
+    def get_postal_code(self, raw_postal: str) -> Optional[Dict[str, Any]]:
+        code = re.sub(r"\D+", "", str(raw_postal or ""))
+        if len(code) != 5:
+            return None
+        try:
+            shard = self.fetch_json(f"/v1/postal/{code[:3]}.json")
+            return shard.get(code)
+        except IkiApiError as exc:
+            if exc.status == 404:
+                return None
+            raise
+
+    def find_nearby_schools(
+        self,
+        lat: float,
+        lng: float,
+        radius_km: float = 5.0,
+        stage: str = "",
+        status: str = "",
+        accreditation: str = "",
+        limit: int = 30,
+    ) -> Dict[str, Any]:
+        radius = max(0.1, min(100.0, float(radius_km)))
+        max_items = max(1, min(200, int(limit)))
+
+        manifest = self.fetch_json("/v1/geo-index/manifest.json")
+        step = float(manifest.get("step_deg") or 0.25)
+        tiles_map = manifest.get("tiles") or {}
+
+        lat_delta = radius / 111.0
+        cos_lat = max(0.1, math.cos(math.radians(lat)))
+        lng_delta = radius / (111.32 * cos_lat)
+
+        min_la = math.floor((lat - lat_delta) / step)
+        max_la = math.floor((lat + lat_delta) / step)
+        min_ln = math.floor((lng - lng_delta) / step)
+        max_ln = math.floor((lng + lng_delta) / step)
+
+        cands = []
+        for la in range(min_la, max_la + 1):
+            for ln in range(min_ln, max_ln + 1):
+                key = f"{la}_{ln}"
+                if not tiles_map.get(key):
+                    continue
+                c_la = (la + 0.5) * step
+                c_ln = (ln + 0.5) * step
+                d_la = (c_la - lat) * 111.0
+                d_ln = (c_ln - lng) * 111.32 * math.cos(math.radians(lat))
+                cands.append((d_la * d_la + d_ln * d_ln, key))
+        cands.sort(key=lambda x: x[0])
+        MAX_TILES = 36
+        keys = [k for _, k in cands[:MAX_TILES]]
+        tiles_truncated = len(cands) > len(keys)
+
+        stage_u = stage.strip().upper()
+        status_u = status.strip().upper()
+        acc_u = accreditation.strip().upper()
+
+        hits: List[Dict[str, Any]] = []
+        scanned = 0
+        for key in keys:
+            try:
+                tile = self.fetch_json(f"/v1/geo-index/tiles/{key}.json")
+            except IkiApiError:
+                continue
+            scanned += 1
+            for item in tile.get("items") or []:
+                if stage_u and str(item.get("g") or "").upper() != stage_u:
+                    continue
+                if status_u and str(item.get("s") or "").upper() != status_u:
+                    continue
+                if acc_u and str(item.get("a") or "").upper() != acc_u:
+                    continue
+                dist = haversine_km(lat, lng, float(item["lt"]), float(item["lg"]))
+                if dist <= radius:
+                    hits.append(
+                        {
+                            "npsn": item["n"],
+                            "name": item["m"],
+                            "stage": item.get("g"),
+                            "status": item.get("s"),
+                            "accreditation": item.get("a"),
+                            "address": item.get("ad"),
+                            "postal_code": item.get("zp"),
+                            "coordinates": {"lat": item["lt"], "lng": item["lg"]},
+                            "province_code": item.get("pc"),
+                            "regency_code": item.get("rc"),
+                            "district_name": item.get("dn"),
+                            "distance_km": round(dist, 3),
+                        }
+                    )
+
+        hits.sort(key=lambda x: (x["distance_km"], x["npsn"]))
+        return {
+            "ok": True,
+            "meta": {
+                "origin": {"lat": lat, "lng": lng},
+                "radius_km": radius,
+                "total_within_radius": len(hits),
+                "returned": min(len(hits), max_items),
+                "tiles_scanned": scanned,
+                "tiles_total_available": len(cands),
+                "tiles_truncated": tiles_truncated,
+            },
+            "data": hits[:max_items],
+        }
+
+    def search_schools(
+        self,
+        q: str = "",
+        regency_code: str = "",
+        province_code: str = "",
+        stage: str = "",
+        status: str = "",
+        accreditation: str = "",
+        page: int = 1,
+        limit: int = 20,
+    ) -> Dict[str, Any]:
+        safe_page = max(1, int(page))
+        safe_limit = max(1, min(100, int(limit)))
+
+        q_clean = q.strip()
+        if re.match(r"^(\d{8}|[A-Z]\d{7})$", q_clean, re.I):
+            one = self.get_school_by_npsn(q_clean)
+            items = [one] if one else []
+            return {
+                "ok": True,
+                "meta": {"total": len(items), "page": 1, "limit": safe_limit, "total_pages": 1 if items else 0},
+                "data": items,
+            }
+
+        if regency_code:
+            reg_codes = [regency_code.strip()]
+        else:
+            manifest = self.fetch_json("/v1/search/manifest.json")
+            avail = manifest.get("regencies") or []
+            if province_code:
+                p_clean = province_code.strip()
+                reg_codes = [r["code"] for r in avail if r.get("province_code") == p_clean]
+            else:
+                reg_codes = [r["code"] for r in avail[:12]]
+
+        q_terms = _normalize_query(q).split() if q_clean else []
+        stage_u = stage.strip().upper()
+        status_u = status.strip().upper()
+        acc_u = accreditation.strip().upper()
+
+        matched: List[Dict[str, Any]] = []
+        for rc in reg_codes:
+            try:
+                shard = self.fetch_json(f"/v1/search/regency/{urllib.parse.quote(rc, safe='')}.json")
+            except IkiApiError:
+                continue
+            for item in shard.get("items") or []:
+                if stage_u and str(item.get("g") or "").upper() != stage_u:
+                    continue
+                if status_u and str(item.get("s") or "").upper() != status_u:
+                    continue
+                if acc_u and str(item.get("a") or "").upper() != acc_u:
+                    continue
+                if q_terms:
+                    hay = _normalize_query(f"{item.get('n','')} {item.get('m','')} {item.get('dn','')} {item.get('ad','')}")
+                    if not all(t in hay for t in q_terms):
+                        continue
+                matched.append(
+                    {
+                        "npsn": item["n"],
+                        "name": item["m"],
+                        "stage": item.get("g"),
+                        "status": item.get("s"),
+                        "accreditation": item.get("a"),
+                        "district_name": item.get("dn"),
+                        "address": item.get("ad"),
+                        "postal_code": item.get("pc"),
+                        "regency_code": shard.get("regency_code"),
+                        "regency_name": shard.get("regency_name"),
+                        "province_code": shard.get("province_code"),
+                        "province_name": shard.get("province_name"),
+                    }
+                )
+
+        total = len(matched)
+        offset = (safe_page - 1) * safe_limit
+        return {
+            "ok": True,
+            "meta": {
+                "total": total,
+                "page": safe_page,
+                "limit": safe_limit,
+                "total_pages": math.ceil(total / safe_limit) if total else 0,
+            },
+            "data": matched[offset : offset + safe_limit],
+        }
+
+    def get_summary(self) -> Dict[str, Any]:
+        return self.fetch_json("/v1/summary.json")
+
+    def get_diff_latest(self) -> Dict[str, Any]:
+        return self.fetch_json("/v1/diff-latest.json")
+
+    def get_changelog(self) -> List[Any]:
+        return self.fetch_json("/v1/changelog.json")
+
+    def get_crosswalk(self) -> Dict[str, Any]:
+        return self.fetch_json("/v1/wilayah/crosswalk.json")
+
+    def get_districts(self, regency_code: str) -> List[Dict[str, Any]]:
+        code = urllib.parse.quote(str(regency_code).strip(), safe="")
+        return self.fetch_json(f"/v1/wilayah/districts/{code}.json")
+
+    def get_schools_by_district(self, province_code: str, district_code: str) -> Dict[str, Any]:
+        pc = urllib.parse.quote(str(province_code).strip(), safe="")
+        dc = urllib.parse.quote(str(district_code).strip(), safe="")
+        return self.fetch_json(f"/v1/schools/district/{pc}/{dc}.json")
+
+    def search_wilayah(self, query: str = "", level: str = "all", limit: int = 20) -> List[Dict[str, Any]]:
+        index = self.fetch_json("/v1/search/wilayah.json")
+        q = _normalize_query(query)
+        max_items = max(1, min(200, int(limit)))
+        out: List[Dict[str, Any]] = []
+
+        def _scan(arr: List[Dict[str, Any]], type_name: str) -> bool:
+            for item in arr or []:
+                hay = _normalize_query(f"{item.get('n','')} {item.get('ns','')} {item.get('c','')} {item.get('d','')}")
+                if (not q) or (q in hay):
+                    out.append(item)
+                    if len(out) >= max_items:
+                        return True
+            return False
+
+        if level in ("all", "province"):
+            if _scan(index.get("provinces"), "province"):
+                return out
+        if level in ("all", "regency"):
+            if _scan(index.get("regencies"), "regency"):
+                return out
+        if level in ("all", "district"):
+            _scan(index.get("districts"), "district")
+        return out
+
+    def search_postal_codes(self, query: str = "", limit: int = 20) -> List[Dict[str, Any]]:
+        idx = self.fetch_json("/v1/postal/index.json")
+        q = _normalize_query(query)
+        max_items = max(1, min(200, int(limit)))
+        out: List[Dict[str, Any]] = []
+        for item in idx.get("items") or []:
+            hay = _normalize_query(f"{item.get('code','')} {item.get('regency_name','')} {item.get('province_name','')}")
+            if (not q) or (q in hay):
+                out.append(item)
+                if len(out) >= max_items:
+                    break
+        return out
