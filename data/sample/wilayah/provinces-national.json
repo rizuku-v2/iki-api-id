@@ -1,0 +1,842 @@
+{
+  "scraped_at": "2026-12-03T11:47:51.680Z",
+  "total": 38,
+  "data": [
+    {
+      "dapodik_code": "010000",
+      "kemendagri_code": "31",
+      "bps_code": "31",
+      "name": "DKI Jakarta",
+      "name_raw": "DKI Jakarta",
+      "slug": "provinsi-dki-jakarta",
+      "is_overseas": false,
+      "regency_count": 6,
+      "has_geojson": true,
+      "bbox": [
+        106.491,
+        -6.37,
+        106.972,
+        -5.795
+      ],
+      "centroid": {
+        "lat": -6.0825,
+        "lng": 106.7315
+      },
+      "vertex_count": 42
+    },
+    {
+      "dapodik_code": "020000",
+      "kemendagri_code": "32",
+      "bps_code": "32",
+      "name": "Jawa Barat",
+      "name_raw": "Jawa Barat",
+      "slug": "provinsi-jawa-barat",
+      "is_overseas": false,
+      "regency_count": 27,
+      "has_geojson": true,
+      "bbox": [
+        106.37,
+        -7.821,
+        108.834,
+        -5.918
+      ],
+      "centroid": {
+        "lat": -6.8695,
+        "lng": 107.602
+      },
+      "vertex_count": 292
+    },
+    {
+      "dapodik_code": "030000",
+      "kemendagri_code": "33",
+      "bps_code": "33",
+      "name": "Jawa Tengah",
+      "name_raw": "Jawa Tengah",
+      "slug": "provinsi-jawa-tengah",
+      "is_overseas": false,
+      "regency_count": 35,
+      "has_geojson": true,
+      "bbox": [
+        108.558,
+        -8.211,
+        111.691,
+        -5.731
+      ],
+      "centroid": {
+        "lat": -6.971,
+        "lng": 110.1245
+      },
+      "vertex_count": 363
+    },
+    {
+      "dapodik_code": "040000",
+      "kemendagri_code": "34",
+      "bps_code": "34",
+      "name": "DI Yogyakarta",
+      "name_raw": "DI Yogyakarta",
+      "slug": "provinsi-di-yogyakarta",
+      "is_overseas": false,
+      "regency_count": 5,
+      "has_geojson": true,
+      "bbox": [
+        110.003,
+        -8.201,
+        110.833,
+        -7.542
+      ],
+      "centroid": {
+        "lat": -7.8715,
+        "lng": 110.418
+      },
+      "vertex_count": 73
+    },
+    {
+      "dapodik_code": "050000",
+      "kemendagri_code": "35",
+      "bps_code": "35",
+      "name": "Jawa Timur",
+      "name_raw": "Jawa Timur",
+      "slug": "provinsi-jawa-timur",
+      "is_overseas": false,
+      "regency_count": 38,
+      "has_geojson": true,
+      "bbox": [
+        110.899,
+        -8.78,
+        116.27,
+        -5.06
+      ],
+      "centroid": {
+        "lat": -6.92,
+        "lng": 113.5845
+      },
+      "vertex_count": 740
+    },
+    {
+      "dapodik_code": "060000",
+      "kemendagri_code": "11",
+      "bps_code": "11",
+      "name": "Aceh",
+      "name_raw": "Aceh",
+      "slug": "provinsi-aceh",
+      "is_overseas": false,
+      "regency_count": 23,
+      "has_geojson": true,
+      "bbox": [
+        95.016,
+        2.033,
+        98.287,
+        5.906
+      ],
+      "centroid": {
+        "lat": 3.9695,
+        "lng": 96.6515
+      },
+      "vertex_count": 580
+    },
+    {
+      "dapodik_code": "070000",
+      "kemendagri_code": "12",
+      "bps_code": "12",
+      "name": "Sumatera Utara",
+      "name_raw": "Sumatera Utara",
+      "slug": "provinsi-sumatera-utara",
+      "is_overseas": false,
+      "regency_count": 33,
+      "has_geojson": true,
+      "bbox": [
+        97.059,
+        -0.635,
+        100.424,
+        4.301
+      ],
+      "centroid": {
+        "lat": 1.833,
+        "lng": 98.7415
+      },
+      "vertex_count": 843
+    },
+    {
+      "dapodik_code": "080000",
+      "kemendagri_code": "13",
+      "bps_code": "13",
+      "name": "Sumatera Barat",
+      "name_raw": "Sumatera Barat",
+      "slug": "provinsi-sumatera-barat",
+      "is_overseas": false,
+      "regency_count": 19,
+      "has_geojson": true,
+      "bbox": [
+        98.597,
+        -3.491,
+        101.885,
+        0.907
+      ],
+      "centroid": {
+        "lat": -1.292,
+        "lng": 100.241
+      },
+      "vertex_count": 647
+    },
+    {
+      "dapodik_code": "090000",
+      "kemendagri_code": "14",
+      "bps_code": "14",
+      "name": "Riau",
+      "name_raw": "Riau",
+      "slug": "provinsi-riau",
+      "is_overseas": false,
+      "regency_count": 12,
+      "has_geojson": true,
+      "bbox": [
+        100.025,
+        -1.121,
+        103.815,
+        2.545
+      ],
+      "centroid": {
+        "lat": 0.712,
+        "lng": 101.92
+      },
+      "vertex_count": 927
+    },
+    {
+      "dapodik_code": "100000",
+      "kemendagri_code": "15",
+      "bps_code": "15",
+      "name": "Jambi",
+      "name_raw": "Jambi",
+      "slug": "provinsi-jambi",
+      "is_overseas": false,
+      "regency_count": 11,
+      "has_geojson": true,
+      "bbox": [
+        101.129,
+        -2.77,
+        104.498,
+        -0.736
+      ],
+      "centroid": {
+        "lat": -1.753,
+        "lng": 102.8135
+      },
+      "vertex_count": 322
+    },
+    {
+      "dapodik_code": "110000",
+      "kemendagri_code": "16",
+      "bps_code": "16",
+      "name": "Sumatera Selatan",
+      "name_raw": "Sumatera Selatan",
+      "slug": "provinsi-sumatera-selatan",
+      "is_overseas": false,
+      "regency_count": 17,
+      "has_geojson": true,
+      "bbox": [
+        102.068,
+        -4.923,
+        106.098,
+        -1.626
+      ],
+      "centroid": {
+        "lat": -3.2745,
+        "lng": 104.083
+      },
+      "vertex_count": 584
+    },
+    {
+      "dapodik_code": "120000",
+      "kemendagri_code": "18",
+      "bps_code": "18",
+      "name": "Lampung",
+      "name_raw": "Lampung",
+      "slug": "provinsi-lampung",
+      "is_overseas": false,
+      "regency_count": 15,
+      "has_geojson": true,
+      "bbox": [
+        103.571,
+        -6.169,
+        105.916,
+        -3.731
+      ],
+      "centroid": {
+        "lat": -4.95,
+        "lng": 104.7435
+      },
+      "vertex_count": 397
+    },
+    {
+      "dapodik_code": "130000",
+      "kemendagri_code": "61",
+      "bps_code": "61",
+      "name": "Kalimantan Barat",
+      "name_raw": "Kalimantan Barat",
+      "slug": "provinsi-kalimantan-barat",
+      "is_overseas": false,
+      "regency_count": 14,
+      "has_geojson": true,
+      "bbox": [
+        108.691,
+        -3.04,
+        114.22,
+        2.065
+      ],
+      "centroid": {
+        "lat": -0.4875,
+        "lng": 111.4555
+      },
+      "vertex_count": 1119
+    },
+    {
+      "dapodik_code": "140000",
+      "kemendagri_code": "62",
+      "bps_code": "62",
+      "name": "Kalimantan Tengah",
+      "name_raw": "Kalimantan Tengah",
+      "slug": "provinsi-kalimantan-tengah",
+      "is_overseas": false,
+      "regency_count": 14,
+      "has_geojson": true,
+      "bbox": [
+        110.734,
+        -3.544,
+        115.847,
+        0.777
+      ],
+      "centroid": {
+        "lat": -1.3835,
+        "lng": 113.2905
+      },
+      "vertex_count": 626
+    },
+    {
+      "dapodik_code": "150000",
+      "kemendagri_code": "63",
+      "bps_code": "63",
+      "name": "Kalimantan Selatan",
+      "name_raw": "Kalimantan Selatan",
+      "slug": "provinsi-kalimantan-selatan",
+      "is_overseas": false,
+      "regency_count": 13,
+      "has_geojson": true,
+      "bbox": [
+        114.347,
+        -4.702,
+        116.559,
+        -1.315
+      ],
+      "centroid": {
+        "lat": -3.0085,
+        "lng": 115.453
+      },
+      "vertex_count": 427
+    },
+    {
+      "dapodik_code": "160000",
+      "kemendagri_code": "64",
+      "bps_code": "64",
+      "name": "Kalimantan Timur",
+      "name_raw": "Kalimantan Timur",
+      "slug": "provinsi-kalimantan-timur",
+      "is_overseas": false,
+      "regency_count": 10,
+      "has_geojson": true,
+      "bbox": [
+        113.836,
+        -2.405,
+        118.988,
+        2.626
+      ],
+      "centroid": {
+        "lat": 0.1105,
+        "lng": 116.412
+      },
+      "vertex_count": 1370
+    },
+    {
+      "dapodik_code": "170000",
+      "kemendagri_code": "71",
+      "bps_code": "71",
+      "name": "Sulawesi Utara",
+      "name_raw": "Sulawesi Utara",
+      "slug": "provinsi-sulawesi-utara",
+      "is_overseas": false,
+      "regency_count": 15,
+      "has_geojson": true,
+      "bbox": [
+        123.115,
+        0.294,
+        127.146,
+        4.778
+      ],
+      "centroid": {
+        "lat": 2.536,
+        "lng": 125.1305
+      },
+      "vertex_count": 487
+    },
+    {
+      "dapodik_code": "180000",
+      "kemendagri_code": "72",
+      "bps_code": "72",
+      "name": "Sulawesi Tengah",
+      "name_raw": "Sulawesi Tengah",
+      "slug": "provinsi-sulawesi-tengah",
+      "is_overseas": false,
+      "regency_count": 13,
+      "has_geojson": true,
+      "bbox": [
+        119.449,
+        -3.639,
+        124.174,
+        1.351
+      ],
+      "centroid": {
+        "lat": -1.144,
+        "lng": 121.8115
+      },
+      "vertex_count": 1382
+    },
+    {
+      "dapodik_code": "190000",
+      "kemendagri_code": "73",
+      "bps_code": "73",
+      "name": "Sulawesi Selatan",
+      "name_raw": "Sulawesi Selatan",
+      "slug": "provinsi-sulawesi-selatan",
+      "is_overseas": false,
+      "regency_count": 24,
+      "has_geojson": true,
+      "bbox": [
+        117.656,
+        -7.424,
+        121.839,
+        -1.897
+      ],
+      "centroid": {
+        "lat": -4.6605,
+        "lng": 119.7475
+      },
+      "vertex_count": 637
+    },
+    {
+      "dapodik_code": "200000",
+      "kemendagri_code": "74",
+      "bps_code": "74",
+      "name": "Sulawesi Tenggara",
+      "name_raw": "Sulawesi Tenggara",
+      "slug": "provinsi-sulawesi-tenggara",
+      "is_overseas": false,
+      "regency_count": 17,
+      "has_geojson": true,
+      "bbox": [
+        120.865,
+        -6.035,
+        124.082,
+        -2.78
+      ],
+      "centroid": {
+        "lat": -4.4075,
+        "lng": 122.4735
+      },
+      "vertex_count": 857
+    },
+    {
+      "dapodik_code": "210000",
+      "kemendagri_code": "81",
+      "bps_code": "81",
+      "name": "Maluku",
+      "name_raw": "Maluku",
+      "slug": "provinsi-maluku",
+      "is_overseas": false,
+      "regency_count": 11,
+      "has_geojson": true,
+      "bbox": [
+        125.727,
+        -8.347,
+        134.909,
+        -2.773
+      ],
+      "centroid": {
+        "lat": -5.56,
+        "lng": 130.318
+      },
+      "vertex_count": 2148
+    },
+    {
+      "dapodik_code": "220000",
+      "kemendagri_code": "51",
+      "bps_code": "51",
+      "name": "Bali",
+      "name_raw": "Bali",
+      "slug": "provinsi-bali",
+      "is_overseas": false,
+      "regency_count": 9,
+      "has_geojson": true,
+      "bbox": [
+        114.433,
+        -8.849,
+        115.711,
+        -8.061
+      ],
+      "centroid": {
+        "lat": -8.455,
+        "lng": 115.072
+      },
+      "vertex_count": 140
+    },
+    {
+      "dapodik_code": "230000",
+      "kemendagri_code": "52",
+      "bps_code": "52",
+      "name": "Nusa Tenggara Barat",
+      "name_raw": "Nusa Tenggara Barat",
+      "slug": "provinsi-nusa-tenggara-barat",
+      "is_overseas": false,
+      "regency_count": 10,
+      "has_geojson": true,
+      "bbox": [
+        115.825,
+        -9.109,
+        119.326,
+        -8.08
+      ],
+      "centroid": {
+        "lat": -8.5945,
+        "lng": 117.5755
+      },
+      "vertex_count": 568
+    },
+    {
+      "dapodik_code": "240000",
+      "kemendagri_code": "53",
+      "bps_code": "53",
+      "name": "Nusa Tenggara Timur",
+      "name_raw": "Nusa Tenggara Timur",
+      "slug": "provinsi-nusa-tenggara-timur",
+      "is_overseas": false,
+      "regency_count": 22,
+      "has_geojson": true,
+      "bbox": [
+        118.927,
+        -11.007,
+        125.193,
+        -8.063
+      ],
+      "centroid": {
+        "lat": -9.535,
+        "lng": 122.06
+      },
+      "vertex_count": 1313
+    },
+    {
+      "dapodik_code": "250000",
+      "kemendagri_code": "91",
+      "bps_code": "94",
+      "name": "Papua",
+      "name_raw": "Papua",
+      "slug": "provinsi-papua",
+      "is_overseas": false,
+      "regency_count": 9,
+      "has_geojson": true,
+      "bbox": [
+        134.793,
+        -3.945,
+        141,
+        -0.621
+      ],
+      "centroid": {
+        "lat": -2.283,
+        "lng": 137.8965
+      },
+      "vertex_count": 752
+    },
+    {
+      "dapodik_code": "260000",
+      "kemendagri_code": "17",
+      "bps_code": "17",
+      "name": "Bengkulu",
+      "name_raw": "Bengkulu",
+      "slug": "provinsi-bengkulu",
+      "is_overseas": false,
+      "regency_count": 10,
+      "has_geojson": true,
+      "bbox": [
+        101.023,
+        -5.505,
+        103.762,
+        -2.277
+      ],
+      "centroid": {
+        "lat": -3.891,
+        "lng": 102.3925
+      },
+      "vertex_count": 327
+    },
+    {
+      "dapodik_code": "270000",
+      "kemendagri_code": "82",
+      "bps_code": "82",
+      "name": "Maluku Utara",
+      "name_raw": "Maluku Utara",
+      "slug": "provinsi-maluku-utara",
+      "is_overseas": false,
+      "regency_count": 10,
+      "has_geojson": true,
+      "bbox": [
+        124.283,
+        -2.477,
+        129.657,
+        2.642
+      ],
+      "centroid": {
+        "lat": 0.0825,
+        "lng": 126.97
+      },
+      "vertex_count": 1250
+    },
+    {
+      "dapodik_code": "280000",
+      "kemendagri_code": "36",
+      "bps_code": "36",
+      "name": "Banten",
+      "name_raw": "Banten",
+      "slug": "provinsi-banten",
+      "is_overseas": false,
+      "regency_count": 8,
+      "has_geojson": true,
+      "bbox": [
+        105.11,
+        -7.017,
+        106.78,
+        -5.877
+      ],
+      "centroid": {
+        "lat": -6.447,
+        "lng": 105.945
+      },
+      "vertex_count": 236
+    },
+    {
+      "dapodik_code": "290000",
+      "kemendagri_code": "19",
+      "bps_code": "19",
+      "name": "Kepulauan Bangka Belitung",
+      "name_raw": "Kepulauan Bangka Belitung",
+      "slug": "provinsi-kepulauan-bangka-belitung",
+      "is_overseas": false,
+      "regency_count": 7,
+      "has_geojson": true,
+      "bbox": [
+        105.109,
+        -3.272,
+        108.298,
+        -1.502
+      ],
+      "centroid": {
+        "lat": -2.387,
+        "lng": 106.7035
+      },
+      "vertex_count": 399
+    },
+    {
+      "dapodik_code": "300000",
+      "kemendagri_code": "75",
+      "bps_code": "75",
+      "name": "Gorontalo",
+      "name_raw": "Gorontalo",
+      "slug": "provinsi-gorontalo",
+      "is_overseas": false,
+      "regency_count": 6,
+      "has_geojson": true,
+      "bbox": [
+        121.163,
+        0.306,
+        123.547,
+        1.038
+      ],
+      "centroid": {
+        "lat": 0.672,
+        "lng": 122.355
+      },
+      "vertex_count": 239
+    },
+    {
+      "dapodik_code": "310000",
+      "kemendagri_code": "21",
+      "bps_code": "21",
+      "name": "Kepulauan Riau",
+      "name_raw": "Kepulauan Riau",
+      "slug": "provinsi-kepulauan-riau",
+      "is_overseas": false,
+      "regency_count": 7,
+      "has_geojson": true,
+      "bbox": [
+        103.31,
+        -0.683,
+        109.115,
+        4.775
+      ],
+      "centroid": {
+        "lat": 2.046,
+        "lng": 106.2125
+      },
+      "vertex_count": 989
+    },
+    {
+      "dapodik_code": "320000",
+      "kemendagri_code": "92",
+      "bps_code": "91",
+      "name": "Papua Barat",
+      "name_raw": "Papua Barat",
+      "slug": "provinsi-papua-barat",
+      "is_overseas": false,
+      "regency_count": 7,
+      "has_geojson": true,
+      "bbox": [
+        132,
+        -4.255,
+        135.258,
+        -0.714
+      ],
+      "centroid": {
+        "lat": -2.4845,
+        "lng": 133.629
+      },
+      "vertex_count": 937
+    },
+    {
+      "dapodik_code": "330000",
+      "kemendagri_code": "76",
+      "bps_code": "76",
+      "name": "Sulawesi Barat",
+      "name_raw": "Sulawesi Barat",
+      "slug": "provinsi-sulawesi-barat",
+      "is_overseas": false,
+      "regency_count": 6,
+      "has_geojson": true,
+      "bbox": [
+        118.756,
+        -3.569,
+        119.873,
+        -0.851
+      ],
+      "centroid": {
+        "lat": -2.21,
+        "lng": 119.3145
+      },
+      "vertex_count": 278
+    },
+    {
+      "dapodik_code": "340000",
+      "kemendagri_code": "65",
+      "bps_code": "65",
+      "name": "Kalimantan Utara",
+      "name_raw": "Kalimantan Utara",
+      "slug": "provinsi-kalimantan-utara",
+      "is_overseas": false,
+      "regency_count": 5,
+      "has_geojson": true,
+      "bbox": [
+        114.59,
+        1.047,
+        117.986,
+        4.391
+      ],
+      "centroid": {
+        "lat": 2.719,
+        "lng": 116.288
+      },
+      "vertex_count": 1115
+    },
+    {
+      "dapodik_code": "360000",
+      "kemendagri_code": "94",
+      "bps_code": "96",
+      "name": "Papua Tengah",
+      "name_raw": "Papua Tengah",
+      "slug": "provinsi-papua-tengah",
+      "is_overseas": false,
+      "regency_count": 8,
+      "has_geojson": true,
+      "bbox": [
+        134.599,
+        -5.147,
+        138.305,
+        -2.488
+      ],
+      "centroid": {
+        "lat": -3.8175,
+        "lng": 136.452
+      },
+      "vertex_count": 392
+    },
+    {
+      "dapodik_code": "370000",
+      "kemendagri_code": "93",
+      "bps_code": "93",
+      "name": "Papua Selatan",
+      "name_raw": "Papua Selatan",
+      "slug": "provinsi-papua-selatan",
+      "is_overseas": false,
+      "regency_count": 4,
+      "has_geojson": true,
+      "bbox": [
+        137.551,
+        -9.12,
+        141.019,
+        -4.598
+      ],
+      "centroid": {
+        "lat": -6.859,
+        "lng": 139.285
+      },
+      "vertex_count": 496
+    },
+    {
+      "dapodik_code": "380000",
+      "kemendagri_code": "95",
+      "bps_code": "95",
+      "name": "Papua Pegunungan",
+      "name_raw": "Papua Pegunungan",
+      "slug": "provinsi-papua-pegunungan",
+      "is_overseas": false,
+      "regency_count": 8,
+      "has_geojson": true,
+      "bbox": [
+        137.569,
+        -5.295,
+        141,
+        -3.194
+      ],
+      "centroid": {
+        "lat": -4.2445,
+        "lng": 139.2845
+      },
+      "vertex_count": 211
+    },
+    {
+      "dapodik_code": "390000",
+      "kemendagri_code": "96",
+      "bps_code": "92",
+      "name": "Papua Barat Daya",
+      "name_raw": "Papua Barat Daya",
+      "slug": "provinsi-papua-barat-daya",
+      "is_overseas": false,
+      "regency_count": 6,
+      "has_geojson": true,
+      "bbox": [
+        129.318,
+        -2.28,
+        133.517,
+        0.582
+      ],
+      "centroid": {
+        "lat": -0.849,
+        "lng": 131.4175
+      },
+      "vertex_count": 846
+    }
+  ]
+}

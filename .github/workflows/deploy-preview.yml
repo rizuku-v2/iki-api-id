@@ -1,0 +1,73 @@
+name: Deploy Preview (Sample Depok + Wilayah)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "workers/**"
+      - "data/sample/**"
+      - "package.json"
+      - ".github/workflows/deploy-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-preview"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Restore sample raw (offline, tanpa scrape upstream)
+        run: |
+          mkdir -p data/raw/wilayah data/raw/schools/regencies
+          cp -r data/sample/wilayah/* data/raw/wilayah/
+          cp -r data/sample/schools/regencies/* data/raw/schools/regencies/
+          cp data/sample/schools/provinces.json data/raw/schools/provinces.json 2>/dev/null || true
+          cp data/sample/schools/regencies.json data/raw/schools/regencies.json 2>/dev/null || true
+          du -sh data/raw
+
+      - name: Build full API (offline)
+        run: |
+          npm run build:all
+          npm run validate || true
+
+      - name: Prepare lean Pages bundle
+        run: |
+          mkdir -p _site
+          cp -r dist/v1 _site/v1
+          cp -r dist/sdk _site/sdk
+          cp -r dist/widgets _site/widgets
+          cp dist/index.html _site/index.html
+          cp dist/openapi.json _site/openapi.json
+          cp dist/manifest.webmanifest _site/manifest.webmanifest
+          cp dist/sw.js _site/sw.js
+          cp dist/.nojekyll _site/.nojekyll
+          du -sh _site
+          ls _site/v1 | head -n 20
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

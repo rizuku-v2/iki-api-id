@@ -1,0 +1,262 @@
+{
+  "scraped_at": "2026-12-03T11:47:51.680Z",
+  "total": 64,
+  "data": [
+    {
+      "bentuk_pendidikan_id": 1,
+      "nama": "TK"
+    },
+    {
+      "bentuk_pendidikan_id": 2,
+      "nama": "KB"
+    },
+    {
+      "bentuk_pendidikan_id": 3,
+      "nama": "TPA"
+    },
+    {
+      "bentuk_pendidikan_id": 4,
+      "nama": "SPS"
+    },
+    {
+      "bentuk_pendidikan_id": 5,
+      "nama": "SD"
+    },
+    {
+      "bentuk_pendidikan_id": 6,
+      "nama": "SMP"
+    },
+    {
+      "bentuk_pendidikan_id": 7,
+      "nama": "SDLB"
+    },
+    {
+      "bentuk_pendidikan_id": 8,
+      "nama": "SMPLB"
+    },
+    {
+      "bentuk_pendidikan_id": 9,
+      "nama": "MI"
+    },
+    {
+      "bentuk_pendidikan_id": 10,
+      "nama": "MTs"
+    },
+    {
+      "bentuk_pendidikan_id": 13,
+      "nama": "SMA"
+    },
+    {
+      "bentuk_pendidikan_id": 14,
+      "nama": "SMLB"
+    },
+    {
+      "bentuk_pendidikan_id": 15,
+      "nama": "SMK"
+    },
+    {
+      "bentuk_pendidikan_id": 16,
+      "nama": "MA"
+    },
+    {
+      "bentuk_pendidikan_id": 17,
+      "nama": "MAK"
+    },
+    {
+      "bentuk_pendidikan_id": 29,
+      "nama": "SLB"
+    },
+    {
+      "bentuk_pendidikan_id": 24,
+      "nama": "Kursus"
+    },
+    {
+      "bentuk_pendidikan_id": 25,
+      "nama": "Keaksaraan"
+    },
+    {
+      "bentuk_pendidikan_id": 26,
+      "nama": "TBM"
+    },
+    {
+      "bentuk_pendidikan_id": 27,
+      "nama": "PKBM"
+    },
+    {
+      "bentuk_pendidikan_id": 28,
+      "nama": "Life Skill"
+    },
+    {
+      "bentuk_pendidikan_id": 34,
+      "nama": "RA"
+    },
+    {
+      "bentuk_pendidikan_id": 36,
+      "nama": "SMPTK"
+    },
+    {
+      "bentuk_pendidikan_id": 37,
+      "nama": "SMTK"
+    },
+    {
+      "bentuk_pendidikan_id": 38,
+      "nama": "SDTK"
+    },
+    {
+      "bentuk_pendidikan_id": 51,
+      "nama": "SPK PG"
+    },
+    {
+      "bentuk_pendidikan_id": 52,
+      "nama": "SPK TK"
+    },
+    {
+      "bentuk_pendidikan_id": 53,
+      "nama": "SPK SD"
+    },
+    {
+      "bentuk_pendidikan_id": 54,
+      "nama": "SPK SMP"
+    },
+    {
+      "bentuk_pendidikan_id": 55,
+      "nama": "SPK SMA"
+    },
+    {
+      "bentuk_pendidikan_id": 56,
+      "nama": "Pondok Pesantren"
+    },
+    {
+      "bentuk_pendidikan_id": 39,
+      "nama": "SMAg.K"
+    },
+    {
+      "bentuk_pendidikan_id": 40,
+      "nama": "SKB"
+    },
+    {
+      "bentuk_pendidikan_id": 41,
+      "nama": "Taman Seminari"
+    },
+    {
+      "bentuk_pendidikan_id": 42,
+      "nama": "TKLB"
+    },
+    {
+      "bentuk_pendidikan_id": 57,
+      "nama": "Pratama W P"
+    },
+    {
+      "bentuk_pendidikan_id": 58,
+      "nama": "Adi W P"
+    },
+    {
+      "bentuk_pendidikan_id": 59,
+      "nama": "Madyama W P"
+    },
+    {
+      "bentuk_pendidikan_id": 60,
+      "nama": "Utama W P"
+    },
+    {
+      "bentuk_pendidikan_id": 44,
+      "nama": "SMAK"
+    },
+    {
+      "bentuk_pendidikan_id": 45,
+      "nama": "PAUDQ"
+    },
+    {
+      "bentuk_pendidikan_id": 43,
+      "nama": "SPK KB"
+    },
+    {
+      "bentuk_pendidikan_id": 61,
+      "nama": "Nava Dhammasekha"
+    },
+    {
+      "bentuk_pendidikan_id": 62,
+      "nama": "Mula Dhammasekha"
+    },
+    {
+      "bentuk_pendidikan_id": 63,
+      "nama": "Muda Dhammasekha"
+    },
+    {
+      "bentuk_pendidikan_id": 64,
+      "nama": "Uttama Dhammasekha"
+    },
+    {
+      "bentuk_pendidikan_id": 65,
+      "nama": "Uttama Dhammasekha Kejuruan"
+    },
+    {
+      "bentuk_pendidikan_id": 67,
+      "nama": "PDF Ula"
+    },
+    {
+      "bentuk_pendidikan_id": 68,
+      "nama": "PDF Wustha"
+    },
+    {
+      "bentuk_pendidikan_id": 69,
+      "nama": "PDF Ulya"
+    },
+    {
+      "bentuk_pendidikan_id": 70,
+      "nama": "SPM Ula"
+    },
+    {
+      "bentuk_pendidikan_id": 71,
+      "nama": "SPM Wustha"
+    },
+    {
+      "bentuk_pendidikan_id": 72,
+      "nama": "SPM Ulya"
+    },
+    {
+      "bentuk_pendidikan_id": 73,
+      "nama": "Pratama Widyalaya"
+    },
+    {
+      "bentuk_pendidikan_id": 74,
+      "nama": "Adi Widyalaya"
+    },
+    {
+      "bentuk_pendidikan_id": 75,
+      "nama": "Madyama Widyalaya"
+    },
+    {
+      "bentuk_pendidikan_id": 76,
+      "nama": "Utama Widyalaya"
+    },
+    {
+      "bentuk_pendidikan_id": 77,
+      "nama": "Utama Widyalaya Kejuruan"
+    },
+    {
+      "bentuk_pendidikan_id": 78,
+      "nama": "SPSa Ula"
+    },
+    {
+      "bentuk_pendidikan_id": 79,
+      "nama": "SPSa Wustha"
+    },
+    {
+      "bentuk_pendidikan_id": 80,
+      "nama": "SPSa Ulya"
+    },
+    {
+      "bentuk_pendidikan_id": 99,
+      "nama": "sekolah_tutup"
+    },
+    {
+      "bentuk_pendidikan_id": 46,
+      "nama": "Sekolah Nasional Terintegrasi"
+    },
+    {
+      "bentuk_pendidikan_id": 47,
+      "nama": "Sekolah Rakyat"
+    }
+  ]
+}

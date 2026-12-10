@@ -1,0 +1,5142 @@
+[
+  {
+    "code": "010100",
+    "parent_code": "010000",
+    "bps_code": "3101",
+    "level": 2,
+    "name": "Kabupaten Adm. Kep. Seribu",
+    "name_raw": "Kabupaten Adm. Kep. Seribu",
+    "slug": "kab-kepulauan-seribu",
+    "is_overseas": false
+  },
+  {
+    "code": "016000",
+    "parent_code": "010000",
+    "bps_code": "3173",
+    "level": 2,
+    "name": "Kota Adm. Jakarta Pusat",
+    "name_raw": "Kota Adm. Jakarta Pusat",
+    "slug": "kota-jakarta-pusat",
+    "is_overseas": false
+  },
+  {
+    "code": "016100",
+    "parent_code": "010000",
+    "bps_code": "3175",
+    "level": 2,
+    "name": "Kota Adm. Jakarta Utara",
+    "name_raw": "Kota Adm. Jakarta Utara",
+    "slug": "kota-jakarta-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "016200",
+    "parent_code": "010000",
+    "bps_code": "3174",
+    "level": 2,
+    "name": "Kota Adm. Jakarta Barat",
+    "name_raw": "Kota Adm. Jakarta Barat",
+    "slug": "kota-jakarta-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "016300",
+    "parent_code": "010000",
+    "bps_code": "3171",
+    "level": 2,
+    "name": "Kota Adm. Jakarta Selatan",
+    "name_raw": "Kota Adm. Jakarta Selatan",
+    "slug": "kota-jakarta-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "016400",
+    "parent_code": "010000",
+    "bps_code": "3172",
+    "level": 2,
+    "name": "Kota Adm. Jakarta Timur",
+    "name_raw": "Kota Adm. Jakarta Timur",
+    "slug": "kota-jakarta-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "020500",
+    "parent_code": "020000",
+    "bps_code": "3201",
+    "level": 2,
+    "name": "Kabupaten Bogor",
+    "name_raw": "Kabupaten Bogor",
+    "slug": "kab-bogor",
+    "is_overseas": false
+  },
+  {
+    "code": "020600",
+    "parent_code": "020000",
+    "bps_code": "3202",
+    "level": 2,
+    "name": "Kabupaten Sukabumi",
+    "name_raw": "Kabupaten Sukabumi",
+    "slug": "kab-sukabumi",
+    "is_overseas": false
+  },
+  {
+    "code": "020700",
+    "parent_code": "020000",
+    "bps_code": "3203",
+    "level": 2,
+    "name": "Kabupaten Cianjur",
+    "name_raw": "Kabupaten Cianjur",
+    "slug": "kab-cianjur",
+    "is_overseas": false
+  },
+  {
+    "code": "020800",
+    "parent_code": "020000",
+    "bps_code": "3204",
+    "level": 2,
+    "name": "Kabupaten Bandung",
+    "name_raw": "Kabupaten Bandung",
+    "slug": "kab-bandung",
+    "is_overseas": false
+  },
+  {
+    "code": "021000",
+    "parent_code": "020000",
+    "bps_code": "3211",
+    "level": 2,
+    "name": "Kabupaten Sumedang",
+    "name_raw": "Kabupaten Sumedang",
+    "slug": "kab-sumedang",
+    "is_overseas": false
+  },
+  {
+    "code": "021100",
+    "parent_code": "020000",
+    "bps_code": "3205",
+    "level": 2,
+    "name": "Kabupaten Garut",
+    "name_raw": "Kabupaten Garut",
+    "slug": "kab-garut",
+    "is_overseas": false
+  },
+  {
+    "code": "021200",
+    "parent_code": "020000",
+    "bps_code": "3206",
+    "level": 2,
+    "name": "Kabupaten Tasikmalaya",
+    "name_raw": "Kabupaten Tasikmalaya",
+    "slug": "kab-tasikmalaya",
+    "is_overseas": false
+  },
+  {
+    "code": "021400",
+    "parent_code": "020000",
+    "bps_code": "3207",
+    "level": 2,
+    "name": "Kabupaten Ciamis",
+    "name_raw": "Kabupaten Ciamis",
+    "slug": "kab-ciamis",
+    "is_overseas": false
+  },
+  {
+    "code": "021500",
+    "parent_code": "020000",
+    "bps_code": "3208",
+    "level": 2,
+    "name": "Kabupaten Kuningan",
+    "name_raw": "Kabupaten Kuningan",
+    "slug": "kab-kuningan",
+    "is_overseas": false
+  },
+  {
+    "code": "021600",
+    "parent_code": "020000",
+    "bps_code": "3210",
+    "level": 2,
+    "name": "Kabupaten Majalengka",
+    "name_raw": "Kabupaten Majalengka",
+    "slug": "kab-majalengka",
+    "is_overseas": false
+  },
+  {
+    "code": "021700",
+    "parent_code": "020000",
+    "bps_code": "3209",
+    "level": 2,
+    "name": "Kabupaten Cirebon",
+    "name_raw": "Kabupaten Cirebon",
+    "slug": "kab-cirebon",
+    "is_overseas": false
+  },
+  {
+    "code": "021800",
+    "parent_code": "020000",
+    "bps_code": "3212",
+    "level": 2,
+    "name": "Kabupaten Indramayu",
+    "name_raw": "Kabupaten Indramayu",
+    "slug": "kab-indramayu",
+    "is_overseas": false
+  },
+  {
+    "code": "021900",
+    "parent_code": "020000",
+    "bps_code": "3213",
+    "level": 2,
+    "name": "Kabupaten Subang",
+    "name_raw": "Kabupaten Subang",
+    "slug": "kab-subang",
+    "is_overseas": false
+  },
+  {
+    "code": "022000",
+    "parent_code": "020000",
+    "bps_code": "3214",
+    "level": 2,
+    "name": "Kabupaten Purwakarta",
+    "name_raw": "Kabupaten Purwakarta",
+    "slug": "kab-purwakarta",
+    "is_overseas": false
+  },
+  {
+    "code": "022100",
+    "parent_code": "020000",
+    "bps_code": "3215",
+    "level": 2,
+    "name": "Kabupaten Karawang",
+    "name_raw": "Kabupaten Karawang",
+    "slug": "kab-karawang",
+    "is_overseas": false
+  },
+  {
+    "code": "022200",
+    "parent_code": "020000",
+    "bps_code": "3216",
+    "level": 2,
+    "name": "Kabupaten Bekasi",
+    "name_raw": "Kabupaten Bekasi",
+    "slug": "kab-bekasi",
+    "is_overseas": false
+  },
+  {
+    "code": "022300",
+    "parent_code": "020000",
+    "bps_code": "3217",
+    "level": 2,
+    "name": "Kabupaten Bandung Barat",
+    "name_raw": "Kabupaten Bandung Barat",
+    "slug": "kab-bandung-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "022500",
+    "parent_code": "020000",
+    "bps_code": "3218",
+    "level": 2,
+    "name": "Kabupaten Pangandaran",
+    "name_raw": "Kabupaten Pangandaran",
+    "slug": "kab-pangandaran",
+    "is_overseas": false
+  },
+  {
+    "code": "026000",
+    "parent_code": "020000",
+    "bps_code": "3273",
+    "level": 2,
+    "name": "Kota Bandung",
+    "name_raw": "Kota Bandung",
+    "slug": "kota-bandung",
+    "is_overseas": false
+  },
+  {
+    "code": "026100",
+    "parent_code": "020000",
+    "bps_code": "3271",
+    "level": 2,
+    "name": "Kota Bogor",
+    "name_raw": "Kota Bogor",
+    "slug": "kota-bogor",
+    "is_overseas": false
+  },
+  {
+    "code": "026200",
+    "parent_code": "020000",
+    "bps_code": "3272",
+    "level": 2,
+    "name": "Kota Sukabumi",
+    "name_raw": "Kota Sukabumi",
+    "slug": "kota-sukabumi",
+    "is_overseas": false
+  },
+  {
+    "code": "026300",
+    "parent_code": "020000",
+    "bps_code": "3274",
+    "level": 2,
+    "name": "Kota Cirebon",
+    "name_raw": "Kota Cirebon",
+    "slug": "kota-cirebon",
+    "is_overseas": false
+  },
+  {
+    "code": "026500",
+    "parent_code": "020000",
+    "bps_code": "3275",
+    "level": 2,
+    "name": "Kota Bekasi",
+    "name_raw": "Kota Bekasi",
+    "slug": "kota-bekasi",
+    "is_overseas": false
+  },
+  {
+    "code": "026600",
+    "parent_code": "020000",
+    "bps_code": "3276",
+    "level": 2,
+    "name": "Kota Depok",
+    "name_raw": "Kota Depok",
+    "slug": "kota-depok",
+    "is_overseas": false
+  },
+  {
+    "code": "026700",
+    "parent_code": "020000",
+    "bps_code": "3277",
+    "level": 2,
+    "name": "Kota Cimahi",
+    "name_raw": "Kota Cimahi",
+    "slug": "kota-cimahi",
+    "is_overseas": false
+  },
+  {
+    "code": "026800",
+    "parent_code": "020000",
+    "bps_code": "3278",
+    "level": 2,
+    "name": "Kota Tasikmalaya",
+    "name_raw": "Kota Tasikmalaya",
+    "slug": "kota-tasikmalaya",
+    "is_overseas": false
+  },
+  {
+    "code": "026900",
+    "parent_code": "020000",
+    "bps_code": "3279",
+    "level": 2,
+    "name": "Kota Banjar",
+    "name_raw": "Kota Banjar",
+    "slug": "kota-banjar",
+    "is_overseas": false
+  },
+  {
+    "code": "030100",
+    "parent_code": "030000",
+    "bps_code": "3301",
+    "level": 2,
+    "name": "Kabupaten Cilacap",
+    "name_raw": "Kabupaten Cilacap",
+    "slug": "kab-cilacap",
+    "is_overseas": false
+  },
+  {
+    "code": "030200",
+    "parent_code": "030000",
+    "bps_code": "3302",
+    "level": 2,
+    "name": "Kabupaten Banyumas",
+    "name_raw": "Kabupaten Banyumas",
+    "slug": "kab-banyumas",
+    "is_overseas": false
+  },
+  {
+    "code": "030300",
+    "parent_code": "030000",
+    "bps_code": "3303",
+    "level": 2,
+    "name": "Kabupaten Purbalingga",
+    "name_raw": "Kabupaten Purbalingga",
+    "slug": "kab-purbalingga",
+    "is_overseas": false
+  },
+  {
+    "code": "030400",
+    "parent_code": "030000",
+    "bps_code": "3304",
+    "level": 2,
+    "name": "Kabupaten Banjarnegara",
+    "name_raw": "Kabupaten Banjarnegara",
+    "slug": "kab-banjarnegara",
+    "is_overseas": false
+  },
+  {
+    "code": "030500",
+    "parent_code": "030000",
+    "bps_code": "3305",
+    "level": 2,
+    "name": "Kabupaten Kebumen",
+    "name_raw": "Kabupaten Kebumen",
+    "slug": "kab-kebumen",
+    "is_overseas": false
+  },
+  {
+    "code": "030600",
+    "parent_code": "030000",
+    "bps_code": "3306",
+    "level": 2,
+    "name": "Kabupaten Purworejo",
+    "name_raw": "Kabupaten Purworejo",
+    "slug": "kab-purworejo",
+    "is_overseas": false
+  },
+  {
+    "code": "030700",
+    "parent_code": "030000",
+    "bps_code": "3307",
+    "level": 2,
+    "name": "Kabupaten Wonosobo",
+    "name_raw": "Kabupaten Wonosobo",
+    "slug": "kab-wonosobo",
+    "is_overseas": false
+  },
+  {
+    "code": "030800",
+    "parent_code": "030000",
+    "bps_code": "3308",
+    "level": 2,
+    "name": "Kabupaten Magelang",
+    "name_raw": "Kabupaten Magelang",
+    "slug": "kab-magelang",
+    "is_overseas": false
+  },
+  {
+    "code": "030900",
+    "parent_code": "030000",
+    "bps_code": "3309",
+    "level": 2,
+    "name": "Kabupaten Boyolali",
+    "name_raw": "Kabupaten Boyolali",
+    "slug": "kab-boyolali",
+    "is_overseas": false
+  },
+  {
+    "code": "031000",
+    "parent_code": "030000",
+    "bps_code": "3310",
+    "level": 2,
+    "name": "Kabupaten Klaten",
+    "name_raw": "Kabupaten Klaten",
+    "slug": "kab-klaten",
+    "is_overseas": false
+  },
+  {
+    "code": "031100",
+    "parent_code": "030000",
+    "bps_code": "3311",
+    "level": 2,
+    "name": "Kabupaten Sukoharjo",
+    "name_raw": "Kabupaten Sukoharjo",
+    "slug": "kab-sukoharjo",
+    "is_overseas": false
+  },
+  {
+    "code": "031200",
+    "parent_code": "030000",
+    "bps_code": "3312",
+    "level": 2,
+    "name": "Kabupaten Wonogiri",
+    "name_raw": "Kabupaten Wonogiri",
+    "slug": "kab-wonogiri",
+    "is_overseas": false
+  },
+  {
+    "code": "031300",
+    "parent_code": "030000",
+    "bps_code": "3313",
+    "level": 2,
+    "name": "Kabupaten Karanganyar",
+    "name_raw": "Kabupaten Karanganyar",
+    "slug": "kab-karanganyar",
+    "is_overseas": false
+  },
+  {
+    "code": "031400",
+    "parent_code": "030000",
+    "bps_code": "3314",
+    "level": 2,
+    "name": "Kabupaten Sragen",
+    "name_raw": "Kabupaten Sragen",
+    "slug": "kab-sragen",
+    "is_overseas": false
+  },
+  {
+    "code": "031500",
+    "parent_code": "030000",
+    "bps_code": "3315",
+    "level": 2,
+    "name": "Kabupaten Grobogan",
+    "name_raw": "Kabupaten Grobogan",
+    "slug": "kab-grobogan",
+    "is_overseas": false
+  },
+  {
+    "code": "031600",
+    "parent_code": "030000",
+    "bps_code": "3316",
+    "level": 2,
+    "name": "Kabupaten Blora",
+    "name_raw": "Kabupaten Blora",
+    "slug": "kab-blora",
+    "is_overseas": false
+  },
+  {
+    "code": "031700",
+    "parent_code": "030000",
+    "bps_code": "3317",
+    "level": 2,
+    "name": "Kabupaten Rembang",
+    "name_raw": "Kabupaten Rembang",
+    "slug": "kab-rembang",
+    "is_overseas": false
+  },
+  {
+    "code": "031800",
+    "parent_code": "030000",
+    "bps_code": "3318",
+    "level": 2,
+    "name": "Kabupaten Pati",
+    "name_raw": "Kabupaten Pati",
+    "slug": "kab-pati",
+    "is_overseas": false
+  },
+  {
+    "code": "031900",
+    "parent_code": "030000",
+    "bps_code": "3319",
+    "level": 2,
+    "name": "Kabupaten Kudus",
+    "name_raw": "Kabupaten Kudus",
+    "slug": "kab-kudus",
+    "is_overseas": false
+  },
+  {
+    "code": "032000",
+    "parent_code": "030000",
+    "bps_code": "3320",
+    "level": 2,
+    "name": "Kabupaten Jepara",
+    "name_raw": "Kabupaten Jepara",
+    "slug": "kab-jepara",
+    "is_overseas": false
+  },
+  {
+    "code": "032100",
+    "parent_code": "030000",
+    "bps_code": "3321",
+    "level": 2,
+    "name": "Kabupaten Demak",
+    "name_raw": "Kabupaten Demak",
+    "slug": "kab-demak",
+    "is_overseas": false
+  },
+  {
+    "code": "032200",
+    "parent_code": "030000",
+    "bps_code": "3322",
+    "level": 2,
+    "name": "Kabupaten Semarang",
+    "name_raw": "Kabupaten Semarang",
+    "slug": "kab-semarang",
+    "is_overseas": false
+  },
+  {
+    "code": "032300",
+    "parent_code": "030000",
+    "bps_code": "3323",
+    "level": 2,
+    "name": "Kabupaten Temanggung",
+    "name_raw": "Kabupaten Temanggung",
+    "slug": "kab-temanggung",
+    "is_overseas": false
+  },
+  {
+    "code": "032400",
+    "parent_code": "030000",
+    "bps_code": "3324",
+    "level": 2,
+    "name": "Kabupaten Kendal",
+    "name_raw": "Kabupaten Kendal",
+    "slug": "kab-kendal",
+    "is_overseas": false
+  },
+  {
+    "code": "032500",
+    "parent_code": "030000",
+    "bps_code": "3325",
+    "level": 2,
+    "name": "Kabupaten Batang",
+    "name_raw": "Kabupaten Batang",
+    "slug": "kab-batang",
+    "is_overseas": false
+  },
+  {
+    "code": "032600",
+    "parent_code": "030000",
+    "bps_code": "3326",
+    "level": 2,
+    "name": "Kabupaten Pekalongan",
+    "name_raw": "Kabupaten Pekalongan",
+    "slug": "kab-pekalongan",
+    "is_overseas": false
+  },
+  {
+    "code": "032700",
+    "parent_code": "030000",
+    "bps_code": "3327",
+    "level": 2,
+    "name": "Kabupaten Pemalang",
+    "name_raw": "Kabupaten Pemalang",
+    "slug": "kab-pemalang",
+    "is_overseas": false
+  },
+  {
+    "code": "032800",
+    "parent_code": "030000",
+    "bps_code": "3328",
+    "level": 2,
+    "name": "Kabupaten Tegal",
+    "name_raw": "Kabupaten Tegal",
+    "slug": "kab-tegal",
+    "is_overseas": false
+  },
+  {
+    "code": "032900",
+    "parent_code": "030000",
+    "bps_code": "3329",
+    "level": 2,
+    "name": "Kabupaten Brebes",
+    "name_raw": "Kabupaten Brebes",
+    "slug": "kab-brebes",
+    "is_overseas": false
+  },
+  {
+    "code": "036000",
+    "parent_code": "030000",
+    "bps_code": "3371",
+    "level": 2,
+    "name": "Kota Magelang",
+    "name_raw": "Kota Magelang",
+    "slug": "kota-magelang",
+    "is_overseas": false
+  },
+  {
+    "code": "036100",
+    "parent_code": "030000",
+    "bps_code": "3372",
+    "level": 2,
+    "name": "Kota Surakarta",
+    "name_raw": "Kota Surakarta",
+    "slug": "kota-surakarta",
+    "is_overseas": false
+  },
+  {
+    "code": "036200",
+    "parent_code": "030000",
+    "bps_code": "3373",
+    "level": 2,
+    "name": "Kota Salatiga",
+    "name_raw": "Kota Salatiga",
+    "slug": "kota-salatiga",
+    "is_overseas": false
+  },
+  {
+    "code": "036300",
+    "parent_code": "030000",
+    "bps_code": "3374",
+    "level": 2,
+    "name": "Kota Semarang",
+    "name_raw": "Kota Semarang",
+    "slug": "kota-semarang",
+    "is_overseas": false
+  },
+  {
+    "code": "036400",
+    "parent_code": "030000",
+    "bps_code": "3375",
+    "level": 2,
+    "name": "Kota Pekalongan",
+    "name_raw": "Kota Pekalongan",
+    "slug": "kota-pekalongan",
+    "is_overseas": false
+  },
+  {
+    "code": "036500",
+    "parent_code": "030000",
+    "bps_code": "3376",
+    "level": 2,
+    "name": "Kota Tegal",
+    "name_raw": "Kota Tegal",
+    "slug": "kota-tegal",
+    "is_overseas": false
+  },
+  {
+    "code": "040100",
+    "parent_code": "040000",
+    "bps_code": "3402",
+    "level": 2,
+    "name": "Kabupaten Bantul",
+    "name_raw": "Kabupaten Bantul",
+    "slug": "kab-bantul",
+    "is_overseas": false
+  },
+  {
+    "code": "040200",
+    "parent_code": "040000",
+    "bps_code": "3404",
+    "level": 2,
+    "name": "Kabupaten Sleman",
+    "name_raw": "Kabupaten Sleman",
+    "slug": "kab-sleman",
+    "is_overseas": false
+  },
+  {
+    "code": "040300",
+    "parent_code": "040000",
+    "bps_code": "3403",
+    "level": 2,
+    "name": "Kabupaten Gunungkidul",
+    "name_raw": "Kabupaten Gunungkidul",
+    "slug": "kab-gunung-kidul",
+    "is_overseas": false
+  },
+  {
+    "code": "040400",
+    "parent_code": "040000",
+    "bps_code": "3401",
+    "level": 2,
+    "name": "Kabupaten Kulon Progo",
+    "name_raw": "Kabupaten Kulon Progo",
+    "slug": "kab-kulon-progo",
+    "is_overseas": false
+  },
+  {
+    "code": "046000",
+    "parent_code": "040000",
+    "bps_code": "3471",
+    "level": 2,
+    "name": "Kota Yogyakarta",
+    "name_raw": "Kota Yogyakarta",
+    "slug": "kota-yogyakarta",
+    "is_overseas": false
+  },
+  {
+    "code": "050100",
+    "parent_code": "050000",
+    "bps_code": "3525",
+    "level": 2,
+    "name": "Kabupaten Gresik",
+    "name_raw": "Kabupaten Gresik",
+    "slug": "kab-gresik",
+    "is_overseas": false
+  },
+  {
+    "code": "050200",
+    "parent_code": "050000",
+    "bps_code": "3515",
+    "level": 2,
+    "name": "Kabupaten Sidoarjo",
+    "name_raw": "Kabupaten Sidoarjo",
+    "slug": "kab-sidoarjo",
+    "is_overseas": false
+  },
+  {
+    "code": "050300",
+    "parent_code": "050000",
+    "bps_code": "3516",
+    "level": 2,
+    "name": "Kabupaten Mojokerto",
+    "name_raw": "Kabupaten Mojokerto",
+    "slug": "kab-mojokerto",
+    "is_overseas": false
+  },
+  {
+    "code": "050400",
+    "parent_code": "050000",
+    "bps_code": "3517",
+    "level": 2,
+    "name": "Kabupaten Jombang",
+    "name_raw": "Kabupaten Jombang",
+    "slug": "kab-jombang",
+    "is_overseas": false
+  },
+  {
+    "code": "050500",
+    "parent_code": "050000",
+    "bps_code": "3522",
+    "level": 2,
+    "name": "Kabupaten Bojonegoro",
+    "name_raw": "Kabupaten Bojonegoro",
+    "slug": "kab-bojonegoro",
+    "is_overseas": false
+  },
+  {
+    "code": "050600",
+    "parent_code": "050000",
+    "bps_code": "3523",
+    "level": 2,
+    "name": "Kabupaten Tuban",
+    "name_raw": "Kabupaten Tuban",
+    "slug": "kab-tuban",
+    "is_overseas": false
+  },
+  {
+    "code": "050700",
+    "parent_code": "050000",
+    "bps_code": "3524",
+    "level": 2,
+    "name": "Kabupaten Lamongan",
+    "name_raw": "Kabupaten Lamongan",
+    "slug": "kab-lamongan",
+    "is_overseas": false
+  },
+  {
+    "code": "050800",
+    "parent_code": "050000",
+    "bps_code": "3519",
+    "level": 2,
+    "name": "Kabupaten Madiun",
+    "name_raw": "Kabupaten Madiun",
+    "slug": "kab-madiun",
+    "is_overseas": false
+  },
+  {
+    "code": "050900",
+    "parent_code": "050000",
+    "bps_code": "3521",
+    "level": 2,
+    "name": "Kabupaten Ngawi",
+    "name_raw": "Kabupaten Ngawi",
+    "slug": "kab-ngawi",
+    "is_overseas": false
+  },
+  {
+    "code": "051000",
+    "parent_code": "050000",
+    "bps_code": "3520",
+    "level": 2,
+    "name": "Kabupaten Magetan",
+    "name_raw": "Kabupaten Magetan",
+    "slug": "kab-magetan",
+    "is_overseas": false
+  },
+  {
+    "code": "051100",
+    "parent_code": "050000",
+    "bps_code": "3502",
+    "level": 2,
+    "name": "Kabupaten Ponorogo",
+    "name_raw": "Kabupaten Ponorogo",
+    "slug": "kab-ponorogo",
+    "is_overseas": false
+  },
+  {
+    "code": "051200",
+    "parent_code": "050000",
+    "bps_code": "3501",
+    "level": 2,
+    "name": "Kabupaten Pacitan",
+    "name_raw": "Kabupaten Pacitan",
+    "slug": "kab-pacitan",
+    "is_overseas": false
+  },
+  {
+    "code": "051300",
+    "parent_code": "050000",
+    "bps_code": "3506",
+    "level": 2,
+    "name": "Kabupaten Kediri",
+    "name_raw": "Kabupaten Kediri",
+    "slug": "kab-kediri",
+    "is_overseas": false
+  },
+  {
+    "code": "051400",
+    "parent_code": "050000",
+    "bps_code": "3518",
+    "level": 2,
+    "name": "Kabupaten Nganjuk",
+    "name_raw": "Kabupaten Nganjuk",
+    "slug": "kab-nganjuk",
+    "is_overseas": false
+  },
+  {
+    "code": "051500",
+    "parent_code": "050000",
+    "bps_code": "3505",
+    "level": 2,
+    "name": "Kabupaten Blitar",
+    "name_raw": "Kabupaten Blitar",
+    "slug": "kab-blitar",
+    "is_overseas": false
+  },
+  {
+    "code": "051600",
+    "parent_code": "050000",
+    "bps_code": "3504",
+    "level": 2,
+    "name": "Kabupaten Tulungagung",
+    "name_raw": "Kabupaten Tulungagung",
+    "slug": "kab-tulungagung",
+    "is_overseas": false
+  },
+  {
+    "code": "051700",
+    "parent_code": "050000",
+    "bps_code": "3503",
+    "level": 2,
+    "name": "Kabupaten Trenggalek",
+    "name_raw": "Kabupaten Trenggalek",
+    "slug": "kab-trenggalek",
+    "is_overseas": false
+  },
+  {
+    "code": "051800",
+    "parent_code": "050000",
+    "bps_code": "3507",
+    "level": 2,
+    "name": "Kabupaten Malang",
+    "name_raw": "Kabupaten Malang",
+    "slug": "kab-malang",
+    "is_overseas": false
+  },
+  {
+    "code": "051900",
+    "parent_code": "050000",
+    "bps_code": "3514",
+    "level": 2,
+    "name": "Kabupaten Pasuruan",
+    "name_raw": "Kabupaten Pasuruan",
+    "slug": "kab-pasuruan",
+    "is_overseas": false
+  },
+  {
+    "code": "052000",
+    "parent_code": "050000",
+    "bps_code": "3513",
+    "level": 2,
+    "name": "Kabupaten Probolinggo",
+    "name_raw": "Kabupaten Probolinggo",
+    "slug": "kab-probolinggo",
+    "is_overseas": false
+  },
+  {
+    "code": "052100",
+    "parent_code": "050000",
+    "bps_code": "3508",
+    "level": 2,
+    "name": "Kabupaten Lumajang",
+    "name_raw": "Kabupaten Lumajang",
+    "slug": "kab-lumajang",
+    "is_overseas": false
+  },
+  {
+    "code": "052200",
+    "parent_code": "050000",
+    "bps_code": "3511",
+    "level": 2,
+    "name": "Kabupaten Bondowoso",
+    "name_raw": "Kabupaten Bondowoso",
+    "slug": "kab-bondowoso",
+    "is_overseas": false
+  },
+  {
+    "code": "052300",
+    "parent_code": "050000",
+    "bps_code": "3512",
+    "level": 2,
+    "name": "Kabupaten Situbondo",
+    "name_raw": "Kabupaten Situbondo",
+    "slug": "kab-situbondo",
+    "is_overseas": false
+  },
+  {
+    "code": "052400",
+    "parent_code": "050000",
+    "bps_code": "3509",
+    "level": 2,
+    "name": "Kabupaten Jember",
+    "name_raw": "Kabupaten Jember",
+    "slug": "kab-jember",
+    "is_overseas": false
+  },
+  {
+    "code": "052500",
+    "parent_code": "050000",
+    "bps_code": "3510",
+    "level": 2,
+    "name": "Kabupaten Banyuwangi",
+    "name_raw": "Kabupaten Banyuwangi",
+    "slug": "kab-banyuwangi",
+    "is_overseas": false
+  },
+  {
+    "code": "052600",
+    "parent_code": "050000",
+    "bps_code": "3528",
+    "level": 2,
+    "name": "Kabupaten Pamekasan",
+    "name_raw": "Kabupaten Pamekasan",
+    "slug": "kab-pamekasan",
+    "is_overseas": false
+  },
+  {
+    "code": "052700",
+    "parent_code": "050000",
+    "bps_code": "3527",
+    "level": 2,
+    "name": "Kabupaten Sampang",
+    "name_raw": "Kabupaten Sampang",
+    "slug": "kab-sampang",
+    "is_overseas": false
+  },
+  {
+    "code": "052800",
+    "parent_code": "050000",
+    "bps_code": "3529",
+    "level": 2,
+    "name": "Kabupaten Sumenep",
+    "name_raw": "Kabupaten Sumenep",
+    "slug": "kab-sumenep",
+    "is_overseas": false
+  },
+  {
+    "code": "052900",
+    "parent_code": "050000",
+    "bps_code": "3526",
+    "level": 2,
+    "name": "Kabupaten Bangkalan",
+    "name_raw": "Kabupaten Bangkalan",
+    "slug": "kab-bangkalan",
+    "is_overseas": false
+  },
+  {
+    "code": "056000",
+    "parent_code": "050000",
+    "bps_code": "3578",
+    "level": 2,
+    "name": "Kota Surabaya",
+    "name_raw": "Kota Surabaya",
+    "slug": "kota-surabaya",
+    "is_overseas": false
+  },
+  {
+    "code": "056100",
+    "parent_code": "050000",
+    "bps_code": "3573",
+    "level": 2,
+    "name": "Kota Malang",
+    "name_raw": "Kota Malang",
+    "slug": "kota-malang",
+    "is_overseas": false
+  },
+  {
+    "code": "056200",
+    "parent_code": "050000",
+    "bps_code": "3577",
+    "level": 2,
+    "name": "Kota Madiun",
+    "name_raw": "Kota Madiun",
+    "slug": "kota-madiun",
+    "is_overseas": false
+  },
+  {
+    "code": "056300",
+    "parent_code": "050000",
+    "bps_code": "3571",
+    "level": 2,
+    "name": "Kota Kediri",
+    "name_raw": "Kota Kediri",
+    "slug": "kota-kediri",
+    "is_overseas": false
+  },
+  {
+    "code": "056400",
+    "parent_code": "050000",
+    "bps_code": "3576",
+    "level": 2,
+    "name": "Kota Mojokerto",
+    "name_raw": "Kota Mojokerto",
+    "slug": "kota-mojokerto",
+    "is_overseas": false
+  },
+  {
+    "code": "056500",
+    "parent_code": "050000",
+    "bps_code": "3572",
+    "level": 2,
+    "name": "Kota Blitar",
+    "name_raw": "Kota Blitar",
+    "slug": "kota-blitar",
+    "is_overseas": false
+  },
+  {
+    "code": "056600",
+    "parent_code": "050000",
+    "bps_code": "3575",
+    "level": 2,
+    "name": "Kota Pasuruan",
+    "name_raw": "Kota Pasuruan",
+    "slug": "kota-pasuruan",
+    "is_overseas": false
+  },
+  {
+    "code": "056700",
+    "parent_code": "050000",
+    "bps_code": "3574",
+    "level": 2,
+    "name": "Kota Probolinggo",
+    "name_raw": "Kota Probolinggo",
+    "slug": "kota-probolinggo",
+    "is_overseas": false
+  },
+  {
+    "code": "056800",
+    "parent_code": "050000",
+    "bps_code": "3579",
+    "level": 2,
+    "name": "Kota Batu",
+    "name_raw": "Kota Batu",
+    "slug": "kota-batu-056800",
+    "is_overseas": false
+  },
+  {
+    "code": "060100",
+    "parent_code": "060000",
+    "bps_code": "1108",
+    "level": 2,
+    "name": "Kabupaten Aceh Besar",
+    "name_raw": "Kabupaten Aceh Besar",
+    "slug": "kab-aceh-besar",
+    "is_overseas": false
+  },
+  {
+    "code": "060200",
+    "parent_code": "060000",
+    "bps_code": "1109",
+    "level": 2,
+    "name": "Kabupaten Pidie",
+    "name_raw": "Kabupaten Pidie",
+    "slug": "kab-pidie",
+    "is_overseas": false
+  },
+  {
+    "code": "060300",
+    "parent_code": "060000",
+    "bps_code": "1111",
+    "level": 2,
+    "name": "Kabupaten Aceh Utara",
+    "name_raw": "Kabupaten Aceh Utara",
+    "slug": "kab-aceh-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "060400",
+    "parent_code": "060000",
+    "bps_code": "1105",
+    "level": 2,
+    "name": "Kabupaten Aceh Timur",
+    "name_raw": "Kabupaten Aceh Timur",
+    "slug": "kab-aceh-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "060500",
+    "parent_code": "060000",
+    "bps_code": "1106",
+    "level": 2,
+    "name": "Kabupaten Aceh Tengah",
+    "name_raw": "Kabupaten Aceh Tengah",
+    "slug": "kab-aceh-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "060600",
+    "parent_code": "060000",
+    "bps_code": "1107",
+    "level": 2,
+    "name": "Kabupaten Aceh Barat",
+    "name_raw": "Kabupaten Aceh Barat",
+    "slug": "kab-aceh-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "060700",
+    "parent_code": "060000",
+    "bps_code": "1103",
+    "level": 2,
+    "name": "Kabupaten Aceh Selatan",
+    "name_raw": "Kabupaten Aceh Selatan",
+    "slug": "kab-aceh-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "060800",
+    "parent_code": "060000",
+    "bps_code": "1104",
+    "level": 2,
+    "name": "Kabupaten Aceh Tenggara",
+    "name_raw": "Kabupaten Aceh Tenggara",
+    "slug": "kab-aceh-tenggara",
+    "is_overseas": false
+  },
+  {
+    "code": "061100",
+    "parent_code": "060000",
+    "bps_code": "1101",
+    "level": 2,
+    "name": "Kabupaten Simeulue",
+    "name_raw": "Kabupaten Simeulue",
+    "slug": "kab-simeulue",
+    "is_overseas": false
+  },
+  {
+    "code": "061200",
+    "parent_code": "060000",
+    "bps_code": "1110",
+    "level": 2,
+    "name": "Kabupaten Bireuen",
+    "name_raw": "Kabupaten Bireuen",
+    "slug": "kab-bireuen",
+    "is_overseas": false
+  },
+  {
+    "code": "061300",
+    "parent_code": "060000",
+    "bps_code": "1102",
+    "level": 2,
+    "name": "Kabupaten Aceh Singkil",
+    "name_raw": "Kabupaten Aceh Singkil",
+    "slug": "kab-aceh-singkil",
+    "is_overseas": false
+  },
+  {
+    "code": "061400",
+    "parent_code": "060000",
+    "bps_code": "1114",
+    "level": 2,
+    "name": "Kabupaten Aceh Tamiang",
+    "name_raw": "Kabupaten Aceh Tamiang",
+    "slug": "kab-aceh-tamiang",
+    "is_overseas": false
+  },
+  {
+    "code": "061500",
+    "parent_code": "060000",
+    "bps_code": "1115",
+    "level": 2,
+    "name": "Kabupaten Nagan Raya",
+    "name_raw": "Kabupaten Nagan Raya",
+    "slug": "kab-nagan-raya",
+    "is_overseas": false
+  },
+  {
+    "code": "061600",
+    "parent_code": "060000",
+    "bps_code": "1116",
+    "level": 2,
+    "name": "Kabupaten Aceh Jaya",
+    "name_raw": "Kabupaten Aceh Jaya",
+    "slug": "kab-aceh-jaya",
+    "is_overseas": false
+  },
+  {
+    "code": "061700",
+    "parent_code": "060000",
+    "bps_code": "1112",
+    "level": 2,
+    "name": "Kabupaten Aceh Barat Daya",
+    "name_raw": "Kabupaten Aceh Barat Daya",
+    "slug": "kab-aceh-barat-daya",
+    "is_overseas": false
+  },
+  {
+    "code": "061800",
+    "parent_code": "060000",
+    "bps_code": "1113",
+    "level": 2,
+    "name": "Kabupaten Gayo Lues",
+    "name_raw": "Kabupaten Gayo Lues",
+    "slug": "kab-gayo-lues",
+    "is_overseas": false
+  },
+  {
+    "code": "061900",
+    "parent_code": "060000",
+    "bps_code": "1117",
+    "level": 2,
+    "name": "Kabupaten Bener Meriah",
+    "name_raw": "Kabupaten Bener Meriah",
+    "slug": "kab-bener-meriah",
+    "is_overseas": false
+  },
+  {
+    "code": "062000",
+    "parent_code": "060000",
+    "bps_code": "1118",
+    "level": 2,
+    "name": "Kabupaten Pidie Jaya",
+    "name_raw": "Kabupaten Pidie Jaya",
+    "slug": "kab-pidie-jaya",
+    "is_overseas": false
+  },
+  {
+    "code": "066000",
+    "parent_code": "060000",
+    "bps_code": "1172",
+    "level": 2,
+    "name": "Kota Sabang",
+    "name_raw": "Kota Sabang",
+    "slug": "kota-sabang",
+    "is_overseas": false
+  },
+  {
+    "code": "066100",
+    "parent_code": "060000",
+    "bps_code": "1171",
+    "level": 2,
+    "name": "Kota Banda Aceh",
+    "name_raw": "Kota Banda Aceh",
+    "slug": "kota-banda-aceh",
+    "is_overseas": false
+  },
+  {
+    "code": "066200",
+    "parent_code": "060000",
+    "bps_code": "1174",
+    "level": 2,
+    "name": "Kota Lhokseumawe",
+    "name_raw": "Kota Lhokseumawe",
+    "slug": "kota-lhokseumawe",
+    "is_overseas": false
+  },
+  {
+    "code": "066300",
+    "parent_code": "060000",
+    "bps_code": "1173",
+    "level": 2,
+    "name": "Kota Langsa",
+    "name_raw": "Kota Langsa",
+    "slug": "kota-langsa",
+    "is_overseas": false
+  },
+  {
+    "code": "066400",
+    "parent_code": "060000",
+    "bps_code": "1175",
+    "level": 2,
+    "name": "Kota Subulussalam",
+    "name_raw": "Kota Subulussalam",
+    "slug": "kota-subulussalam",
+    "is_overseas": false
+  },
+  {
+    "code": "070100",
+    "parent_code": "070000",
+    "bps_code": "1212",
+    "level": 2,
+    "name": "Kabupaten Deli Serdang",
+    "name_raw": "Kabupaten Deli Serdang",
+    "slug": "kab-deli-serdang",
+    "is_overseas": false
+  },
+  {
+    "code": "070200",
+    "parent_code": "070000",
+    "bps_code": "1213",
+    "level": 2,
+    "name": "Kabupaten Langkat",
+    "name_raw": "Kabupaten Langkat",
+    "slug": "kab-langkat",
+    "is_overseas": false
+  },
+  {
+    "code": "070300",
+    "parent_code": "070000",
+    "bps_code": "1211",
+    "level": 2,
+    "name": "Kabupaten Karo",
+    "name_raw": "Kabupaten Karo",
+    "slug": "kab-karo",
+    "is_overseas": false
+  },
+  {
+    "code": "070400",
+    "parent_code": "070000",
+    "bps_code": "1209",
+    "level": 2,
+    "name": "Kabupaten Simalungun",
+    "name_raw": "Kabupaten Simalungun",
+    "slug": "kab-simalungun",
+    "is_overseas": false
+  },
+  {
+    "code": "070500",
+    "parent_code": "070000",
+    "bps_code": "1210",
+    "level": 2,
+    "name": "Kabupaten Dairi",
+    "name_raw": "Kabupaten Dairi",
+    "slug": "kab-dairi",
+    "is_overseas": false
+  },
+  {
+    "code": "070600",
+    "parent_code": "070000",
+    "bps_code": "1208",
+    "level": 2,
+    "name": "Kabupaten Asahan",
+    "name_raw": "Kabupaten Asahan",
+    "slug": "kab-asahan",
+    "is_overseas": false
+  },
+  {
+    "code": "070700",
+    "parent_code": "070000",
+    "bps_code": "1207",
+    "level": 2,
+    "name": "Kabupaten Labuhanbatu",
+    "name_raw": "Kabupaten Labuhanbatu",
+    "slug": "kab-labuhan-batu",
+    "is_overseas": false
+  },
+  {
+    "code": "070800",
+    "parent_code": "070000",
+    "bps_code": "1205",
+    "level": 2,
+    "name": "Kabupaten Tapanuli Utara",
+    "name_raw": "Kabupaten Tapanuli Utara",
+    "slug": "kab-tapanuli-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "070900",
+    "parent_code": "070000",
+    "bps_code": "1204",
+    "level": 2,
+    "name": "Kabupaten Tapanuli Tengah",
+    "name_raw": "Kabupaten Tapanuli Tengah",
+    "slug": "kab-tapanuli-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "071000",
+    "parent_code": "070000",
+    "bps_code": "1203",
+    "level": 2,
+    "name": "Kabupaten Tapanuli Selatan",
+    "name_raw": "Kabupaten Tapanuli Selatan",
+    "slug": "kab-tapanuli-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "071100",
+    "parent_code": "070000",
+    "bps_code": "1201",
+    "level": 2,
+    "name": "Kabupaten Nias",
+    "name_raw": "Kabupaten Nias",
+    "slug": "kab-nias",
+    "is_overseas": false
+  },
+  {
+    "code": "071500",
+    "parent_code": "070000",
+    "bps_code": "1202",
+    "level": 2,
+    "name": "Kabupaten Mandailing Natal",
+    "name_raw": "Kabupaten Mandailing Natal",
+    "slug": "kab-mandailing-natal",
+    "is_overseas": false
+  },
+  {
+    "code": "071600",
+    "parent_code": "070000",
+    "bps_code": "1206",
+    "level": 2,
+    "name": "Kabupaten Toba",
+    "name_raw": "Kabupaten Toba",
+    "slug": "kab-toba",
+    "is_overseas": false
+  },
+  {
+    "code": "071700",
+    "parent_code": "070000",
+    "bps_code": "1214",
+    "level": 2,
+    "name": "Kabupaten Nias Selatan",
+    "name_raw": "Kabupaten Nias Selatan",
+    "slug": "kab-nias-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "071800",
+    "parent_code": "070000",
+    "bps_code": "1216",
+    "level": 2,
+    "name": "Kabupaten Pakpak Bharat",
+    "name_raw": "Kabupaten Pakpak Bharat",
+    "slug": "kab-pakpak-bharat",
+    "is_overseas": false
+  },
+  {
+    "code": "071900",
+    "parent_code": "070000",
+    "bps_code": "1215",
+    "level": 2,
+    "name": "Kabupaten Humbang Hasundutan",
+    "name_raw": "Kabupaten Humbang Hasundutan",
+    "slug": "kab-humbang-hasudutan",
+    "is_overseas": false
+  },
+  {
+    "code": "072000",
+    "parent_code": "070000",
+    "bps_code": "1217",
+    "level": 2,
+    "name": "Kabupaten Samosir",
+    "name_raw": "Kabupaten Samosir",
+    "slug": "kab-samosir",
+    "is_overseas": false
+  },
+  {
+    "code": "072100",
+    "parent_code": "070000",
+    "bps_code": "1218",
+    "level": 2,
+    "name": "Kabupaten Serdang Bedagai",
+    "name_raw": "Kabupaten Serdang Bedagai",
+    "slug": "kab-serdang-bedagai",
+    "is_overseas": false
+  },
+  {
+    "code": "072200",
+    "parent_code": "070000",
+    "bps_code": "1219",
+    "level": 2,
+    "name": "Kabupaten Batu Bara",
+    "name_raw": "Kabupaten Batu Bara",
+    "slug": "kab-batubara",
+    "is_overseas": false
+  },
+  {
+    "code": "072300",
+    "parent_code": "070000",
+    "bps_code": "1220",
+    "level": 2,
+    "name": "Kabupaten Padang Lawas Utara",
+    "name_raw": "Kabupaten Padang Lawas Utara",
+    "slug": "kab-padang-lawas-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "072400",
+    "parent_code": "070000",
+    "bps_code": "1221",
+    "level": 2,
+    "name": "Kabupaten Padang Lawas",
+    "name_raw": "Kabupaten Padang Lawas",
+    "slug": "kab-padang-lawas",
+    "is_overseas": false
+  },
+  {
+    "code": "072500",
+    "parent_code": "070000",
+    "bps_code": "1223",
+    "level": 2,
+    "name": "Kabupaten Labuhanbatu Utara",
+    "name_raw": "Kabupaten Labuhanbatu Utara",
+    "slug": "kab-labuhan-batu-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "072600",
+    "parent_code": "070000",
+    "bps_code": "1222",
+    "level": 2,
+    "name": "Kabupaten Labuhanbatu Selatan",
+    "name_raw": "Kabupaten Labuhanbatu Selatan",
+    "slug": "kab-labuhan-batu-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "072700",
+    "parent_code": "070000",
+    "bps_code": "1225",
+    "level": 2,
+    "name": "Kabupaten Nias Barat",
+    "name_raw": "Kabupaten Nias Barat",
+    "slug": "kab-nias-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "072800",
+    "parent_code": "070000",
+    "bps_code": "1224",
+    "level": 2,
+    "name": "Kabupaten Nias Utara",
+    "name_raw": "Kabupaten Nias Utara",
+    "slug": "kab-nias-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "076000",
+    "parent_code": "070000",
+    "bps_code": "1275",
+    "level": 2,
+    "name": "Kota Medan",
+    "name_raw": "Kota Medan",
+    "slug": "kota-medan-076000",
+    "is_overseas": false
+  },
+  {
+    "code": "076100",
+    "parent_code": "070000",
+    "bps_code": "1276",
+    "level": 2,
+    "name": "Kota Binjai",
+    "name_raw": "Kota Binjai",
+    "slug": "kota-binjai",
+    "is_overseas": false
+  },
+  {
+    "code": "076200",
+    "parent_code": "070000",
+    "bps_code": "1274",
+    "level": 2,
+    "name": "Kota Tebing Tinggi",
+    "name_raw": "Kota Tebing Tinggi",
+    "slug": "kota-tebing-tinggi",
+    "is_overseas": false
+  },
+  {
+    "code": "076300",
+    "parent_code": "070000",
+    "bps_code": "1273",
+    "level": 2,
+    "name": "Kota Pematangsiantar",
+    "name_raw": "Kota Pematangsiantar",
+    "slug": "kota-pematangsiantar",
+    "is_overseas": false
+  },
+  {
+    "code": "076400",
+    "parent_code": "070000",
+    "bps_code": "1272",
+    "level": 2,
+    "name": "Kota Tanjung Balai",
+    "name_raw": "Kota Tanjung Balai",
+    "slug": "kota-tanjung-balai",
+    "is_overseas": false
+  },
+  {
+    "code": "076500",
+    "parent_code": "070000",
+    "bps_code": "1271",
+    "level": 2,
+    "name": "Kota Sibolga",
+    "name_raw": "Kota Sibolga",
+    "slug": "kota-sibolga",
+    "is_overseas": false
+  },
+  {
+    "code": "076600",
+    "parent_code": "070000",
+    "bps_code": "1277",
+    "level": 2,
+    "name": "Kota Padang Sidempuan",
+    "name_raw": "Kota Padang Sidempuan",
+    "slug": "kota-padang-sidimpuan",
+    "is_overseas": false
+  },
+  {
+    "code": "076700",
+    "parent_code": "070000",
+    "bps_code": "1278",
+    "level": 2,
+    "name": "Kota Gunungsitoli",
+    "name_raw": "Kota Gunungsitoli",
+    "slug": "kota-gunungsitoli",
+    "is_overseas": false
+  },
+  {
+    "code": "080100",
+    "parent_code": "080000",
+    "bps_code": "1307",
+    "level": 2,
+    "name": "Kabupaten Agam",
+    "name_raw": "Kabupaten Agam",
+    "slug": "kab-agam",
+    "is_overseas": false
+  },
+  {
+    "code": "080200",
+    "parent_code": "080000",
+    "bps_code": "1309",
+    "level": 2,
+    "name": "Kabupaten Pasaman",
+    "name_raw": "Kabupaten Pasaman",
+    "slug": "kab-pasaman",
+    "is_overseas": false
+  },
+  {
+    "code": "080300",
+    "parent_code": "080000",
+    "bps_code": "1308",
+    "level": 2,
+    "name": "Kabupaten Lima Puluh Kota",
+    "name_raw": "Kabupaten Lima Puluh Kota",
+    "slug": "kab-lima-puluh-koto",
+    "is_overseas": false
+  },
+  {
+    "code": "080400",
+    "parent_code": "080000",
+    "bps_code": "1303",
+    "level": 2,
+    "name": "Kabupaten Solok",
+    "name_raw": "Kabupaten Solok",
+    "slug": "kab-solok",
+    "is_overseas": false
+  },
+  {
+    "code": "080500",
+    "parent_code": "080000",
+    "bps_code": "1306",
+    "level": 2,
+    "name": "Kabupaten Padang Pariaman",
+    "name_raw": "Kabupaten Padang Pariaman",
+    "slug": "kab-padang-pariaman",
+    "is_overseas": false
+  },
+  {
+    "code": "080600",
+    "parent_code": "080000",
+    "bps_code": "1302",
+    "level": 2,
+    "name": "Kabupaten Pesisir Selatan",
+    "name_raw": "Kabupaten Pesisir Selatan",
+    "slug": "kab-pesisir-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "080700",
+    "parent_code": "080000",
+    "bps_code": "1305",
+    "level": 2,
+    "name": "Kabupaten Tanah Datar",
+    "name_raw": "Kabupaten Tanah Datar",
+    "slug": "kab-tanah-datar",
+    "is_overseas": false
+  },
+  {
+    "code": "080800",
+    "parent_code": "080000",
+    "bps_code": "1304",
+    "level": 2,
+    "name": "Kabupaten Sijunjung",
+    "name_raw": "Kabupaten Sijunjung",
+    "slug": "kab-sijunjung",
+    "is_overseas": false
+  },
+  {
+    "code": "081000",
+    "parent_code": "080000",
+    "bps_code": "1301",
+    "level": 2,
+    "name": "Kabupaten Kepulauan Mentawai",
+    "name_raw": "Kabupaten Kepulauan Mentawai",
+    "slug": "kab-kepulauan-mentawai",
+    "is_overseas": false
+  },
+  {
+    "code": "081100",
+    "parent_code": "080000",
+    "bps_code": "1310",
+    "level": 2,
+    "name": "Kabupaten Solok Selatan",
+    "name_raw": "Kabupaten Solok Selatan",
+    "slug": "kab-solok-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "081200",
+    "parent_code": "080000",
+    "bps_code": "1311",
+    "level": 2,
+    "name": "Kabupaten Dharmasraya",
+    "name_raw": "Kabupaten Dharmasraya",
+    "slug": "kab-dharmasraya",
+    "is_overseas": false
+  },
+  {
+    "code": "081300",
+    "parent_code": "080000",
+    "bps_code": "1312",
+    "level": 2,
+    "name": "Kabupaten Pasaman Barat",
+    "name_raw": "Kabupaten Pasaman Barat",
+    "slug": "kab-pasaman-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "086000",
+    "parent_code": "080000",
+    "bps_code": "1375",
+    "level": 2,
+    "name": "Kota Bukittinggi",
+    "name_raw": "Kota Bukittinggi",
+    "slug": "kota-bukittinggi",
+    "is_overseas": false
+  },
+  {
+    "code": "086100",
+    "parent_code": "080000",
+    "bps_code": "1371",
+    "level": 2,
+    "name": "Kota Padang",
+    "name_raw": "Kota Padang",
+    "slug": "kota-padang-086100",
+    "is_overseas": false
+  },
+  {
+    "code": "086200",
+    "parent_code": "080000",
+    "bps_code": "1374",
+    "level": 2,
+    "name": "Kota Padang Panjang",
+    "name_raw": "Kota Padang Panjang",
+    "slug": "kota-padang-panjang",
+    "is_overseas": false
+  },
+  {
+    "code": "086300",
+    "parent_code": "080000",
+    "bps_code": "1373",
+    "level": 2,
+    "name": "Kota Sawahlunto",
+    "name_raw": "Kota Sawahlunto",
+    "slug": "kota-sawah-lunto",
+    "is_overseas": false
+  },
+  {
+    "code": "086400",
+    "parent_code": "080000",
+    "bps_code": "1372",
+    "level": 2,
+    "name": "Kota Solok",
+    "name_raw": "Kota Solok",
+    "slug": "kota-solok",
+    "is_overseas": false
+  },
+  {
+    "code": "086500",
+    "parent_code": "080000",
+    "bps_code": "1376",
+    "level": 2,
+    "name": "Kota Payakumbuh",
+    "name_raw": "Kota Payakumbuh",
+    "slug": "kota-payakumbuh",
+    "is_overseas": false
+  },
+  {
+    "code": "086600",
+    "parent_code": "080000",
+    "bps_code": "1377",
+    "level": 2,
+    "name": "Kota Pariaman",
+    "name_raw": "Kota Pariaman",
+    "slug": "kota-pariaman",
+    "is_overseas": false
+  },
+  {
+    "code": "090100",
+    "parent_code": "090000",
+    "bps_code": "1406",
+    "level": 2,
+    "name": "Kabupaten Kampar",
+    "name_raw": "Kabupaten Kampar",
+    "slug": "kab-kampar",
+    "is_overseas": false
+  },
+  {
+    "code": "090200",
+    "parent_code": "090000",
+    "bps_code": "1408",
+    "level": 2,
+    "name": "Kabupaten Bengkalis",
+    "name_raw": "Kabupaten Bengkalis",
+    "slug": "kab-bengkalis",
+    "is_overseas": false
+  },
+  {
+    "code": "090400",
+    "parent_code": "090000",
+    "bps_code": "1402",
+    "level": 2,
+    "name": "Kabupaten Indragiri Hulu",
+    "name_raw": "Kabupaten Indragiri Hulu",
+    "slug": "kab-indragiri-hulu",
+    "is_overseas": false
+  },
+  {
+    "code": "090500",
+    "parent_code": "090000",
+    "bps_code": "1403",
+    "level": 2,
+    "name": "Kabupaten Indragiri Hilir",
+    "name_raw": "Kabupaten Indragiri Hilir",
+    "slug": "kab-indragiri-hilir",
+    "is_overseas": false
+  },
+  {
+    "code": "090800",
+    "parent_code": "090000",
+    "bps_code": "1404",
+    "level": 2,
+    "name": "Kabupaten Pelalawan",
+    "name_raw": "Kabupaten Pelalawan",
+    "slug": "kab-pelalawan",
+    "is_overseas": false
+  },
+  {
+    "code": "090900",
+    "parent_code": "090000",
+    "bps_code": "1407",
+    "level": 2,
+    "name": "Kabupaten Rokan Hulu",
+    "name_raw": "Kabupaten Rokan Hulu",
+    "slug": "kab-rokan-hulu",
+    "is_overseas": false
+  },
+  {
+    "code": "091000",
+    "parent_code": "090000",
+    "bps_code": "1409",
+    "level": 2,
+    "name": "Kabupaten Rokan Hilir",
+    "name_raw": "Kabupaten Rokan Hilir",
+    "slug": "kab-rokan-hilir",
+    "is_overseas": false
+  },
+  {
+    "code": "091100",
+    "parent_code": "090000",
+    "bps_code": "1405",
+    "level": 2,
+    "name": "Kabupaten Siak",
+    "name_raw": "Kabupaten Siak",
+    "slug": "kab-siak",
+    "is_overseas": false
+  },
+  {
+    "code": "091400",
+    "parent_code": "090000",
+    "bps_code": "1401",
+    "level": 2,
+    "name": "Kabupaten Kuantan Singingi",
+    "name_raw": "Kabupaten Kuantan Singingi",
+    "slug": "kab-kuantan-singingi",
+    "is_overseas": false
+  },
+  {
+    "code": "091500",
+    "parent_code": "090000",
+    "bps_code": "1410",
+    "level": 2,
+    "name": "Kabupaten Kepulauan Meranti",
+    "name_raw": "Kabupaten Kepulauan Meranti",
+    "slug": "kab-kepulauan-meranti",
+    "is_overseas": false
+  },
+  {
+    "code": "096000",
+    "parent_code": "090000",
+    "bps_code": "1471",
+    "level": 2,
+    "name": "Kota Pekanbaru",
+    "name_raw": "Kota Pekanbaru",
+    "slug": "kota-pekanbaru",
+    "is_overseas": false
+  },
+  {
+    "code": "096200",
+    "parent_code": "090000",
+    "bps_code": "1473",
+    "level": 2,
+    "name": "Kota Dumai",
+    "name_raw": "Kota Dumai",
+    "slug": "kota-dumai",
+    "is_overseas": false
+  },
+  {
+    "code": "100100",
+    "parent_code": "100000",
+    "bps_code": "1504",
+    "level": 2,
+    "name": "Kabupaten Batanghari",
+    "name_raw": "Kabupaten Batanghari",
+    "slug": "kab-batang-hari",
+    "is_overseas": false
+  },
+  {
+    "code": "100200",
+    "parent_code": "100000",
+    "bps_code": "1509",
+    "level": 2,
+    "name": "Kabupaten Bungo",
+    "name_raw": "Kabupaten Bungo",
+    "slug": "kab-bungo",
+    "is_overseas": false
+  },
+  {
+    "code": "100300",
+    "parent_code": "100000",
+    "bps_code": "1503",
+    "level": 2,
+    "name": "Kabupaten Sarolangun",
+    "name_raw": "Kabupaten Sarolangun",
+    "slug": "kab-sarolangun",
+    "is_overseas": false
+  },
+  {
+    "code": "100400",
+    "parent_code": "100000",
+    "bps_code": "1507",
+    "level": 2,
+    "name": "Kabupaten Tanjung Jabung Barat",
+    "name_raw": "Kabupaten Tanjung Jabung Barat",
+    "slug": "kab-tanjung-jabung-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "100500",
+    "parent_code": "100000",
+    "bps_code": "1501",
+    "level": 2,
+    "name": "Kabupaten Kerinci",
+    "name_raw": "Kabupaten Kerinci",
+    "slug": "kab-kerinci",
+    "is_overseas": false
+  },
+  {
+    "code": "100600",
+    "parent_code": "100000",
+    "bps_code": "1508",
+    "level": 2,
+    "name": "Kabupaten Tebo",
+    "name_raw": "Kabupaten Tebo",
+    "slug": "kab-tebo",
+    "is_overseas": false
+  },
+  {
+    "code": "100700",
+    "parent_code": "100000",
+    "bps_code": "1505",
+    "level": 2,
+    "name": "Kabupaten Muaro Jambi",
+    "name_raw": "Kabupaten Muaro Jambi",
+    "slug": "kab-muaro-jambi",
+    "is_overseas": false
+  },
+  {
+    "code": "100800",
+    "parent_code": "100000",
+    "bps_code": "1506",
+    "level": 2,
+    "name": "Kabupaten Tanjung Jabung Timur",
+    "name_raw": "Kabupaten Tanjung Jabung Timur",
+    "slug": "kab-tanjung-jabung-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "100900",
+    "parent_code": "100000",
+    "bps_code": "1502",
+    "level": 2,
+    "name": "Kabupaten Merangin",
+    "name_raw": "Kabupaten Merangin",
+    "slug": "kab-merangin",
+    "is_overseas": false
+  },
+  {
+    "code": "106000",
+    "parent_code": "100000",
+    "bps_code": "1571",
+    "level": 2,
+    "name": "Kota Jambi",
+    "name_raw": "Kota Jambi",
+    "slug": "kota-jambi",
+    "is_overseas": false
+  },
+  {
+    "code": "106100",
+    "parent_code": "100000",
+    "bps_code": "1572",
+    "level": 2,
+    "name": "Kota Sungai Penuh",
+    "name_raw": "Kota Sungai Penuh",
+    "slug": "kota-sungai-penuh",
+    "is_overseas": false
+  },
+  {
+    "code": "110100",
+    "parent_code": "110000",
+    "bps_code": "1606",
+    "level": 2,
+    "name": "Kabupaten Musi Banyuasin",
+    "name_raw": "Kabupaten Musi Banyuasin",
+    "slug": "kab-musi-banyuasin",
+    "is_overseas": false
+  },
+  {
+    "code": "110200",
+    "parent_code": "110000",
+    "bps_code": "1602",
+    "level": 2,
+    "name": "Kabupaten Ogan Komering Ilir",
+    "name_raw": "Kabupaten Ogan Komering Ilir",
+    "slug": "kab-ogan-komering-ilir",
+    "is_overseas": false
+  },
+  {
+    "code": "110300",
+    "parent_code": "110000",
+    "bps_code": "1601",
+    "level": 2,
+    "name": "Kabupaten Ogan Komering Ulu",
+    "name_raw": "Kabupaten Ogan Komering Ulu",
+    "slug": "kab-ogan-komering-ulu",
+    "is_overseas": false
+  },
+  {
+    "code": "110400",
+    "parent_code": "110000",
+    "bps_code": "1603",
+    "level": 2,
+    "name": "Kabupaten Muara Enim",
+    "name_raw": "Kabupaten Muara Enim",
+    "slug": "kab-muara-enim",
+    "is_overseas": false
+  },
+  {
+    "code": "110500",
+    "parent_code": "110000",
+    "bps_code": "1604",
+    "level": 2,
+    "name": "Kabupaten Lahat",
+    "name_raw": "Kabupaten Lahat",
+    "slug": "kab-lahat",
+    "is_overseas": false
+  },
+  {
+    "code": "110600",
+    "parent_code": "110000",
+    "bps_code": "1605",
+    "level": 2,
+    "name": "Kabupaten Musi Rawas",
+    "name_raw": "Kabupaten Musi Rawas",
+    "slug": "kab-musi-rawas",
+    "is_overseas": false
+  },
+  {
+    "code": "110700",
+    "parent_code": "110000",
+    "bps_code": "1607",
+    "level": 2,
+    "name": "Kabupaten Banyuasin",
+    "name_raw": "Kabupaten Banyuasin",
+    "slug": "kab-banyuasin",
+    "is_overseas": false
+  },
+  {
+    "code": "110800",
+    "parent_code": "110000",
+    "bps_code": "1609",
+    "level": 2,
+    "name": "Kabupaten Ogan Komering Ulu Timur",
+    "name_raw": "Kabupaten Ogan Komering Ulu Timur",
+    "slug": "kab-ogan-komering-ulu-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "110900",
+    "parent_code": "110000",
+    "bps_code": "1608",
+    "level": 2,
+    "name": "Kabupaten Ogan Komering Ulu Selatan",
+    "name_raw": "Kabupaten Ogan Komering Ulu Selatan",
+    "slug": "kab-ogan-komering-ulu-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "111000",
+    "parent_code": "110000",
+    "bps_code": "1610",
+    "level": 2,
+    "name": "Kabupaten Ogan Ilir",
+    "name_raw": "Kabupaten Ogan Ilir",
+    "slug": "kab-ogan-ilir",
+    "is_overseas": false
+  },
+  {
+    "code": "111100",
+    "parent_code": "110000",
+    "bps_code": "1611",
+    "level": 2,
+    "name": "Kabupaten Empat Lawang",
+    "name_raw": "Kabupaten Empat Lawang",
+    "slug": "kab-empat-lawang",
+    "is_overseas": false
+  },
+  {
+    "code": "111200",
+    "parent_code": "110000",
+    "bps_code": "1612",
+    "level": 2,
+    "name": "Kabupaten Penukal Abab Lematang Ilir",
+    "name_raw": "Kabupaten Penukal Abab Lematang Ilir",
+    "slug": "kab-penukal-abab-lematang-ilir",
+    "is_overseas": false
+  },
+  {
+    "code": "111300",
+    "parent_code": "110000",
+    "bps_code": "1613",
+    "level": 2,
+    "name": "Kabupaten Musi Rawas Utara",
+    "name_raw": "Kabupaten Musi Rawas Utara",
+    "slug": "kab-musi-rawas-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "116000",
+    "parent_code": "110000",
+    "bps_code": "1671",
+    "level": 2,
+    "name": "Kota Palembang",
+    "name_raw": "Kota Palembang",
+    "slug": "kota-palembang",
+    "is_overseas": false
+  },
+  {
+    "code": "116100",
+    "parent_code": "110000",
+    "bps_code": "1672",
+    "level": 2,
+    "name": "Kota Prabumulih",
+    "name_raw": "Kota Prabumulih",
+    "slug": "kota-prabumulih",
+    "is_overseas": false
+  },
+  {
+    "code": "116200",
+    "parent_code": "110000",
+    "bps_code": "1674",
+    "level": 2,
+    "name": "Kota Lubuk Linggau",
+    "name_raw": "Kota Lubuk Linggau",
+    "slug": "kota-lubuk-linggau",
+    "is_overseas": false
+  },
+  {
+    "code": "116300",
+    "parent_code": "110000",
+    "bps_code": "1673",
+    "level": 2,
+    "name": "Kota Pagar Alam",
+    "name_raw": "Kota Pagar Alam",
+    "slug": "kota-pagar-alam",
+    "is_overseas": false
+  },
+  {
+    "code": "120100",
+    "parent_code": "120000",
+    "bps_code": "1803",
+    "level": 2,
+    "name": "Kabupaten Lampung Selatan",
+    "name_raw": "Kabupaten Lampung Selatan",
+    "slug": "kab-lampung-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "120200",
+    "parent_code": "120000",
+    "bps_code": "1805",
+    "level": 2,
+    "name": "Kabupaten Lampung Tengah",
+    "name_raw": "Kabupaten Lampung Tengah",
+    "slug": "kab-lampung-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "120300",
+    "parent_code": "120000",
+    "bps_code": "1806",
+    "level": 2,
+    "name": "Kabupaten Lampung Utara",
+    "name_raw": "Kabupaten Lampung Utara",
+    "slug": "kab-lampung-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "120400",
+    "parent_code": "120000",
+    "bps_code": "1801",
+    "level": 2,
+    "name": "Kabupaten Lampung Barat",
+    "name_raw": "Kabupaten Lampung Barat",
+    "slug": "kab-lampung-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "120500",
+    "parent_code": "120000",
+    "bps_code": "1808",
+    "level": 2,
+    "name": "Kabupaten Tulang Bawang",
+    "name_raw": "Kabupaten Tulang Bawang",
+    "slug": "kab-tulang-bawang",
+    "is_overseas": false
+  },
+  {
+    "code": "120600",
+    "parent_code": "120000",
+    "bps_code": "1802",
+    "level": 2,
+    "name": "Kabupaten Tanggamus",
+    "name_raw": "Kabupaten Tanggamus",
+    "slug": "kab-tanggamus",
+    "is_overseas": false
+  },
+  {
+    "code": "120700",
+    "parent_code": "120000",
+    "bps_code": "1804",
+    "level": 2,
+    "name": "Kabupaten Lampung Timur",
+    "name_raw": "Kabupaten Lampung Timur",
+    "slug": "kab-lampung-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "120800",
+    "parent_code": "120000",
+    "bps_code": "1807",
+    "level": 2,
+    "name": "Kabupaten Way Kanan",
+    "name_raw": "Kabupaten Way Kanan",
+    "slug": "kab-way-kanan",
+    "is_overseas": false
+  },
+  {
+    "code": "120900",
+    "parent_code": "120000",
+    "bps_code": "1809",
+    "level": 2,
+    "name": "Kabupaten Pesawaran",
+    "name_raw": "Kabupaten Pesawaran",
+    "slug": "kab-pesawaran",
+    "is_overseas": false
+  },
+  {
+    "code": "121000",
+    "parent_code": "120000",
+    "bps_code": "1810",
+    "level": 2,
+    "name": "Kabupaten Pringsewu",
+    "name_raw": "Kabupaten Pringsewu",
+    "slug": "kab-pringsewu",
+    "is_overseas": false
+  },
+  {
+    "code": "121100",
+    "parent_code": "120000",
+    "bps_code": "1811",
+    "level": 2,
+    "name": "Kabupaten Mesuji",
+    "name_raw": "Kabupaten Mesuji",
+    "slug": "kab-mesuji",
+    "is_overseas": false
+  },
+  {
+    "code": "121200",
+    "parent_code": "120000",
+    "bps_code": "1812",
+    "level": 2,
+    "name": "Kabupaten Tulang Bawang Barat",
+    "name_raw": "Kabupaten Tulang Bawang Barat",
+    "slug": "kab-tulang-bawang-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "121300",
+    "parent_code": "120000",
+    "bps_code": "1813",
+    "level": 2,
+    "name": "Kabupaten Pesisir Barat",
+    "name_raw": "Kabupaten Pesisir Barat",
+    "slug": "kab-pesisir-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "126000",
+    "parent_code": "120000",
+    "bps_code": "1871",
+    "level": 2,
+    "name": "Kota Bandar Lampung",
+    "name_raw": "Kota Bandar Lampung",
+    "slug": "kota-bandar-lampung",
+    "is_overseas": false
+  },
+  {
+    "code": "126100",
+    "parent_code": "120000",
+    "bps_code": "1872",
+    "level": 2,
+    "name": "Kota Metro",
+    "name_raw": "Kota Metro",
+    "slug": "kota-metro",
+    "is_overseas": false
+  },
+  {
+    "code": "130100",
+    "parent_code": "130000",
+    "bps_code": "6101",
+    "level": 2,
+    "name": "Kabupaten Sambas",
+    "name_raw": "Kabupaten Sambas",
+    "slug": "kab-sambas",
+    "is_overseas": false
+  },
+  {
+    "code": "130200",
+    "parent_code": "130000",
+    "bps_code": "6104",
+    "level": 2,
+    "name": "Kabupaten Mempawah",
+    "name_raw": "Kabupaten Mempawah",
+    "slug": "kab-mempawah",
+    "is_overseas": false
+  },
+  {
+    "code": "130300",
+    "parent_code": "130000",
+    "bps_code": "6105",
+    "level": 2,
+    "name": "Kabupaten Sanggau",
+    "name_raw": "Kabupaten Sanggau",
+    "slug": "kab-sanggau",
+    "is_overseas": false
+  },
+  {
+    "code": "130400",
+    "parent_code": "130000",
+    "bps_code": "6107",
+    "level": 2,
+    "name": "Kabupaten Sintang",
+    "name_raw": "Kabupaten Sintang",
+    "slug": "kab-sintang",
+    "is_overseas": false
+  },
+  {
+    "code": "130500",
+    "parent_code": "130000",
+    "bps_code": "6108",
+    "level": 2,
+    "name": "Kabupaten Kapuas Hulu",
+    "name_raw": "Kabupaten Kapuas Hulu",
+    "slug": "kab-kapuas-hulu",
+    "is_overseas": false
+  },
+  {
+    "code": "130600",
+    "parent_code": "130000",
+    "bps_code": "6106",
+    "level": 2,
+    "name": "Kabupaten Ketapang",
+    "name_raw": "Kabupaten Ketapang",
+    "slug": "kab-ketapang",
+    "is_overseas": false
+  },
+  {
+    "code": "130800",
+    "parent_code": "130000",
+    "bps_code": "6102",
+    "level": 2,
+    "name": "Kabupaten Bengkayang",
+    "name_raw": "Kabupaten Bengkayang",
+    "slug": "kab-bengkayang",
+    "is_overseas": false
+  },
+  {
+    "code": "130900",
+    "parent_code": "130000",
+    "bps_code": "6103",
+    "level": 2,
+    "name": "Kabupaten Landak",
+    "name_raw": "Kabupaten Landak",
+    "slug": "kab-landak",
+    "is_overseas": false
+  },
+  {
+    "code": "131000",
+    "parent_code": "130000",
+    "bps_code": "6109",
+    "level": 2,
+    "name": "Kabupaten Sekadau",
+    "name_raw": "Kabupaten Sekadau",
+    "slug": "kab-sekadau",
+    "is_overseas": false
+  },
+  {
+    "code": "131100",
+    "parent_code": "130000",
+    "bps_code": "6110",
+    "level": 2,
+    "name": "Kabupaten Melawi",
+    "name_raw": "Kabupaten Melawi",
+    "slug": "kab-melawi",
+    "is_overseas": false
+  },
+  {
+    "code": "131200",
+    "parent_code": "130000",
+    "bps_code": "6111",
+    "level": 2,
+    "name": "Kabupaten Kayong Utara",
+    "name_raw": "Kabupaten Kayong Utara",
+    "slug": "kab-kayong-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "131300",
+    "parent_code": "130000",
+    "bps_code": "6112",
+    "level": 2,
+    "name": "Kabupaten Kubu Raya",
+    "name_raw": "Kabupaten Kubu Raya",
+    "slug": "kab-kuburaya",
+    "is_overseas": false
+  },
+  {
+    "code": "136000",
+    "parent_code": "130000",
+    "bps_code": "6171",
+    "level": 2,
+    "name": "Kota Pontianak",
+    "name_raw": "Kota Pontianak",
+    "slug": "kota-pontianak",
+    "is_overseas": false
+  },
+  {
+    "code": "136100",
+    "parent_code": "130000",
+    "bps_code": "6172",
+    "level": 2,
+    "name": "Kota Singkawang",
+    "name_raw": "Kota Singkawang",
+    "slug": "kota-singkawang",
+    "is_overseas": false
+  },
+  {
+    "code": "140100",
+    "parent_code": "140000",
+    "bps_code": "6203",
+    "level": 2,
+    "name": "Kabupaten Kapuas",
+    "name_raw": "Kabupaten Kapuas",
+    "slug": "kab-kapuas",
+    "is_overseas": false
+  },
+  {
+    "code": "140200",
+    "parent_code": "140000",
+    "bps_code": "6204",
+    "level": 2,
+    "name": "Kabupaten Barito Selatan",
+    "name_raw": "Kabupaten Barito Selatan",
+    "slug": "kab-barito-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "140300",
+    "parent_code": "140000",
+    "bps_code": "6205",
+    "level": 2,
+    "name": "Kabupaten Barito Utara",
+    "name_raw": "Kabupaten Barito Utara",
+    "slug": "kab-barito-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "140400",
+    "parent_code": "140000",
+    "bps_code": "6202",
+    "level": 2,
+    "name": "Kabupaten Kotawaringin Timur",
+    "name_raw": "Kabupaten Kotawaringin Timur",
+    "slug": "kab-kotawaringin-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "140500",
+    "parent_code": "140000",
+    "bps_code": "6201",
+    "level": 2,
+    "name": "Kabupaten Kotawaringin Barat",
+    "name_raw": "Kabupaten Kotawaringin Barat",
+    "slug": "kab-kotawaringin-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "140600",
+    "parent_code": "140000",
+    "bps_code": "6209",
+    "level": 2,
+    "name": "Kabupaten Katingan",
+    "name_raw": "Kabupaten Katingan",
+    "slug": "kab-katingan",
+    "is_overseas": false
+  },
+  {
+    "code": "140700",
+    "parent_code": "140000",
+    "bps_code": "6208",
+    "level": 2,
+    "name": "Kabupaten Seruyan",
+    "name_raw": "Kabupaten Seruyan",
+    "slug": "kab-seruyan",
+    "is_overseas": false
+  },
+  {
+    "code": "140800",
+    "parent_code": "140000",
+    "bps_code": "6206",
+    "level": 2,
+    "name": "Kabupaten Sukamara",
+    "name_raw": "Kabupaten Sukamara",
+    "slug": "kab-sukamara",
+    "is_overseas": false
+  },
+  {
+    "code": "140900",
+    "parent_code": "140000",
+    "bps_code": "6207",
+    "level": 2,
+    "name": "Kabupaten Lamandau",
+    "name_raw": "Kabupaten Lamandau",
+    "slug": "kab-lamandau",
+    "is_overseas": false
+  },
+  {
+    "code": "141000",
+    "parent_code": "140000",
+    "bps_code": "6211",
+    "level": 2,
+    "name": "Kabupaten Gunung MAS",
+    "name_raw": "Kabupaten Gunung Mas",
+    "slug": "kab-gunung-mas",
+    "is_overseas": false
+  },
+  {
+    "code": "141100",
+    "parent_code": "140000",
+    "bps_code": "6210",
+    "level": 2,
+    "name": "Kabupaten Pulang Pisau",
+    "name_raw": "Kabupaten Pulang Pisau",
+    "slug": "kab-pulang-pisau",
+    "is_overseas": false
+  },
+  {
+    "code": "141200",
+    "parent_code": "140000",
+    "bps_code": "6213",
+    "level": 2,
+    "name": "Kabupaten Murung Raya",
+    "name_raw": "Kabupaten Murung Raya",
+    "slug": "kab-murung-raya",
+    "is_overseas": false
+  },
+  {
+    "code": "141300",
+    "parent_code": "140000",
+    "bps_code": "6212",
+    "level": 2,
+    "name": "Kabupaten Barito Timur",
+    "name_raw": "Kabupaten Barito Timur",
+    "slug": "kab-barito-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "146000",
+    "parent_code": "140000",
+    "bps_code": "6271",
+    "level": 2,
+    "name": "Kota Palangka Raya",
+    "name_raw": "Kota Palangka Raya",
+    "slug": "kota-palangka-raya",
+    "is_overseas": false
+  },
+  {
+    "code": "150100",
+    "parent_code": "150000",
+    "bps_code": "6303",
+    "level": 2,
+    "name": "Kabupaten Banjar",
+    "name_raw": "Kabupaten Banjar",
+    "slug": "kab-banjar",
+    "is_overseas": false
+  },
+  {
+    "code": "150200",
+    "parent_code": "150000",
+    "bps_code": "6301",
+    "level": 2,
+    "name": "Kabupaten Tanah Laut",
+    "name_raw": "Kabupaten Tanah Laut",
+    "slug": "kab-tanah-laut",
+    "is_overseas": false
+  },
+  {
+    "code": "150300",
+    "parent_code": "150000",
+    "bps_code": "6304",
+    "level": 2,
+    "name": "Kabupaten Barito Kuala",
+    "name_raw": "Kabupaten Barito Kuala",
+    "slug": "kab-barito-kuala",
+    "is_overseas": false
+  },
+  {
+    "code": "150400",
+    "parent_code": "150000",
+    "bps_code": "6305",
+    "level": 2,
+    "name": "Kabupaten Tapin",
+    "name_raw": "Kabupaten Tapin",
+    "slug": "kab-tapin",
+    "is_overseas": false
+  },
+  {
+    "code": "150500",
+    "parent_code": "150000",
+    "bps_code": "6306",
+    "level": 2,
+    "name": "Kabupaten Hulu Sungai Selatan",
+    "name_raw": "Kabupaten Hulu Sungai Selatan",
+    "slug": "kab-hulu-sungai-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "150600",
+    "parent_code": "150000",
+    "bps_code": "6307",
+    "level": 2,
+    "name": "Kabupaten Hulu Sungai Tengah",
+    "name_raw": "Kabupaten Hulu Sungai Tengah",
+    "slug": "kab-hulu-sungai-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "150700",
+    "parent_code": "150000",
+    "bps_code": "6308",
+    "level": 2,
+    "name": "Kabupaten Hulu Sungai Utara",
+    "name_raw": "Kabupaten Hulu Sungai Utara",
+    "slug": "kab-hulu-sungai-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "150800",
+    "parent_code": "150000",
+    "bps_code": "6309",
+    "level": 2,
+    "name": "Kabupaten Tabalong",
+    "name_raw": "Kabupaten Tabalong",
+    "slug": "kab-tabalong",
+    "is_overseas": false
+  },
+  {
+    "code": "150900",
+    "parent_code": "150000",
+    "bps_code": "6302",
+    "level": 2,
+    "name": "Kabupaten Kotabaru",
+    "name_raw": "Kabupaten Kotabaru",
+    "slug": "kab-kotabaru",
+    "is_overseas": false
+  },
+  {
+    "code": "151000",
+    "parent_code": "150000",
+    "bps_code": "6311",
+    "level": 2,
+    "name": "Kabupaten Balangan",
+    "name_raw": "Kabupaten Balangan",
+    "slug": "kab-balangan",
+    "is_overseas": false
+  },
+  {
+    "code": "151100",
+    "parent_code": "150000",
+    "bps_code": "6310",
+    "level": 2,
+    "name": "Kabupaten Tanah Bumbu",
+    "name_raw": "Kabupaten Tanah Bumbu",
+    "slug": "kab-tanah-bumbu",
+    "is_overseas": false
+  },
+  {
+    "code": "156000",
+    "parent_code": "150000",
+    "bps_code": "6371",
+    "level": 2,
+    "name": "Kota Banjarmasin",
+    "name_raw": "Kota Banjarmasin",
+    "slug": "kota-banjarmasin",
+    "is_overseas": false
+  },
+  {
+    "code": "156100",
+    "parent_code": "150000",
+    "bps_code": "6372",
+    "level": 2,
+    "name": "Kota Banjarbaru",
+    "name_raw": "Kota Banjarbaru",
+    "slug": "kota-banjarbaru",
+    "is_overseas": false
+  },
+  {
+    "code": "160100",
+    "parent_code": "160000",
+    "bps_code": "6401",
+    "level": 2,
+    "name": "Kabupaten Paser",
+    "name_raw": "Kabupaten Paser",
+    "slug": "kab-paser",
+    "is_overseas": false
+  },
+  {
+    "code": "160200",
+    "parent_code": "160000",
+    "bps_code": "6403",
+    "level": 2,
+    "name": "Kabupaten Kutai Kartanegara",
+    "name_raw": "Kabupaten Kutai Kartanegara",
+    "slug": "kab-kutai-kartanegara",
+    "is_overseas": false
+  },
+  {
+    "code": "160300",
+    "parent_code": "160000",
+    "bps_code": "6405",
+    "level": 2,
+    "name": "Kabupaten Berau",
+    "name_raw": "Kabupaten Berau",
+    "slug": "kab-berau",
+    "is_overseas": false
+  },
+  {
+    "code": "160900",
+    "parent_code": "160000",
+    "bps_code": "6402",
+    "level": 2,
+    "name": "Kabupaten Kutai Barat",
+    "name_raw": "Kabupaten Kutai Barat",
+    "slug": "kab-kutai-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "161000",
+    "parent_code": "160000",
+    "bps_code": "6404",
+    "level": 2,
+    "name": "Kabupaten Kutai Timur",
+    "name_raw": "Kabupaten Kutai Timur",
+    "slug": "kab-kutai-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "161100",
+    "parent_code": "160000",
+    "bps_code": "6409",
+    "level": 2,
+    "name": "Kabupaten Penajam Paser Utara",
+    "name_raw": "Kabupaten Penajam Paser Utara",
+    "slug": "kab-penajam-paser-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "161200",
+    "parent_code": "160000",
+    "bps_code": "6411",
+    "level": 2,
+    "name": "Kabupaten Mahakam Ulu",
+    "name_raw": "Kabupaten Mahakam Ulu",
+    "slug": "kab-mahakam-ulu",
+    "is_overseas": false
+  },
+  {
+    "code": "166000",
+    "parent_code": "160000",
+    "bps_code": "6472",
+    "level": 2,
+    "name": "Kota Samarinda",
+    "name_raw": "Kota Samarinda",
+    "slug": "kota-samarinda",
+    "is_overseas": false
+  },
+  {
+    "code": "166100",
+    "parent_code": "160000",
+    "bps_code": "6471",
+    "level": 2,
+    "name": "Kota Balikpapan",
+    "name_raw": "Kota Balikpapan",
+    "slug": "kota-balikpapan",
+    "is_overseas": false
+  },
+  {
+    "code": "166300",
+    "parent_code": "160000",
+    "bps_code": "6474",
+    "level": 2,
+    "name": "Kota Bontang",
+    "name_raw": "Kota Bontang",
+    "slug": "kota-bontang",
+    "is_overseas": false
+  },
+  {
+    "code": "170100",
+    "parent_code": "170000",
+    "bps_code": "7101",
+    "level": 2,
+    "name": "Kabupaten Bolaang Mongondow",
+    "name_raw": "Kabupaten Bolaang Mongondow",
+    "slug": "kab-bolaang-mongondow",
+    "is_overseas": false
+  },
+  {
+    "code": "170200",
+    "parent_code": "170000",
+    "bps_code": "7102",
+    "level": 2,
+    "name": "Kabupaten Minahasa",
+    "name_raw": "Kabupaten Minahasa",
+    "slug": "kab-minahasa",
+    "is_overseas": false
+  },
+  {
+    "code": "170300",
+    "parent_code": "170000",
+    "bps_code": "7103",
+    "level": 2,
+    "name": "Kabupaten Kepulauan Sangihe",
+    "name_raw": "Kabupaten Kepulauan Sangihe",
+    "slug": "kab-kep-sangihe",
+    "is_overseas": false
+  },
+  {
+    "code": "170400",
+    "parent_code": "170000",
+    "bps_code": "7104",
+    "level": 2,
+    "name": "Kabupaten Kepulauan Talaud",
+    "name_raw": "Kabupaten Kepulauan Talaud",
+    "slug": "kab-kepulauan-talaud",
+    "is_overseas": false
+  },
+  {
+    "code": "170500",
+    "parent_code": "170000",
+    "bps_code": "7105",
+    "level": 2,
+    "name": "Kabupaten Minahasa Selatan",
+    "name_raw": "Kabupaten Minahasa Selatan",
+    "slug": "kab-minahasa-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "170600",
+    "parent_code": "170000",
+    "bps_code": "7106",
+    "level": 2,
+    "name": "Kabupaten Minahasa Utara",
+    "name_raw": "Kabupaten Minahasa Utara",
+    "slug": "kab-minahasa-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "170800",
+    "parent_code": "170000",
+    "bps_code": "7107",
+    "level": 2,
+    "name": "Kabupaten Bolaang Mongondow Utara",
+    "name_raw": "Kabupaten Bolaang Mongondow Utara",
+    "slug": "kab-bolaang-mongondow-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "170900",
+    "parent_code": "170000",
+    "bps_code": "7108",
+    "level": 2,
+    "name": "Kabupaten Kep. Siau Tagulandang Biaro",
+    "name_raw": "Kabupaten Kep. Siau Tagulandang Biaro",
+    "slug": "kab-kepulauan-siau-tagulandang-biaro",
+    "is_overseas": false
+  },
+  {
+    "code": "171000",
+    "parent_code": "170000",
+    "bps_code": "7109",
+    "level": 2,
+    "name": "Kabupaten Minahasa Tenggara",
+    "name_raw": "Kabupaten Minahasa Tenggara",
+    "slug": "kab-minahasa-tenggara",
+    "is_overseas": false
+  },
+  {
+    "code": "171100",
+    "parent_code": "170000",
+    "bps_code": "7111",
+    "level": 2,
+    "name": "Kabupaten Bolaang Mongondow Timur",
+    "name_raw": "Kabupaten Bolaang Mongondow Timur",
+    "slug": "kab-bolaang-mongondow-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "171200",
+    "parent_code": "170000",
+    "bps_code": "7110",
+    "level": 2,
+    "name": "Kabupaten Bolaang Mongondow Selatan",
+    "name_raw": "Kabupaten Bolaang Mongondow Selatan",
+    "slug": "kab-bolaang-mongondow-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "176000",
+    "parent_code": "170000",
+    "bps_code": "7171",
+    "level": 2,
+    "name": "Kota Manado",
+    "name_raw": "Kota Manado",
+    "slug": "kota-manado",
+    "is_overseas": false
+  },
+  {
+    "code": "176100",
+    "parent_code": "170000",
+    "bps_code": "7172",
+    "level": 2,
+    "name": "Kota Bitung",
+    "name_raw": "Kota Bitung",
+    "slug": "kota-bitung",
+    "is_overseas": false
+  },
+  {
+    "code": "176200",
+    "parent_code": "170000",
+    "bps_code": "7173",
+    "level": 2,
+    "name": "Kota Tomohon",
+    "name_raw": "Kota Tomohon",
+    "slug": "kota-tomohon",
+    "is_overseas": false
+  },
+  {
+    "code": "176300",
+    "parent_code": "170000",
+    "bps_code": "7174",
+    "level": 2,
+    "name": "Kota Kotamobagu",
+    "name_raw": "Kota Kotamobagu",
+    "slug": "kota-kotamobagu",
+    "is_overseas": false
+  },
+  {
+    "code": "180100",
+    "parent_code": "180000",
+    "bps_code": "7201",
+    "level": 2,
+    "name": "Kabupaten Banggai Kepulauan",
+    "name_raw": "Kabupaten Banggai Kepulauan",
+    "slug": "kab-banggai-kepulauan",
+    "is_overseas": false
+  },
+  {
+    "code": "180200",
+    "parent_code": "180000",
+    "bps_code": "7205",
+    "level": 2,
+    "name": "Kabupaten Donggala",
+    "name_raw": "Kabupaten Donggala",
+    "slug": "kab-donggala",
+    "is_overseas": false
+  },
+  {
+    "code": "180300",
+    "parent_code": "180000",
+    "bps_code": "7204",
+    "level": 2,
+    "name": "Kabupaten Poso",
+    "name_raw": "Kabupaten Poso",
+    "slug": "kab-poso",
+    "is_overseas": false
+  },
+  {
+    "code": "180400",
+    "parent_code": "180000",
+    "bps_code": "7202",
+    "level": 2,
+    "name": "Kabupaten Banggai",
+    "name_raw": "Kabupaten Banggai",
+    "slug": "kab-banggai",
+    "is_overseas": false
+  },
+  {
+    "code": "180500",
+    "parent_code": "180000",
+    "bps_code": "7207",
+    "level": 2,
+    "name": "Kabupaten Buol",
+    "name_raw": "Kabupaten Buol",
+    "slug": "kab-buol",
+    "is_overseas": false
+  },
+  {
+    "code": "180600",
+    "parent_code": "180000",
+    "bps_code": "7206",
+    "level": 2,
+    "name": "Kabupaten Tolitoli",
+    "name_raw": "Kabupaten Tolitoli",
+    "slug": "kab-tolitoli",
+    "is_overseas": false
+  },
+  {
+    "code": "180700",
+    "parent_code": "180000",
+    "bps_code": "7203",
+    "level": 2,
+    "name": "Kabupaten Morowali",
+    "name_raw": "Kabupaten Morowali",
+    "slug": "kab-morowali",
+    "is_overseas": false
+  },
+  {
+    "code": "180800",
+    "parent_code": "180000",
+    "bps_code": "7208",
+    "level": 2,
+    "name": "Kabupaten Parigi Moutong",
+    "name_raw": "Kabupaten Parigi Moutong",
+    "slug": "kab-parigi-moutong",
+    "is_overseas": false
+  },
+  {
+    "code": "180900",
+    "parent_code": "180000",
+    "bps_code": "7209",
+    "level": 2,
+    "name": "Kabupaten Tojo Una Una",
+    "name_raw": "Kabupaten Tojo Una Una",
+    "slug": "kab-tojo-una-una",
+    "is_overseas": false
+  },
+  {
+    "code": "181000",
+    "parent_code": "180000",
+    "bps_code": "7210",
+    "level": 2,
+    "name": "Kabupaten Sigi",
+    "name_raw": "Kabupaten Sigi",
+    "slug": "kab-sigi",
+    "is_overseas": false
+  },
+  {
+    "code": "181100",
+    "parent_code": "180000",
+    "bps_code": "7211",
+    "level": 2,
+    "name": "Kabupaten Banggai Laut",
+    "name_raw": "Kabupaten Banggai Laut",
+    "slug": "kab-banggai-laut",
+    "is_overseas": false
+  },
+  {
+    "code": "181200",
+    "parent_code": "180000",
+    "bps_code": "7212",
+    "level": 2,
+    "name": "Kabupaten Morowali Utara",
+    "name_raw": "Kabupaten Morowali Utara",
+    "slug": "kab-morowali-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "186000",
+    "parent_code": "180000",
+    "bps_code": "7271",
+    "level": 2,
+    "name": "Kota Palu",
+    "name_raw": "Kota Palu",
+    "slug": "kota-palu",
+    "is_overseas": false
+  },
+  {
+    "code": "190100",
+    "parent_code": "190000",
+    "bps_code": "7308",
+    "level": 2,
+    "name": "Kabupaten Maros",
+    "name_raw": "Kabupaten Maros",
+    "slug": "kab-maros",
+    "is_overseas": false
+  },
+  {
+    "code": "190200",
+    "parent_code": "190000",
+    "bps_code": "7309",
+    "level": 2,
+    "name": "Kabupaten Pangkajene dan Kepulauan",
+    "name_raw": "Kabupaten Pangkajene Dan Kepulauan",
+    "slug": "kab-pangkajene-kepulauan",
+    "is_overseas": false
+  },
+  {
+    "code": "190300",
+    "parent_code": "190000",
+    "bps_code": "7306",
+    "level": 2,
+    "name": "Kabupaten Gowa",
+    "name_raw": "Kabupaten Gowa",
+    "slug": "kab-gowa",
+    "is_overseas": false
+  },
+  {
+    "code": "190400",
+    "parent_code": "190000",
+    "bps_code": "7305",
+    "level": 2,
+    "name": "Kabupaten Takalar",
+    "name_raw": "Kabupaten Takalar",
+    "slug": "kab-takalar",
+    "is_overseas": false
+  },
+  {
+    "code": "190500",
+    "parent_code": "190000",
+    "bps_code": "7304",
+    "level": 2,
+    "name": "Kabupaten Jeneponto",
+    "name_raw": "Kabupaten Jeneponto",
+    "slug": "kab-jeneponto",
+    "is_overseas": false
+  },
+  {
+    "code": "190600",
+    "parent_code": "190000",
+    "bps_code": "7310",
+    "level": 2,
+    "name": "Kabupaten Barru",
+    "name_raw": "Kabupaten Barru",
+    "slug": "kab-barru",
+    "is_overseas": false
+  },
+  {
+    "code": "190700",
+    "parent_code": "190000",
+    "bps_code": "7311",
+    "level": 2,
+    "name": "Kabupaten Bone",
+    "name_raw": "Kabupaten Bone",
+    "slug": "kab-bone",
+    "is_overseas": false
+  },
+  {
+    "code": "190800",
+    "parent_code": "190000",
+    "bps_code": "7313",
+    "level": 2,
+    "name": "Kabupaten Wajo",
+    "name_raw": "Kabupaten Wajo",
+    "slug": "kab-wajo",
+    "is_overseas": false
+  },
+  {
+    "code": "190900",
+    "parent_code": "190000",
+    "bps_code": "7312",
+    "level": 2,
+    "name": "Kabupaten Soppeng",
+    "name_raw": "Kabupaten Soppeng",
+    "slug": "kab-soppeng",
+    "is_overseas": false
+  },
+  {
+    "code": "191000",
+    "parent_code": "190000",
+    "bps_code": "7303",
+    "level": 2,
+    "name": "Kabupaten Bantaeng",
+    "name_raw": "Kabupaten Bantaeng",
+    "slug": "kab-bantaeng",
+    "is_overseas": false
+  },
+  {
+    "code": "191100",
+    "parent_code": "190000",
+    "bps_code": "7302",
+    "level": 2,
+    "name": "Kabupaten Bulukumba",
+    "name_raw": "Kabupaten Bulukumba",
+    "slug": "kab-bulukumba",
+    "is_overseas": false
+  },
+  {
+    "code": "191200",
+    "parent_code": "190000",
+    "bps_code": "7307",
+    "level": 2,
+    "name": "Kabupaten Sinjai",
+    "name_raw": "Kabupaten Sinjai",
+    "slug": "kab-sinjai",
+    "is_overseas": false
+  },
+  {
+    "code": "191300",
+    "parent_code": "190000",
+    "bps_code": "7301",
+    "level": 2,
+    "name": "Kabupaten Kepulauan Selayar",
+    "name_raw": "Kabupaten Kepulauan Selayar",
+    "slug": "kab-kepulauan-selayar",
+    "is_overseas": false
+  },
+  {
+    "code": "191400",
+    "parent_code": "190000",
+    "bps_code": "7315",
+    "level": 2,
+    "name": "Kabupaten Pinrang",
+    "name_raw": "Kabupaten Pinrang",
+    "slug": "kab-pinrang",
+    "is_overseas": false
+  },
+  {
+    "code": "191500",
+    "parent_code": "190000",
+    "bps_code": "7314",
+    "level": 2,
+    "name": "Kabupaten Sidenreng Rappang",
+    "name_raw": "Kabupaten Sidenreng Rappang",
+    "slug": "kab-sidenreng-rappang",
+    "is_overseas": false
+  },
+  {
+    "code": "191600",
+    "parent_code": "190000",
+    "bps_code": "7316",
+    "level": 2,
+    "name": "Kabupaten Enrekang",
+    "name_raw": "Kabupaten Enrekang",
+    "slug": "kab-enrekang",
+    "is_overseas": false
+  },
+  {
+    "code": "191700",
+    "parent_code": "190000",
+    "bps_code": "7317",
+    "level": 2,
+    "name": "Kabupaten Luwu",
+    "name_raw": "Kabupaten Luwu",
+    "slug": "kab-luwu",
+    "is_overseas": false
+  },
+  {
+    "code": "191800",
+    "parent_code": "190000",
+    "bps_code": "7318",
+    "level": 2,
+    "name": "Kabupaten Tana Toraja",
+    "name_raw": "Kabupaten Tana Toraja",
+    "slug": "kab-tana-toraja",
+    "is_overseas": false
+  },
+  {
+    "code": "192400",
+    "parent_code": "190000",
+    "bps_code": "7322",
+    "level": 2,
+    "name": "Kabupaten Luwu Utara",
+    "name_raw": "Kabupaten Luwu Utara",
+    "slug": "kab-luwu-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "192600",
+    "parent_code": "190000",
+    "bps_code": "7325",
+    "level": 2,
+    "name": "Kabupaten Luwu Timur",
+    "name_raw": "Kabupaten Luwu Timur",
+    "slug": "kab-luwu-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "192700",
+    "parent_code": "190000",
+    "bps_code": "7326",
+    "level": 2,
+    "name": "Kabupaten Toraja Utara",
+    "name_raw": "Kabupaten Toraja Utara",
+    "slug": "kab-toraja-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "196000",
+    "parent_code": "190000",
+    "bps_code": "7371",
+    "level": 2,
+    "name": "Kota Makassar",
+    "name_raw": "Kota Makassar",
+    "slug": "kota-makassar",
+    "is_overseas": false
+  },
+  {
+    "code": "196100",
+    "parent_code": "190000",
+    "bps_code": "7372",
+    "level": 2,
+    "name": "Kota Parepare",
+    "name_raw": "Kota Parepare",
+    "slug": "kota-parepare",
+    "is_overseas": false
+  },
+  {
+    "code": "196200",
+    "parent_code": "190000",
+    "bps_code": "7373",
+    "level": 2,
+    "name": "Kota Palopo",
+    "name_raw": "Kota Palopo",
+    "slug": "kota-palopo",
+    "is_overseas": false
+  },
+  {
+    "code": "200100",
+    "parent_code": "200000",
+    "bps_code": "7403",
+    "level": 2,
+    "name": "Kabupaten Konawe",
+    "name_raw": "Kabupaten Konawe",
+    "slug": "kab-konawe",
+    "is_overseas": false
+  },
+  {
+    "code": "200200",
+    "parent_code": "200000",
+    "bps_code": "7402",
+    "level": 2,
+    "name": "Kabupaten Muna",
+    "name_raw": "Kabupaten Muna",
+    "slug": "kab-muna",
+    "is_overseas": false
+  },
+  {
+    "code": "200300",
+    "parent_code": "200000",
+    "bps_code": "7401",
+    "level": 2,
+    "name": "Kabupaten Buton",
+    "name_raw": "Kabupaten Buton",
+    "slug": "kab-buton",
+    "is_overseas": false
+  },
+  {
+    "code": "200400",
+    "parent_code": "200000",
+    "bps_code": "7404",
+    "level": 2,
+    "name": "Kabupaten Kolaka",
+    "name_raw": "Kabupaten Kolaka",
+    "slug": "kab-kolaka",
+    "is_overseas": false
+  },
+  {
+    "code": "200500",
+    "parent_code": "200000",
+    "bps_code": "7405",
+    "level": 2,
+    "name": "Kabupaten Konawe Selatan",
+    "name_raw": "Kabupaten Konawe Selatan",
+    "slug": "kab-konawe-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "200600",
+    "parent_code": "200000",
+    "bps_code": "7407",
+    "level": 2,
+    "name": "Kabupaten Wakatobi",
+    "name_raw": "Kabupaten Wakatobi",
+    "slug": "kab-wakatobi",
+    "is_overseas": false
+  },
+  {
+    "code": "200700",
+    "parent_code": "200000",
+    "bps_code": "7406",
+    "level": 2,
+    "name": "Kabupaten Bombana",
+    "name_raw": "Kabupaten Bombana",
+    "slug": "kab-bombana",
+    "is_overseas": false
+  },
+  {
+    "code": "200800",
+    "parent_code": "200000",
+    "bps_code": "7408",
+    "level": 2,
+    "name": "Kabupaten Kolaka Utara",
+    "name_raw": "Kabupaten Kolaka Utara",
+    "slug": "kab-kolaka-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "200900",
+    "parent_code": "200000",
+    "bps_code": "7410",
+    "level": 2,
+    "name": "Kabupaten Konawe Utara",
+    "name_raw": "Kabupaten Konawe Utara",
+    "slug": "kab-konawe-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "201000",
+    "parent_code": "200000",
+    "bps_code": "7409",
+    "level": 2,
+    "name": "Kabupaten Buton Utara",
+    "name_raw": "Kabupaten Buton Utara",
+    "slug": "kab-buton-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "201100",
+    "parent_code": "200000",
+    "bps_code": "7411",
+    "level": 2,
+    "name": "Kabupaten Kolaka Timur",
+    "name_raw": "Kabupaten Kolaka Timur",
+    "slug": "kab-kolaka-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "201200",
+    "parent_code": "200000",
+    "bps_code": "7412",
+    "level": 2,
+    "name": "Kabupaten Konawe Kepulauan",
+    "name_raw": "Kabupaten Konawe Kepulauan",
+    "slug": "kab-konawe-kepulauan",
+    "is_overseas": false
+  },
+  {
+    "code": "201300",
+    "parent_code": "200000",
+    "bps_code": "7413",
+    "level": 2,
+    "name": "Kabupaten Muna Barat",
+    "name_raw": "Kabupaten Muna Barat",
+    "slug": "kab-muna-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "201400",
+    "parent_code": "200000",
+    "bps_code": "7415",
+    "level": 2,
+    "name": "Kabupaten Buton Selatan",
+    "name_raw": "Kabupaten Buton Selatan",
+    "slug": "kab-buton-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "201600",
+    "parent_code": "200000",
+    "bps_code": "7414",
+    "level": 2,
+    "name": "Kabupaten Buton Tengah",
+    "name_raw": "Kabupaten Buton Tengah",
+    "slug": "kab-buton-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "206000",
+    "parent_code": "200000",
+    "bps_code": "7471",
+    "level": 2,
+    "name": "Kota Kendari",
+    "name_raw": "Kota Kendari",
+    "slug": "kota-kendari",
+    "is_overseas": false
+  },
+  {
+    "code": "206100",
+    "parent_code": "200000",
+    "bps_code": "7472",
+    "level": 2,
+    "name": "Kota Bau Bau",
+    "name_raw": "Kota Bau Bau",
+    "slug": "kota-baubau",
+    "is_overseas": false
+  },
+  {
+    "code": "210100",
+    "parent_code": "210000",
+    "bps_code": "8103",
+    "level": 2,
+    "name": "Kabupaten Maluku Tengah",
+    "name_raw": "Kabupaten Maluku Tengah",
+    "slug": "kab-maluku-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "210200",
+    "parent_code": "210000",
+    "bps_code": "8102",
+    "level": 2,
+    "name": "Kabupaten Maluku Tenggara",
+    "name_raw": "Kabupaten Maluku Tenggara",
+    "slug": "kab-maluku-tenggara",
+    "is_overseas": false
+  },
+  {
+    "code": "210300",
+    "parent_code": "210000",
+    "bps_code": "8104",
+    "level": 2,
+    "name": "Kabupaten Buru",
+    "name_raw": "Kabupaten Buru",
+    "slug": "kab-buru",
+    "is_overseas": false
+  },
+  {
+    "code": "210400",
+    "parent_code": "210000",
+    "bps_code": "8101",
+    "level": 2,
+    "name": "Kabupaten Kepulauan Tanimbar",
+    "name_raw": "Kabupaten Kepulauan Tanimbar",
+    "slug": "kab-kepulauan-tanimbar",
+    "is_overseas": false
+  },
+  {
+    "code": "210500",
+    "parent_code": "210000",
+    "bps_code": "8106",
+    "level": 2,
+    "name": "Kabupaten Seram Bagian Barat",
+    "name_raw": "Kabupaten Seram Bagian Barat",
+    "slug": "kab-seram-bagian-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "210600",
+    "parent_code": "210000",
+    "bps_code": "8107",
+    "level": 2,
+    "name": "Kabupaten Seram Bagian Timur",
+    "name_raw": "Kabupaten Seram Bagian Timur",
+    "slug": "kab-seram-bagian-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "210700",
+    "parent_code": "210000",
+    "bps_code": "8105",
+    "level": 2,
+    "name": "Kabupaten Kepulauan Aru",
+    "name_raw": "Kabupaten Kepulauan Aru",
+    "slug": "kab-kepulauan-aru",
+    "is_overseas": false
+  },
+  {
+    "code": "210800",
+    "parent_code": "210000",
+    "bps_code": "8108",
+    "level": 2,
+    "name": "Kabupaten Maluku Barat Daya",
+    "name_raw": "Kabupaten Maluku Barat Daya",
+    "slug": "kab-maluku-barat-daya",
+    "is_overseas": false
+  },
+  {
+    "code": "210900",
+    "parent_code": "210000",
+    "bps_code": "8109",
+    "level": 2,
+    "name": "Kabupaten Buru Selatan",
+    "name_raw": "Kabupaten Buru Selatan",
+    "slug": "kab-buru-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "216000",
+    "parent_code": "210000",
+    "bps_code": "8171",
+    "level": 2,
+    "name": "Kota Ambon",
+    "name_raw": "Kota Ambon",
+    "slug": "kota-ambon",
+    "is_overseas": false
+  },
+  {
+    "code": "216100",
+    "parent_code": "210000",
+    "bps_code": "8172",
+    "level": 2,
+    "name": "Kota Tual",
+    "name_raw": "Kota Tual",
+    "slug": "kota-tual",
+    "is_overseas": false
+  },
+  {
+    "code": "220100",
+    "parent_code": "220000",
+    "bps_code": "5108",
+    "level": 2,
+    "name": "Kabupaten Buleleng",
+    "name_raw": "Kabupaten Buleleng",
+    "slug": "kab-buleleng",
+    "is_overseas": false
+  },
+  {
+    "code": "220200",
+    "parent_code": "220000",
+    "bps_code": "5101",
+    "level": 2,
+    "name": "Kabupaten Jembrana",
+    "name_raw": "Kabupaten Jembrana",
+    "slug": "kab-jembrana",
+    "is_overseas": false
+  },
+  {
+    "code": "220300",
+    "parent_code": "220000",
+    "bps_code": "5102",
+    "level": 2,
+    "name": "Kabupaten Tabanan",
+    "name_raw": "Kabupaten Tabanan",
+    "slug": "kab-tabanan",
+    "is_overseas": false
+  },
+  {
+    "code": "220400",
+    "parent_code": "220000",
+    "bps_code": "5103",
+    "level": 2,
+    "name": "Kabupaten Badung",
+    "name_raw": "Kabupaten Badung",
+    "slug": "kab-badung",
+    "is_overseas": false
+  },
+  {
+    "code": "220500",
+    "parent_code": "220000",
+    "bps_code": "5104",
+    "level": 2,
+    "name": "Kabupaten Gianyar",
+    "name_raw": "Kabupaten Gianyar",
+    "slug": "kab-gianyar",
+    "is_overseas": false
+  },
+  {
+    "code": "220600",
+    "parent_code": "220000",
+    "bps_code": "5105",
+    "level": 2,
+    "name": "Kabupaten Klungkung",
+    "name_raw": "Kabupaten Klungkung",
+    "slug": "kab-klungkung",
+    "is_overseas": false
+  },
+  {
+    "code": "220700",
+    "parent_code": "220000",
+    "bps_code": "5106",
+    "level": 2,
+    "name": "Kabupaten Bangli",
+    "name_raw": "Kabupaten Bangli",
+    "slug": "kab-bangli",
+    "is_overseas": false
+  },
+  {
+    "code": "220800",
+    "parent_code": "220000",
+    "bps_code": "5107",
+    "level": 2,
+    "name": "Kabupaten Karangasem",
+    "name_raw": "Kabupaten Karangasem",
+    "slug": "kab-karang-asem",
+    "is_overseas": false
+  },
+  {
+    "code": "226000",
+    "parent_code": "220000",
+    "bps_code": "5171",
+    "level": 2,
+    "name": "Kota Denpasar",
+    "name_raw": "Kota Denpasar",
+    "slug": "kota-denpasar",
+    "is_overseas": false
+  },
+  {
+    "code": "230100",
+    "parent_code": "230000",
+    "bps_code": "5201",
+    "level": 2,
+    "name": "Kabupaten Lombok Barat",
+    "name_raw": "Kabupaten Lombok Barat",
+    "slug": "kab-lombok-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "230200",
+    "parent_code": "230000",
+    "bps_code": "5202",
+    "level": 2,
+    "name": "Kabupaten Lombok Tengah",
+    "name_raw": "Kabupaten Lombok Tengah",
+    "slug": "kab-lombok-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "230300",
+    "parent_code": "230000",
+    "bps_code": "5203",
+    "level": 2,
+    "name": "Kabupaten Lombok Timur",
+    "name_raw": "Kabupaten Lombok Timur",
+    "slug": "kab-lombok-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "230400",
+    "parent_code": "230000",
+    "bps_code": "5204",
+    "level": 2,
+    "name": "Kabupaten Sumbawa",
+    "name_raw": "Kabupaten Sumbawa",
+    "slug": "kab-sumbawa",
+    "is_overseas": false
+  },
+  {
+    "code": "230500",
+    "parent_code": "230000",
+    "bps_code": "5205",
+    "level": 2,
+    "name": "Kabupaten Dompu",
+    "name_raw": "Kabupaten Dompu",
+    "slug": "kab-dompu",
+    "is_overseas": false
+  },
+  {
+    "code": "230600",
+    "parent_code": "230000",
+    "bps_code": "5206",
+    "level": 2,
+    "name": "Kabupaten Bima",
+    "name_raw": "Kabupaten Bima",
+    "slug": "kab-bima",
+    "is_overseas": false
+  },
+  {
+    "code": "230700",
+    "parent_code": "230000",
+    "bps_code": "5207",
+    "level": 2,
+    "name": "Kabupaten Sumbawa Barat",
+    "name_raw": "Kabupaten Sumbawa Barat",
+    "slug": "kab-sumbawa-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "230800",
+    "parent_code": "230000",
+    "bps_code": "5208",
+    "level": 2,
+    "name": "Kabupaten Lombok Utara",
+    "name_raw": "Kabupaten Lombok Utara",
+    "slug": "kab-lombok-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "236000",
+    "parent_code": "230000",
+    "bps_code": "5271",
+    "level": 2,
+    "name": "Kota Mataram",
+    "name_raw": "Kota Mataram",
+    "slug": "kota-mataram",
+    "is_overseas": false
+  },
+  {
+    "code": "236100",
+    "parent_code": "230000",
+    "bps_code": "5272",
+    "level": 2,
+    "name": "Kota Bima",
+    "name_raw": "Kota Bima",
+    "slug": "kota-bima",
+    "is_overseas": false
+  },
+  {
+    "code": "240100",
+    "parent_code": "240000",
+    "bps_code": "5303",
+    "level": 2,
+    "name": "Kabupaten Kupang",
+    "name_raw": "Kabupaten Kupang",
+    "slug": "kab-kupang",
+    "is_overseas": false
+  },
+  {
+    "code": "240300",
+    "parent_code": "240000",
+    "bps_code": "5304",
+    "level": 2,
+    "name": "Kabupaten Timor Tengah Selatan",
+    "name_raw": "Kabupaten Timor Tengah Selatan",
+    "slug": "kab-timor-tengah-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "240400",
+    "parent_code": "240000",
+    "bps_code": "5305",
+    "level": 2,
+    "name": "Kabupaten Timor Tengah Utara",
+    "name_raw": "Kabupaten Timor Tengah Utara",
+    "slug": "kab-timor-tengah-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "240500",
+    "parent_code": "240000",
+    "bps_code": "5306",
+    "level": 2,
+    "name": "Kabupaten Belu",
+    "name_raw": "Kabupaten Belu",
+    "slug": "kab-belu",
+    "is_overseas": false
+  },
+  {
+    "code": "240600",
+    "parent_code": "240000",
+    "bps_code": "5307",
+    "level": 2,
+    "name": "Kabupaten Alor",
+    "name_raw": "Kabupaten Alor",
+    "slug": "kab-alor",
+    "is_overseas": false
+  },
+  {
+    "code": "240700",
+    "parent_code": "240000",
+    "bps_code": "5309",
+    "level": 2,
+    "name": "Kabupaten Flores Timur",
+    "name_raw": "Kabupaten Flores Timur",
+    "slug": "kab-flores-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "240800",
+    "parent_code": "240000",
+    "bps_code": "5310",
+    "level": 2,
+    "name": "Kabupaten Sikka",
+    "name_raw": "Kabupaten Sikka",
+    "slug": "kab-sikka",
+    "is_overseas": false
+  },
+  {
+    "code": "240900",
+    "parent_code": "240000",
+    "bps_code": "5311",
+    "level": 2,
+    "name": "Kabupaten Ende",
+    "name_raw": "Kabupaten Ende",
+    "slug": "kab-ende",
+    "is_overseas": false
+  },
+  {
+    "code": "241000",
+    "parent_code": "240000",
+    "bps_code": "5312",
+    "level": 2,
+    "name": "Kabupaten Ngada",
+    "name_raw": "Kabupaten Ngada",
+    "slug": "kab-ngada",
+    "is_overseas": false
+  },
+  {
+    "code": "241100",
+    "parent_code": "240000",
+    "bps_code": "5313",
+    "level": 2,
+    "name": "Kabupaten Manggarai",
+    "name_raw": "Kabupaten Manggarai",
+    "slug": "kab-manggarai",
+    "is_overseas": false
+  },
+  {
+    "code": "241200",
+    "parent_code": "240000",
+    "bps_code": "5302",
+    "level": 2,
+    "name": "Kabupaten Sumba Timur",
+    "name_raw": "Kabupaten Sumba Timur",
+    "slug": "kab-sumba-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "241300",
+    "parent_code": "240000",
+    "bps_code": "5301",
+    "level": 2,
+    "name": "Kabupaten Sumba Barat",
+    "name_raw": "Kabupaten Sumba Barat",
+    "slug": "kab-sumba-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "241400",
+    "parent_code": "240000",
+    "bps_code": "5308",
+    "level": 2,
+    "name": "Kabupaten Lembata",
+    "name_raw": "Kabupaten Lembata",
+    "slug": "kab-lembata",
+    "is_overseas": false
+  },
+  {
+    "code": "241500",
+    "parent_code": "240000",
+    "bps_code": "5314",
+    "level": 2,
+    "name": "Kabupaten Rote Ndao",
+    "name_raw": "Kabupaten Rote Ndao",
+    "slug": "kab-rote-ndao",
+    "is_overseas": false
+  },
+  {
+    "code": "241600",
+    "parent_code": "240000",
+    "bps_code": "5315",
+    "level": 2,
+    "name": "Kabupaten Manggarai Barat",
+    "name_raw": "Kabupaten Manggarai Barat",
+    "slug": "kab-manggarai-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "241700",
+    "parent_code": "240000",
+    "bps_code": "5318",
+    "level": 2,
+    "name": "Kabupaten Nagekeo",
+    "name_raw": "Kabupaten Nagekeo",
+    "slug": "kab-nagekeo",
+    "is_overseas": false
+  },
+  {
+    "code": "241800",
+    "parent_code": "240000",
+    "bps_code": "5316",
+    "level": 2,
+    "name": "Kabupaten Sumba Tengah",
+    "name_raw": "Kabupaten Sumba Tengah",
+    "slug": "kab-sumba-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "241900",
+    "parent_code": "240000",
+    "bps_code": "5317",
+    "level": 2,
+    "name": "Kabupaten Sumba Barat Daya",
+    "name_raw": "Kabupaten Sumba Barat Daya",
+    "slug": "kab-sumba-barat-daya",
+    "is_overseas": false
+  },
+  {
+    "code": "242000",
+    "parent_code": "240000",
+    "bps_code": "5319",
+    "level": 2,
+    "name": "Kabupaten Manggarai Timur",
+    "name_raw": "Kabupaten Manggarai Timur",
+    "slug": "kab-manggarai-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "242100",
+    "parent_code": "240000",
+    "bps_code": "5320",
+    "level": 2,
+    "name": "Kabupaten Sabu Raijua",
+    "name_raw": "Kabupaten Sabu Raijua",
+    "slug": "kab-sabu-raijua",
+    "is_overseas": false
+  },
+  {
+    "code": "242200",
+    "parent_code": "240000",
+    "bps_code": "5321",
+    "level": 2,
+    "name": "Kabupaten Malaka",
+    "name_raw": "Kabupaten Malaka",
+    "slug": "kab-malaka",
+    "is_overseas": false
+  },
+  {
+    "code": "246000",
+    "parent_code": "240000",
+    "bps_code": "5371",
+    "level": 2,
+    "name": "Kota Kupang",
+    "name_raw": "Kota Kupang",
+    "slug": "kota-kupang",
+    "is_overseas": false
+  },
+  {
+    "code": "250100",
+    "parent_code": "250000",
+    "bps_code": "9403",
+    "level": 2,
+    "name": "Kabupaten Jayapura",
+    "name_raw": "Kabupaten Jayapura",
+    "slug": "kab-jayapura",
+    "is_overseas": false
+  },
+  {
+    "code": "250200",
+    "parent_code": "250000",
+    "bps_code": "9409",
+    "level": 2,
+    "name": "Kabupaten Biak Numfor",
+    "name_raw": "Kabupaten Biak Numfor",
+    "slug": "kab-biak-numfor",
+    "is_overseas": false
+  },
+  {
+    "code": "250300",
+    "parent_code": "250000",
+    "bps_code": "9408",
+    "level": 2,
+    "name": "Kabupaten Kepulauan Yapen",
+    "name_raw": "Kabupaten Kepulauan Yapen",
+    "slug": "kab-kepulauan-yapen",
+    "is_overseas": false
+  },
+  {
+    "code": "251900",
+    "parent_code": "250000",
+    "bps_code": "9419",
+    "level": 2,
+    "name": "Kabupaten Sarmi",
+    "name_raw": "Kabupaten Sarmi",
+    "slug": "kab-sarmi",
+    "is_overseas": false
+  },
+  {
+    "code": "252000",
+    "parent_code": "250000",
+    "bps_code": "9420",
+    "level": 2,
+    "name": "Kabupaten Keerom",
+    "name_raw": "Kabupaten Keerom",
+    "slug": "kab-keerom",
+    "is_overseas": false
+  },
+  {
+    "code": "252600",
+    "parent_code": "250000",
+    "bps_code": "9426",
+    "level": 2,
+    "name": "Kabupaten Waropen",
+    "name_raw": "Kabupaten Waropen",
+    "slug": "kab-waropen",
+    "is_overseas": false
+  },
+  {
+    "code": "252700",
+    "parent_code": "250000",
+    "bps_code": "9427",
+    "level": 2,
+    "name": "Kabupaten Supiori",
+    "name_raw": "Kabupaten Supiori",
+    "slug": "kab-supiori",
+    "is_overseas": false
+  },
+  {
+    "code": "252800",
+    "parent_code": "250000",
+    "bps_code": "9428",
+    "level": 2,
+    "name": "Kabupaten Mamberamo Raya",
+    "name_raw": "Kabupaten Mamberamo Raya",
+    "slug": "kab-memberamo-raya",
+    "is_overseas": false
+  },
+  {
+    "code": "256000",
+    "parent_code": "250000",
+    "bps_code": "9471",
+    "level": 2,
+    "name": "Kota Jayapura",
+    "name_raw": "Kota Jayapura",
+    "slug": "kota-jayapura",
+    "is_overseas": false
+  },
+  {
+    "code": "260100",
+    "parent_code": "260000",
+    "bps_code": "1703",
+    "level": 2,
+    "name": "Kabupaten Bengkulu Utara",
+    "name_raw": "Kabupaten Bengkulu Utara",
+    "slug": "kab-bengkulu-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "260200",
+    "parent_code": "260000",
+    "bps_code": "1702",
+    "level": 2,
+    "name": "Kabupaten Rejang Lebong",
+    "name_raw": "Kabupaten Rejang Lebong",
+    "slug": "kab-rejang-lebong",
+    "is_overseas": false
+  },
+  {
+    "code": "260300",
+    "parent_code": "260000",
+    "bps_code": "1701",
+    "level": 2,
+    "name": "Kabupaten Bengkulu Selatan",
+    "name_raw": "Kabupaten Bengkulu Selatan",
+    "slug": "kab-bengkulu-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "260400",
+    "parent_code": "260000",
+    "bps_code": "1706",
+    "level": 2,
+    "name": "Kabupaten Mukomuko",
+    "name_raw": "Kabupaten Mukomuko",
+    "slug": "kab-muko-muko",
+    "is_overseas": false
+  },
+  {
+    "code": "260500",
+    "parent_code": "260000",
+    "bps_code": "1708",
+    "level": 2,
+    "name": "Kabupaten Kepahiang",
+    "name_raw": "Kabupaten Kepahiang",
+    "slug": "kab-kepahiang",
+    "is_overseas": false
+  },
+  {
+    "code": "260600",
+    "parent_code": "260000",
+    "bps_code": "1707",
+    "level": 2,
+    "name": "Kabupaten Lebong",
+    "name_raw": "Kabupaten Lebong",
+    "slug": "kab-lebong",
+    "is_overseas": false
+  },
+  {
+    "code": "260700",
+    "parent_code": "260000",
+    "bps_code": "1704",
+    "level": 2,
+    "name": "Kabupaten Kaur",
+    "name_raw": "Kabupaten Kaur",
+    "slug": "kab-kaur",
+    "is_overseas": false
+  },
+  {
+    "code": "260800",
+    "parent_code": "260000",
+    "bps_code": "1705",
+    "level": 2,
+    "name": "Kabupaten Seluma",
+    "name_raw": "Kabupaten Seluma",
+    "slug": "kab-seluma",
+    "is_overseas": false
+  },
+  {
+    "code": "260900",
+    "parent_code": "260000",
+    "bps_code": "1709",
+    "level": 2,
+    "name": "Kabupaten Bengkulu Tengah",
+    "name_raw": "Kabupaten Bengkulu Tengah",
+    "slug": "kab-bengkulu-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "266000",
+    "parent_code": "260000",
+    "bps_code": "1771",
+    "level": 2,
+    "name": "Kota Bengkulu",
+    "name_raw": "Kota Bengkulu",
+    "slug": "kota-bengkulu",
+    "is_overseas": false
+  },
+  {
+    "code": "270100",
+    "parent_code": "270000",
+    "bps_code": "8208",
+    "level": 2,
+    "name": "Kabupaten Pulau Taliabu",
+    "name_raw": "Kabupaten Pulau Taliabu",
+    "slug": "kab-pulau-taliabu",
+    "is_overseas": false
+  },
+  {
+    "code": "270200",
+    "parent_code": "270000",
+    "bps_code": "8202",
+    "level": 2,
+    "name": "Kabupaten Halmahera Tengah",
+    "name_raw": "Kabupaten Halmahera Tengah",
+    "slug": "kab-halmahera-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "270300",
+    "parent_code": "270000",
+    "bps_code": "8201",
+    "level": 2,
+    "name": "Kabupaten Halmahera Barat",
+    "name_raw": "Kabupaten Halmahera Barat",
+    "slug": "kab-halmahera-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "270400",
+    "parent_code": "270000",
+    "bps_code": "8205",
+    "level": 2,
+    "name": "Kabupaten Halmahera Utara",
+    "name_raw": "Kabupaten Halmahera Utara",
+    "slug": "kab-halmahera-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "270500",
+    "parent_code": "270000",
+    "bps_code": "8204",
+    "level": 2,
+    "name": "Kabupaten Halmahera Selatan",
+    "name_raw": "Kabupaten Halmahera Selatan",
+    "slug": "kab-halmahera-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "270600",
+    "parent_code": "270000",
+    "bps_code": "8206",
+    "level": 2,
+    "name": "Kabupaten Halmahera Timur",
+    "name_raw": "Kabupaten Halmahera Timur",
+    "slug": "kab-halmahera-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "270700",
+    "parent_code": "270000",
+    "bps_code": "8203",
+    "level": 2,
+    "name": "Kabupaten Kepulauan Sula",
+    "name_raw": "Kabupaten Kepulauan Sula",
+    "slug": "kab-kepulauan-sula",
+    "is_overseas": false
+  },
+  {
+    "code": "270800",
+    "parent_code": "270000",
+    "bps_code": "8207",
+    "level": 2,
+    "name": "Kabupaten Pulau Morotai",
+    "name_raw": "Kabupaten Pulau Morotai",
+    "slug": "kab-kepulauan-morotai",
+    "is_overseas": false
+  },
+  {
+    "code": "276000",
+    "parent_code": "270000",
+    "bps_code": "8271",
+    "level": 2,
+    "name": "Kota Ternate",
+    "name_raw": "Kota Ternate",
+    "slug": "kota-ternate",
+    "is_overseas": false
+  },
+  {
+    "code": "276100",
+    "parent_code": "270000",
+    "bps_code": "8272",
+    "level": 2,
+    "name": "Kota Tidore Kepulauan",
+    "name_raw": "Kota Tidore Kepulauan",
+    "slug": "kota-tidore-kepulauan",
+    "is_overseas": false
+  },
+  {
+    "code": "280100",
+    "parent_code": "280000",
+    "bps_code": "3601",
+    "level": 2,
+    "name": "Kabupaten Pandeglang",
+    "name_raw": "Kabupaten Pandeglang",
+    "slug": "kab-pandeglang",
+    "is_overseas": false
+  },
+  {
+    "code": "280200",
+    "parent_code": "280000",
+    "bps_code": "3602",
+    "level": 2,
+    "name": "Kabupaten Lebak",
+    "name_raw": "Kabupaten Lebak",
+    "slug": "kab-lebak",
+    "is_overseas": false
+  },
+  {
+    "code": "280300",
+    "parent_code": "280000",
+    "bps_code": "3603",
+    "level": 2,
+    "name": "Kabupaten Tangerang",
+    "name_raw": "Kabupaten Tangerang",
+    "slug": "kab-tangerang",
+    "is_overseas": false
+  },
+  {
+    "code": "280400",
+    "parent_code": "280000",
+    "bps_code": "3604",
+    "level": 2,
+    "name": "Kabupaten Serang",
+    "name_raw": "Kabupaten Serang",
+    "slug": "kab-serang",
+    "is_overseas": false
+  },
+  {
+    "code": "286000",
+    "parent_code": "280000",
+    "bps_code": "3672",
+    "level": 2,
+    "name": "Kota Cilegon",
+    "name_raw": "Kota Cilegon",
+    "slug": "kota-cilegon",
+    "is_overseas": false
+  },
+  {
+    "code": "286100",
+    "parent_code": "280000",
+    "bps_code": "3671",
+    "level": 2,
+    "name": "Kota Tangerang",
+    "name_raw": "Kota Tangerang",
+    "slug": "kota-tangerang",
+    "is_overseas": false
+  },
+  {
+    "code": "286200",
+    "parent_code": "280000",
+    "bps_code": "3673",
+    "level": 2,
+    "name": "Kota Serang",
+    "name_raw": "Kota Serang",
+    "slug": "kota-serang",
+    "is_overseas": false
+  },
+  {
+    "code": "286300",
+    "parent_code": "280000",
+    "bps_code": "3674",
+    "level": 2,
+    "name": "Kota Tangerang Selatan",
+    "name_raw": "Kota Tangerang Selatan",
+    "slug": "kota-tangerang-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "290100",
+    "parent_code": "290000",
+    "bps_code": "1901",
+    "level": 2,
+    "name": "Kabupaten Bangka",
+    "name_raw": "Kabupaten Bangka",
+    "slug": "kab-bangka",
+    "is_overseas": false
+  },
+  {
+    "code": "290200",
+    "parent_code": "290000",
+    "bps_code": "1902",
+    "level": 2,
+    "name": "Kabupaten Belitung",
+    "name_raw": "Kabupaten Belitung",
+    "slug": "kab-belitung",
+    "is_overseas": false
+  },
+  {
+    "code": "290300",
+    "parent_code": "290000",
+    "bps_code": "1904",
+    "level": 2,
+    "name": "Kabupaten Bangka Tengah",
+    "name_raw": "Kabupaten Bangka Tengah",
+    "slug": "kab-bangka-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "290400",
+    "parent_code": "290000",
+    "bps_code": "1903",
+    "level": 2,
+    "name": "Kabupaten Bangka Barat",
+    "name_raw": "Kabupaten Bangka Barat",
+    "slug": "kab-bangka-barat",
+    "is_overseas": false
+  },
+  {
+    "code": "290500",
+    "parent_code": "290000",
+    "bps_code": "1905",
+    "level": 2,
+    "name": "Kabupaten Bangka Selatan",
+    "name_raw": "Kabupaten Bangka Selatan",
+    "slug": "kab-bangka-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "290600",
+    "parent_code": "290000",
+    "bps_code": "1906",
+    "level": 2,
+    "name": "Kabupaten Belitung Timur",
+    "name_raw": "Kabupaten Belitung Timur",
+    "slug": "kab-belitung-timur",
+    "is_overseas": false
+  },
+  {
+    "code": "296000",
+    "parent_code": "290000",
+    "bps_code": "1971",
+    "level": 2,
+    "name": "Kota Pangkal Pinang",
+    "name_raw": "Kota Pangkal Pinang",
+    "slug": "kota-pangkalpinang",
+    "is_overseas": false
+  },
+  {
+    "code": "300100",
+    "parent_code": "300000",
+    "bps_code": "7501",
+    "level": 2,
+    "name": "Kabupaten Boalemo",
+    "name_raw": "Kabupaten Boalemo",
+    "slug": "kab-boalemo",
+    "is_overseas": false
+  },
+  {
+    "code": "300200",
+    "parent_code": "300000",
+    "bps_code": "7502",
+    "level": 2,
+    "name": "Kabupaten Gorontalo",
+    "name_raw": "Kabupaten Gorontalo",
+    "slug": "kab-gorontalo",
+    "is_overseas": false
+  },
+  {
+    "code": "300300",
+    "parent_code": "300000",
+    "bps_code": "7503",
+    "level": 2,
+    "name": "Kabupaten Pohuwato",
+    "name_raw": "Kabupaten Pohuwato",
+    "slug": "kab-pohuwato",
+    "is_overseas": false
+  },
+  {
+    "code": "300400",
+    "parent_code": "300000",
+    "bps_code": "7504",
+    "level": 2,
+    "name": "Kabupaten Bone Bolango",
+    "name_raw": "Kabupaten Bone Bolango",
+    "slug": "kab-bone-bolango",
+    "is_overseas": false
+  },
+  {
+    "code": "300500",
+    "parent_code": "300000",
+    "bps_code": "7505",
+    "level": 2,
+    "name": "Kabupaten Gorontalo Utara",
+    "name_raw": "Kabupaten Gorontalo Utara",
+    "slug": "kab-gorontalo-utara",
+    "is_overseas": false
+  },
+  {
+    "code": "306000",
+    "parent_code": "300000",
+    "bps_code": "7571",
+    "level": 2,
+    "name": "Kota Gorontalo",
+    "name_raw": "Kota Gorontalo",
+    "slug": "kota-gorontalo",
+    "is_overseas": false
+  },
+  {
+    "code": "310100",
+    "parent_code": "310000",
+    "bps_code": "2102",
+    "level": 2,
+    "name": "Kabupaten Bintan",
+    "name_raw": "Kabupaten Bintan",
+    "slug": "kab-bintan",
+    "is_overseas": false
+  },
+  {
+    "code": "310200",
+    "parent_code": "310000",
+    "bps_code": "2101",
+    "level": 2,
+    "name": "Kabupaten Karimun",
+    "name_raw": "Kabupaten Karimun",
+    "slug": "kab-karimun",
+    "is_overseas": false
+  },
+  {
+    "code": "310300",
+    "parent_code": "310000",
+    "bps_code": "2103",
+    "level": 2,
+    "name": "Kabupaten Natuna",
+    "name_raw": "Kabupaten Natuna",
+    "slug": "kab-natuna",
+    "is_overseas": false
+  },
+  {
+    "code": "310400",
+    "parent_code": "310000",
+    "bps_code": "2104",
+    "level": 2,
+    "name": "Kabupaten Lingga",
+    "name_raw": "Kabupaten Lingga",
+    "slug": "kab-lingga",
+    "is_overseas": false
+  },
+  {
+    "code": "310500",
+    "parent_code": "310000",
+    "bps_code": "2105",
+    "level": 2,
+    "name": "Kabupaten Kepulauan Anambas",
+    "name_raw": "Kabupaten Kepulauan Anambas",
+    "slug": "kab-kepulauan-anambas",
+    "is_overseas": false
+  },
+  {
+    "code": "316000",
+    "parent_code": "310000",
+    "bps_code": "2171",
+    "level": 2,
+    "name": "Kota Batam",
+    "name_raw": "Kota Batam",
+    "slug": "kota-batam",
+    "is_overseas": false
+  },
+  {
+    "code": "316100",
+    "parent_code": "310000",
+    "bps_code": "2172",
+    "level": 2,
+    "name": "Kota Tanjung Pinang",
+    "name_raw": "Kota Tanjung Pinang",
+    "slug": "kota-tanjungpinang",
+    "is_overseas": false
+  },
+  {
+    "code": "320100",
+    "parent_code": "320000",
+    "bps_code": "9101",
+    "level": 2,
+    "name": "Kabupaten Fak Fak",
+    "name_raw": "Kabupaten Fak Fak",
+    "slug": "kab-fak-fak",
+    "is_overseas": false
+  },
+  {
+    "code": "320200",
+    "parent_code": "320000",
+    "bps_code": "9102",
+    "level": 2,
+    "name": "Kabupaten Kaimana",
+    "name_raw": "Kabupaten Kaimana",
+    "slug": "kab-kaimana",
+    "is_overseas": false
+  },
+  {
+    "code": "320300",
+    "parent_code": "320000",
+    "bps_code": "9103",
+    "level": 2,
+    "name": "Kabupaten Teluk Wondama",
+    "name_raw": "Kabupaten Teluk Wondama",
+    "slug": "kab-teluk-wondama",
+    "is_overseas": false
+  },
+  {
+    "code": "320400",
+    "parent_code": "320000",
+    "bps_code": "9104",
+    "level": 2,
+    "name": "Kabupaten Teluk Bintuni",
+    "name_raw": "Kabupaten Teluk Bintuni",
+    "slug": "kab-teluk-bintuni",
+    "is_overseas": false
+  },
+  {
+    "code": "320500",
+    "parent_code": "320000",
+    "bps_code": "9105",
+    "level": 2,
+    "name": "Kabupaten Manokwari",
+    "name_raw": "Kabupaten Manokwari",
+    "slug": "kab-manokwari",
+    "is_overseas": false
+  },
+  {
+    "code": "321100",
+    "parent_code": "320000",
+    "bps_code": "9112",
+    "level": 2,
+    "name": "Kabupaten Pegunungan Arfak",
+    "name_raw": "Kabupaten Pegunungan Arfak",
+    "slug": "kab-pegunungan-arfak",
+    "is_overseas": false
+  },
+  {
+    "code": "321200",
+    "parent_code": "320000",
+    "bps_code": "9111",
+    "level": 2,
+    "name": "Kabupaten Manokwari Selatan",
+    "name_raw": "Kabupaten Manokwari Selatan",
+    "slug": "kab-manokwari-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "330100",
+    "parent_code": "330000",
+    "bps_code": "7604",
+    "level": 2,
+    "name": "Kabupaten Mamuju",
+    "name_raw": "Kabupaten Mamuju",
+    "slug": "kab-mamuju",
+    "is_overseas": false
+  },
+  {
+    "code": "330200",
+    "parent_code": "330000",
+    "bps_code": "7605",
+    "level": 2,
+    "name": "Kabupaten Pasangkayu",
+    "name_raw": "Kabupaten Pasangkayu",
+    "slug": "kab-pasangkayu",
+    "is_overseas": false
+  },
+  {
+    "code": "330300",
+    "parent_code": "330000",
+    "bps_code": "7602",
+    "level": 2,
+    "name": "Kabupaten Polewali Mandar",
+    "name_raw": "Kabupaten Polewali Mandar",
+    "slug": "kab-polewali-mandar",
+    "is_overseas": false
+  },
+  {
+    "code": "330400",
+    "parent_code": "330000",
+    "bps_code": "7603",
+    "level": 2,
+    "name": "Kabupaten Mamasa",
+    "name_raw": "Kabupaten Mamasa",
+    "slug": "kab-mamasa",
+    "is_overseas": false
+  },
+  {
+    "code": "330500",
+    "parent_code": "330000",
+    "bps_code": "7601",
+    "level": 2,
+    "name": "Kabupaten Majene",
+    "name_raw": "Kabupaten Majene",
+    "slug": "kab-majene",
+    "is_overseas": false
+  },
+  {
+    "code": "330600",
+    "parent_code": "330000",
+    "bps_code": "7606",
+    "level": 2,
+    "name": "Kabupaten Mamuju Tengah",
+    "name_raw": "Kabupaten Mamuju Tengah",
+    "slug": "kab-mamuju-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "340100",
+    "parent_code": "340000",
+    "bps_code": "6501",
+    "level": 2,
+    "name": "Kabupaten Malinau",
+    "name_raw": "Kabupaten Malinau",
+    "slug": "kab-malinau",
+    "is_overseas": false
+  },
+  {
+    "code": "340200",
+    "parent_code": "340000",
+    "bps_code": "6502",
+    "level": 2,
+    "name": "Kabupaten Bulungan",
+    "name_raw": "Kabupaten Bulungan",
+    "slug": "kab-bulungan",
+    "is_overseas": false
+  },
+  {
+    "code": "340300",
+    "parent_code": "340000",
+    "bps_code": "6503",
+    "level": 2,
+    "name": "Kabupaten Tana Tidung",
+    "name_raw": "Kabupaten Tana Tidung",
+    "slug": "kab-tana-tidung",
+    "is_overseas": false
+  },
+  {
+    "code": "340500",
+    "parent_code": "340000",
+    "bps_code": "6504",
+    "level": 2,
+    "name": "Kabupaten Nunukan",
+    "name_raw": "Kabupaten Nunukan",
+    "slug": "kab-nunukan",
+    "is_overseas": false
+  },
+  {
+    "code": "346000",
+    "parent_code": "340000",
+    "bps_code": "6571",
+    "level": 2,
+    "name": "Kota Tarakan",
+    "name_raw": "Kota Tarakan",
+    "slug": "kota-tarakan",
+    "is_overseas": false
+  },
+  {
+    "code": "360100",
+    "parent_code": "360000",
+    "bps_code": "9404",
+    "level": 2,
+    "name": "Kabupaten Nabire",
+    "name_raw": "Kabupaten Nabire",
+    "slug": "kab-nabire",
+    "is_overseas": false
+  },
+  {
+    "code": "360200",
+    "parent_code": "360000",
+    "bps_code": "9411",
+    "level": 2,
+    "name": "Kabupaten Puncak Jaya",
+    "name_raw": "Kabupaten Puncak Jaya",
+    "slug": "kab-puncak-jaya",
+    "is_overseas": false
+  },
+  {
+    "code": "360300",
+    "parent_code": "360000",
+    "bps_code": "9410",
+    "level": 2,
+    "name": "Kabupaten Paniai",
+    "name_raw": "Kabupaten Paniai",
+    "slug": "kab-paniai",
+    "is_overseas": false
+  },
+  {
+    "code": "360400",
+    "parent_code": "360000",
+    "bps_code": "9412",
+    "level": 2,
+    "name": "Kabupaten Mimika",
+    "name_raw": "Kabupaten Mimika",
+    "slug": "kab-mimika",
+    "is_overseas": false
+  },
+  {
+    "code": "360500",
+    "parent_code": "360000",
+    "bps_code": "9433",
+    "level": 2,
+    "name": "Kabupaten Puncak",
+    "name_raw": "Kabupaten Puncak",
+    "slug": "kab-puncak",
+    "is_overseas": false
+  },
+  {
+    "code": "360600",
+    "parent_code": "360000",
+    "bps_code": "9434",
+    "level": 2,
+    "name": "Kabupaten Dogiyai",
+    "name_raw": "Kabupaten Dogiyai",
+    "slug": "kab-dogiyai",
+    "is_overseas": false
+  },
+  {
+    "code": "360700",
+    "parent_code": "360000",
+    "bps_code": "9435",
+    "level": 2,
+    "name": "Kabupaten Intan Jaya",
+    "name_raw": "Kabupaten Intan Jaya",
+    "slug": "kab-intan-jaya",
+    "is_overseas": false
+  },
+  {
+    "code": "360800",
+    "parent_code": "360000",
+    "bps_code": "9436",
+    "level": 2,
+    "name": "Kabupaten Deiyai",
+    "name_raw": "Kabupaten Deiyai",
+    "slug": "kab-deiyai",
+    "is_overseas": false
+  },
+  {
+    "code": "370100",
+    "parent_code": "370000",
+    "bps_code": "9401",
+    "level": 2,
+    "name": "Kabupaten Merauke",
+    "name_raw": "Kabupaten Merauke",
+    "slug": "kab-merauke",
+    "is_overseas": false
+  },
+  {
+    "code": "370200",
+    "parent_code": "370000",
+    "bps_code": "9413",
+    "level": 2,
+    "name": "Kabupaten Boven Digoel",
+    "name_raw": "Kabupaten Boven Digoel",
+    "slug": "kab-boven-digoel",
+    "is_overseas": false
+  },
+  {
+    "code": "370300",
+    "parent_code": "370000",
+    "bps_code": "9414",
+    "level": 2,
+    "name": "Kabupaten Mappi",
+    "name_raw": "Kabupaten Mappi",
+    "slug": "kab-mappi",
+    "is_overseas": false
+  },
+  {
+    "code": "370400",
+    "parent_code": "370000",
+    "bps_code": "9415",
+    "level": 2,
+    "name": "Kabupaten Asmat",
+    "name_raw": "Kabupaten Asmat",
+    "slug": "kab-asmat",
+    "is_overseas": false
+  },
+  {
+    "code": "380100",
+    "parent_code": "380000",
+    "bps_code": "9402",
+    "level": 2,
+    "name": "Kabupaten Jayawijaya",
+    "name_raw": "Kabupaten Jayawijaya",
+    "slug": "kab-jayawijaya",
+    "is_overseas": false
+  },
+  {
+    "code": "380200",
+    "parent_code": "380000",
+    "bps_code": "9417",
+    "level": 2,
+    "name": "Kabupaten Pegunungan Bintang",
+    "name_raw": "Kabupaten Pegunungan Bintang",
+    "slug": "kab-pegunungan-bintang",
+    "is_overseas": false
+  },
+  {
+    "code": "380300",
+    "parent_code": "380000",
+    "bps_code": "9416",
+    "level": 2,
+    "name": "Kabupaten Yahukimo",
+    "name_raw": "Kabupaten Yahukimo",
+    "slug": "kab-yahukimo",
+    "is_overseas": false
+  },
+  {
+    "code": "380400",
+    "parent_code": "380000",
+    "bps_code": "9418",
+    "level": 2,
+    "name": "Kabupaten Tolikara",
+    "name_raw": "Kabupaten Tolikara",
+    "slug": "kab-tolikara",
+    "is_overseas": false
+  },
+  {
+    "code": "380500",
+    "parent_code": "380000",
+    "bps_code": "9431",
+    "level": 2,
+    "name": "Kabupaten Mamberamo Tengah",
+    "name_raw": "Kabupaten Mamberamo Tengah",
+    "slug": "kab-mamberamo-tengah",
+    "is_overseas": false
+  },
+  {
+    "code": "380600",
+    "parent_code": "380000",
+    "bps_code": "9432",
+    "level": 2,
+    "name": "Kabupaten Yalimo",
+    "name_raw": "Kabupaten Yalimo",
+    "slug": "kab-yalimo",
+    "is_overseas": false
+  },
+  {
+    "code": "380700",
+    "parent_code": "380000",
+    "bps_code": "9430",
+    "level": 2,
+    "name": "Kabupaten Lanny Jaya",
+    "name_raw": "Kabupaten Lanny Jaya",
+    "slug": "kab-lanny-jaya",
+    "is_overseas": false
+  },
+  {
+    "code": "380800",
+    "parent_code": "380000",
+    "bps_code": "9429",
+    "level": 2,
+    "name": "Kabupaten Nduga",
+    "name_raw": "Kabupaten Nduga",
+    "slug": "kab-nduga",
+    "is_overseas": false
+  },
+  {
+    "code": "390100",
+    "parent_code": "390000",
+    "bps_code": "9110",
+    "level": 2,
+    "name": "Kabupaten Maybrat",
+    "name_raw": "Kabupaten Maybrat",
+    "slug": "kab-maybrat",
+    "is_overseas": false
+  },
+  {
+    "code": "390200",
+    "parent_code": "390000",
+    "bps_code": "9108",
+    "level": 2,
+    "name": "Kabupaten Raja Ampat",
+    "name_raw": "Kabupaten Raja Ampat",
+    "slug": "kab-raja-ampat",
+    "is_overseas": false
+  },
+  {
+    "code": "390300",
+    "parent_code": "390000",
+    "bps_code": "9106",
+    "level": 2,
+    "name": "Kabupaten Sorong Selatan",
+    "name_raw": "Kabupaten Sorong Selatan",
+    "slug": "kab-sorong-selatan",
+    "is_overseas": false
+  },
+  {
+    "code": "390400",
+    "parent_code": "390000",
+    "bps_code": "9107",
+    "level": 2,
+    "name": "Kabupaten Sorong",
+    "name_raw": "Kabupaten Sorong",
+    "slug": "kab-sorong",
+    "is_overseas": false
+  },
+  {
+    "code": "390500",
+    "parent_code": "390000",
+    "bps_code": "9109",
+    "level": 2,
+    "name": "Kabupaten Tambrauw",
+    "name_raw": "Kabupaten Tambrauw",
+    "slug": "kab-tambrauw",
+    "is_overseas": false
+  },
+  {
+    "code": "390600",
+    "parent_code": "390000",
+    "bps_code": "9171",
+    "level": 2,
+    "name": "Kota Sorong",
+    "name_raw": "Kota Sorong",
+    "slug": "kota-sorong",
+    "is_overseas": false
+  }
+]
