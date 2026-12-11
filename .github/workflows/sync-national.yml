@@ -114,6 +114,12 @@ jobs:
           path: data/raw/schools/regencies
           merge-multiple: true
 
+      - name: Scrape villages (80rb desa, seed komunitas MIT)
+        run: npm run scrape:villages
+
+      - name: Scrape universities (best-effort, gateway bisa memblokir)
+        run: npm run scrape:universities
+
       - name: Build Full Validated API, GPS/Postal, Search SDK, SQLite FTS5 & Studio UI
         env:
           NODE_OPTIONS: "--max-old-space-size=6144"
