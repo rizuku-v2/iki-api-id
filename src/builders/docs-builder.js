@@ -260,6 +260,49 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
     }
     .badge.sky { color: var(--sky); }
     .badge.amber { color: var(--amber); }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+      padding: 12px 2px; margin: 0 -2px 18px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar nav { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-left: auto; }
+    .topbar nav a { font-size: 0.86rem; font-weight: 600; color: var(--muted); padding: 8px 4px; }
+    .topbar nav a:hover { color: var(--mint); }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--sky); outline-offset: 2px;
+    }
+    .hero {
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 22px;
+      align-items: center; padding: 26px 0 8px;
+    }
+    .eyebrow {
+      display: inline-block; font-size: 0.74rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--mint); margin: 0 0 10px;
+    }
+    .hero h2 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); line-height: 1.12; margin: 0 0 12px; color: var(--text); letter-spacing: -0.02em; }
+    .hero p.lead { font-size: 1rem; color: var(--muted); margin: 0 0 18px; max-width: 56ch; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-block; padding: 11px 18px; border-radius: 10px;
+      font-weight: 700; font-size: 0.92rem; min-height: 44px;
+      border: 1px solid var(--border); cursor: pointer;
+    }
+    .btn.primary { background: #14362d; border-color: #2b705c; color: var(--mint); }
+    .btn.primary:hover { background: #1b483c; text-decoration: none; }
+    .btn.ghost { background: var(--surface); color: var(--sky); }
+    .trust { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; padding: 0; list-style: none; }
+    .trust li { font-size: 0.82rem; color: var(--muted); }
+    .trust li strong { color: var(--text); }
+    .hero-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.88rem; display: grid; gap: 8px; }
+    .hero-card code { font-family: var(--mono); font-size: 0.78rem; color: var(--mint); }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; }
+      .tab-btn { min-height: 44px; }
+    }
 
     .stats {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -353,7 +396,19 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
 </head>
 <body>
   <div class="wrap">
-    <header>
+    <div class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <strong>IkiApi Studio</strong>
+      </div>
+      <nav aria-label="Navigasi utama">
+        <a href="#top">Ringkasan</a>
+        <a href="#demo">Demo</a>
+        <a href="#unduh">Unduh</a>
+        <a href="./openapi.json" target="_blank">OpenAPI</a>
+      </nav>
+    </div>
+    <header id="top">
       <div>
         <div class="brand">
           <span class="dot"></span>
@@ -370,6 +425,32 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         <a class="badge amber" href="./openapi.json" target="_blank">OpenAPI 3.1</a>
       </div>
     </header>
+
+    <section class="hero" aria-label="Pengantar">
+      <div>
+        <p class="eyebrow">Open Data Pendidikan Indonesia</p>
+        <h2>Ratusan ribu sekolah, satu API statis yang bisa di-query.</h2>
+        <p class="lead">IkiApi mengemas data satuan pendidikan Kemendikdasmen 2026, wilayah Dapodik Kemendagri BPS, kode pos, dan 552 poligon GeoJSON jadi file JSON statis. Jalan di GitHub Pages Rp 0, bisa diakses pakai SDK JS, Python, atau PHP, dan tetap bisa dibuka offline.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="#demo">Coba pencarian</a>
+          <a class="btn ghost" href="#panel-map" id="cta-map">Buka peta Jakarta</a>
+          <a class="btn ghost" href="#unduh">Unduh dataset</a>
+        </div>
+        <ul class="trust">
+          <li><strong>100%</strong> file statis</li>
+          <li><strong>0</strong> server database</li>
+          <li><strong>3</strong> SDK resmi</li>
+        </ul>
+      </div>
+      <div class="card hero-card">
+        <h2>Cara pakai paling singkat</h2>
+        <ul>
+          <li>Pilih kabupaten/kota, ketik nama sekolah, tekan Cari.</li>
+          <li>Klik kanan peta Jakarta untuk cari sekolah radius 5 km.</li>
+          <li>Contoh kode: <code>api.getSchoolByNpsn("20100160")</code></li>
+        </ul>
+      </div>
+    </section>
 
     <section class="stats">
       <div class="card">
@@ -394,7 +475,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       </div>
     </section>
 
-    <nav class="tabs">
+    <nav class="tabs" id="demo">
       <button class="tab-btn active" data-tab="search">1. Pencarian &amp; Export</button>
       <button class="tab-btn" data-tab="wilayah">2. Wilayah &amp; Kode Pos</button>
       <button class="tab-btn" data-tab="map">3. Peta GeoJSON &amp; GPS</button>
@@ -410,7 +491,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         <div class="grid-3">
           <div class="field">
             <label for="f-q">Nama Sekolah / NPSN / Alamat</label>
-            <input id="f-q" placeholder="Contoh: SMAN 1 atau 20223819" />
+            <input id="f-q" placeholder="Contoh: SMAN 1 Jakarta atau NPSN 8 digit" />
           </div>
           <div class="field">
             <label for="f-reg">Kabupaten / Kota (Shard)</label>
@@ -491,12 +572,12 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
               <option value="10">Radius 10 km</option>
               <option value="20">Radius 20 km</option>
             </select>
-            <button class="action" id="btn-map-depok">Demo Radius Depok</button>
+            <button class="action" id="btn-map-jakarta">Demo Radius Jakarta (Monas)</button>
             <button class="secondary" id="btn-map-reset">Reset</button>
           </div>
         </div>
         <div id="map"></div>
-        <p id="map-info" class="subtitle" style="margin-top:10px">Klik poligon provinsi untuk zoom batas kab/kota, atau klik kanan di mana saja pada peta untuk mencari sekolah dalam radius GPS terpilih.</p>
+        <p id="map-info" class="subtitle" style="margin-top:10px">Klik poligon provinsi untuk zoom batas kab/kota, atau klik kanan di mana saja pada peta untuk mencari sekolah dalam radius GPS terpilih. Coba tombol Demo Radius Jakarta (Monas).</p>
       </div>
     </section>
 
@@ -562,7 +643,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         <pre id="code-snippet"></pre>
       </div>
 
-      <div class="card" style="margin-top:16px">
+      <div class="card" id="unduh" style="margin-top:16px">
         <h2>Unduh Full Dataset Tervalidasi (GitHub Releases, Gratis)</h2>
         <div class="dl-grid">
           <a class="dl-btn" href="__RELEASE_BASE__/schools-full.ndjson.gz">schools-full.ndjson.gz</a>
@@ -611,6 +692,8 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
+
+    document.getElementById("cta-map").addEventListener("click", () => switchTab("map"));
 
     function getCurrentSearchFilters() {
       return {
@@ -856,7 +939,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       document.getElementById("map-prov").value = "";
       loadProvincePolygons();
     });
-    document.getElementById("btn-map-depok").addEventListener("click", () => plotNearbyAt(-6.3951, 106.8146));
+    document.getElementById("btn-map-jakarta").addEventListener("click", () => plotNearbyAt(-6.1754, 106.8272));
 
     const SNIPPETS = {
       sdk: 'import { createIkiApiClient } from "__PAGES_BASE_URL__/sdk/iki-api.mjs";\n\n' +
@@ -868,17 +951,17 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         'from iki-api import IkiApiClient\n\n' +
         'api = IkiApiClient()\n' +
         'school = api.get_school_by_npsn("20223819")\n' +
-        'nearby = api.find_nearby_schools(-6.3951, 106.8146, radius_km=3, stage="SMA")\n' +
+        'nearby = api.find_nearby_schools(-6.1754, 106.8272, radius_km=3, stage="SMA")\n' +
         'print(school["name"], nearby["meta"])',
       php: '<?php\n// Unduh 1 file zero-dependency SDK: curl -O __PAGES_BASE_URL__/sdk/IkiApiClient.php\n' +
         'require_once "IkiApiClient.php";\n\n' +
         '$api = new IkiApiClient();\n' +
         '$school = $api->getSchoolByNpsn("20223819");\n' +
-        '$nearby = $api->findNearbySchools(-6.3951, 106.8146, 3.0, "SMA");\n' +
+        '$nearby = $api->findNearbySchools(-6.1754, 106.8272, 3.0, "SMA");\n' +
         'print_r([$school["name"] ?? null, $nearby["total_within_radius"]]);',
       nearby: 'import { createIkiApiClient } from "__PAGES_BASE_URL__/sdk/iki-api.mjs";\n\n' +
         'const api = createIkiApiClient();\n' +
-        'const nearby = await api.findNearbySchools({ lat: -6.3951, lng: 106.8146, radiusKm: 3, stage: "SMA" });\n' +
+        'const nearby = await api.findNearbySchools({ lat: -6.1754, lng: 106.8272, radiusKm: 3, stage: "SMA" });\n' +
         'console.log(nearby.meta, nearby.data);',
       selfhost: '# Self-Hosted REST API (zero-dependency, port 8787)\nnpm run serve\n\n' +
         '# Docker Compose di VPS\ndocker compose up -d --build\n\n' +

@@ -323,7 +323,7 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
         btn.addEventListener("click", () => {
           this.shadowRoot.getElementById("q").value = `${s.name} (${s.npsn})`;
           listEl.innerHTML = "";
-          stEl.textContent = `Terpilih: ${s.npsn} — ${s.name}`;
+          stEl.textContent = `Terpilih: ${s.npsn}, ${s.name}`;
           this.dispatchEvent(
             new CustomEvent("iki-api-select", {
               bubbles: true,
