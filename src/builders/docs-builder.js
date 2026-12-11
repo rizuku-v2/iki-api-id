@@ -221,7 +221,8 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#111a27" />
+  <meta name="theme-color" content="#B91C1C" />
+  <meta name="description" content="IkiApi Open API v1: data referensi Indonesia, sekolah, wilayah, desa, peta, analitik. File JSON statis, tanpa API key." />
   <link rel="manifest" href="./manifest.webmanifest" />
   <title>IkiApi Studio v1.2: Validated Indonesian Schools, Regions, Analytics & GeoJSON API</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
