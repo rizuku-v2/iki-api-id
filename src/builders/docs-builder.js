@@ -297,6 +297,19 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
     .trust { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; padding: 0; list-style: none; }
     .trust li { font-size: 0.82rem; color: var(--muted); }
     .trust li strong { color: var(--text); }
+    .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+    .mod-card {
+      text-align: left; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; cursor: pointer; color: var(--text);
+      display: grid; gap: 6px; min-height: 44px; font-family: inherit;
+    }
+    .mod-card:hover { border-color: var(--mint); }
+    .mod-card.soon { cursor: default; opacity: 0.85; }
+    .mod-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mod-title { font-weight: 700; font-size: 0.95rem; }
+    .mod-stat { font-family: var(--mono); font-size: 0.78rem; color: var(--mint); }
+    .mod-desc { font-size: 0.82rem; color: var(--muted); margin: 0; }
+    .mod-go { font-size: 0.8rem; font-weight: 700; color: var(--sky); }
     .hero-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.88rem; display: grid; gap: 8px; }
     .hero-card code { font-family: var(--mono); font-size: 0.78rem; color: var(--mint); }
     @media (max-width: 760px) {
@@ -473,6 +486,12 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         <div class="stat-label">Update Terakhir</div>
         <div class="stat-val" style="font-size:0.92rem;color:var(--text)" id="st-updated">...</div>
       </div>
+    </section>
+
+    <section class="card" id="modul" aria-label="Katalog modul">
+      <h2>Modul API yang tersedia</h2>
+      <p class="subtitle" style="margin:0 0 4px">Setiap modul punya endpoint, shard, dan SDK sendiri. Klik kartu untuk buka demonya.</p>
+      <div class="modules" id="module-grid"></div>
     </section>
 
     <nav class="tabs" id="demo">
@@ -768,6 +787,59 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       document.getElementById("out-widget-school").textContent = JSON.stringify(ev.detail, null, 2);
     });
 
+    const IKI_MODULES = [
+      { id: "sekolah", title: "Sekolah", tab: "search", desc: "Cari 558 ribu sekolah per kabupaten, filter jenjang dan akreditasi, export CSV.", stat: (c) => fmt(c?.modules?.schools?.totals?.schools ?? 0) + " sekolah" },
+      { id: "wilayah", title: "Wilayah dan Kode Pos", tab: "wilayah", desc: "38 provinsi, 514 kab/kota, kecamatan, plus lookup 5 digit kode pos.", stat: (c) => fmt(c?.modules?.wilayah_geojson?.totals?.regencies ?? 0) + " kab/kota" },
+      { id: "peta", title: "Peta dan GPS", tab: "map", desc: "552 poligon GeoJSON plus cari sekolah terdekat dalam radius km.", stat: (c) => fmt(c?.modules?.geo_spatial?.totals?.tiles ?? 0) + " tile GPS" },
+      { id: "analitik", title: "Analitik", tab: "analytics", desc: "Akreditasi, rasio guru siswa, PLN dan internet per provinsi.", stat: (c) => (c?.modules?.analytics?.totals?.provinces ?? 0) + " provinsi" },
+      { id: "perguruan-tinggi", title: "Perguruan Tinggi", tab: null, soon: true, desc: "Direktori kampus PDDikti, filter jenis dan akreditasi. Modul berikutnya.", stat: () => "Segera" },
+      { id: "kualitas", title: "Validasi dan Diff", tab: "quality", desc: "Skor validitas, sampel anomali, dan snapshot diff tiap rilis.", stat: (c) => (c?.modules?.quality?.validity_rate_pct ?? "-") + "% valid" },
+      { id: "sdk", title: "SDK dan Unduhan", tab: "dev", desc: "SDK JS, Python, PHP plus dump SQL dan SQLite FTS5.", stat: () => "3 SDK" },
+    ];
+
+    function renderModuleCards(catalog) {
+      const grid = document.getElementById("module-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      for (const m of IKI_MODULES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mod-card" + (m.soon ? " soon" : "");
+        if (m.soon) btn.disabled = true;
+        const head = document.createElement("div");
+        head.className = "mod-head";
+        const title = document.createElement("span");
+        title.className = "mod-title";
+        title.textContent = m.title;
+        const pill = document.createElement("span");
+        pill.className = "pill " + (m.soon ? "amber" : "mint");
+        pill.textContent = m.soon ? "Segera" : "Live";
+        head.appendChild(title);
+        head.appendChild(pill);
+        const stat = document.createElement("div");
+        stat.className = "mod-stat";
+        try {
+          stat.textContent = m.stat(catalog);
+        } catch {
+          stat.textContent = "";
+        }
+        const desc = document.createElement("p");
+        desc.className = "mod-desc";
+        desc.textContent = m.desc;
+        btn.appendChild(head);
+        btn.appendChild(stat);
+        btn.appendChild(desc);
+        if (!m.soon && m.tab) {
+          const go = document.createElement("span");
+          go.className = "mod-go";
+          go.textContent = "Buka demo";
+          btn.appendChild(go);
+          btn.addEventListener("click", () => switchTab(m.tab));
+        }
+        grid.appendChild(btn);
+      }
+    }
+
     async function runSearch(page = 1) {
       currentPage = page;
       const metaEl = document.getElementById("search-meta");
@@ -1003,6 +1075,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
           fmt(post?.totals?.unique_postal_codes ?? 0) + " / " + fmt(geoIdx?.totals?.tiles ?? 0);
         document.getElementById("st-updated").textContent =
           (catalog?.generated_at || "").slice(0, 19).replace("T", " ") + " UTC";
+        renderModuleCards(catalog);
 
         if (analytics) {
           const rates = analytics.rates_pct || {};
