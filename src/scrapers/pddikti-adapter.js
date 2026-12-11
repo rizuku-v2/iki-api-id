@@ -1,0 +1,109 @@
+const GATEWAY_BLOCK_MARKERS = ["permintaan diblokir", "gateway kemdiktisaintek"];
+
+export function isGatewayBlockPayload(text) {
+  const lower = String(text || "").toLowerCase();
+  return GATEWAY_BLOCK_MARKERS.some((m) => lower.includes(m));
+}
+
+export function mapPddiktiRow(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const code = String(raw.kode_pt ?? raw.kode ?? raw.id ?? "").trim();
+  const name = String(raw.nama_pt ?? raw.nama ?? raw.nm_lemb ?? "").trim();
+  if (!code || !name) return null;
+  return {
+    code,
+    name,
+    name_raw: String(raw.nama_pt ?? raw.nama ?? ""),
+    type: String(raw.jenis ?? raw.bentuk_pendidikan ?? "").trim() || null,
+    status: String(raw.status ?? "").trim().toUpperCase() || null,
+    accreditation: String(raw.akreditasi ?? "").trim().toUpperCase() || null,
+    address: String(raw.alamat ?? raw.jalan ?? "").trim() || null,
+    province_name: String(raw.provinsi ?? raw.nama_provinsi ?? "").trim() || null,
+    regency_name: String(raw.kab_kota ?? raw.kabupaten_kota ?? "").trim() || null,
+    website: String(raw.website ?? raw.laman ?? "").trim() || null,
+    source: { provider: "pddikti-kemdiktisaintek", enriched: false },
+  };
+}
+
+export class PddiktiAdapter {
+  constructor({ httpClient, baseUrl = "https://api-pddikti.kemdiktisaintek.go.id", siteUrl = "https://pddikti.kemdiktisaintek.go.id", logger = null } = {}) {
+    if (!httpClient) {
+      throw new Error("httpClient wajib diisi untuk PddiktiAdapter.");
+    }
+    this.http = httpClient;
+    this.baseUrl = String(baseUrl).replace(/\/+$/, "");
+    this.siteUrl = String(siteUrl).replace(/\/+$/, "");
+    this.logger = logger;
+  }
+
+  siteHeaders() {
+    return {
+      Origin: this.siteUrl,
+      Referer: `${this.siteUrl}/perguruan-tinggi`,
+      Accept: "application/json, text/plain, */*",
+      "X-Requested-With": "XMLHttpRequest",
+    };
+  }
+
+  async rawGet(path) {
+    const url = `${this.baseUrl}${path}`;
+    const text = await this.http.getText(url, { headers: this.siteHeaders() });
+    if (isGatewayBlockPayload(text)) {
+      const err = new Error(`Gateway PDDikti memblokir akses programatik (${path}).`);
+      err.code = "PDDIKTI_GATEWAY_BLOCK";
+      throw err;
+    }
+    try {
+      return JSON.parse(text);
+    } catch {
+      const err = new Error(`Respons non-JSON dari PDDikti (${path}).`);
+      err.code = "PDDIKTI_BAD_RESPONSE";
+      throw err;
+    }
+  }
+
+  async searchUniversities(keyword = "", { limit = 50 } = {}) {
+    const q = encodeURIComponent(String(keyword || "").trim());
+    const payload = await this.rawGet(`/api/search_pt?keyword=${q}`);
+    const list = Array.isArray(payload) ? payload : payload?.data || payload?.rows || [];
+    return list.map(mapPddiktiRow).filter(Boolean).slice(0, Math.max(1, limit));
+  }
+
+  async listProvinces() {
+    const payload = await this.rawGet("/api/list_provinsi");
+    const list = Array.isArray(payload) ? payload : payload?.data || [];
+    return list
+      .map((r) => ({
+        code: String(r.kode ?? r.id ?? "").trim(),
+        name: String(r.nama ?? r.label ?? "").trim(),
+      }))
+      .filter((r) => r.code && r.name);
+  }
+
+  async probe() {
+    const started = Date.now();
+    try {
+      const siteRes = await this.http.getText(`${this.siteUrl}/perguruan-tinggi`, {});
+      const siteOk = siteRes.includes("perguruan") || siteRes.length > 1000;
+      let apiStatus = "blocked";
+      let sampleCount = 0;
+      try {
+        const rows = await this.searchUniversities("universitas", { limit: 5 });
+        apiStatus = "ok";
+        sampleCount = rows.length;
+      } catch (err) {
+        apiStatus = err.code === "PDDIKTI_GATEWAY_BLOCK" ? "blocked" : "error";
+      }
+      return {
+        ok: siteOk,
+        elapsedMs: Date.now() - started,
+        siteUrl: this.siteUrl,
+        baseUrl: this.baseUrl,
+        apiStatus,
+        sampleCount,
+      };
+    } catch (err) {
+      return { ok: false, elapsedMs: Date.now() - started, error: err.message, apiStatus: "error" };
+    }
+  }
+}

@@ -348,6 +348,36 @@ class IkiApiClient:
         dc = urllib.parse.quote(str(district_code).strip(), safe="")
         return self.fetch_json(f"/v1/schools/district/{pc}/{dc}.json")
 
+    def get_universities(self) -> Dict[str, Any]:
+        return self.fetch_json("/v1/universities/all.json")
+
+    def get_university_by_code(self, raw_code: str) -> Optional[Dict[str, Any]]:
+        code = str(raw_code or "").strip()
+        if not code:
+            return None
+        try:
+            shard = self.fetch_json("/v1/universities/by-code.json")
+            return shard.get(code)
+        except IkiApiError:
+            return None
+
+    def search_universities(self, q: str = "", province: str = "", limit: int = 50) -> Dict[str, Any]:
+        max_items = max(1, min(500, int(limit)))
+        payload = self.get_universities()
+        items = payload.get("data") if isinstance(payload, dict) else []
+        q_terms = _normalize_query(q).split() if q.strip() else []
+        prov_norm = _normalize_query(province)
+        matched = []
+        for u in items or []:
+            if prov_norm and _normalize_query(u.get("province_name") or "") != prov_norm:
+                continue
+            if q_terms:
+                hay = _normalize_query(f"{u.get('name','')} {u.get('code','')} {u.get('province_name','')}")
+                if not all(term in hay for term in q_terms):
+                    continue
+            matched.append(u)
+        return {"ok": True, "meta": {"total": len(matched), "limit": max_items}, "data": matched[:max_items]}
+
     def search_wilayah(self, query: str = "", level: str = "all", limit: int = 20) -> List[Dict[str, Any]]:
         index = self.fetch_json("/v1/search/wilayah.json")
         q = _normalize_query(query)
@@ -385,3 +415,7 @@ class IkiApiClient:
                 if len(out) >= max_items:
                     break
         return out
+
+
+# Kompatibilitas mundur: nama lama sebelum rebrand.
+NusaDataError = IkiApiError

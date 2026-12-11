@@ -9,8 +9,9 @@ Platform open data **100% GitHub-Native (Rp 0, zero-dependency Node.js ESM)** un
 
 ## Fitur Utama
 
-- **Modul 1 — Sekolah Nasional (560rb+ Satuan Pendidikan):** PAUD/TK, SD, SMP, SMA, SMK, SLB, madrasah (RA, MI, MTs, MA), hingga non-formal (PKBM, SKB, Kursus) dengan mode `enrich` full-detail (koordinat GPS, akreditasi, siswa, guru, kurikulum, kontak, infrastruktur, foto).
-- **Modul 2 — Wilayah & 552 Poligon GeoJSON:** 38 provinsi + 514 kabupaten/kota lengkap dengan konversi silang **Dapodik ↔ Kemendagri ↔ BPS**, `bbox`, `centroid`, dan poligon GeoJSON RFC 7946.
+- **Modul 1, Sekolah Nasional (560rb+ Satuan Pendidikan):** PAUD/TK, SD, SMP, SMA, SMK, SLB, madrasah (RA, MI, MTs, MA), hingga non-formal (PKBM, SKB, Kursus) dengan mode `enrich` full-detail (koordinat GPS, akreditasi, siswa, guru, kurikulum, kontak, infrastruktur, foto).
+- **Modul 2, Wilayah & 552 Poligon GeoJSON:**
+- **Modul 3, Perguruan Tinggi PDDikti:** direktori kampus nasional, cari nama, filter provinsi, lookup kode PT. Terisi otomatis saat sumber gateway stabil atau seed CSV tersedia. 38 provinsi + 514 kabupaten/kota lengkap dengan konversi silang **Dapodik ↔ Kemendagri ↔ BPS**, `bbox`, `centroid`, dan poligon GeoJSON RFC 7946.
 - **Analitik Pendidikan (`/v1/analytics/*`):** Statistik nasional, per provinsi, dan peringkat kab/kota (rasio akreditasi A, Negeri vs Swasta, rasio guru-siswa, kesiapan listrik PLN & internet).
 - **Zero-Backend Search, GPS Proximity & Kode Pos:** Cari nama/NPSN/filter kombinasi, cari sekolah terdekat dalam radius `km` (Haversine via tile spasial `0.25°`), dan lookup kode pos 5 digit langsung dari GitHub Pages / jsDelivr CDN.
 - **Drop-in Web Components (`/widgets/iki-api-widgets.mjs`):** `<iki-api-region-picker>` dan `<iki-api-school-picker>` terisolasi Shadow DOM (dark/light mode), siap pakai di HTML, React, Vue, Laravel, atau PHP native hanya lewat 1 tag `<script>`.

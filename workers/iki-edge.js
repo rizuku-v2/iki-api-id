@@ -170,6 +170,21 @@ export default {
         return jsonResponse({ ok: true, total: data.length, data }, 200, ttlSec);
       }
 
+      if (pathname === "/v1/universities") {
+        const data = await client.searchUniversities(params.get("q") || "", {
+          province: params.get("province") || "",
+          limit: Number(params.get("limit") || 50),
+        });
+        return jsonResponse(data, 200, ttlSec);
+      }
+
+      const uniMatch = pathname.match(/^\/v1\/universities\/([A-Za-z0-9_-]+)$/);
+      if (uniMatch) {
+        const data = await client.getUniversityByCode(decodeURIComponent(uniMatch[1]));
+        if (!data) return jsonResponse({ ok: false, error: "Perguruan tinggi tidak ditemukan." }, 404, 0);
+        return jsonResponse({ ok: true, data }, 200, ttlSec);
+      }
+
       const postalMatch = pathname.match(/^\/v1\/postal\/(\d{5})$/);
       if (postalMatch) {
         const data = await client.getPostalCode(postalMatch[1]);

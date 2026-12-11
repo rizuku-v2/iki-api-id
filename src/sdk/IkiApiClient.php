@@ -324,6 +324,34 @@ class IkiApiClient
         return $out;
     }
 
+    public function getUniversities(): ?array
+    {
+        return $this->fetchJson('/v1/universities/all.json');
+    }
+
+    public function getUniversityByCode(string $rawCode): ?array
+    {
+        $code = trim($rawCode);
+        if ($code === '') return null;
+        $map = $this->fetchJson('/v1/universities/by-code.json');
+        if (!is_array($map)) return null;
+        return $map[$code] ?? null;
+    }
+
+    public function searchUniversities(string $q = '', string $province = '', int $limit = 50): array
+    {
+        $payload = $this->fetchJson('/v1/universities/all.json') ?? [];
+        $items = $payload['data'] ?? [];
+        $out = [];
+        foreach ($items as $u) {
+            if (trim($province) !== '' && strcasecmp((string)($u['province_name'] ?? ''), trim($province)) !== 0) continue;
+            if (trim($q) !== '' && stripos(($u['name'] ?? '') . ' ' . ($u['code'] ?? ''), trim($q)) === false) continue;
+            $out[] = $u;
+            if (count($out) >= max(1, min(500, $limit))) break;
+        }
+        return ['ok' => true, 'meta' => ['total' => count($out)], 'data' => $out];
+    }
+
     public function searchSchools(string $q = '', string $regencyCode = '', string $provinceCode = '', string $stage = '', int $page = 1, int $limit = 20): array
     {
         if (preg_match('/^(\d{8}|[A-Z]\d{7})$/i', trim($q))) {
@@ -359,4 +387,9 @@ class IkiApiClient
         $offset = (max(1, $page) - 1) * max(1, min(100, $limit));
         return ['ok' => true, 'meta' => ['total' => $total, 'page' => $page], 'data' => array_slice($matched, $offset, max(1, min(100, $limit)))];
     }
+}
+
+// Kompatibilitas mundur: nama lama sebelum rebrand.
+if (!class_exists('NusaDataClient')) {
+    class_alias('IkiApiClient', 'NusaDataClient');
 }

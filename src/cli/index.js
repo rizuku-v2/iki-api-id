@@ -17,8 +17,11 @@ import {
 import { KemendikdasmenAdapter } from "../scrapers/kemendikdasmen-adapter.js";
 import { SchoolsScraperRunner } from "../scrapers/schools-runner.js";
 import { WilayahScraperRunner } from "../scrapers/wilayah-runner.js";
+import { PddiktiAdapter } from "../scrapers/pddikti-adapter.js";
+import { UniversitiesScraperRunner } from "../scrapers/pt-runner.js";
 import { buildSchoolsStaticApi } from "../builders/schools-sharder.js";
 import { buildWilayahStaticApi } from "../builders/wilayah-builder.js";
+import { buildUniversitiesStaticApi } from "../builders/pt-builder.js";
 import { buildSearchAndSdk } from "../builders/search-builder.js";
 import { buildGeoSpatialAndPostal } from "../builders/geo-spatial-builder.js";
 import { buildAnalyticsApi } from "../builders/analytics-builder.js";
@@ -66,6 +69,15 @@ function createRunners({ concurrency = null, regencyConcurrency = null, minDelay
       checkpoints,
       rawDir: config.paths.rawDir,
       logger: logger.child("wilayah"),
+    }),
+    pddiktiAdapter: new PddiktiAdapter({
+      httpClient,
+      logger: logger.child("pddikti"),
+    }),
+    universitiesRunner: new UniversitiesScraperRunner({
+      checkpoints,
+      rawDir: config.paths.rawDir,
+      logger: logger.child("universities"),
     }),
   };
 }
@@ -129,10 +141,12 @@ Penggunaan:
     --retry-failed               Ulangi kab/kota yang sebelumnya gagal
     --fresh                      Reset checkpoint & mulai dari awal
   node src/cli/index.js scrape wilayah [--no-kabupaten-geo] [--fresh]
+  node src/cli/index.js scrape universities [--keyword "universitas"] [--seed-csv data/seed/pt.csv] [--fresh]
                                                          Tarik 38 provinsi, 514 kab/kota + 552 GeoJSON
   node src/cli/index.js enrich schools [opsi]            Perkaya data mentah yang sudah ada (--shard, --province, --regency)
   node src/cli/index.js build schools [--no-releases]    Bangun Static JSON API v1 (Modul 1 Sekolah)
   node src/cli/index.js build wilayah [--no-releases]    Bangun Static JSON API v1 (Modul 2 Wilayah & GeoJSON)
+  node src/cli/index.js build universities                    Bangun Static JSON API v1 (Modul 3 PT PDDikti)
   node src/cli/index.js build search                     Bangun indeks pencarian zero-backend & dist/sdk/iki-api.{mjs,d.ts}
   node src/cli/index.js build geo                        Bangun tile spasial GPS (/v1/geo-index) & API Kode Pos (/v1/postal)
   node src/cli/index.js build analytics                  Bangun agregasi analitik pendidikan (/v1/analytics/*)
@@ -161,6 +175,7 @@ async function writeUnifiedCatalog(overrides = {}) {
   const analyticsNational = await readJsonSafe(path.join(v1Dir, "analytics", "national.json"), null);
   const qualityReport = await readJsonSafe(path.join(v1Dir, "quality-report.json"), null);
   const diffLatest = await readJsonSafe(path.join(v1Dir, "diff-latest.json"), null);
+  const universitiesMeta = await readJsonSafe(path.join(v1Dir, "universities", "meta.json"), null);
   const prevCatalog = await readJsonSafe(path.join(v1Dir, "catalog.json"), null);
 
   const catalog = {
@@ -194,6 +209,7 @@ async function writeUnifiedCatalog(overrides = {}) {
           }
         : null,
       databases: overrides.dbMeta || prevCatalog?.modules?.databases || null,
+      universities: universitiesMeta || prevCatalog?.modules?.universities || null,
       diff: diffLatest
         ? {
             is_initial_snapshot: diffLatest.is_initial_snapshot,
@@ -367,6 +383,27 @@ async function runBuildWilayah({ includeReleases = true } = {}) {
   console.log(`GeoJSON Kab/Kota   : ${meta.totals.geojson_regencies} poligon (${meta.shards.regency_geojson_files} shard provinsi)`);
 }
 
+async function runScrapeUniversities({ keyword = "universitas", seedCsv = null, fresh = false } = {}) {
+  const { pddiktiAdapter, universitiesRunner } = createRunners();
+  universitiesRunner.adapter = pddiktiAdapter;
+  const result = await universitiesRunner.run({ keyword, seedCsvPath: seedCsv || undefined, fresh });
+  console.log("\n--- Ringkasan Scrape Perguruan Tinggi PDDikti ---");
+  console.log(`Kampus             : ${result.total}`);
+  console.log(`Sumber             : ${result.origin}`);
+  console.log(`Status Checkpoint  : ${result.checkpointStatus}`);
+}
+
+async function runBuildUniversities() {
+  const { meta } = await buildUniversitiesStaticApi({
+    rawDir: config.paths.rawDir,
+    distDir: config.paths.distDir,
+    logger: logger.child("builder:universities"),
+  });
+  await writeUnifiedCatalog();
+  console.log("\n--- Ringkasan Build Static API v1 (Modul 3: PT PDDikti) ---");
+  console.log(`Kampus             : ${meta.totals.universities} (${meta.totals.provinces} provinsi, origin=${meta.origin})`);
+}
+
 async function runBuildSearch() {
   const manifest = await buildSearchAndSdk({
     distDir: config.paths.distDir,
@@ -479,6 +516,12 @@ async function runBuildAll({ includeReleases = true, includeSqlite = true } = {}
     builtAny = true;
   } catch (err) {
     logger.warn(`Modul 2 Wilayah dilewati: ${err.message}`);
+  }
+  try {
+    await runBuildUniversities();
+    builtAny = true;
+  } catch (err) {
+    logger.warn(`Modul 3 PT dilewati: ${err.message}`);
   }
   if (!builtAny) {
     throw new Error("Tidak ada data mentah yang bisa di-build. Jalankan scrape terlebih dahulu.");
@@ -689,6 +732,7 @@ async function runInteractive() {
         { label: "Modul 1: Scrape Data Sekolah Nasional (TURBO 514 Kab/Kota)", value: "scrape_schools" },
         { label: "Modul 1: Enrich Full-Detail Data Sekolah (Auto-Resume)", value: "enrich_schools" },
         { label: "Modul 2: Scrape Wilayah Kemendagri/BPS + 552 GeoJSON", value: "scrape_wilayah" },
+        { label: "Modul 3: Scrape Data Perguruan Tinggi PDDikti", value: "scrape_universities" },
         { label: "Build Max-to-End (API + Search SDK + GPS/Postal + SQLite + Diff + Studio)", value: "build_all" },
         { label: "Validasi & Quality Gate Data (quality-report + SHA256SUMS)", value: "validate" },
         { label: "Jalankan Self-Hosted REST API Server (port 8787)", value: "serve" },
@@ -708,6 +752,13 @@ async function runInteractive() {
         if (res === ACTION.CANCEL) {
           console.log("Keluar dari IkiApi CLI.");
           break;
+        }
+      } else if (choice === "scrape_universities") {
+        session.suspend();
+        try {
+          await runScrapeUniversities();
+        } finally {
+          session.resume();
         }
       } else if (choice === "enrich_schools") {
         session.suspend();
@@ -801,7 +852,15 @@ async function main() {
       });
       return;
     }
-    logger.error("Target scrape: 'schools' atau 'wilayah'. Contoh: npm run scrape:schools:national");
+    if (subcmd === "universities") {
+      await runScrapeUniversities({
+        keyword: typeof flags.keyword === "string" ? flags.keyword : "universitas",
+        seedCsv: typeof flags["seed-csv"] === "string" ? flags["seed-csv"] : null,
+        fresh: Boolean(flags.fresh),
+      });
+      return;
+    }
+    logger.error("Target scrape: 'schools', 'wilayah', atau 'universities'. Contoh: npm run scrape:schools:national");
     process.exitCode = 1;
     return;
   }
@@ -831,6 +890,10 @@ async function main() {
     }
     if (subcmd === "wilayah") {
       await runBuildWilayah({ includeReleases });
+      return;
+    }
+    if (subcmd === "universities") {
+      await runBuildUniversities();
       return;
     }
     if (subcmd === "search") {
@@ -865,7 +928,7 @@ async function main() {
       await runBuildAll({ includeReleases, includeSqlite });
       return;
     }
-    logger.error("Target build: 'schools', 'wilayah', 'search', 'geo', 'analytics', 'db', 'quality', 'diff', 'docs', atau 'all'.");
+    logger.error("Target build: 'schools', 'wilayah', 'universities', 'search', 'geo', 'analytics', 'db', 'quality', 'diff', 'docs', atau 'all'.");
     process.exitCode = 1;
     return;
   }

@@ -257,6 +257,46 @@ export class IkiApiClient {
     );
   }
 
+  getUniversities() {
+    return this.fetchJson("/v1/universities/all.json");
+  }
+
+  getUniversityProvinces() {
+    return this.fetchJson("/v1/universities/provinces.json");
+  }
+
+  getUniversitiesByProvince(provinceSlug) {
+    return this.fetchJson(`/v1/universities/by-province/${encodeURIComponent(String(provinceSlug).trim())}.json`);
+  }
+
+  async getUniversityByCode(rawCode) {
+    const code = String(rawCode ?? "").trim();
+    if (!code) return null;
+    try {
+      const mapObj = await this.fetchJson("/v1/universities/by-code.json");
+      return mapObj[code] || null;
+    } catch (err) {
+      if (err instanceof IkiApiError && err.status === 404) return null;
+      throw err;
+    }
+  }
+
+  async searchUniversities(query = "", { province = "", limit = 50 } = {}) {
+    const maxItems = Math.max(1, Math.min(500, Number.parseInt(String(limit), 10) || 50));
+    const all = await this.getUniversities();
+    const qNorm = normalizeQuery(query);
+    const qTerms = qNorm ? qNorm.split(" ") : [];
+    const provNorm = normalizeQuery(province);
+    const items = Array.isArray(all?.data) ? all.data : [];
+    const matched = items.filter((u) => {
+      if (provNorm && normalizeQuery(u.province_name || "") !== provNorm) return false;
+      if (qTerms.length === 0) return true;
+      const hay = normalizeQuery(`${u.name} ${u.code} ${u.province_name || ""} ${u.regency_name || ""}`);
+      return qTerms.every((term) => hay.includes(term));
+    });
+    return { ok: true, meta: { total: matched.length, limit: maxItems }, data: matched.slice(0, maxItems) };
+  }
+
   async findNearbySchools({
     lat,
     lng,
@@ -573,3 +613,8 @@ export class IkiApiClient {
 export function createIkiApiClient(options = {}) {
   return new IkiApiClient(options);
 }
+
+// Kompatibilitas mundur: nama lama sebelum rebrand.
+export const NusaDataError = IkiApiError;
+export const NusaDataClient = IkiApiClient;
+export const createNusaDataClient = createIkiApiClient;

@@ -182,6 +182,8 @@ export function createIkiApiServer({
               "GET /v1/wilayah/districts?regency_code=",
               "GET /v1/wilayah/search?q=&level=all|province|regency|district&limit=20",
               "GET /v1/wilayah/crosswalk",
+              "GET /v1/universities?q=&province=&limit=50",
+              "GET /v1/universities/:code",
               "GET /v1/postal/:code",
               "GET /v1/postal?q=&limit=20",
               "GET /v1/geojson/provinces",
@@ -312,6 +314,26 @@ export function createIkiApiServer({
         const limit = Number(params.get("limit") || 20);
         const data = await client.searchPostalCodes(q, { limit });
         sendJson(req, res, 200, { ok: true, total: data.length, data });
+        return;
+      }
+
+      if (pathname === "/v1/universities") {
+        const data = await client.searchUniversities(params.get("q") || "", {
+          province: params.get("province") || "",
+          limit: Number(params.get("limit") || 50),
+        });
+        sendJson(req, res, 200, data);
+        return;
+      }
+
+      const uniMatch = pathname.match(/^\/v1\/universities\/([A-Za-z0-9_-]+)$/);
+      if (uniMatch) {
+        const data = await client.getUniversityByCode(decodeURIComponent(uniMatch[1]));
+        if (!data) {
+          sendJson(req, res, 404, { ok: false, error: "Perguruan tinggi tidak ditemukan." });
+          return;
+        }
+        sendJson(req, res, 200, { ok: true, data });
         return;
       }
 

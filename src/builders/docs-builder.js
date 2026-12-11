@@ -103,6 +103,9 @@ function buildOpenApiSpec(catalog, baseUrl) {
           responses: { "200": { description: "GeoJSON Feature" } },
         },
       },
+      "/v1/universities/all.json": { get: { summary: "Daftar perguruan tinggi nasional (PDDikti)", responses: { "200": { description: "Array kampus" } } } },
+      "/v1/universities/by-code.json": { get: { summary: "Lookup kampus per kode PT", responses: { "200": { description: "Key-value map kode kampus" } } } },
+      "/v1/universities": { get: { summary: "REST: cari kampus (q, province, limit) via Self-Host/Edge", responses: { "200": { description: "Search result" } } } },
       "/v1/geojson/kabupaten/{province_kemendagri_code}.geojson": {
         get: {
           summary: "Poligon GeoJSON seluruh kab/kota dalam 1 provinsi",
@@ -499,9 +502,10 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       <button class="tab-btn" data-tab="wilayah">2. Wilayah &amp; Kode Pos</button>
       <button class="tab-btn" data-tab="map">3. Peta GeoJSON &amp; GPS</button>
       <button class="tab-btn" data-tab="analytics">4. Analitik Pendidikan</button>
-      <button class="tab-btn" data-tab="widgets">5. Live Web Components</button>
-      <button class="tab-btn" data-tab="quality">6. Validasi &amp; Diff</button>
-      <button class="tab-btn" data-tab="dev">7. Multi-SDK &amp; Releases</button>
+      <button class="tab-btn" data-tab="universitas">5. Perguruan Tinggi</button>
+      <button class="tab-btn" data-tab="widgets">6. Live Web Components</button>
+      <button class="tab-btn" data-tab="quality">7. Validasi &amp; Diff</button>
+      <button class="tab-btn" data-tab="dev">8. Multi-SDK &amp; Releases</button>
     </nav>
 
     <section class="panel active" id="panel-search">
@@ -610,6 +614,29 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
           <h2>Ringkasan Analitik &amp; Peringkat Wilayah</h2>
           <pre id="out-analytics">Memuat /v1/analytics/rankings.json ...</pre>
         </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-universitas">
+      <div class="card">
+        <h2>Direktori Perguruan Tinggi (PDDikti)</h2>
+        <div class="grid-3">
+          <div class="field">
+            <label for="u-q">Nama kampus / kode PT</label>
+            <input id="u-q" placeholder="Contoh: Indonesia atau 001001" />
+          </div>
+          <div class="field">
+            <label for="u-prov">Provinsi</label>
+            <select id="u-prov"><option value="">Semua provinsi</option></select>
+          </div>
+          <div class="field" style="display:flex;align-items:flex-end;gap:8px">
+            <button class="action" id="btn-u-search" style="width:100%">Cari Kampus</button>
+          </div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <span id="u-meta" style="font-size:0.84rem;color:var(--muted)">Modul kampus aktif setelah build universities.</span>
+        </div>
+        <div class="result-list" id="u-results"></div>
       </div>
     </section>
 
@@ -777,6 +804,36 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       downloadBlob("iki-api-filtered-schools.geojson", "application/geo+json;charset=utf-8", JSON.stringify(geo, null, 2));
     }
 
+    async function runUniversitySearch() {
+      const metaEl = document.getElementById("u-meta");
+      const listEl = document.getElementById("u-results");
+      const q = document.getElementById("u-q").value;
+      const prov = document.getElementById("u-prov").value;
+      metaEl.textContent = "Mencari kampus...";
+      try {
+        const res = await client.searchUniversities(q, { province: prov, limit: 20 });
+        metaEl.textContent = "Ditemukan " + fmt(res.meta.total) + " kampus.";
+        if (res.data.length === 0) {
+          listEl.innerHTML = '<div class="school-card">Belum ada kampus yang cocok. Modul terisi setelah build universities.</div>';
+          return;
+        }
+        listEl.innerHTML = res.data.map((u) => {
+          const acc = u.accreditation ? '<span class="pill amber">Akred ' + esc(u.accreditation) + '</span>' : "";
+          return '<div class="school-card">' +
+            '<div class="school-head">' +
+              '<span class="school-name">' + esc(u.name) + '</span>' +
+              '<div class="row"><span class="pill mint">' + esc(u.code) + '</span><span class="pill">' + esc(u.type || "-") + '</span>' + acc + '</div>' +
+            '</div>' +
+            '<div class="school-meta">' + esc([u.address, u.regency_name, u.province_name].filter(Boolean).join(", ") || "Alamat belum tersedia") + '</div>' +
+          '</div>';
+        }).join("");
+      } catch (err) {
+        metaEl.textContent = "Modul kampus belum tersedia: " + err.message;
+      }
+    }
+
+    document.getElementById("btn-u-search").addEventListener("click", () => runUniversitySearch());
+    document.getElementById("u-q").addEventListener("keydown", (e) => { if (e.key === "Enter") runUniversitySearch(); });
     document.getElementById("btn-export-csv").addEventListener("click", () => exportFiltered("csv"));
     document.getElementById("btn-export-geo").addEventListener("click", () => exportFiltered("geojson"));
 
@@ -792,20 +849,26 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       { id: "wilayah", title: "Wilayah dan Kode Pos", tab: "wilayah", desc: "38 provinsi, 514 kab/kota, kecamatan, plus lookup 5 digit kode pos.", stat: (c) => fmt(c?.modules?.wilayah_geojson?.totals?.regencies ?? 0) + " kab/kota" },
       { id: "peta", title: "Peta dan GPS", tab: "map", desc: "552 poligon GeoJSON plus cari sekolah terdekat dalam radius km.", stat: (c) => fmt(c?.modules?.geo_spatial?.totals?.tiles ?? 0) + " tile GPS" },
       { id: "analitik", title: "Analitik", tab: "analytics", desc: "Akreditasi, rasio guru siswa, PLN dan internet per provinsi.", stat: (c) => (c?.modules?.analytics?.totals?.provinces ?? 0) + " provinsi" },
-      { id: "perguruan-tinggi", title: "Perguruan Tinggi", tab: null, soon: true, desc: "Direktori kampus PDDikti, filter jenis dan akreditasi. Modul berikutnya.", stat: () => "Segera" },
+      { id: "perguruan-tinggi", title: "Perguruan Tinggi", tab: "universitas", soon: true, auto: true, desc: "Direktori kampus PDDikti, filter provinsi dan akreditasi.", stat: () => "Segera" },
       { id: "kualitas", title: "Validasi dan Diff", tab: "quality", desc: "Skor validitas, sampel anomali, dan snapshot diff tiap rilis.", stat: (c) => (c?.modules?.quality?.validity_rate_pct ?? "-") + "% valid" },
       { id: "sdk", title: "SDK dan Unduhan", tab: "dev", desc: "SDK JS, Python, PHP plus dump SQL dan SQLite FTS5.", stat: () => "3 SDK" },
     ];
 
-    function renderModuleCards(catalog) {
+    function universitiesTotal(catalog) {
+      return catalog?.modules?.universities?.totals?.universities ?? 0;
+    }
+
+    function renderModuleCards(catalog, extra = {}) {
       const grid = document.getElementById("module-grid");
       if (!grid) return;
       grid.innerHTML = "";
       for (const m of IKI_MODULES) {
+        const liveAuto = m.auto && (extra.universities || 0) > 0;
+        const isSoon = m.soon && !liveAuto;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "mod-card" + (m.soon ? " soon" : "");
-        if (m.soon) btn.disabled = true;
+        btn.className = "mod-card" + (isSoon ? " soon" : "");
+        if (isSoon) btn.disabled = true;
         const head = document.createElement("div");
         head.className = "mod-head";
         const title = document.createElement("span");
@@ -813,13 +876,13 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         title.textContent = m.title;
         const pill = document.createElement("span");
         pill.className = "pill " + (m.soon ? "amber" : "mint");
-        pill.textContent = m.soon ? "Segera" : "Live";
+        pill.textContent = isSoon ? "Segera" : "Live";
         head.appendChild(title);
         head.appendChild(pill);
         const stat = document.createElement("div");
         stat.className = "mod-stat";
         try {
-          stat.textContent = m.stat(catalog);
+          stat.textContent = m.id === "perguruan-tinggi" && (extra.universities || 0) > 0 ? fmt(extra.universities) + " kampus" : m.stat(catalog);
         } catch {
           stat.textContent = "";
         }
@@ -829,7 +892,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         btn.appendChild(head);
         btn.appendChild(stat);
         btn.appendChild(desc);
-        if (!m.soon && m.tab) {
+        if (!isSoon && m.tab) {
           const go = document.createElement("span");
           go.className = "mod-go";
           go.textContent = "Buka demo";
@@ -1075,7 +1138,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
           fmt(post?.totals?.unique_postal_codes ?? 0) + " / " + fmt(geoIdx?.totals?.tiles ?? 0);
         document.getElementById("st-updated").textContent =
           (catalog?.generated_at || "").slice(0, 19).replace("T", " ") + " UTC";
-        renderModuleCards(catalog);
+        renderModuleCards(catalog, { universities: universitiesTotal(catalog) });
 
         if (analytics) {
           const rates = analytics.rates_pct || {};
@@ -1142,6 +1205,19 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
             sample_prov_dapodik_to_dagri: Object.fromEntries(Object.entries(crosswalk.provinces_dapodik_to_kemendagri || {}).slice(0, 6)),
             sample_reg_dapodik_to_dagri: Object.fromEntries(Object.entries(crosswalk.regencies_dapodik_to_kemendagri || {}).slice(0, 6)),
           }, null, 2);
+        }
+
+        try {
+          const uniProvs = await client.getUniversityProvinces().catch(() => []);
+          const uProv = document.getElementById("u-prov");
+          for (const pr of uniProvs || []) {
+            const opt = document.createElement("option");
+            opt.value = pr.province_name || pr.slug || "";
+            opt.textContent = (pr.province_name || pr.slug || "-") + " (" + fmt(pr.total) + ")";
+            uProv.appendChild(opt);
+          }
+        } catch {
+          // modul kampus opsional
         }
 
         const mapProv = document.getElementById("map-prov");
