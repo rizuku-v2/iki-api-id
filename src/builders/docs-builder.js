@@ -114,12 +114,12 @@ function buildOpenApiSpec(catalog, baseUrl) {
       "/sdk/iki-api.py": { get: { summary: "Official Zero-Dependency Python 3 SDK", responses: { "200": { description: "Python Module" } } } },
       "/sdk/IkiApiClient.php": { get: { summary: "Official Zero-Dependency PHP 8+ SDK", responses: { "200": { description: "PHP Class" } } } },
       "/widgets/iki-api-widgets.mjs": { get: { summary: "Drop-in Web Components (<iki-api-region-picker>, <iki-api-school-picker>)", responses: { "200": { description: "Web Components ES Module" } } } },
-      "/v1/schools": { get: { summary: "REST: cari sekolah (q, province_code, regency_code, stage, status, page, limit) — Self-Host/Edge", responses: { "200": { description: "Search result" } } } },
-      "/v1/schools/nearby": { get: { summary: "REST: sekolah terdekat radius GPS (lat, lng, radius) — Self-Host/Edge", responses: { "200": { description: "Nearby result" } } } },
-      "/v1/wilayah/districts": { get: { summary: "REST: daftar kecamatan per kab/kota (?regency_code=) — Self-Host/Edge", responses: { "200": { description: "Array kecamatan" } } } },
-      "/v1/postal": { get: { summary: "REST: cari kode pos (?q=, limit=) — Self-Host/Edge", responses: { "200": { description: "Postal search" } } } },
-      "/v1/quality": { get: { summary: "REST: laporan quality-report — Self-Host/Edge", responses: { "200": { description: "Quality report" } } } },
-      "/v1/changelog": { get: { summary: "REST: changelog snapshot — Self-Host/Edge", responses: { "200": { description: "Changelog" } } } },
+      "/v1/schools": { get: { summary: "REST: cari sekolah (q, province_code, regency_code, stage, status, page, limit) via Self-Host/Edge", responses: { "200": { description: "Search result" } } } },
+      "/v1/schools/nearby": { get: { summary: "REST: sekolah terdekat radius GPS (lat, lng, radius) via Self-Host/Edge", responses: { "200": { description: "Nearby result" } } } },
+      "/v1/wilayah/districts": { get: { summary: "REST: daftar kecamatan per kab/kota (?regency_code=) via Self-Host/Edge", responses: { "200": { description: "Array kecamatan" } } } },
+      "/v1/postal": { get: { summary: "REST: cari kode pos (?q=, limit=) via Self-Host/Edge", responses: { "200": { description: "Postal search" } } } },
+      "/v1/quality": { get: { summary: "REST: laporan quality-report via Self-Host/Edge", responses: { "200": { description: "Quality report" } } } },
+      "/v1/changelog": { get: { summary: "REST: changelog snapshot via Self-Host/Edge", responses: { "200": { description: "Changelog" } } } },
     },
     "x-generated-at": catalog?.generated_at || new Date().toISOString(),
   };
@@ -127,7 +127,7 @@ function buildOpenApiSpec(catalog, baseUrl) {
 
 function buildWebManifest() {
   return {
-    name: "IkiApi Studio — Indonesian Open Data API",
+    name: "IkiApi Studio: Indonesian Open Data API",
     short_name: "IkiApi",
     description: "Offline-ready Indonesian schools, regions, postal codes, analytics & 552 GeoJSON explorer.",
     start_url: "./",
@@ -212,7 +212,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#111a27" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <title>IkiApi Studio v1.2 — Validated Indonesian Schools, Regions, Analytics & GeoJSON API</title>
+  <title>IkiApi Studio v1.2: Validated Indonesian Schools, Regions, Analytics & GeoJSON API</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
@@ -359,7 +359,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
           <span class="dot"></span>
           <h1>IkiApi Studio · Open API v1</h1>
         </div>
-        <p class="subtitle">IkiApi Open API v1 — Offline-Ready Platform Sekolah Indonesia, Wilayah (Dapodik · Kemendagri · BPS), Kode Pos, Analitik, 552 GeoJSON &amp; Drop-in Web Components.</p>
+        <p class="subtitle">IkiApi Open API v1, Offline-Ready Platform Sekolah Indonesia, Wilayah (Dapodik · Kemendagri · BPS), Kode Pos, Analitik, 552 GeoJSON &amp; Drop-in Web Components.</p>
       </div>
       <div class="badges">
         <span class="badge" id="badge-status">VALIDATED</span>
@@ -414,7 +414,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
           </div>
           <div class="field">
             <label for="f-reg">Kabupaten / Kota (Shard)</label>
-            <select id="f-reg"><option value="">Semua shard tersedia</option></select>
+            <select id="f-reg"><option value="">Wajib pilih kab/kota dulu</option></select>
           </div>
           <div class="field">
             <label for="f-stage">Jenjang</label>
@@ -442,7 +442,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
           </div>
         </div>
         <div class="row" style="justify-content:space-between;margin-top:8px">
-          <span id="search-meta" style="font-size:0.84rem;color:var(--muted)">Siap mencari tanpa backend...</span>
+          <span id="search-meta" style="font-size:0.84rem;color:var(--muted)">Pilih kabupaten/kota dulu, lalu tekan Cari. NPSN 8 karakter bisa langsung.</span>
           <div class="row">
             <button class="amber" id="btn-export-csv">Export CSV</button>
             <button class="amber" id="btn-export-geo">Export GeoJSON</button>
@@ -563,7 +563,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       </div>
 
       <div class="card" style="margin-top:16px">
-        <h2>Unduh Full Dataset Tervalidasi (GitHub Releases — Gratis)</h2>
+        <h2>Unduh Full Dataset Tervalidasi (GitHub Releases, Gratis)</h2>
         <div class="dl-grid">
           <a class="dl-btn" href="__RELEASE_BASE__/schools-full.ndjson.gz">schools-full.ndjson.gz</a>
           <a class="dl-btn" href="__RELEASE_BASE__/schools-full.csv.gz">schools-full.csv.gz</a>
@@ -689,6 +689,14 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       currentPage = page;
       const metaEl = document.getElementById("search-meta");
       const listEl = document.getElementById("search-results");
+      const pre = getCurrentSearchFilters();
+      const qRaw = String(pre.q || "").trim();
+      const isNpsn = /^(\d{8}|[A-Z]\d{7})$/i.test(qRaw);
+      if (!pre.regencyCode && !isNpsn) {
+        metaEl.textContent = "Pilih kabupaten/kota dulu sebelum mencari. Isi NPSN 8 karakter kalau mau langsung tanpa pilih wilayah.";
+        listEl.innerHTML = '<div class="school-card">Belum ada hasil. Pilih kabupaten/kota pada filter di atas, lalu tekan Cari Sekolah.</div>';
+        return;
+      }
       metaEl.textContent = "Mencari di shard statis...";
 
       try {
@@ -716,7 +724,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
               '<span class="school-name">' + esc(s.name) + '</span>' +
               '<div class="row"><span class="pill mint">' + esc(s.npsn) + '</span><span class="pill">' + esc(s.stage || "-") + ' · ' + esc(st) + '</span>' + acc + '</div>' +
             '</div>' +
-            '<div class="school-meta">' + esc(s.address || "Alamat belum tersedia") + ' — ' +
+            '<div class="school-meta">' + esc(s.address || "Alamat belum tersedia") + ', ' +
               esc([s.district_name, s.regency_name, s.province_name].filter(Boolean).join(", ")) +
               esc(coordText + statText) +
             '</div>' +
@@ -989,7 +997,8 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
           mapProv.appendChild(opt);
         }
 
-        await runSearch(1);
+        document.getElementById("search-meta").textContent = "Pilih kabupaten/kota dulu, lalu tekan Cari. NPSN 8 karakter bisa langsung.";
+        document.getElementById("search-results").innerHTML = '<div class="school-card">Belum ada hasil. Pilih kabupaten/kota pada filter di atas, lalu tekan Cari Sekolah.</div>';
       } catch (err) {
         document.getElementById("search-meta").textContent = "Mode preview offline (" + err.message + ")";
       }
