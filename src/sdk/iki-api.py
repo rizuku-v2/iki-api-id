@@ -403,6 +403,15 @@ class IkiApiClient:
             _scan(index.get("districts"), "district")
         return out
 
+    def get_village_index(self) -> Dict[str, Any]:
+        return self.fetch_json("/v1/wilayah/villages/index.json")
+
+    def get_villages_by_regency(self, regency_code: str) -> Dict[str, Any]:
+        code = re.sub(r"\D+", "", str(regency_code or ""))
+        if not code:
+            raise IkiApiError("regency_code wajib diisi.")
+        return self.fetch_json(f"/v1/wilayah/villages/regency/{urllib.parse.quote(code, safe='')}.json")
+
     def search_postal_codes(self, query: str = "", limit: int = 20) -> List[Dict[str, Any]]:
         idx = self.fetch_json("/v1/postal/index.json")
         q = _normalize_query(query)

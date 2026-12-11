@@ -184,6 +184,8 @@ export function createIkiApiServer({
               "GET /v1/wilayah/crosswalk",
               "GET /v1/universities?q=&province=&limit=50",
               "GET /v1/universities/:code",
+              "GET /v1/wilayah/villages?kecamatan={kode7}",
+              "GET /v1/wilayah/villages?regency={kode4}",
               "GET /v1/postal/:code",
               "GET /v1/postal?q=&limit=20",
               "GET /v1/geojson/provinces",
@@ -334,6 +336,25 @@ export function createIkiApiServer({
           return;
         }
         sendJson(req, res, 200, { ok: true, data });
+        return;
+      }
+
+      if (pathname === "/v1/wilayah/villages") {
+        const kec = String(params.get("kecamatan") || params.get("kecamatan_code") || "");
+        const reg = String(params.get("regency") || params.get("regency_code") || "");
+        if (kec) {
+          const data = await client.getVillagesByRegency(kec.slice(0, 4));
+          const dist = (data.districts || []).find((d) => d.kemendagri_code === kec) || null;
+          sendJson(req, res, 200, { ok: true, total: dist ? dist.village_count : 0, data: dist ? dist.villages : [] });
+          return;
+        }
+        if (reg) {
+          const data = await client.getVillagesByRegency(reg);
+          sendJson(req, res, 200, { ok: true, total: data.total_villages, data });
+          return;
+        }
+        const index = await client.getVillageIndex();
+        sendJson(req, res, 200, { ok: true, data: index });
         return;
       }
 

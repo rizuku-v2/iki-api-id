@@ -185,6 +185,21 @@ export default {
         return jsonResponse({ ok: true, data }, 200, ttlSec);
       }
 
+      if (pathname === "/v1/wilayah/villages") {
+        const kec = String(params.get("kecamatan") || params.get("kecamatan_code") || "");
+        const reg = String(params.get("regency") || params.get("regency_code") || "");
+        if (kec) {
+          const data = await client.getVillagesByRegency(kec.slice(0, 4));
+          const dist = (data.districts || []).find((d) => d.kemendagri_code === kec) || null;
+          return jsonResponse({ ok: true, total: dist ? dist.village_count : 0, data: dist ? dist.villages : [] }, 200, ttlSec);
+        }
+        if (reg) {
+          const data = await client.getVillagesByRegency(reg);
+          return jsonResponse({ ok: true, total: data.total_villages, data }, 200, ttlSec);
+        }
+        return jsonResponse({ ok: true, data: await client.getVillageIndex() }, 200, ttlSec);
+      }
+
       const postalMatch = pathname.match(/^\/v1\/postal\/(\d{5})$/);
       if (postalMatch) {
         const data = await client.getPostalCode(postalMatch[1]);

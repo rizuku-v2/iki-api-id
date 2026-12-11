@@ -281,6 +281,50 @@ export class IkiApiClient {
     }
   }
 
+  getVillageIndex() {
+    return this.fetchJson("/v1/wilayah/villages/index.json");
+  }
+
+  getVillagesByRegency(regencyKemendagriCode) {
+    const code = String(regencyKemendagriCode ?? "").replace(/\D+/g, "");
+    if (!code) throw new Error("regencyKemendagriCode wajib diisi.");
+    return this.fetchJson(`/v1/wilayah/villages/regency/${encodeURIComponent(code)}.json`);
+  }
+
+  async searchVillages(query = "", { regencyCode = "", limit = 50 } = {}) {
+    const maxItems = Math.max(1, Math.min(500, Number.parseInt(String(limit), 10) || 50));
+    const qNorm = normalizeQuery(query);
+    const qTerms = qNorm ? qNorm.split(" ") : [];
+    const regFilter = String(regencyCode ?? "").replace(/\D+/g, "");
+    const regs = [];
+    if (regFilter) {
+      regs.push(regFilter);
+    } else {
+      const manifest = await this.fetchJson("/v1/wilayah/national/regencies-all.json").catch(() => []);
+      for (const r of Array.isArray(manifest) ? manifest : []) {
+        if (r.kemendagri_code && regs.length < 12) regs.push(r.kemendagri_code);
+      }
+    }
+    const matched = [];
+    for (const rc of regs) {
+      const shard = await this.fetchJson(`/v1/wilayah/villages/regency/${encodeURIComponent(rc)}.json`).catch(() => null);
+      if (!shard || !Array.isArray(shard.districts)) continue;
+      for (const d of shard.districts) {
+        for (const v of d.villages || []) {
+          if (qTerms.length > 0) {
+            const hay = normalizeQuery(`${v.name} ${d.name} ${shard.regency_name || ""}`);
+            if (!qTerms.every((term) => hay.includes(term))) continue;
+          }
+          matched.push({ ...v, district_name: d.name, district_code: d.kemendagri_code, regency_name: shard.regency_name, regency_code: rc });
+          if (matched.length >= maxItems) break;
+        }
+        if (matched.length >= maxItems) break;
+      }
+      if (matched.length >= maxItems) break;
+    }
+    return { ok: true, meta: { total: matched.length, limit: maxItems, shards_scanned: regs.length }, data: matched };
+  }
+
   async searchUniversities(query = "", { province = "", limit = 50 } = {}) {
     const maxItems = Math.max(1, Math.min(500, Number.parseInt(String(limit), 10) || 50));
     const all = await this.getUniversities();

@@ -308,6 +308,18 @@ class IkiApiClient
         return $out;
     }
 
+    public function getVillageIndex(): ?array
+    {
+        return $this->fetchJson('/v1/wilayah/villages/index.json');
+    }
+
+    public function getVillagesByRegency(string $regencyCode): ?array
+    {
+        $code = preg_replace('/\D+/', '', $regencyCode);
+        if ($code === null || $code === '') return null;
+        return $this->fetchJson('/v1/wilayah/villages/regency/' . rawurlencode($code) . '.json');
+    }
+
     public function searchPostalCodes(string $q = '', int $limit = 20): array
     {
         $idx = $this->fetchJson('/v1/postal/index.json') ?? [];

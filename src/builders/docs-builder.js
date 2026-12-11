@@ -59,6 +59,14 @@ function buildOpenApiSpec(catalog, baseUrl) {
         },
       },
       "/v1/postal/index.json": { get: { summary: "Indeks seluruh kode pos terpetakan", responses: { "200": { description: "Postal index" } } } },
+      "/v1/wilayah/villages/index.json": { get: { summary: "Indeks desa per provinsi (total 80rb+)", responses: { "200": { description: "Village index" } } } },
+      "/v1/wilayah/villages/regency/{regency_kemendagri_code}.json": {
+        get: {
+          summary: "Daftar kecamatan dan desa per kabupaten (kode Kemendagri 4 digit)",
+          parameters: [{ name: "regency_kemendagri_code", in: "path", required: true, schema: { type: "string", example: "3276" } }],
+          responses: { "200": { description: "Villages by regency" } },
+        },
+      },
       "/v1/postal/{prefix3}.json": {
         get: {
           summary: "Lookup kode pos 5 digit & daftar sekolah di dalamnya",
@@ -569,6 +577,14 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
           <pre id="out-w-search">Ketik nama provinsi/kabupaten/kecamatan atau kode BPS/Kemendagri.</pre>
         </div>
         <div class="card">
+          <h2>Lihat Desa per Kecamatan</h2>
+          <div class="row field">
+            <input id="v-kec" placeholder="Contoh: 3276010 (7 digit Kemendagri)" style="flex:1" />
+            <button class="action" id="btn-v-search">Lihat Desa</button>
+          </div>
+          <pre id="out-v-search">Masukkan 7 digit kode kecamatan Kemendagri, mis. 3276010 untuk cek daftar desanya.</pre>
+        </div>
+        <div class="card">
           <h2>Lookup Kode Pos 5 Digit</h2>
           <div class="row field">
             <input id="p-q" placeholder="Contoh: 16432 atau Cimanggis" style="flex:1" />
@@ -846,7 +862,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
 
     const IKI_MODULES = [
       { id: "sekolah", title: "Sekolah", tab: "search", desc: "Cari 558 ribu sekolah per kabupaten, filter jenjang dan akreditasi, export CSV.", stat: (c) => fmt(c?.modules?.schools?.totals?.schools ?? 0) + " sekolah" },
-      { id: "wilayah", title: "Wilayah dan Kode Pos", tab: "wilayah", desc: "38 provinsi, 514 kab/kota, kecamatan, plus lookup 5 digit kode pos.", stat: (c) => fmt(c?.modules?.wilayah_geojson?.totals?.regencies ?? 0) + " kab/kota" },
+      { id: "wilayah", title: "Wilayah dan Kode Pos", tab: "wilayah", desc: "38 provinsi, 514 kab/kota, kecamatan, 80rb desa, plus lookup 5 digit kode pos.", stat: (c) => { const v = c?.modules?.villages?.totals?.villages; return v ? fmt(v) + " desa" : fmt(c?.modules?.wilayah_geojson?.totals?.regencies ?? 0) + " kab/kota"; } },
       { id: "peta", title: "Peta dan GPS", tab: "map", desc: "552 poligon GeoJSON plus cari sekolah terdekat dalam radius km.", stat: (c) => fmt(c?.modules?.geo_spatial?.totals?.tiles ?? 0) + " tile GPS" },
       { id: "analitik", title: "Analitik", tab: "analytics", desc: "Akreditasi, rasio guru siswa, PLN dan internet per provinsi.", stat: (c) => (c?.modules?.analytics?.totals?.provinces ?? 0) + " provinsi" },
       { id: "perguruan-tinggi", title: "Perguruan Tinggi", tab: "universitas", soon: true, auto: true, desc: "Direktori kampus PDDikti, filter provinsi dan akreditasi.", stat: () => "Segera" },
@@ -965,6 +981,29 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         out.textContent = JSON.stringify(rows, null, 2);
       } catch (err) {
         out.textContent = "Error: " + err.message;
+      }
+    });
+
+    document.getElementById("btn-v-search").addEventListener("click", async () => {
+      const raw = document.getElementById("v-kec").value.replace(/\D+/g, "");
+      const out = document.getElementById("out-v-search");
+      try {
+        if (!/^\d{7}$/.test(raw)) {
+          out.textContent = "Format harus 7 digit kode kecamatan Kemendagri, mis. 3276010.";
+          return;
+        }
+        const res = await fetch("./v1/wilayah/villages/regency/" + raw.slice(0, 4) + ".json").then((r) => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        });
+        const dist = (res.districts || []).find((d) => d.kemendagri_code === raw);
+        if (!dist) {
+          out.textContent = "Kecamatan " + raw + " tidak ketemu di shard ini.";
+          return;
+        }
+        out.textContent = JSON.stringify({ kecamatan: dist.name, total_desa: dist.village_count, desa: (dist.villages || []).map((v) => v.code + " " + v.name) }, null, 2);
+      } catch (err) {
+        out.textContent = "Gagal memuat: " + err.message + " (modul desa aktif setelah build villages)";
       }
     });
 
