@@ -199,6 +199,24 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
+      - name: Mirror _site to gh-pages branch (CDN jsDelivr)
+        timeout-minutes: 45
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # jsDelivr gh hanya membaca git blob (BUKAN artefak Pages):
+          # branch gh-pages ini yang disajikan cdn.jsdelivr.net/gh/<repo>@gh-pages/...
+          # Force-push tiap deploy; blob tak-berubah tidak dikirim ulang (delta kecil).
+          cd _site
+          git init -q -b gh-pages
+          git config user.name "iki-api-bot"
+          git config user.email "iki-api-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "Site $(date -u +%Y-%m-%dT%H:%MZ) @ ${GITHUB_SHA::12}"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force --quiet origin gh-pages
+          echo "OK: gh-pages mirror pushed ($(git ls-files | wc -l) files)."
+
       - name: Publish validated datasets & SHA256SUMS to GitHub Releases (latest)
         if: ${{ github.event_name == 'schedule' || inputs.publish_release == true }}
         env:

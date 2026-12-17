@@ -21,9 +21,11 @@ function buildOpenApiSpec(catalog, baseUrl) {
     },
     servers: [
       { url: baseUrl, description: "GitHub Pages Static API" },
+      // Hidup karena workflow mirror _site ke branch gh-pages tiap deploy
+      // (jsDelivr gh membaca git blob, bukan artefak Pages).
       {
         url: "https://cdn.jsdelivr.net/gh/rizuku-v2/iki-api-id@gh-pages",
-        description: "jsDelivr Global CDN Mirror",
+        description: "jsDelivr Global CDN Mirror (branch gh-pages)",
       },
       { url: "http://127.0.0.1:8787", description: "Self-Hosted Local/VPS REST API (npm run serve)" },
     ],
