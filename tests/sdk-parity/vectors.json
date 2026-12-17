@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "note": "Vektor paritas lintas SDK (JS/Python/PHP). Nilai haversine = referensi float64; runner menegaskan epsilon 1e-6.",
+  "haversine": [
+    { "args": [-6.1754, 106.8272, -6.1664, 106.8272], "expect": 1.000754339801 },
+    { "args": [-6.1754, 106.8272, -6.1844, 106.8362], "expect": 1.411174105309 },
+    { "args": [0.0, 0.0, 0.0, 1.0], "expect": 111.194926644559 },
+    { "args": [-6.9175, 107.6191, -6.1754, 106.8272], "expect": 120.258112190403 },
+    { "args": [-6.1754, 106.8272, -6.1754, 106.8272], "expect": 0.0 }
+  ],
+  "baseurl": [
+    { "in": "https://x.test///", "expect": "https://x.test" },
+    { "in": "https://x.test", "expect": "https://x.test" },
+    { "in": "/", "expect": "" }
+  ],
+  "npsn": {
+    "input": "20223819",
+    "pointer_shard": { "20223819": ["020000", "026600-kec-beji"] },
+    "district_shard": {
+      "total": 1,
+      "data": [
+        { "npsn": "20223819", "name": "SMAN 1 Kota Depok", "stage": "SMA", "status": "N", "accreditation": "A" }
+      ]
+    },
+    "legacy_shard": {
+      "20223819": { "npsn": "20223819", "name": "SMAN 1 Kota Depok", "stage": "SMA", "status": "N", "accreditation": "A" }
+    },
+    "invalid": ["123", "", "ABCDEFGH!", "2022381"],
+    "missing": "00000000"
+  },
+  "postal": {
+    "input": "16432",
+    "prefix": "164",
+    "shard": { "16432": { "postal_code": "16432", "district": "Beji", "regency": "Depok" } },
+    "invalid": ["1234", "abcde", ""]
+  },
+  "nearby": {
+    "lat": -6.1754,
+    "lng": 106.8272,
+    "radius_km": 3,
+    "manifest": { "step_deg": 0.5, "tiles": { "-13_213": true } },
+    "tiles": {
+      "-13_213": {
+        "items": [
+          { "n": "20223819", "m": "SMAN 1 Kota Depok", "g": "SMA", "s": "N", "a": "A", "lt": -6.1664, "lg": 106.8272 },
+          { "n": "20100001", "m": "Sekolah Jauh", "g": "SMA", "s": "N", "a": "A", "lt": -6.6754, "lg": 106.8272 }
+        ]
+      }
+    },
+    "expect_within": 1,
+    "expect_first_npsn": "20223819",
+    "expect_first_distance_km": 1.001
+  }
+}

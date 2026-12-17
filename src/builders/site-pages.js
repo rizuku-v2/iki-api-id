@@ -59,12 +59,12 @@ function pageIndex() {
     '<div class="bcell b4 rv"><h3>Coba langsung: lookup NPSN</h3><p>Query live ke file statis — tanpa daftar, tanpa key.</p>' +
     '<div class="pg-try"><input id="pg-q" value="20223819" inputmode="numeric" maxlength="8" aria-label="NPSN sekolah" /><button class="btn btn-primary" id="pg-btn">Coba</button></div>' +
     '<div class="pg-out" id="pg-out">Tekan Coba untuk lookup SMAN 1 Kota Depok.</div></div>' +
-    '<a class="bcell b2 rv" href="./kualitas.html"><h3><span class="b-ico" style="color:var(--success);background:#dafbe1;border-color:#9eebcf">' + ICO.kualitas + '</span>Kualitas</h3><div class="ring" id="ring-valid" data-v="…" style="--p:0"></div><span class="go" id="m-kualitas">…</span></a>' +
+    '<a class="bcell b2 rv" href="./kualitas.html"><h3><span class="b-ico" style="color:#7ee787;background:rgba(63,185,80,0.12);border-color:rgba(63,185,80,0.4)">' + ICO.kualitas + '</span>Kualitas</h3><div class="ring" id="ring-valid" data-v="…" style="--p:0"></div><span class="go" id="m-kualitas">…</span></a>' +
     '<a class="bcell b2 rv" href="./sekolah.html"><h3><span class="b-ico" style="color:var(--brand-dark)">' + ICO.sekolah + '</span>Sekolah</h3><p>Filter jenjang, status, akreditasi. Export CSV/GeoJSON.</p><div class="big" id="m-sekolah">…</div></a>' +
-    '<a class="bcell b2 rv" href="./wilayah.html"><h3><span class="b-ico" style="color:var(--accent);background:#ddf4ff;border-color:#8ec9f5">' + ICO.wilayah + '</span>Wilayah</h3><p>38 provinsi, desa, dan kode pos.</p><div class="big" id="m-wilayah">…</div></a>' +
-    '<a class="bcell b2 rv" href="./kampus.html"><h3><span class="b-ico" style="color:#7a5c00;background:#fff8c5;border-color:#e8d189">' + ICO.kampus + '</span>Kampus</h3><p>Direktori PT Kemdiktisaintek.</p><div class="big" id="m-kampus">…</div></a>' +
+    '<a class="bcell b2 rv" href="./wilayah.html"><h3><span class="b-ico" style="color:#79b8ff;background:rgba(68,147,248,0.12);border-color:rgba(68,147,248,0.4)">' + ICO.wilayah + '</span>Wilayah</h3><p>38 provinsi, desa, dan kode pos.</p><div class="big" id="m-wilayah">…</div></a>' +
+    '<a class="bcell b2 rv" href="./kampus.html"><h3><span class="b-ico" style="color:#e3b341;background:rgba(210,153,34,0.12);border-color:rgba(210,153,34,0.4)">' + ICO.kampus + '</span>Kampus</h3><p>Direktori PT Kemdiktisaintek.</p><div class="big" id="m-kampus">…</div></a>' +
     '<a class="bcell b3 rv" href="./peta.html"><h3><span class="b-ico" style="color:var(--brand-dark)">' + ICO.peta + '</span>Peta &amp; GPS</h3><p>552 poligon + radius search Haversine.</p><div class="big" id="m-peta">…</div></a>' +
-    '<a class="bcell b3 rv" href="./analitik.html"><h3><span class="b-ico" style="color:var(--accent);background:#ddf4ff;border-color:#8ec9f5">' + ICO.analitik + '</span>Analitik</h3><p>Akreditasi, rasio guru-siswa, PLN &amp; internet.</p><div class="minibars" aria-hidden="true"><i style="height:38%"></i><i style="height:62%"></i><i style="height:45%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:92%"></i><i style="height:70%"></i><i style="height:100%"></i></div><span class="go" id="m-analitik">…</span></a>' +
+    '<a class="bcell b3 rv" href="./analitik.html"><h3><span class="b-ico" style="color:#79b8ff;background:rgba(68,147,248,0.12);border-color:rgba(68,147,248,0.4)">' + ICO.analitik + '</span>Analitik</h3><p>Akreditasi, rasio guru-siswa, PLN &amp; internet.</p><div class="minibars" aria-hidden="true"><i style="height:38%"></i><i style="height:62%"></i><i style="height:45%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:92%"></i><i style="height:70%"></i><i style="height:100%"></i></div><span class="go" id="m-analitik">…</span></a>' +
     "</div>" +
     "</div></section>" +
     '<section class="bleed"><div class="bleed-in" style="padding-bottom:56px">' +
@@ -598,8 +598,13 @@ function pageUnduh() {
     '<iki-api-school-picker id="demo-school-widget" base-url="."></iki-api-school-picker>' +
     "<pre id=\"out-widget-school\">Cari &amp; klik sekolah di atas untuk melihat payload event 'iki-api-select'.</pre></section>" +
     "</div>" +
-    '<section class="card"><h2>Cara pasang 1 baris (HTML / React / Vue / Laravel / PHP)</h2>' +
-    "<pre>&lt;script type=\"module\" src=\"__PAGES_BASE_URL__/widgets/iki-api-widgets.mjs\"&gt;&lt;/script&gt;\n\n&lt;iki-api-region-picker theme=\"dark\"&gt;&lt;/iki-api-region-picker&gt;\n&lt;iki-api-school-picker regency-code=\"026600\" stage=\"SMA\"&gt;&lt;/iki-api-school-picker&gt;</pre></section>";
+    '<section class="card"><h2>Galeri integrasi per framework</h2>' +
+    '<p class="sub">Pola yang sama di semua stack: muat 1 file widget, pasang elemen, dengar event.</p>' +
+    '<div class="tabs"><button class="btn" data-fw="html" aria-pressed="true">HTML</button><button class="btn" data-fw="react" aria-pressed="false">React</button><button class="btn" data-fw="vue" aria-pressed="false">Vue</button><button class="btn" data-fw="blade" aria-pressed="false">Laravel Blade</button><button class="btn" data-fw="php" aria-pressed="false">PHP Native</button></div>' +
+    '<pre id="fw-snippet"></pre>' +
+    '<form action="https://codepen.io/pen/define" method="POST" target="_blank" rel="noopener" style="margin-top:10px">' +
+    '<input type="hidden" name="data" id="codepen-data" value="" />' +
+    '<button class="btn" type="submit">Buka demo HTML di CodePen →</button></form></section>';
 
   const script =
     '  <script type="module" src="./widgets/iki-api-widgets.mjs"></script>\n' +
@@ -642,6 +647,66 @@ function pageUnduh() {
     "    btn.addEventListener('click', function () { show(btn.dataset.lang, btn); });\n" +
     "  });\n" +
     "  show('sdk', document.querySelector('[data-lang=\"sdk\"]'));\n" +
+    "  var FW = {\n" +
+    "    html: '<script type=\"module\" src=\"__PAGES_BASE_URL__/widgets/iki-api-widgets.mjs\"><\\/script>\\n\\n' +\n" +
+    "      '<iki-api-region-picker theme=\"dark\"><\\/iki-api-region-picker>\\n' +\n" +
+    "      '<iki-api-school-picker regency-code=\"026600\" stage=\"SMA\"><\\/iki-api-school-picker>\\n\\n' +\n" +
+    "      '<script>\\n' +\n" +
+    "      '  document.querySelector(\"iki-api-school-picker\")\\n' +\n" +
+    "      '    .addEventListener(\"iki-api-select\", (e) => console.log(e.detail.npsn));\\n' +\n" +
+    "      '<\\/script>',\n" +
+    "    react: 'import { useEffect, useRef } from \"react\";\\n\\n' +\n" +
+    "      'export default function SekolahPicker({ onPilih }) {\\n' +\n" +
+    "      '  const ref = useRef(null);\\n' +\n" +
+    "      '  useEffect(() => {\\n' +\n" +
+    "      '    import(\"__PAGES_BASE_URL__/widgets/iki-api-widgets.mjs\");\\n' +\n" +
+    "      '    const el = ref.current;\\n' +\n" +
+    "      '    const fn = (e) => onPilih(e.detail);\\n' +\n" +
+    "      '    el.addEventListener(\"iki-api-select\", fn);\\n' +\n" +
+    "      '    return () => el.removeEventListener(\"iki-api-select\", fn);\\n' +\n" +
+    "      '  }, [onPilih]);\\n' +\n" +
+    "      '  return <iki-api-school-picker ref={ref} regency-code=\"026600\" stage=\"SMA\" />;\\n' +\n" +
+    "      '}',\n" +
+    "    vue: '<script setup>\\n' +\n" +
+    "      'import { onMounted, ref } from \"vue\";\\n' +\n" +
+    "      'const npsn = ref(\"\");\\n' +\n" +
+    "      'onMounted(() => import(\"__PAGES_BASE_URL__/widgets/iki-api-widgets.mjs\"));\\n' +\n" +
+    "      '<\\/script>\\n\\n' +\n" +
+    "      '<template>\\n' +\n" +
+    "      '  <iki-api-school-picker regency-code=\"026600\" stage=\"SMA\"\\n' +\n" +
+    "      '    @iki-api-select=\"npsn = $event.detail.npsn\" />\\n' +\n" +
+    "      '  <p>NPSN terpilih: {{ npsn }}</p>\\n' +\n" +
+    "      '<\\/template>',\n" +
+    "    blade: '{{-- resources/views/sekolah.blade.php --}}\\n' +\n" +
+    "      '<iki-api-region-picker id=\"wil\"></iki-api-region-picker>\\n' +\n" +
+    "      '<iki-api-school-picker id=\"sek\" stage=\"SMA\"></iki-api-school-picker>\\n' +\n" +
+    "      '<input type=\"hidden\" name=\"npsn\" id=\"npsn\">\\n\\n' +\n" +
+    "      '@push(\"scripts\")\\n' +\n" +
+    "      '<script type=\"module\" src=\"__PAGES_BASE_URL__/widgets/iki-api-widgets.mjs\"><\\/script>\\n' +\n" +
+    "      '<script type=\"module\">\\n' +\n" +
+    "      '  const wil = document.getElementById(\"wil\");\\n' +\n" +
+    "      '  const sek = document.getElementById(\"sek\");\\n' +\n" +
+    "      '  wil.addEventListener(\"iki-api-change\", (e) => { sek.setAttribute(\"regency-code\", e.detail.regency.dapodik_code); });\\n' +\n" +
+    "      '  sek.addEventListener(\"iki-api-select\", (e) => { document.getElementById(\"npsn\").value = e.detail.npsn; });\\n' +\n" +
+    "      '<\\/script>\\n' +\n" +
+    "      '@endpush',\n" +
+    "    php: '<?php\\n// Tanpa composer: 1 file SDK stdlib\\n' +\n" +
+    "      'require_once __DIR__ . \"/IkiApiClient.php\"; // curl -O __PAGES_BASE_URL__/sdk/IkiApiClient.php\\n\\n' +\n" +
+    "      '$api = new IkiApiClient();\\n' +\n" +
+    "      '$prov = $api->getProvinces();          // 38 provinsi\\n' +\n" +
+    "      '$sma = $api->searchSchools(\"\", \"026600\", \"\", \"SMA\"); // SMA di Depok\\n' +\n" +
+    "      '$s = $api->getSchoolByNpsn($_GET[\"npsn\"] ?? \"20223819\");\\n' +\n" +
+    "      'echo htmlspecialchars($s[\"name\"] ?? \"tidak ketemu\");',\n" +
+    "  };\n" +
+    "  function showFw(fw, btn) {\n" +
+    "    document.getElementById('fw-snippet').textContent = FW[fw] || FW.html;\n" +
+    "    document.querySelectorAll('[data-fw]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });\n" +
+    "  }\n" +
+    "  document.querySelectorAll('[data-fw]').forEach(function (btn) {\n" +
+    "    btn.addEventListener('click', function () { showFw(btn.dataset.fw, btn); });\n" +
+    "  });\n" +
+    "  showFw('html', document.querySelector('[data-fw=\"html\"]'));\n" +
+    "  document.getElementById('codepen-data').value = JSON.stringify({ title: 'IkiApi Widget Demo', html: FW.html });\n" +
     "  document.getElementById('demo-region-widget').addEventListener('iki-api-change', function (ev) {\n" +
     "    document.getElementById('out-widget-region').textContent = JSON.stringify(ev.detail, null, 2);\n" +
     "  });\n" +
@@ -674,7 +739,7 @@ function pageSumber() {
     '<p class="src-desc">"Data Perguruan Tinggi Tahun 2025" (Satu Data Indonesia): 4.303 kampus — kode, nama, bentuk, negeri/swasta, alamat, website. Tanpa akreditasi.</p>' +
     '<div class="src-links"><a href="https://data.go.id/dataset/dataset/data-perguruan-tinggi-tahun-2025" target="_blank" rel="noopener">data.go.id</a><a href="https://data.kemdiktisaintek.go.id/" target="_blank" rel="noopener">Open Data Kemdiktisaintek</a></div></div>' +
     '<div class="src-card primary"><div class="src-head"><span class="src-name">cahyadsn/wilayah</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl lbl-warn">★ 1369</span><span class="lbl lbl-brand">primer</span></span></div>' +
-    '<p class="src-desc">Seed desa 83.762 (Kepmendagri 300.2.2-2430/2025): 83.508 terpetakan ke kecamatan Dapodik (99,6%). Plus arsip Permendagri 137/2017, 72/2019, 58/2021.</p>' +
+    '<p class="src-desc">Seed desa 83.762 (Kepmendagri 300.2.2-2430/2025): 83.548 terpetakan ke kecamatan Dapodik (99,6%). Plus arsip Permendagri 137/2017, 72/2019, 58/2021.</p>' +
     '<div class="src-links"><a href="https://github.com/cahyadsn/wilayah" target="_blank" rel="noopener">GitHub</a><a href="https://wilayah.cahyadsn.com/" target="_blank" rel="noopener">Demo</a><a href="https://github.com/cahyadsn/wilayah_kodepos" target="_blank" rel="noopener">kodepos</a><a href="https://github.com/cahyadsn/wilayah_boundaries" target="_blank" rel="noopener">boundaries</a><a href="https://github.com/cahyadsn/wilayah_api" target="_blank" rel="noopener">API self-host</a></div></div>' +
     '<div class="src-card"><div class="src-head"><span class="src-name">emsifa/api-wilayah-indonesia</span><span class="src-flags"><span class="lbl lbl-warn">★ 782</span><span class="lbl lbl-ok">coba live</span></span></div>' +
     '<p class="src-desc">API statis v2 (Muhammad Syifa): 38 prov, 514 kab/kota, 7.285 kec, 83.762 desa + kodepos, lat/lng, polygon. Agregator cahyadsn.</p>' +

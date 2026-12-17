@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { HttpClient } from "../src/core/http-client.js";
 import { CheckpointManager } from "../src/core/checkpoint.js";
 import { readJsonSafe, writeJsonAtomic } from "../src/core/fs-utils.js";
@@ -207,9 +208,25 @@ test("buildDocsSite menghasilkan situs 9 halaman + aset + PWA + openapi 3.1", as
 
     assert.ok(htmls.index.includes("favicon.svg"));
     assert.ok(htmls.index.includes("og:title"));
+    assert.ok(htmls.index.includes('id="gh-widget"'));
+    assert.ok(htmls.index.includes('id="gh-stars"'));
+    assert.ok(htmls.sekolah.includes('id="gh-stars"'));
+    assert.ok(htmls.unduh.includes('id="fw-snippet"'));
+    assert.ok(htmls.unduh.includes("codepen.io/pen/define"));
+    // Regresi: skrip inline tiap halaman harus lolos node --check
+    // (pernah ada escape \n ganda yang mematikan seluruh IIFE unduh.html).
+    for (const p of pages) {
+      const inlines = [...htmls[p].matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)];
+      assert.ok(inlines.length > 0, `inline script ${p}`);
+      for (let i = 0; i < inlines.length; i += 1) {
+        const f = path.join(tmpDir, `${p}-inline-${i}.mjs`);
+        await writeFile(f, inlines[i][1]);
+        execFileSync(process.execPath, ["--check", f], { stdio: "pipe" });
+      }
+    }
     assert.ok(favicon.includes("ꦲꦶꦏꦶ"));
     assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 4);
-    assert.equal(manifest.theme_color, "#B91C1C");
+    assert.equal(manifest.theme_color, "#0d1117");
     assert.ok(sw.includes("NEVER_CACHE"));
     assert.ok(sw.includes("sekolah.html"));
     assert.ok(res.files.includes("robots.txt"));

@@ -25,3 +25,9 @@ jobs:
         run: |
           npm run doctor
           npm test
+
+      - name: SDK parity Python (vektor bersama)
+        run: python3 tests/sdk-parity/parity.py
+
+      - name: SDK parity PHP (vektor bersama)
+        run: php tests/sdk-parity/parity.php

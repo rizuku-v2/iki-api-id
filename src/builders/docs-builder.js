@@ -172,8 +172,8 @@ function buildWebManifest() {
     start_url: "./",
     scope: "./",
     display: "standalone",
-    background_color: "#FFFFFF",
-    theme_color: "#B91C1C",
+    background_color: "#0d1117",
+    theme_color: "#0d1117",
     lang: "id",
     icons: [
       { src: "./favicon.svg", sizes: "any", type: "image/svg+xml" },

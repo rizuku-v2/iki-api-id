@@ -77,9 +77,10 @@ export class IkiApiClient {
       typeof options === "string"
         ? options
         : options.baseUrl || "https://rizuku-v2.github.io/iki-api-id";
-    // Kupas trailing slash tanpa regex (hindari ReDoS ala CodeQL js/polynomial-redos).
+    // Kupas SEMUA trailing slash tanpa regex (hindari ReDoS ala CodeQL js/polynomial-redos).
+    // "/" -> "" agar fetch "${base}/v1/..." tetap valid; selaras SDK Python/PHP.
     let base = String(defaultBase);
-    while (base.length > 1 && base.endsWith("/")) base = base.slice(0, -1);
+    while (base.endsWith("/")) base = base.slice(0, -1);
     this.baseUrl = base;
     this.fetchImpl = (typeof options === "object" && options.fetchImpl) || globalThis.fetch;
     this.maxCacheEntries =

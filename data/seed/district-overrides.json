@@ -5,7 +5,7 @@
   "notes": [
     "Kunci = kode kecamatan Dapodik (stabil), nilai = kode 6-digit Kemendagri.",
     "Dipakai bila pencocokan nama otomatis gagal (rename/singkatan/dialek).",
-    "SENGAJA tidak dipetakan: 8105 Lian Vitu (tak ada padanan Kemendagri, diduga split pasca-2025), 9171 Kotaraja (entri ganda Dapodik; Heram sudah match), 8108 Mdona Hiera/Moa Lakor/Pulau-Pulau Babar/Pulau-Pulau Terselatan/Wetar (split 1:N, butuh mapping split-aware)."
+    "SENGAJA tidak dipetakan (2): 8105 Lian Vitu (entri basi Dapodik; 16/16 Kemendagri sudah match nama lain), 9171 Kotaraja (entri ganda Dapodik; Heram/917105 sudah match). Memetakan keduanya = double-count desa."
   ],
   "overrides": {
     "071000-kec-tantom-angkola": "120330",
@@ -27,7 +27,12 @@
     "241000-kec-riung-selatan-wolomeze": "530916",
     "260600-kec-pelabai": "170709",
     "052200-kec-ijen": "351119",
-    "210400-kec-yaru": "810306"
+    "210400-kec-yaru": "810306",
+    "210800-kec-mdona-hiera": "810803",
+    "210800-kec-moa-lakor": "810801",
+    "210800-kec-pulau-pulau-babar": "810804",
+    "210800-kec-pulau-pulau-terselatan": "810807",
+    "210800-kec-wetar": "810806"
   },
   "reasons": {
     "071000-kec-tantom-angkola": "Tantom = Tano Tombangan (singkatan lokal)",
@@ -49,6 +54,11 @@
     "241000-kec-riung-selatan-wolomeze": "Alias kurung adalah nama aktual Kemendagri (Wolomeze)",
     "260600-kec-pelabai": "Rename resmi -> Tubei (Perda Lebong 6/2020)",
     "052200-kec-ijen": "Rename Sempol -> Ijen (Pemkab Bondowoso; Dapodik sudah nama baru)",
-    "210400-kec-yaru": "Rename resmi -> Fordata (Perda MTB 20/2017)"
+    "210400-kec-yaru": "Rename resmi -> Fordata (Perda MTB 20/2017)",
+    "210800-kec-mdona-hiera": "Rename resmi (Perda MBD 7/2022); Sermata ex-Mdona Hyera (Wikipedia)",
+    "210800-kec-moa-lakor": "Nama lama gabungan; Lakor split terpisah (sudah match 810812), sisa = Moa",
+    "210800-kec-pulau-pulau-babar": "Nama lama gabungan; Babar Timur split terpisah (sudah match), sisa = Babar Barat",
+    "210800-kec-pulau-pulau-terselatan": "Rename resmi (Perda MBD 10/2022); di Pulau Kisar, Kisar Utara sudah match, sisa = Kisar Selatan",
+    "210800-kec-wetar": "Nama lama gabungan; Utara/Barat/Timur split terpisah (sudah match), sisa = Wetar Selatan"
   }
 }
