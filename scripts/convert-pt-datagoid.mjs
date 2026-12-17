@@ -81,9 +81,33 @@ function readZipEntries(buf) {
   return files;
 }
 
+// Kupas tag XML via pemindaian karakter (bukan regex) + decode entitas dasar.
+// Regex strip-tag bisa diakali input malformasi (CodeQL js/incomplete-multi-character-sanitization).
+function stripXmlTags(s) {
+  let out = "";
+  let inTag = false;
+  for (const ch of String(s || "")) {
+    if (ch === "<") {
+      inTag = true;
+      continue;
+    }
+    if (ch === ">") {
+      inTag = false;
+      continue;
+    }
+    if (!inTag) out += ch;
+  }
+  return out
+    .split("&lt;").join("<")
+    .split("&gt;").join(">")
+    .split("&quot;").join('"')
+    .split("&apos;").join("'")
+    .split("&amp;").join("&");
+}
+
 function parseSheet(sharedXml, sheetXml) {
   const strs = [...sharedXml.matchAll(/<si>(.*?)<\/si>/gs)]
-    .map((m) => m[1].replace(/<[^>]+>/g, ""));
+    .map((m) => stripXmlTags(m[1]));
   const val = (attrs, v) => (/t="s"/.test(attrs) ? strs[Number(v)] || "" : v || "");
   const rows = [...sheetXml.matchAll(/<row[^>]*>(.*?)<\/row>/gs)].map((m) => m[1]);
   return rows.map((r) => {

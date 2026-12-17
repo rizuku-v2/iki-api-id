@@ -1,0 +1,38 @@
+name: 🐞 Laporan bug
+description: Sesuatu rusak di situs, SDK, widget, atau pipeline.
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Situs, SDK JS, SDK Python, SDK PHP, Widget, Pipeline/CI, Data]
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Langkah reproduksi
+      placeholder: |
+        1. Buka ...
+        2. Klik ...
+        3. Terjadi ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Seharusnya terjadi
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Yang terjadi (sertakan pesan error / screenshot)
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Lingkungan
+      placeholder: "cth. Chrome 140 / Windows 11, atau Node 26"

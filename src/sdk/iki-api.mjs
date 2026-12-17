@@ -77,7 +77,10 @@ export class IkiApiClient {
       typeof options === "string"
         ? options
         : options.baseUrl || "https://rizuku-v2.github.io/iki-api-id";
-    this.baseUrl = String(defaultBase).replace(/\/+$/, "");
+    // Kupas trailing slash tanpa regex (hindari ReDoS ala CodeQL js/polynomial-redos).
+    let base = String(defaultBase);
+    while (base.length > 1 && base.endsWith("/")) base = base.slice(0, -1);
+    this.baseUrl = base;
     this.fetchImpl = (typeof options === "object" && options.fetchImpl) || globalThis.fetch;
     this.maxCacheEntries =
       typeof options === "object" && Number.isInteger(options.maxCacheEntries)

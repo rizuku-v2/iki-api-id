@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Tanya / diskusi
+    url: https://github.com/rizuku-v2/iki-api-id/discussions
+    about: Pertanyaan umum, ide, dan diskusi komunitas.
+  - name: Lapor kerentanan keamanan
+    url: https://github.com/rizuku-v2/iki-api-id/security/advisories/new
+    about: JANGAN via issue publik. Gunakan private reporting.

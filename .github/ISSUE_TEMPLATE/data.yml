@@ -1,0 +1,29 @@
+name: 🗃️ Permintaan / koreksi data
+description: Data salah, kurang lengkap, atau usulan sumber data baru.
+labels: [data]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Jenis
+      options: [Koreksi data salah, Data kurang lengkap, Sumber data baru]
+    validations:
+      required: true
+  - type: dropdown
+    id: dataset
+    attributes:
+      label: Dataset
+      options: [Sekolah, Wilayah/Desa, Kampus, Kode pos, GeoJSON, Analitik, Lainnya]
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: Detail (kode wilayah/NPSN/contoh URL endpoint)
+      placeholder: "cth. /v1/wilayah/villages/regency/3276.json — desa X harusnya ..."
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Sumber pembanding (URL resmi + lisensinya bila tahu)

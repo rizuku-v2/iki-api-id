@@ -6,6 +6,9 @@ on:
     # Cek otomatis setiap hari jam 00:00 UTC (07:00 WIB)
     - cron: "0 0 * * *"
 
+permissions:
+  contents: read
+
 jobs:
   check-health:
     runs-on: ubuntu-latest
