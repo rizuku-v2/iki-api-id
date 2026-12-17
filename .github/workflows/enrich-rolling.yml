@@ -51,6 +51,13 @@ jobs:
           restore-keys: |
             iki-api-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-
 
+      - name: Validasi province_code (6 digit, cegah rilis sampah prov-)
+        run: |
+          if ! echo "${{ inputs.province_code }}" | grep -Eq '^[0-9]{6}$'; then
+            echo "province_code harus 6 digit (mis. 020000), dapat: '${{ inputs.province_code }}'"
+            exit 1
+          fi
+
       - name: Scrape & Enrich shard ${{ matrix.shard }}/4 for province ${{ inputs.province_code }}
         run: |
           node src/cli/index.js scrape schools             --province "${{ inputs.province_code }}"             --shard "${{ matrix.shard }}/4"             --enrich             --regency-concurrency 2             --concurrency "${{ inputs.concurrency }}"             --delay "${{ inputs.delay_ms }}"

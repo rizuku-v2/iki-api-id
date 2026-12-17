@@ -96,3 +96,33 @@ test("buildUniversitiesStaticApi mengelompokkan kampus per provinsi dan by-code"
     await rm(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("buildUniversitiesStaticApi sufiks slug tabrakan (tanpa menimpa file)", async () => {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "ikiapi-ptslug-"));
+  try {
+    const { writeJsonAtomic, ensureDir } = await import("../src/core/fs-utils.js");
+    await ensureDir(path.join(tmpDir, "raw", "universities"));
+    await writeJsonAtomic(path.join(tmpDir, "raw", "universities", "universities-national.json"), {
+      scraped_at: new Date().toISOString(),
+      origin: "test",
+      total: 2,
+      data: [
+        { code: "001001", name: "Kampus A", province_name: "Jawa Barat" },
+        { code: "001002", name: "Kampus B", province_name: "Jawa--Barat" },
+      ],
+    });
+    const { meta } = await buildUniversitiesStaticApi({
+      rawDir: path.join(tmpDir, "raw"),
+      distDir: path.join(tmpDir, "dist"),
+    });
+    assert.equal(meta.totals.provinces, 2);
+    const provs = await readJsonSafe(path.join(tmpDir, "dist", "v1", "universities", "provinces.json"));
+    const slugs = provs.map((p) => p.slug).sort();
+    assert.deepEqual(slugs, ["jawa-barat", "jawa-barat-2"]);
+    const f1 = await readJsonSafe(path.join(tmpDir, "dist", "v1", "universities", "by-province", "jawa-barat.json"));
+    const f2 = await readJsonSafe(path.join(tmpDir, "dist", "v1", "universities", "by-province", "jawa-barat-2.json"));
+    assert.equal(f1.total + f2.total, 2);
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+});

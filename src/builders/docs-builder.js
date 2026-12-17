@@ -167,7 +167,7 @@ function buildWebManifest() {
   return {
     name: "IkiApi: Pangkalan Data Indonesia (Sekolah, Wilayah, Desa, Peta, Analitik)",
     short_name: "IkiApi",
-    description: "Pangkalan data terbuka Indonesia: 558rb sekolah, 38 provinsi, 72rb desa, kode pos, 552 GeoJSON, analitik. File JSON statis, offline-ready.",
+    description: "Pangkalan data terbuka Indonesia: 561rb sekolah, 38 provinsi, 83rb desa, 4.303 kampus, kode pos, 552 GeoJSON, analitik. File JSON statis, offline-ready.",
     id: "./",
     start_url: "./",
     scope: "./",

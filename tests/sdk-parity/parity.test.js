@@ -96,6 +96,25 @@ test("input sampah tidak crash: page/limit/coords fallback aman", async () => {
   assert.equal(res2.meta.total_within_radius, nb.expect_within);
 });
 
+test("fetchJson HTML/block page 200 melempar IkiApiError, bukan SyntaxError mentah", async () => {
+  const poisoned = new IkiApiClient({
+    baseUrl: "https://uji.local",
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw new SyntaxError("Unexpected token <");
+      },
+    }),
+  });
+  await assert.rejects(() => poisoned.getCatalog(), (err) => {
+    assert.ok(err instanceof IkiApiError);
+    assert.match(err.message, /Invalid JSON/);
+    assert.equal(err.status, 200);
+    return true;
+  });
+});
+
 test("timeout request selaras Python/PHP (default 15 detik)", async () => {
   const hanging = new IkiApiClient({
     baseUrl: "https://uji.local",

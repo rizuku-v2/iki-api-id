@@ -4,20 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Mode sinkronisasi nasional"
+        description: "Mode sinkronisasi nasional (tanpa overlay = GPS nol, hanya darurat)"
         required: true
-        default: "national-index"
+        default: "national-enriched"
         type: choice
         options:
-          - national-index
           - national-enriched
-          - province-enriched
-          - wilayah-only
-      province_code:
-        description: "Kode provinsi Dapodik (khusus mode province-enriched, mis. 020000 untuk Jabar)"
-        required: false
-        default: "020000"
-        type: string
+          - national-index
       enriched_provinces:
         description: "Daftar provinsi enrich overlay, koma (khusus national-enriched; default = 38 provinsi)"
         required: false
@@ -59,7 +52,6 @@ jobs:
           retention-days: 1
 
   scrape-schools-matrix:
-    if: ${{ github.event_name == 'schedule' || inputs.mode != 'wilayah-only' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -72,11 +64,7 @@ jobs:
           node-version: "26"
       - name: Scrape shard ${{ matrix.shard }}/8
         run: |
-          if [ "${{ inputs.mode }}" = "province-enriched" ]; then
-            node src/cli/index.js scrape schools               --province "${{ inputs.province_code }}"               --shard "${{ matrix.shard }}/8"               --enrich               --regency-concurrency 2               --concurrency 8               --delay 80
-          else
-            node src/cli/index.js scrape schools               --shard "${{ matrix.shard }}/8"               --regency-concurrency 3               --concurrency 8               --delay 80
-          fi
+          node src/cli/index.js scrape schools             --shard "${{ matrix.shard }}/8"             --regency-concurrency 3             --concurrency 8             --delay 80
       - name: Upload shard ${{ matrix.shard }} artifact
         uses: actions/upload-artifact@v7
         with:
@@ -125,7 +113,13 @@ jobs:
           node -e "
           const fs=require('fs'),path=require('path');
           const dir='data/raw/schools/regencies';
-          const files=fs.readdirSync(dir).filter(f=>/^[0-9]{6}\.json$/.test(f));
+          let files=[];
+          try{
+            files=fs.readdirSync(dir).filter(f=>/^[0-9]{6}\.json$/.test(f));
+          }catch(e){
+            console.error('Direktori scrape hilang (matrix gagal total?).');
+            process.exit(1);
+          }
           const bad=[];
           for(const f of files){
             try{
@@ -146,12 +140,20 @@ jobs:
         id: resolve
         run: |
           # Run jadwal (cron) tidak punya inputs: tanpa ini overlay dilewati dan GPS live terhapus.
+          derive_provs() {
+            node -e "const p=require('./data/raw/wilayah/provinces-national.json');console.log(p.data.map(x=>x.dapodik_code).join(','))"
+          }
           if [ "${{ github.event_name }}" = "schedule" ] || [ -z "${{ inputs.mode }}" ]; then
             MODE="national-enriched"
-            PROVS=$(node -e "const p=require('./data/raw/wilayah/provinces-national.json');console.log(p.data.map(x=>x.dapodik_code).join(','))")
+            PROVS=$(derive_provs)
           else
             MODE="${{ inputs.mode }}"
             PROVS="${{ inputs.enriched_provinces }}"
+            # Daftar dikosongkan manual = GPS 38 provinsi hilang diam-diam. Tolak.
+            if [ "$MODE" = "national-enriched" ] && [ -z "$(echo "$PROVS" | tr -d '[:space:],')" ]; then
+              echo "Daftar enriched_provinces kosong, pakai 38 provinsi dari raw wilayah."
+              PROVS=$(derive_provs)
+            fi
           fi
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "provinces=$PROVS" >> "$GITHUB_OUTPUT"
@@ -271,7 +273,7 @@ jobs:
         run: |
           # jsDelivr @branch men-cache per file: tanpa purge, entry file bisa basi
           # 1 deploy sementara shard lain sudah segar (terbukti 2026-12-17).
-          for f in v1/catalog.json openapi.json index.html sw.js manifest.webmanifest sdk/iki-api.mjs widgets/iki-api-widgets.mjs; do
+          for f in v1/catalog.json openapi.json index.html sekolah.html wilayah.html kampus.html peta.html analitik.html kualitas.html unduh.html sumber.html assets/site.css assets/site.js sw.js manifest.webmanifest sdk/iki-api.mjs widgets/iki-api-widgets.mjs; do
             curl -sf "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@gh-pages/$f" -o /dev/null \
               && echo "purged $f" || echo "WARN: purge $f gagal (non-fatal)";
           done

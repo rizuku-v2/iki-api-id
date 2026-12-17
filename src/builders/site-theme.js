@@ -405,12 +405,12 @@ export function shell({ page, title, desc, body, head = "", script = "", pagesBa
     '  <link rel="preconnect" href="https://tile.openstreetmap.org" />\n' +
     '  <link rel="preconnect" href="https://github.com" />\n' +
     '  <link rel="preconnect" href="https://api.github.com" />\n' +
-    '  <link rel="canonical" href="' + pagesBaseUrl + "/" + page + '" />\n' +
+    '  <link rel="canonical" href="' + pagesBaseUrl + (page === "index.html" ? "/" : "/" + page) + '" />\n' +
     '  <meta property="og:type" content="website" />\n' +
     '  <meta property="og:site_name" content="IkiApi" />\n' +
     '  <meta property="og:title" content="' + title + '" />\n' +
     '  <meta property="og:description" content="' + desc + '" />\n' +
-    '  <meta property="og:url" content="' + pagesBaseUrl + "/" + page + '" />\n' +
+    '  <meta property="og:url" content="' + pagesBaseUrl + (page === "index.html" ? "/" : "/" + page) + '" />\n' +
     '  <meta property="og:image" content="' + pagesBaseUrl + '/icon-512.svg" />\n' +
     '  <meta name="twitter:card" content="summary" />\n' +
     '  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />\n' +

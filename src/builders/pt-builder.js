@@ -56,9 +56,18 @@ export async function buildUniversitiesStaticApi({ rawDir, distDir, clean = true
   });
 
   const provinces = [];
+  const usedSlugs = new Set();
   for (const [prov, list] of Array.from(byProv.entries()).sort((a, b) => a[0].localeCompare(b[0]))) {
     list.sort((a, b) => a.code.localeCompare(b.code));
-    const key = safeCode(prov.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40));
+    // Slug tabrakan = file tertimpa, satu provinsi hilang diam-diam. Sufiks -2, -3, ...
+    let key = safeCode(prov.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40));
+    if (usedSlugs.has(key)) {
+      let n = 2;
+      while (usedSlugs.has(`${key}-${n}`)) n += 1;
+      logger?.warn(`Slug kampus '${key}' tabrakan, pakai '${key}-${n}' untuk '${prov}'.`);
+      key = `${key}-${n}`;
+    }
+    usedSlugs.add(key);
     await writeJsonAtomic(path.join(outDir, "by-province", `${key}.json`), {
       province_name: prov,
       total: list.length,

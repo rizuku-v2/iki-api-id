@@ -138,7 +138,12 @@ export class IkiApiClient {
       });
     }
 
-    const data = await res.json();
+    let data;
+    try {
+      data = await res.json();
+    } catch (err) {
+      throw new IkiApiError(`Invalid JSON pada ${cleanRel}: ${err.message}`, { status: res.status, url });
+    }
     if (useCache) {
       if (this.cache.size >= this.maxCacheEntries) {
         const oldestKey = this.cache.keys().next().value;
