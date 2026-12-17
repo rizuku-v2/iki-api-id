@@ -107,6 +107,14 @@ export class IkiApiError extends Error {
 
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number;
 
+export interface IkiApiClientOptions {
+  baseUrl?: string;
+  fetchImpl?: typeof fetch;
+  maxCacheEntries?: number;
+  /** Batas waktu per request dalam ms. 0 atau negatif berarti tanpa batas. Default 15000. */
+  timeoutMs?: number;
+}
+
 export class IkiApiClient {
   constructor(options?: string | IkiApiClientOptions);
   clearCache(): void;

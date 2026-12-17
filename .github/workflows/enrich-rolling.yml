@@ -22,6 +22,12 @@ on:
 permissions:
   contents: write
 
+# Antrekan per provinsi: dua run bersamaan untuk provinsi sama akan balapan
+# memperebutkan cache, checkpoint, dan aset rilis prov-* (--clobber).
+concurrency:
+  group: "iki-api-enrich-${{ inputs.province_code }}"
+  cancel-in-progress: false
+
 jobs:
   enrich-province-matrix:
     runs-on: ubuntu-latest

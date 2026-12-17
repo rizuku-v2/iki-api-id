@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { IkiApiClient, haversineKm } from "../../src/sdk/iki-api.mjs";
+import { IkiApiClient, IkiApiError, haversineKm } from "../../src/sdk/iki-api.mjs";
 
 const VECTORS = JSON.parse(
   readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "vectors.json"), "utf8")
@@ -75,6 +75,39 @@ test("paritas: lookup kode pos + invalid", async () => {
   for (const bad of p.invalid) {
     assert.equal(await empty.getPostalCode(bad), null, `invalid ${bad}`);
   }
+});
+
+test("timeout request selaras Python/PHP (default 15 detik)", async () => {
+  const hanging = new IkiApiClient({
+    baseUrl: "https://uji.local",
+    timeoutMs: 50,
+    fetchImpl: (url, init) =>
+      new Promise((_, reject) => {
+        init.signal.addEventListener("abort", () => {
+          const e = new Error("aborted");
+          e.name = "AbortError";
+          reject(e);
+        });
+      }),
+  });
+  await assert.rejects(() => hanging.getCatalog(), (err) => {
+    assert.ok(err instanceof IkiApiError);
+    assert.match(err.message, /Timeout \(50ms\)/);
+    return true;
+  });
+
+  let seenInit = null;
+  const unbounded = new IkiApiClient({
+    baseUrl: "https://uji.local",
+    timeoutMs: 0,
+    fetchImpl: async (url, init) => {
+      seenInit = init;
+      return { ok: true, status: 200, json: async () => ({}) };
+    },
+  });
+  await unbounded.getCatalog();
+  assert.ok(seenInit && !("signal" in seenInit));
+  assert.equal(new IkiApiClient({}).timeoutMs, 15000);
 });
 
 test("paritas: nearby wiring + jarak sama", async () => {

@@ -148,7 +148,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
 
     for (const sd of sreg.districts.sort((a, b) => a.code.localeCompare(b.code))) {
       // 0. Crosswalk manual (prioritas tertinggi; target harus ada & belum terpakai).
-      const manualCode = manualOverrides[sd.code];
+      const manualCode = Object.hasOwn(manualOverrides, sd.code) ? manualOverrides[sd.code] : undefined;
       if (manualCode) {
         const target = dagriByCode.get(String(manualCode));
         if (target && !usedDagri.has(target.code)) {

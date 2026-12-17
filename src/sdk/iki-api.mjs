@@ -87,6 +87,11 @@ export class IkiApiClient {
       typeof options === "object" && Number.isInteger(options.maxCacheEntries)
         ? Math.max(10, options.maxCacheEntries)
         : 150;
+    // Batas waktu per request, selaras SDK Python/PHP (15 detik). 0/negatif = tanpa batas.
+    this.timeoutMs =
+      typeof options === "object" && Number.isFinite(options.timeoutMs)
+        ? options.timeoutMs
+        : 15000;
     this.cache = new Map();
 
     if (typeof this.fetchImpl !== "function") {
@@ -110,9 +115,21 @@ export class IkiApiClient {
     }
 
     const fetchFn = this.fetchImpl;
-    const res = await fetchFn(url, {
-      headers: { Accept: "application/json" },
-    });
+    const timeoutMs = Number.isFinite(this.timeoutMs) && this.timeoutMs > 0 ? this.timeoutMs : 0;
+    let res;
+    try {
+      res = await fetchFn(
+        url,
+        timeoutMs > 0 && typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+          ? { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(timeoutMs) }
+          : { headers: { Accept: "application/json" } }
+      );
+    } catch (err) {
+      if (err && (err.name === "AbortError" || err.name === "TimeoutError")) {
+        throw new IkiApiError(`Timeout (${timeoutMs}ms) pada ${cleanRel}`, { status: null, url });
+      }
+      throw err;
+    }
 
     if (!res.ok) {
       throw new IkiApiError(`HTTP ${res.status} pada ${cleanRel}`, {

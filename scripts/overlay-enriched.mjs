@@ -45,7 +45,12 @@ export function overlayEnriched({ freshDir, enrichedDir, write = true } = {}) {
   for (const file of freshFiles) {
     const freshPath = path.join(freshDir, file);
     const enrichedPath = path.join(enrichedDir, file);
-    const freshDoc = JSON.parse(readFileSync(freshPath, "utf8"));
+    let freshDoc;
+    try {
+      freshDoc = JSON.parse(readFileSync(freshPath, "utf8"));
+    } catch (err) {
+      throw new Error(`File segar rusak, overlay dibatalkan: ${file} (${err.message})`);
+    }
     if (!Array.isArray(freshDoc.schools)) continue;
     let enrichedDoc = null;
     try {
