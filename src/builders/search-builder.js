@@ -77,6 +77,9 @@ export async function buildSearchAndSdk({
   await copyFile(SDK_SOURCE_PATH, path.join(sdkOutDir, "iki-api.mjs"));
   await copyFile(SDK_TYPES_PATH, path.join(sdkOutDir, "iki-api.d.ts"));
   await copyFile(SDK_PYTHON_PATH, path.join(sdkOutDir, "iki-api.py"));
+  // Alias importable: `iki-api.py` tidak bisa di-import (strip ilegal di Python),
+  // jadi sediakan `iki_api.py` sebagai file kanonis untuk `from iki_api import ...`.
+  await copyFile(SDK_PYTHON_PATH, path.join(sdkOutDir, "iki_api.py"));
   await copyFile(SDK_PHP_PATH, path.join(sdkOutDir, "IkiApiClient.php"));
   await copyFile(WIDGETS_SOURCE_PATH, path.join(widgetsOutDir, "iki-api-widgets.mjs"));
 
@@ -268,7 +271,8 @@ export async function buildSearchAndSdk({
     endpoints: {
       sdk_esm: "/sdk/iki-api.mjs",
       sdk_types: "/sdk/iki-api.d.ts",
-      sdk_python: "/sdk/iki-api.py",
+      sdk_python: "/sdk/iki_api.py",
+      sdk_python_legacy: "/sdk/iki-api.py",
       sdk_php: "/sdk/IkiApiClient.php",
       widgets_esm: "/widgets/iki-api-widgets.mjs",
       manifest: "/v1/search/manifest.json",

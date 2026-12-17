@@ -85,7 +85,8 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
     if (!provCode) reasons.push("province_code_missing");
     if (!regCode) reasons.push("regency_code_missing");
     if (s?.status && !["N", "S"].includes(s.status)) reasons.push("status_invalid");
-    if (s?.accreditation && !["A", "B", "C", "TT"].includes(String(s.accreditation).toUpperCase())) {
+    // TERAKREDITASI = label sah upstream untuk non-formal (LPK/kursus) yang terakreditasi tanpa grade A/B/C.
+    if (s?.accreditation && !["A", "B", "C", "TT", "TERAKREDITASI"].includes(String(s.accreditation).toUpperCase())) {
       reasons.push("accreditation_unknown");
     }
     const coordCheck = isValidCoord(s?.coordinates?.lat, s?.coordinates?.lng);
@@ -163,7 +164,8 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
   try {
     const files = await readdir(releasesDir);
     for (const f of files.sort()) {
-      if (f.startsWith(".") || f.endsWith(".tmp")) continue;
+      // SHA256SUMS.txt tidak boleh meng-hash dirinya sendiri (hash basi, verifikasi selalu FAILED).
+      if (f.startsWith(".") || f.endsWith(".tmp") || f === "SHA256SUMS.txt") continue;
       const fp = path.join(releasesDir, f);
       try {
         const st = await stat(fp);

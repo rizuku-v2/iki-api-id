@@ -144,21 +144,29 @@ export async function buildDatabaseExports({ distDir, includeSqlite = true, logg
         const insertFts = db.prepare(
           `INSERT INTO schools_fts (npsn, name, address, district_name, regency_name, province_name) VALUES (?,?,?,?,?,?)`
         );
-        for (const s of schools) {
-          const dap = s.region?.dapodik || {};
-          insert.run(
-            s.npsn, s.name, s.stage || null, s.status || null, s.accreditation || null,
-            s.address || null, s.postal_code || null,
-            s.coordinates?.lat ?? null, s.coordinates?.lng ?? null,
-            dap.province_code ?? null, dap.province_name ?? null,
-            dap.regency_code ?? null, dap.regency_name ?? null,
-            dap.district_name ?? null, s.stats?.students ?? null, s.stats?.teachers ?? null
-          );
-          try {
-            insertFts.run(s.npsn, s.name, s.address || "", dap.district_name || "", dap.regency_name || "", dap.province_name || "");
-          } catch {
-            // FTS opsional
+        // Satu transaksi untuk 558rb+ baris: tanpa ini tiap INSERT = 1 fsync (puluhan menit).
+        db.exec("BEGIN");
+        try {
+          for (const s of schools) {
+            const dap = s.region?.dapodik || {};
+            insert.run(
+              s.npsn, s.name, s.stage || null, s.status || null, s.accreditation || null,
+              s.address || null, s.postal_code || null,
+              s.coordinates?.lat ?? null, s.coordinates?.lng ?? null,
+              dap.province_code ?? null, dap.province_name ?? null,
+              dap.regency_code ?? null, dap.regency_name ?? null,
+              dap.district_name ?? null, s.stats?.students ?? null, s.stats?.teachers ?? null
+            );
+            try {
+              insertFts.run(s.npsn, s.name, s.address || "", dap.district_name || "", dap.regency_name || "", dap.province_name || "");
+            } catch {
+              // FTS opsional
+            }
           }
+          db.exec("COMMIT");
+        } catch (err) {
+          try { db.exec("ROLLBACK"); } catch { /* abaikan */ }
+          throw err;
         }
       } finally {
         try {

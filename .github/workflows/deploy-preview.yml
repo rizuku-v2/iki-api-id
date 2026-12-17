@@ -1,5 +1,8 @@
-name: Deploy Preview (Sample Depok + Wilayah)
+name: Preview Check (Sample Depok, tanpa deploy)
 
+# Regression check tiap push: build offline dari data/sample dan validasi.
+# SENGAJA tidak deploy ke GitHub Pages: deploy produksi hanya dari
+# sync-national.yml agar data nasional tidak tertimpa build sampel.
 on:
   push:
     branches: [main]
@@ -9,28 +12,21 @@ on:
       - "data/sample/**"
       - "package.json"
       - ".github/workflows/deploy-preview.yml"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages-preview"
-  cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
+  build-sample:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Restore sample raw (offline, tanpa scrape upstream)
         run: |
@@ -46,28 +42,15 @@ jobs:
           npm run build:all
           npm run validate || true
 
-      - name: Prepare lean Pages bundle
+      - name: Smoke test studio & artefak
         run: |
-          mkdir -p _site
-          cp -r dist/v1 _site/v1
-          cp -r dist/sdk _site/sdk
-          cp -r dist/widgets _site/widgets
-          cp dist/index.html _site/index.html
-          cp dist/openapi.json _site/openapi.json
-          cp dist/manifest.webmanifest _site/manifest.webmanifest
-          cp dist/sw.js _site/sw.js
-          cp dist/.nojekyll _site/.nojekyll
-          du -sh _site
-          ls _site/v1 | head -n 20
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          test -f dist/index.html
+          test -f dist/manifest.webmanifest
+          test -f dist/sw.js
+          test -f dist/openapi.json
+          test -f dist/v1/catalog.json
+          test -f dist/sdk/iki-api.mjs
+          test -f dist/sdk/iki_api.py
+          test -f dist/widgets/iki-api-widgets.mjs
+          node -e "const c=require('./dist/v1/catalog.json');if(!c.modules.schools)throw new Error('katalog tanpa modul schools')"
+          du -sh dist

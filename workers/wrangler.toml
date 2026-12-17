@@ -1,0 +1,9 @@
+# IkiApi Edge REST API (Cloudflare Workers, gratis)
+name = "iki-api-id"
+main = "iki-edge.js"
+compatibility_date = "2026-01-05"
+
+[vars]
+IKI_UPSTREAM_URL = "https://rizuku-v2.github.io/iki-api-id"
+IKI_CACHE_TTL = "1800"
+# IKI_API_KEY = "isi-lewat-secrets-bila-butuh-proteksi"

@@ -79,10 +79,12 @@ export class VillagesScraperRunner {
       this.logger?.info(`Unduh ${file}: ${tables[file].length} baris.`);
     }
 
-    const provinces = tables["provinces.csv"].map(([code, name]) => ({ code, name: normalizeWilayahName(name) })).filter((r) => r.code && r.name);
-    const regencies = tables["regencies.csv"].map(([code, provCode, name]) => ({ code, province_code: provCode, name: normalizeWilayahName(name) })).filter((r) => r.code && r.name);
-    const districts = tables["districts.csv"].map(([code, regCode, name]) => ({ code, regency_code: regCode, name: normalizeWilayahName(name), name_short: shortKecamatanName(name) })).filter((r) => r.code && r.name);
-    const villages = tables["villages.csv"].map(([code, distCode, name]) => ({ code, district_code: distCode, name: normalizeWilayahName(name) })).filter((r) => r.code && r.name);
+    // Tolak baris header CSV bila upstream menambahkannya suatu saat (code/name bukan kode valid).
+    const isDataRow = (r) => r.code && r.name && !/^(code|kode)$/i.test(r.code);
+    const provinces = tables["provinces.csv"].map(([code, name]) => ({ code, name: normalizeWilayahName(name) })).filter(isDataRow);
+    const regencies = tables["regencies.csv"].map(([code, provCode, name]) => ({ code, province_code: provCode, name: normalizeWilayahName(name) })).filter(isDataRow);
+    const districts = tables["districts.csv"].map(([code, regCode, name]) => ({ code, regency_code: regCode, name: normalizeWilayahName(name), name_short: shortKecamatanName(name) })).filter(isDataRow);
+    const villages = tables["villages.csv"].map(([code, distCode, name]) => ({ code, district_code: distCode, name: normalizeWilayahName(name) })).filter(isDataRow);
 
     const scrapedAt = new Date().toISOString();
     await writeJsonAtomic(path.join(outDir, "villages-national.json"), {

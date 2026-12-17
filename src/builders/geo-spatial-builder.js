@@ -237,7 +237,6 @@ export async function buildGeoSpatialAndPostal({ distDir, clean = true, logger =
     endpoints: {
       index: "/v1/postal/index.json",
       shard: "/v1/postal/{prefix3}.json",
-      lookup: "/v1/postal/{code5}.json",
     },
     items: postalIndexItems,
   };

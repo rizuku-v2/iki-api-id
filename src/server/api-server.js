@@ -449,6 +449,14 @@ export async function startIkiApiServer({
   logger = null,
 } = {}) {
   const { server } = createIkiApiServer({ distDir, apiKey, rateLimitPerMinute, logger });
+  // Handler persisten: error socket runtime (ECONNRESET dsb.) tidak boleh crash server.
+  server.on("error", (err) => logger?.error(`Server error: ${err.message}`));
+  server.on("clientError", (err, socket) => {
+    try {
+      socket.end("HTTP/1.1 400 Bad Request\r\n\r\n");
+    } catch { /* abaikan */ }
+    logger?.warn(`Client error: ${err.message}`);
+  });
   await new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(port, host, resolve);

@@ -39,9 +39,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/raw/schools/regencies
-          key: nusadata-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-${{ github.run_id }}
+          key: iki-api-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-${{ github.run_id }}
           restore-keys: |
-            nusadata-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-
+            iki-api-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-
 
       - name: Scrape & Enrich shard ${{ matrix.shard }}/4 for province ${{ inputs.province_code }}
         run: |
@@ -87,7 +87,7 @@ jobs:
           DATE_STR=$(date -u +"%Y-%m-%d %H:%M UTC")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/releases/* --clobber
-            gh release edit "$TAG" --notes "NusaData Enriched Province ${{ inputs.province_code }} — updated $DATE_STR"
+            gh release edit "$TAG" --notes "IkiApi Enriched Province ${{ inputs.province_code }} — updated $DATE_STR"
           else
-            gh release create "$TAG" dist/releases/*               --title "NusaData Enriched Province ${{ inputs.province_code }}"               --notes "NusaData Enriched Province ${{ inputs.province_code }} — updated $DATE_STR"
+            gh release create "$TAG" dist/releases/*               --title "IkiApi Enriched Province ${{ inputs.province_code }}"               --notes "IkiApi Enriched Province ${{ inputs.province_code }} — updated $DATE_STR"
           fi

@@ -196,6 +196,8 @@ export class SchoolsScraperRunner {
     }
 
     const byNpsn = new Map();
+    let droppedRows = 0;
+    let droppedSample = null;
     const addRows = (rows) => {
       for (const rawRow of rows) {
         const mapped = mapSekolahKitaRow(rawRow, {
@@ -204,7 +206,12 @@ export class SchoolsScraperRunner {
           regencyCode: regency.code,
           regencyName: regency.name,
         });
-        if (!mapped || byNpsn.has(mapped.npsn)) continue;
+        if (!mapped) {
+          droppedRows += 1;
+          if (!droppedSample) droppedSample = JSON.stringify(rawRow).slice(0, 300);
+          continue;
+        }
+        if (byNpsn.has(mapped.npsn)) continue;
         const prevEnriched = existingEnrichedByNpsn.get(mapped.npsn);
         byNpsn.set(mapped.npsn, prevEnriched || mapped);
       }
@@ -278,9 +285,15 @@ export class SchoolsScraperRunner {
     }
 
     const schools = Array.from(byNpsn.values()).sort((a, b) => a.npsn.localeCompare(b.npsn));
+    if (droppedRows > 0) {
+      this.logger?.warn(
+        `[Index ${regency.name}] ${droppedRows} baris upstream dibuang (NPSN/nama kosong). Contoh: ${droppedSample}`
+      );
+    }
     return {
       queryUsed,
       reportedTotal: first.total,
+      droppedRows,
       schools,
     };
   }
@@ -421,6 +434,7 @@ export class SchoolsScraperRunner {
               province: prov ? { code: prov.code, name: prov.name } : { code: reg.parent_code, name: null },
               regency: { code: reg.code, name: reg.name, bps_code: reg.bps_code },
               reported_total: indexRes.reportedTotal,
+              dropped_rows: indexRes.droppedRows ?? 0,
               total: schoolsList.length,
               schools: schoolsList,
             });

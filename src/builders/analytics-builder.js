@@ -145,7 +145,11 @@ async function iterateSchools(distDir, onSchool) {
     for await (const line of rl) {
       const trimmed = line.trim();
       if (!trimmed) continue;
-      onSchool(JSON.parse(trimmed));
+      try {
+        onSchool(JSON.parse(trimmed));
+      } catch {
+        // skip baris korup (selaras geo-spatial-builder)
+      }
     }
     return;
   }

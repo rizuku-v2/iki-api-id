@@ -573,9 +573,9 @@ export class IkiApiClient {
       regencyCode,
       provinceCode,
     });
-    // Anti-OOM: jangan scan >12 shard sekaligus (nasional 514). Provinsi sudah dibatasi 34 di atas,
-    // tapi untuk query tanpa filter tetap 12. Sisa pakai token routing / filter provinsi.
-    const MAX_SHARDS_PER_QUERY = 12;
+    // Anti-OOM: query nasional tanpa filter max 12 shard (token routing).
+    // Query 1 provinsi boleh sampai 34 shard (1 provinsi = max 34 kab/kota, aman ~500k scan).
+    const MAX_SHARDS_PER_QUERY = provinceCode && !regencyCode ? 34 : 12;
     const cappedCodes = candidateCodes.slice(0, MAX_SHARDS_PER_QUERY);
     const shardsCapped = candidateCodes.length > cappedCodes.length;
 

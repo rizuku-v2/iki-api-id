@@ -27,6 +27,43 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   const regDapodikToDagri = crosswalk?.regencies_dapodik_to_kemendagri || {};
   const provDapodikToDagri = crosswalk?.provinces_dapodik_to_kemendagri || {};
 
+  // Nama kab/kota + provinsi (shard districts hanya bawa kode, bukan nama).
+  const regencyNames = new Map();
+  const regencyToProvince = new Map();
+  const provinceNames = new Map();
+  try {
+    const { readdir } = await import("node:fs/promises");
+    const natRegs = (await readJsonSafe(path.join(v1Dir, "wilayah", "national", "regencies-all.json"), [])) || [];
+    for (const r of natRegs) {
+      if (r?.dapodik_code) {
+        regencyNames.set(r.dapodik_code, r.name || null);
+        if (r.province_dapodik_code) regencyToProvince.set(r.dapodik_code, r.province_dapodik_code);
+      }
+    }
+    const natProvs = (await readJsonSafe(path.join(v1Dir, "wilayah", "national", "provinces.json"), [])) || [];
+    for (const p of natProvs) {
+      if (p?.dapodik_code) provinceNames.set(p.dapodik_code, p.name || null);
+    }
+    if (regencyNames.size === 0) {
+      const provFilesDir = path.join(v1Dir, "wilayah", "regencies");
+      for (const f of (await readdir(provFilesDir)).filter((x) => x.endsWith(".json"))) {
+        const list = await readJsonSafe(path.join(provFilesDir, f), []);
+        for (const r of Array.isArray(list) ? list : []) {
+          if (r?.code && !regencyNames.has(r.code)) regencyNames.set(r.code, r.name || null);
+          if (r?.code && r?.province_code) regencyToProvince.set(r.code, r.province_code);
+        }
+      }
+    }
+    if (provinceNames.size === 0) {
+      const provs = (await readJsonSafe(path.join(v1Dir, "wilayah", "provinces.json"), [])) || [];
+      for (const p of provs) {
+        if (p?.code) provinceNames.set(p.code, p.name || null);
+      }
+    }
+  } catch {
+    // fallback: nama tetap null daripada gagal build
+  }
+
   // Daftar kecamatan versi sekolah (Dapodik), dikelompokkan per kode Dapodik kab/kota
   const schoolRegs = new Map();
   try {
@@ -38,11 +75,13 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
       for (const d of Array.isArray(list) ? list : []) {
         if (!d?.regency_code) continue;
         if (!schoolRegs.has(d.regency_code)) {
+          // Fallback: nama file = kode kab/kota, petakan ke provinsi via indeks (bukan dipakai langsung).
+          const provCode = d.province_code || regencyToProvince.get(d.regency_code) || null;
           schoolRegs.set(d.regency_code, {
             regency_code: d.regency_code,
-            province_code: d.province_code || f.replace(/\.json$/, ""),
-            regency_name: d.regency_name || null,
-            province_name: d.province_name || null,
+            province_code: provCode,
+            regency_name: d.regency_name || regencyNames.get(d.regency_code) || null,
+            province_name: d.province_name || provinceNames.get(provCode) || null,
             districts: [],
           });
         }

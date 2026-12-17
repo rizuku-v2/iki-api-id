@@ -39,7 +39,7 @@ function buildOpenApiSpec(catalog, baseUrl) {
         },
       },
       "/v1/diff-latest.json": { get: { summary: "Perubahan data terbaru sejak snapshot sebelumnya", responses: { "200": { description: "JSON diff" } } } },
-      "/v1/changelog.json": { get: { summary: "Riwayat 30 snapshot terakhir", responses: { "200": { description: "JSON changelog" } } } },
+      "/v1/changelog.json": { get: { summary: "Riwayat 20 snapshot terakhir", responses: { "200": { description: "JSON changelog" } } } },
       "/v1/summary.json": { get: { summary: "Statistik ringkas sekolah per jenjang & status", responses: { "200": { description: "JSON summary" } } } },
       "/v1/search/manifest.json": { get: { summary: "Manifest shard pencarian zero-backend", responses: { "200": { description: "Search manifest" } } } },
       "/v1/search/wilayah.json": { get: { summary: "Indeks autocomplete wilayah nasional", responses: { "200": { description: "Wilayah search index" } } } },
@@ -59,7 +59,7 @@ function buildOpenApiSpec(catalog, baseUrl) {
         },
       },
       "/v1/postal/index.json": { get: { summary: "Indeks seluruh kode pos terpetakan", responses: { "200": { description: "Postal index" } } } },
-      "/v1/wilayah/villages/index.json": { get: { summary: "Indeks desa per provinsi (total 80rb+)", responses: { "200": { description: "Village index" } } } },
+      "/v1/wilayah/villages/index.json": { get: { summary: "Indeks desa per provinsi (total 72rb+ terpetakan)", responses: { "200": { description: "Village index" } } } },
       "/v1/wilayah/villages/regency/{regency_kemendagri_code}.json": {
         get: {
           summary: "Daftar kecamatan dan desa per kabupaten (kode Kemendagri 4 digit)",
@@ -122,7 +122,8 @@ function buildOpenApiSpec(catalog, baseUrl) {
         },
       },
       "/sdk/iki-api.mjs": { get: { summary: "Official Zero-Dependency ESM SDK (JS/TS)", responses: { "200": { description: "ES Module" } } } },
-      "/sdk/iki-api.py": { get: { summary: "Official Zero-Dependency Python 3 SDK", responses: { "200": { description: "Python Module" } } } },
+      "/sdk/iki_api.py": { get: { summary: "Official Zero-Dependency Python 3 SDK (importable)", responses: { "200": { description: "Python Module" } } } },
+      "/sdk/iki-api.py": { get: { summary: "Python 3 SDK, alias legacy (nama file berstrip)", responses: { "200": { description: "Python Module" } } } },
       "/sdk/IkiApiClient.php": { get: { summary: "Official Zero-Dependency PHP 8+ SDK", responses: { "200": { description: "PHP Class" } } } },
       "/widgets/iki-api-widgets.mjs": { get: { summary: "Drop-in Web Components (<iki-api-region-picker>, <iki-api-school-picker>)", responses: { "200": { description: "Web Components ES Module" } } } },
       "/v1/schools": { get: { summary: "REST: cari sekolah (q, province_code, regency_code, stage, status, page, limit) via Self-Host/Edge", responses: { "200": { description: "Search result" } } } },
@@ -136,16 +137,48 @@ function buildOpenApiSpec(catalog, baseUrl) {
   };
 }
 
+// "iki" dalam aksara Jawa: ꦲ (HA) + ꦶ (wulu/i) + ꦏ (KA) + ꦶ (wulu/i) = ꦲꦶꦏꦶ.
+// Iki = "ini" (Bhs. Jawa) + API = antarmuka tarik data.
+const AKSARA_IKI = "ꦲꦶꦏꦶ";
+const ICON_FONT_STACK = "'Javanese Text','Noto Sans Javanese','Noto Serif Javanese',sans-serif";
+
+function buildIconSvg(kind) {
+  // Maskable wajib full-bleed (tanpa transparan); glyph di zona aman tengah 66%.
+  const fullBleed = kind === "maskable";
+  const fontSize = kind === "favicon" ? 30 : fullBleed ? 150 : 200;
+  const size = kind === "favicon" ? 64 : 512;
+  const vb = kind === "favicon" ? "0 0 64 64" : "0 0 512 512";
+  const radius = kind === "favicon" ? 14 : fullBleed ? 0 : 112;
+  const stripeH = kind === "favicon" ? 8 : fullBleed ? 0 : 64;
+  const stripe = stripeH > 0
+    ? `<rect x="0" y="${size - stripeH}" width="${size}" height="${stripeH}" fill="#FFFFFF" opacity="0.92"/>`
+    : `<rect x="0" y="${size * 0.78}" width="${size}" height="${size * 0.08}" fill="#FFFFFF" opacity="0.92"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" role="img" aria-label="IkiApi: iki berarti ini, API penarik data Indonesia">` +
+    `<rect x="0" y="0" width="${size}" height="${size}" rx="${radius}" fill="#B91C1C"/>` +
+    stripe +
+    `<text x="50%" y="${kind === "favicon" ? "58%" : "52%"}" text-anchor="middle" dominant-baseline="middle" font-family="${ICON_FONT_STACK}" font-size="${fontSize}" font-weight="700" fill="#FFFFFF">${AKSARA_IKI}</text>` +
+    `</svg>`;
+}
+
 function buildWebManifest() {
   return {
-    name: "IkiApi Studio: Indonesian Open Data API",
+    name: "IkiApi: Pangkalan Data Indonesia (Sekolah, Wilayah, Desa, Peta, Analitik)",
     short_name: "IkiApi",
-    description: "Offline-ready Indonesian schools, regions, postal codes, analytics & 552 GeoJSON explorer.",
+    description: "Pangkalan data terbuka Indonesia: 558rb sekolah, 38 provinsi, 72rb desa, kode pos, 552 GeoJSON, analitik. File JSON statis, offline-ready.",
+    id: "./",
     start_url: "./",
+    scope: "./",
     display: "standalone",
-    background_color: "#0a1019",
-    theme_color: "#111a27",
+    background_color: "#FFFFFF",
+    theme_color: "#B91C1C",
     lang: "id",
+    icons: [
+      { src: "./favicon.svg", sizes: "any", type: "image/svg+xml" },
+      { src: "./icon-192.svg", sizes: "192x192", type: "image/svg+xml" },
+      { src: "./icon-512.svg", sizes: "512x512", type: "image/svg+xml" },
+      { src: "./icon-maskable.svg", sizes: "512x512", type: "image/svg+xml", purpose: "maskable" },
+      { src: "./apple-touch-icon.svg", sizes: "180x180", type: "image/svg+xml" },
+    ],
   };
 }
 
@@ -156,13 +189,34 @@ const CORE_ASSETS = [
   "./index.html",
   "./manifest.webmanifest",
   "./openapi.json",
+  "./favicon.svg",
   "./sdk/iki-api.mjs",
   "./widgets/iki-api-widgets.mjs"
 ];
 
+// Shard data berat TIDAK di-cache (ratusan MB): selalu network agar storage tidak penuh.
+const NEVER_CACHE = [
+  "/v1/schools/",
+  "/v1/search/regency/",
+  "/v1/search/tokens/",
+  "/v1/geo-index/tiles/",
+  "/v1/postal/",
+  "/v1/geojson/",
+  "/v1/wilayah/villages/regency/"
+];
+
+function isNeverCached(pathname) {
+  return NEVER_CACHE.some((prefix) => pathname.includes(prefix));
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async (cache) => {
+      // Toleran per-aset: 1 file 404 tidak boleh menggagalkan seluruh install.
+      await Promise.all(
+        CORE_ASSETS.map((asset) => cache.add(asset).catch(() => {}))
+      );
+    }).then(() => self.skipWaiting())
   );
 });
 
@@ -178,6 +232,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (isNeverCached(url.pathname)) return;
 
   // Network-first for metadata/catalog, stale-while-revalidate for static shards & geojson
   const isFreshMeta = url.pathname.endsWith("/catalog.json") || url.pathname.endsWith("/quality-report.json");
@@ -222,22 +277,36 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#B91C1C" />
-  <meta name="description" content="IkiApi Open API v1: data referensi Indonesia, sekolah, wilayah, desa, peta, analitik. File JSON statis, tanpa API key." />
+  <meta name="description" content="IkiApi: pangkalan data terbuka Indonesia. 558rb sekolah, 38 provinsi, 72rb desa, kode pos, 552 GeoJSON, analitik. File JSON statis, tanpa API key." />
+  <link rel="canonical" href="__PAGES_BASE_URL__/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IkiApi" />
+  <meta property="og:title" content="IkiApi: Pangkalan Data Terbuka Indonesia" />
+  <meta property="og:description" content="Iki (Jawa: ini) + API: 558rb sekolah, 72rb desa, 38 provinsi, 552 GeoJSON, analitik. JSON statis gratis, tanpa API key." />
+  <meta property="og:url" content="__PAGES_BASE_URL__/" />
+  <meta property="og:image" content="__PAGES_BASE_URL__/icon-512.svg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="IkiApi: Pangkalan Data Terbuka Indonesia" />
+  <meta name="twitter:description" content="558rb sekolah, 72rb desa, 552 GeoJSON, analitik. JSON statis, tanpa API key." />
+  <meta name="twitter:image" content="__PAGES_BASE_URL__/icon-512.svg" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <title>IkiApi Studio v1.2: Validated Indonesian Schools, Regions, Analytics & GeoJSON API</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <title>IkiApi: Pangkalan Data Indonesia (Sekolah, Wilayah, Desa, Peta, Analitik)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
   <style>
     :root {
-      --bg: #F6F4EE;
+      --bg: #FFFFFF;
       --surface: #FFFFFF;
-      --surface-2: #EDEAE0;
-      --border: #DDD8C8;
-      --text: #1C1B17;
-      --muted: #6E6A5E;
-      --mint: #0F766E;
+      --surface-2: #F7F5F0;
+      --border: #E2DED2;
+      --text: #211A14;
+      --muted: #6B6560;
+      --mint: #15803D;
       --sky: #1D4ED8;
-      --amber: #92400E;
+      --amber: #B45309;
       --coral: #B91C1C;
+      --coral-dark: #991B1B;
       --radius: 10px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -247,10 +316,14 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       margin: 0;
       font-family: var(--sans);
       background: var(--bg);
-      border-top: 6px solid var(--coral);
       color: var(--text);
       line-height: 1.55;
       min-height: 100vh;
+    }
+    .flag-stripe {
+      height: 8px;
+      background: linear-gradient(to bottom, var(--coral) 0 5px, #FFFFFF 5px 6px, var(--coral-dark) 6px 8px);
+      border-bottom: 1px solid var(--border);
     }
     a { color: var(--sky); text-decoration: none; }
     a:hover { text-decoration: underline; }
@@ -260,10 +333,17 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 11px; }
-    .dot {
-      width: 12px; height: 12px; border-radius: 999px;
-      background: var(--coral);
+    .aksara-logo {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 40px; height: 40px; padding: 0 8px; border-radius: 10px;
+      background: var(--coral); color: #FFFFFF;
+      font-family: 'Javanese Text','Noto Sans Javanese','Noto Serif Javanese',sans-serif;
+      font-size: 1.15rem; font-weight: 700; line-height: 1;
+      border-bottom: 3px solid #FFFFFF;
+      outline: 1px solid var(--coral-dark);
     }
+    .brand strong { font-size: 1rem; letter-spacing: -0.01em; }
+    .brand small { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; }
     h1 { margin: 0; font-size: 1.48rem; letter-spacing: -0.02em; }
     .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
     .badges { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -277,9 +357,10 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       position: sticky; top: 0; z-index: 50;
       display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
       padding: 12px 2px; margin: 0 -2px 18px;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      background: var(--bg);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
       backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--coral);
     }
     .topbar nav { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-left: auto; }
     .topbar nav a { font-size: 0.86rem; font-weight: 600; color: var(--muted); padding: 8px 4px; }
@@ -342,7 +423,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       border-radius: var(--radius); padding: 16px 18px;
     }
     .stat-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .stat-val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: var(--mint); }
+    .stat-val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: var(--coral); }
     .stat-val.sky { color: var(--sky); }
     .stat-val.amber { color: var(--amber); }
 
@@ -351,13 +432,13 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.86rem;
     }
-    .tab-btn.active { background: var(--text); border-color: var(--text); color: #FFFFFF; }
+    .tab-btn.active { background: var(--coral); border-color: var(--coral-dark); color: #FFFFFF; }
     .panel { display: none; }
     .panel.active { display: block; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
-    h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--sky); }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--coral-dark); }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
     input, select, button {
       font-family: inherit; font-size: 0.9rem; border-radius: 9px;
@@ -366,14 +447,15 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
     }
     input, select { width: 100%; }
     button.action {
-      cursor: pointer; background: #14362d; border-color: #2b705e; color: var(--mint); font-weight: 600;
+      cursor: pointer; background: var(--coral); border-color: var(--coral-dark); color: #FFFFFF; font-weight: 700;
     }
-    button.action:hover { background: #1b483c; }
+    button.action:hover { background: var(--coral-dark); }
     button.secondary {
-      cursor: pointer; background: #183044; border-color: #2e5d80; color: var(--sky); font-weight: 600;
+      cursor: pointer; background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600;
     }
+    button.secondary:hover { border-color: var(--coral); color: var(--coral-dark); }
     button.amber {
-      cursor: pointer; background: #332a14; border-color: #705c2b; color: var(--amber); font-weight: 600;
+      cursor: pointer; background: #FFF7ED; border-color: var(--amber); color: #9A3412; font-weight: 700;
     }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .field { margin-bottom: 10px; }
@@ -401,7 +483,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
     }
     #map {
       height: 440px; width: 100%; border-radius: 10px;
-      border: 1px solid var(--border); background: #08111c;
+      border: 1px solid var(--border); background: #E9EEF2;
     }
     .bar-row { margin-bottom: 9px; }
     .bar-head { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 3px; }
@@ -424,11 +506,13 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
   </style>
 </head>
 <body>
+  <div class="flag-stripe" aria-hidden="true"></div>
   <div class="wrap">
+    <noscript><p style="padding:12px;border:1px solid #B91C1C;border-radius:10px">IkiApi Studio butuh JavaScript untuk pencarian dan peta. Data mentah tetap bisa diunduh: <a href="./v1/catalog.json">v1/catalog.json</a>.</p></noscript>
     <div class="topbar">
       <div class="brand">
-        <span class="dot"></span>
-        <strong>IkiApi Studio</strong>
+        <span class="aksara-logo" title="ꦲꦶꦏꦶ dibaca iki: ini (Bhs. Jawa)">ꦲꦶꦏꦶ</span>
+        <strong>IkiApi <small>Pangkalan Data Indonesia</small></strong>
       </div>
       <nav aria-label="Navigasi utama">
         <a href="#top">Ringkasan</a>
@@ -440,10 +524,10 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
     <header id="top">
       <div>
         <div class="brand">
-          <span class="dot"></span>
-          <h1>IkiApi Studio · Open API v1</h1>
+          <span class="aksara-logo" title="ꦲꦶꦏꦶ dibaca iki: ini (Bhs. Jawa)">ꦲꦶꦏꦶ</span>
+          <h1>IkiApi · Pangkalan Data Indonesia</h1>
         </div>
-        <p class="subtitle">Platform data referensi Indonesia: sekolah, wilayah, desa, peta, analitik. File JSON statis, dibaca aplikasi apa pun tanpa API key.</p>
+        <p class="subtitle"><strong>Iki</strong> (ꦲꦶꦏꦶ, Bhs. Jawa: <em>ini</em>) + <strong>API</strong> penarik data: sekolah, wilayah, desa, peta, analitik. File JSON statis, dibaca aplikasi apa pun tanpa API key.</p>
       </div>
       <div class="badges">
         <span class="badge" id="badge-status">VALIDATED</span>
@@ -457,9 +541,9 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
 
     <section class="hero" aria-label="Pengantar">
       <div>
-        <p class="eyebrow">Platform Data Referensi Indonesia</p>
-        <h2>Data wilayah dan sekolah Indonesia, siap query dari file statis.</h2>
-        <p class="lead">IkiApi menerbitkan ratusan ribu sekolah, puluhan ribu desa, 38 provinsi, dan 552 poligon GeoJSON sebagai JSON statis. Gratis di GitHub Pages, dibaca langsung oleh aplikasi tanpa server dan tanpa API key.</p>
+        <p class="eyebrow">Pangkalan Data Terbuka · ꦲꦶꦏꦶ Iki = Ini</p>
+        <h2>Ini datanya Indonesia: sekolah, wilayah, desa, peta.</h2>
+        <p class="lead">IkiApi menerbitkan 558 ribu sekolah, 72 ribu desa, 38 provinsi, 514 kab/kota, dan 552 poligon GeoJSON sebagai JSON statis. Gratis di GitHub Pages, dibaca langsung oleh aplikasi tanpa server dan tanpa API key.</p>
         <div class="cta-row">
           <a class="btn primary" href="#demo">Coba pencarian</a>
           <a class="btn ghost" href="#panel-map" id="cta-map">Buka peta Jakarta</a>
@@ -469,6 +553,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
           <li><strong>100%</strong> file statis, bisa di-mirror</li>
           <li><strong>0</strong> server dan API key</li>
           <li><strong>3</strong> SDK resmi: JS, Python, PHP</li>
+          <li>ꦲꦶꦏꦶ <strong>iki</strong> berarti <strong>ini</strong></li>
         </ul>
       </div>
       <div class="card hero-card">
@@ -476,7 +561,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         <ul>
           <li>Pilih kabupaten/kota, ketik nama sekolah, tekan Cari. Tanpa pilih wilayah, pencarian butuh NPSN 8 digit.</li>
           <li>Klik kanan peta Jakarta untuk cari sekolah dalam radius 5 km.</li>
-          <li>Contoh kode: <code>api.getSchoolByNpsn("20100160")</code></li>
+          <li>Contoh kode: <code>api.getSchoolByNpsn("20223819")</code></li>
         </ul>
       </div>
     </section>
@@ -495,7 +580,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         <div class="stat-val amber" id="st-wilayah">...</div>
       </div>
       <div class="card">
-        <div class="stat-label">Kode Pos / Geo Tile</div>
+        <div class="stat-label">Kode Pos / GPS Terindeks</div>
         <div class="stat-val sky" id="st-postal-geo">...</div>
       </div>
       <div class="card">
@@ -727,12 +812,13 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
     </section>
 
     <footer>
-      <span>Maintained by <a href="https://www.rizuku.my.id/" target="_blank">RizukiDesz</a> · MIT License</span>
+      <span>ꦲꦶꦏꦶ IkiApi · Maintained by <a href="https://www.rizuku.my.id/" target="_blank">RizukiDesz</a> · <a href="https://github.com/__REPO_SLUG__/blob/main/LICENSE.md" target="_blank">MIT License</a></span>
+      <span>Sumber: Kemendikdasmen 2026 · Seed desa MIT Edward Samuel Pasaribu</span>
       <span>Base URL: <code>__PAGES_BASE_URL__</code></span>
     </footer>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
   <script type="module" src="./widgets/iki-api-widgets.mjs"></script>
   <script type="module">
     import { createIkiApiClient } from "./sdk/iki-api.mjs";
@@ -867,9 +953,9 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
 
     const IKI_MODULES = [
       { id: "sekolah", title: "Sekolah", tab: "search", desc: "Cari 558 ribu sekolah per kabupaten, filter jenjang dan akreditasi, export CSV.", stat: (c) => fmt(c?.modules?.schools?.totals?.schools ?? 0) + " sekolah" },
-      { id: "wilayah", title: "Wilayah dan Kode Pos", tab: "wilayah", desc: "38 provinsi, 514 kab/kota, kecamatan, 80rb desa, plus lookup 5 digit kode pos.", stat: (c) => { const v = c?.modules?.villages?.totals?.villages; return v ? fmt(v) + " desa" : fmt(c?.modules?.wilayah_geojson?.totals?.regencies ?? 0) + " kab/kota"; } },
-      { id: "peta", title: "Peta dan GPS", tab: "map", desc: "552 poligon GeoJSON plus cari sekolah terdekat dalam radius km.", stat: (c) => fmt(c?.modules?.geo_spatial?.totals?.tiles ?? 0) + " tile GPS" },
-      { id: "analitik", title: "Analitik", tab: "analytics", desc: "Akreditasi, rasio guru siswa, PLN dan internet per provinsi.", stat: (c) => (c?.modules?.analytics?.totals?.provinces ?? 0) + " provinsi" },
+      { id: "wilayah", title: "Wilayah dan Kode Pos", tab: "wilayah", desc: "38 provinsi, 514 kab/kota, kecamatan, 72rb desa, plus lookup 5 digit kode pos.", stat: (c) => { const v = c?.modules?.villages?.totals?.villages; return v ? fmt(v) + " desa" : fmt(c?.modules?.wilayah_geojson?.totals?.regencies ?? 0) + " kab/kota"; } },
+      { id: "peta", title: "Peta dan GPS", tab: "map", desc: "552 poligon GeoJSON plus cari sekolah terdekat dalam radius km.", stat: (c) => fmt(c?.modules?.geo_spatial?.totals?.indexed_schools ?? 0) + " GPS" },
+      { id: "analitik", title: "Analitik", tab: "analytics", desc: "Akreditasi, rasio guru siswa, PLN dan internet per provinsi.", stat: (c) => fmt(c?.modules?.analytics?.totals?.schools ?? 0) + " sekolah" },
       { id: "perguruan-tinggi", title: "Perguruan Tinggi", tab: "universitas", soon: true, auto: true, desc: "Direktori kampus PDDikti, filter provinsi dan akreditasi.", stat: () => "Segera" },
       { id: "kualitas", title: "Validasi dan Diff", tab: "quality", desc: "Skor validitas, sampel anomali, dan snapshot diff tiap rilis.", stat: (c) => (c?.modules?.quality?.validity_rate_pct ?? "-") + "% valid" },
       { id: "sdk", title: "SDK dan Unduhan", tab: "dev", desc: "SDK JS, Python, PHP plus dump SQL dan SQLite FTS5.", stat: () => "3 SDK" },
@@ -1036,8 +1122,9 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       }
       if (!mapInstance) {
         mapInstance = window.L.map("map").setView([-2.5, 118.0], 5);
-        window.L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-          attribution: "&copy; OpenStreetMap &copy; CARTO",
+        // OSM Standard: tanpa API key (CARTO basemaps kini mewajibkan API key).
+        window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; <a href=https://www.openstreetmap.org/copyright target=_blank>OpenStreetMap</a>",
           maxZoom: 18,
         }).addTo(mapInstance);
         mapInstance.on("contextmenu", (ev) => plotNearbyAt(ev.latlng.lat, ev.latlng.lng));
@@ -1057,12 +1144,12 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         nearbyLayer = window.L.layerGroup().addTo(mapInstance);
 
         window.L.circle([lat, lng], {
-          radius: radiusKm * 1000, color: "#7ee2b8", weight: 1.5, fillColor: "#7ee2b8", fillOpacity: 0.1,
+          radius: radiusKm * 1000, color: "#B91C1C", weight: 1.5, fillColor: "#B91C1C", fillOpacity: 0.08,
         }).addTo(nearbyLayer);
 
         for (const s of res.data) {
           window.L.circleMarker([s.coordinates.lat, s.coordinates.lng], {
-            radius: 5, color: "#f7d788", fillColor: "#85d4ff", fillOpacity: 0.85,
+            radius: 5, color: "#991B1B", fillColor: "#DC2626", fillOpacity: 0.9,
           })
             .bindPopup("<strong>" + esc(s.name) + "</strong><br/>NPSN: " + esc(s.npsn) + " (" + esc(s.stage || "-") + ")<br/>Jarak: " + esc(s.distance_km) + " km")
             .addTo(nearbyLayer);
@@ -1080,7 +1167,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       if (geoLayer) geoLayer.remove();
       if (nearbyLayer) nearbyLayer.remove();
       geoLayer = window.L.geoJSON(fc, {
-        style: { color: "#85d4ff", weight: 1.2, fillColor: "#7ee2b8", fillOpacity: 0.16 },
+        style: { color: "#B91C1C", weight: 1.2, fillColor: "#B91C1C", fillOpacity: 0.1 },
         onEachFeature: (feat, layer) => {
           const p = feat.properties || {};
           layer.bindTooltip((p.name || "-") + " (Dagri: " + (p.kemendagri_code || "-") + ")");
@@ -1097,7 +1184,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         const fc = await client.getRegencyGeoJson(dagriCode);
         if (geoLayer) geoLayer.remove();
         geoLayer = window.L.geoJSON(fc, {
-          style: { color: "#f7d788", weight: 1.3, fillColor: "#85d4ff", fillOpacity: 0.2 },
+          style: { color: "#991B1B", weight: 1.3, fillColor: "#1D4ED8", fillOpacity: 0.14 },
           onEachFeature: (feat, layer) => {
             const p = feat.properties || {};
             layer.bindPopup("<strong>" + esc(p.name || "-") + "</strong><br/>Dapodik: " + esc(p.dapodik_code || "-") + "<br/>Kemendagri: " + esc(p.kemendagri_code || "-") + "<br/>BPS: " + esc(p.bps_code || "-"));
@@ -1126,8 +1213,8 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         'const analytics = await api.getNationalAnalytics();\n' +
         'const sma = await api.searchSchools({ regencyCode: "026600", stage: "SMA", accreditation: "A" });\n' +
         'console.log(analytics.rates_pct, sma.meta);',
-      python: '# Unduh 1 file zero-dependency SDK: curl -O __PAGES_BASE_URL__/sdk/iki-api.py\n' +
-        'from iki-api import IkiApiClient\n\n' +
+      python: '# Unduh 1 file zero-dependency SDK: curl -O __PAGES_BASE_URL__/sdk/iki_api.py\n' +
+        'from iki_api import IkiApiClient\n\n' +
         'api = IkiApiClient()\n' +
         'school = api.get_school_by_npsn("20223819")\n' +
         'nearby = api.find_nearby_schools(-6.1754, 106.8272, radius_km=3, stage="SMA")\n' +
@@ -1179,7 +1266,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
         document.getElementById("st-wilayah").textContent =
           fmt(wil?.totals?.provinces ?? 0) + " / " + fmt(wil?.totals?.regencies ?? 0);
         document.getElementById("st-postal-geo").textContent =
-          fmt(post?.totals?.unique_postal_codes ?? 0) + " / " + fmt(geoIdx?.totals?.tiles ?? 0);
+          fmt(post?.totals?.unique_postal_codes ?? 0) + " / " + fmt(geoIdx?.totals?.indexed_schools ?? 0);
         document.getElementById("st-updated").textContent =
           (catalog?.generated_at || "").slice(0, 19).replace("T", " ") + " UTC";
         renderModuleCards(catalog, { universities: universitiesTotal(catalog) });
@@ -1314,9 +1401,15 @@ export async function buildDocsSite({
   await atomicWriteFile(path.join(distDir, "sw.js"), swCode);
   await atomicWriteFile(path.join(distDir, "index.html"), html);
   await atomicWriteFile(path.join(distDir, ".nojekyll"), "");
+  await atomicWriteFile(path.join(distDir, "favicon.svg"), buildIconSvg("favicon"));
+  await atomicWriteFile(path.join(distDir, "icon-192.svg"), buildIconSvg("icon"));
+  await atomicWriteFile(path.join(distDir, "icon-512.svg"), buildIconSvg("icon"));
+  await atomicWriteFile(path.join(distDir, "icon-maskable.svg"), buildIconSvg("maskable"));
+  await atomicWriteFile(path.join(distDir, "apple-touch-icon.svg"), buildIconSvg("icon"));
+  await atomicWriteFile(path.join(distDir, "robots.txt"), "User-agent: *\nAllow: /\n");
 
-  logger?.info("IkiApi Studio v1.2 PWA (index.html, openapi.json, manifest.webmanifest, sw.js) selesai dibuat.");
+  logger?.info("IkiApi Studio v1.2 PWA (index.html, openapi.json, manifest.webmanifest, sw.js, ikon aksara Jawa) selesai dibuat.");
   return {
-    files: ["index.html", "openapi.json", "manifest.webmanifest", "sw.js", ".nojekyll"],
+    files: ["index.html", "openapi.json", "manifest.webmanifest", "sw.js", ".nojekyll", "favicon.svg", "icon-192.svg", "icon-512.svg", "icon-maskable.svg", "apple-touch-icon.svg", "robots.txt"],
   };
 }

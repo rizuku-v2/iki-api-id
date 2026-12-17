@@ -140,24 +140,35 @@ test("WilayahScraperRunner & builder mengisi 100% kemendagri_code, bbox, centroi
   }
 });
 
-test("buildDocsSite menghasilkan index.html dark mode, openapi.json 3.1, dan .nojekyll", async () => {
+test("buildDocsSite menghasilkan index.html pangkalan-data, openapi.json 3.1, ikon aksara Jawa, dan .nojekyll", async () => {
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), "iki-api-docs-"));
   try {
     await writeJsonAtomic(path.join(tmpDir, "v1", "catalog.json"), {
-      name: "IkiApi Open API",
+      name: "IkiApi Validated Open API",
       generated_at: "2026-12-03T12:00:00.000Z",
       modules: {},
     });
 
-    await buildDocsSite({ distDir: tmpDir });
+    const res = await buildDocsSite({ distDir: tmpDir });
     const html = await readFile(path.join(tmpDir, "index.html"), "utf8");
     const openapi = await readJsonSafe(path.join(tmpDir, "openapi.json"));
+    const manifest = await readJsonSafe(path.join(tmpDir, "manifest.webmanifest"));
+    const sw = await readFile(path.join(tmpDir, "sw.js"), "utf8");
+    const favicon = await readFile(path.join(tmpDir, "favicon.svg"), "utf8");
     const nojekyll = await readFile(path.join(tmpDir, ".nojekyll"), "utf8");
 
-    assert.ok(html.includes("IkiApi Open API v1"));
+    assert.ok(html.includes("Pangkalan Data Indonesia"));
     assert.ok(html.includes("RizukiDesz"));
+    assert.ok(html.includes("favicon.svg"));
+    assert.ok(html.includes("og:title"));
+    assert.ok(favicon.includes("ꦲꦶꦏꦶ"));
+    assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 4);
+    assert.equal(manifest.theme_color, "#B91C1C");
+    assert.ok(sw.includes("NEVER_CACHE"));
+    assert.ok(res.files.includes("robots.txt"));
     assert.equal(openapi.openapi, "3.1.0");
     assert.ok(openapi.paths["/v1/geojson/provinces.geojson"]);
+    assert.ok(openapi.paths["/sdk/iki_api.py"]);
     assert.equal(nojekyll, "");
   } finally {
     await rm(tmpDir, { recursive: true, force: true });

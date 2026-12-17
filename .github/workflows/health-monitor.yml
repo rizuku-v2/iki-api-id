@@ -1,4 +1,4 @@
-name: NusaData Live Health Monitor
+name: IkiApi Live Health Monitor
 
 on:
   workflow_dispatch:
@@ -18,22 +18,33 @@ jobs:
       - name: Probe upstream Kemendikdasmen 2026 APIs
         run: npm run probe
 
-      - name: Verify live GitHub Pages Static API (non-blocking before first deploy)
+      - name: Verify live GitHub Pages Static API
         run: |
           node -e '
-            const urls = [
-              "https://rizukurizu.github.io/nusadata/v1/catalog.json",
-              "https://rizukurizu.github.io/nusadata/v1/quality-report.json",
-              "https://rizukurizu.github.io/nusadata/sdk/nusadata.mjs",
-              "https://rizukurizu.github.io/nusadata/widgets/nusadata-widgets.mjs"
+            const critical = [
+              "https://rizuku-v2.github.io/iki-api-id/v1/catalog.json",
+              "https://rizuku-v2.github.io/iki-api-id/v1/quality-report.json"
             ];
-            Promise.all(urls.map(async (u) => {
+            const optional = [
+              "https://rizuku-v2.github.io/iki-api-id/sdk/iki-api.mjs",
+              "https://rizuku-v2.github.io/iki-api-id/sdk/iki_api.py",
+              "https://rizuku-v2.github.io/iki-api-id/widgets/iki-api-widgets.mjs"
+            ];
+            let failed = false;
+            const check = async (u, isCritical) => {
               const t0 = Date.now();
               try {
                 const r = await fetch(u);
-                console.log(`${r.ok ? "OK" : "WARN"} [${r.status}] ${Date.now() - t0}ms ${u}`);
+                console.log(`${r.ok ? "OK" : "FAIL"} [${r.status}] ${Date.now() - t0}ms ${u}`);
+                if (!r.ok && isCritical) failed = true;
               } catch (e) {
-                console.log(`WARN [ERR] ${u}: ${e.message}`);
+                console.log(`${isCritical ? "FAIL" : "WARN"} [ERR] ${u}: ${e.message}`);
+                if (isCritical) failed = true;
               }
-            }));
+            };
+            await Promise.all([
+              ...critical.map((u) => check(u, true)),
+              ...optional.map((u) => check(u, false)),
+            ]);
+            if (failed) process.exit(1);
           '

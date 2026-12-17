@@ -32,7 +32,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "nusadata-pages"
+  group: "iki-api-pages"
   cancel-in-progress: false
 
 jobs:
@@ -96,9 +96,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/baselines
-          key: nusadata-baseline-${{ github.run_id }}
+          key: iki-api-baseline-${{ github.run_id }}
           restore-keys: |
-            nusadata-baseline-
+            iki-api-baseline-
 
       - name: Download raw wilayah
         uses: actions/download-artifact@v4
@@ -138,6 +138,12 @@ jobs:
           cp dist/manifest.webmanifest _site/manifest.webmanifest
           cp dist/sw.js _site/sw.js
           cp dist/.nojekyll _site/.nojekyll
+          cp dist/favicon.svg _site/favicon.svg
+          cp dist/icon-192.svg _site/icon-192.svg
+          cp dist/icon-512.svg _site/icon-512.svg
+          cp dist/icon-maskable.svg _site/icon-maskable.svg
+          cp dist/apple-touch-icon.svg _site/apple-touch-icon.svg
+          cp dist/robots.txt _site/robots.txt
           du -sh _site
 
       - name: Configure GitHub Pages
@@ -161,7 +167,7 @@ jobs:
           DATE_STR=$(date -u +"%Y-%m-%d %H:%M UTC")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/releases/* --clobber
-            gh release edit "$TAG" --notes "NusaData Validated Open Dataset Snapshot — updated $DATE_STR"
+            gh release edit "$TAG" --notes "IkiApi Validated Open Dataset Snapshot — updated $DATE_STR"
           else
-            gh release create "$TAG" dist/releases/*               --title "NusaData Latest Validated Open Datasets"               --notes "NusaData Validated Open Dataset Snapshot — updated $DATE_STR"
+            gh release create "$TAG" dist/releases/*               --title "IkiApi Latest Validated Open Datasets"               --notes "IkiApi Validated Open Dataset Snapshot — updated $DATE_STR"
           fi

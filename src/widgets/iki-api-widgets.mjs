@@ -256,6 +256,17 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
     this._timer = null;
   }
 
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (oldValue === newValue || !this.shadowRoot?.getElementById("q")) return;
+    // Perubahan filter saat runtime langsung memicu pencarian ulang bila ada query.
+    if ((name === "regency-code" || name === "stage") && this.shadowRoot.getElementById("q").value.trim().length >= 2) {
+      this.search(this.shadowRoot.getElementById("q").value.trim());
+    }
+    if (name === "placeholder") {
+      this.shadowRoot.getElementById("q").placeholder = newValue || "";
+    }
+  }
+
   getClient() {
     const baseUrl = this.getAttribute("base-url") || "https://rizuku-v2.github.io/iki-api-id";
     return createIkiApiClient({ baseUrl });

@@ -1,0 +1,16 @@
+# IkiApi Self-Hosted REST API di VPS (Rp 0 selain sewa VPS)
+services:
+  iki-api:
+    build: .
+    container_name: iki-api
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    volumes:
+      # Hasil build lokal (dist/) dibaca read-only oleh server.
+      - ./dist:/app/dist:ro
+    environment:
+      IKI_API_HOST: "0.0.0.0"
+      IKI_API_PORT: "8787"
+      # IKI_API_KEY: "ganti-dengan-kunci-rahasia"
+      # IKI_RATE_LIMIT: "120"

@@ -11,8 +11,8 @@ Platform open data **100% GitHub-Native (Rp 0, zero-dependency Node.js ESM)** un
 
 - **Modul 1, Sekolah Nasional (560rb+ Satuan Pendidikan):** PAUD/TK, SD, SMP, SMA, SMK, SLB, madrasah (RA, MI, MTs, MA), hingga non-formal (PKBM, SKB, Kursus) dengan mode `enrich` full-detail (koordinat GPS, akreditasi, siswa, guru, kurikulum, kontak, infrastruktur, foto).
 - **Modul 2, Wilayah & 552 Poligon GeoJSON:** 38 provinsi + 514 kabupaten/kota lengkap dengan konversi silang **Dapodik ↔ Kemendagri ↔ BPS**, `bbox`, `centroid`, dan poligon GeoJSON RFC 7946.
-- **Desa/Kelurahan (80rb+, dalam Modul 2):** 80.534 desa/kelurahan per kecamatan, shard per kab/kota kode Kemendagri, match 87 persen ke kecamatan Dapodik. Seed komunitas MIT oleh Edward Samuel Pasaribu.
-- **Modul 3, Perguruan Tinggi PDDikti:** direktori kampus nasional, cari nama, filter provinsi, lookup kode PT. Terisi otomatis saat sumber gateway stabil atau seed CSV tersedia.
+- **Desa/Kelurahan (72rb+ terpetakan, dalam Modul 2):** 72.753 desa/kelurahan terpetakan ke kecamatan Dapodik (dari 80.534 seed komunitas), shard per kab/kota kode Kemendagri, match 87 persen ke kecamatan Dapodik. Seed komunitas MIT oleh Edward Samuel Pasaribu.
+- **Modul 3, Perguruan Tinggi PDDikti:** direktori kampus nasional, cari nama, filter provinsi, lookup kode PT. Status Desember 2026: gateway PDDikti memblokir akses programatik, modul standby dengan empty-state jujur sampai seed CSV tersedia (`--seed-csv`).
 - **Analitik Pendidikan (`/v1/analytics/*`):** Statistik nasional, per provinsi, dan peringkat kab/kota (rasio akreditasi A, Negeri vs Swasta, rasio guru-siswa, kesiapan listrik PLN & internet).
 - **Zero-Backend Search, GPS Proximity & Kode Pos:** Cari nama/NPSN/filter kombinasi, cari sekolah terdekat dalam radius `km` (Haversine via tile spasial `0.25°`), dan lookup kode pos 5 digit langsung dari GitHub Pages / jsDelivr CDN.
 - **Drop-in Web Components (`/widgets/iki-api-widgets.mjs`):** `<iki-api-region-picker>` dan `<iki-api-school-picker>` terisolasi Shadow DOM (dark/light mode), siap pakai di HTML, React, Vue, Laravel, atau PHP native hanya lewat 1 tag `<script>`.
@@ -56,8 +56,8 @@ const nearby = await api.findNearbySchools({ lat: -6.3951, lng: 106.8146, radius
 ```
 
 ```python
-# Python 3 (zero-dependency): curl -O https://rizuku-v2.github.io/iki-api-id/sdk/iki-api.py
-from iki-api import IkiApiClient
+# Python 3 (zero-dependency): curl -O https://rizuku-v2.github.io/iki-api-id/sdk/iki_api.py
+from iki_api import IkiApiClient
 api = IkiApiClient()
 print(api.get_school_by_npsn("20223819")["name"])
 ```
