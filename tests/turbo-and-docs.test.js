@@ -167,6 +167,16 @@ test("buildDocsSite menghasilkan situs 9 halaman + aset + PWA + openapi 3.1", as
     assert.ok(htmls.index.includes("Pangkalan Data Indonesia"));
     assert.ok(htmls.index.includes("RizukiDesz"));
     assert.ok(htmls.index.includes('id="st-schools"'));
+    assert.ok(htmls.index.includes("hero-dark"));
+    assert.ok(htmls.index.includes('id="cw-pre"'));
+    assert.ok(htmls.index.includes('id="pg-btn"'));
+    assert.ok(htmls.index.includes("bento"));
+    assert.ok(htmls.index.includes("cta-band"));
+    assert.ok(htmls.index.includes("preconnect"));
+    assert.ok(htmls.index.includes("skip"));
+    const sitemap = await readFile(path.join(tmpDir, "sitemap.xml"), "utf8");
+    assert.ok(sitemap.includes("sekolah.html") && sitemap.includes("sumber.html"));
+    assert.ok(res.files.includes("sitemap.xml"));
     assert.ok(htmls.sekolah.includes('id="search-results"'));
     assert.ok(htmls.wilayah.includes('id="out-p-search"'));
     assert.ok(htmls.kampus.includes('id="u-results"'));

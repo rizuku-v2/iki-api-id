@@ -1,6 +1,11 @@
-MIT License
+# Lisensi IkiApi
+
+## 1. Kode — MIT License
 
 Copyright (c) 2026 RizukiDesz (https://www.rizuku.my.id/)
+
+Berlaku untuk seluruh kode sumber di repo ini: scraper, builder, CLI, SDK
+(JavaScript, Python, PHP), Web Components, Edge Worker, dan generator situs.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +24,31 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## 2. Data — atribusi per sumber
+
+Artefak data (`dist/v1/`, `dist/releases/*`, `data/seed/*`) adalah kompilasi
+dari publikasi pemerintah Indonesia dan seed komunitas. IkiApi tidak
+mengklaim kepemilikan atas data sumber. Selama memakai data ini, cantumkan
+atribusi berikut (cukup satu baris, mis. di footer aplikasi atau README):
+
+> Data: IkiApi (Kemendikdasmen, Kemdiktisaintek, seed desa Edward Samuel Pasaribu)
+
+Ketentuan per sumber:
+
+| Data | Sumber | Ketentuan |
+|---|---|---|
+| Sekolah, wilayah Dapodik/Kemendagri/BPS, GeoJSON | Sekolah Kita & Portal Data Kemendikdasmen 2026 | Data publik pemerintah (Satu Data Indonesia), bebas dipakai dengan atribusi |
+| 4.303 kampus (`data/seed/universities-national.csv`) | "Data Perguruan Tinggi Tahun 2025", Kemdiktisaintek via data.go.id | Data publik pemerintah, bebas dipakai dengan atribusi |
+| Seed 80.534 desa/kelurahan | edwardsamuel/Wilayah-Administratif-Indonesia | MIT License (Edward Samuel Pasaribu) |
+| Rujukan silang kode wilayah | cahyadsn/wilayah | MIT License |
+
+Batasan yang wajar: data bersifat snapshot berkala dan bisa tertinggal dari
+sumber resmi; akurasi mengikuti kualitas publikasi sumber. Jangan pakai data
+ini sebagai satu-satunya dasar keputusan legal/administratif tanpa verifikasi
+ke sumber resmi.
+
+## 3. Merek & logo
+
+Nama "IkiApi" dan logo aksara Jawa ꦲꦶꦏꦶ boleh dipakai untuk menyebut atau
+menaut ke proyek ini. Dilarang menyamar sebagai proyek resmi IkiApi.

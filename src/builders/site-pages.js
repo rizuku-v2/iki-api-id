@@ -1,49 +1,119 @@
 // Isi 9 halaman situs IkiApi. Logika demo diport setia dari Studio satu-halaman:
 // ID elemen dipertahankan agar perilaku identik, hanya wadah & gaya yang baru.
 
-function pagehead(title, desc) {
-  return '<div class="pagehead"><h1>' + title + "</h1><p>" + desc + "</p></div>";
+function pagehead(crumb, title, desc) {
+  return '<div class="pagehead"><p class="crumb">' + crumb + "</p><h1>" + title + "</h1><p>" + desc + "</p></div>";
 }
 
 // ---------------------------------------------------------------- index ---
 function pageIndex() {
+  const ico = (paths) => '<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + "</svg>";
+  const ICO = {
+    sekolah: ico('<rect x="2" y="7" width="12" height="7" rx="1"/><path d="M2 7l6-4.5L14 7"/><path d="M7 14v-3h2v3"/>'),
+    wilayah: ico('<path d="M8 1.5C5.2 1.5 3 3.7 3 6.3c0 3.9 5 8.2 5 8.2s5-4.3 5-8.2C13 3.7 10.8 1.5 8 1.5z"/><circle cx="8" cy="6.2" r="2"/>'),
+    kampus: ico('<path d="M1.5 6L8 2.5 14.5 6 8 9.5z"/><path d="M4.5 7.8v3.4L8 13l3.5-1.8V7.8"/><path d="M13.5 6.5V11"/>'),
+    peta: ico('<path d="M1.5 4L6 2l4 2 4.5-2v10L10 14l-4-2-4.5 2z"/><path d="M6 2v10M10 4v10"/>'),
+    analitik: ico('<path d="M2.5 13.5h11"/><path d="M4.5 13V9M8 13V4.5M11.5 13V6.5"/>'),
+    kualitas: ico('<circle cx="8" cy="8" r="6.2"/><path d="M5.5 8.3l1.8 1.8 3.4-3.8"/>'),
+  };
   const body =
-    '<section class="hero">' +
-    '<p class="eyebrow">Pangkalan Data Terbuka · ꦲꦶꦏꦶ iki = ini</p>' +
-    "<h1>Ini datanya Indonesia: sekolah, wilayah, desa, kampus, peta.</h1>" +
-    '<p class="lead"><strong>Iki</strong> (Bhs. Jawa: <em>ini</em>) + <strong>API</strong> penarik data. ' +
-    "Ratusan ribu sekolah, puluhan ribu desa, ribuan kampus, dan ratusan poligon GeoJSON sebagai JSON statis. " +
+    '<section class="bleed hero-dark"><div class="bleed-in hero-in">' +
+    '<a class="announce" href="./kampus.html"><span class="new">Baru</span><span>4.303 kampus Kemdiktisaintek · GPS nasional 429rb →</span></a>' +
+    '<h1 class="display">Data Indonesia, <span class="grad-word">siap query.</span></h1>' +
+    '<p class="hero-sub"><strong style="color:#fff">Iki</strong> (ꦲꦶꦏꦶ, Bhs. Jawa: <em>ini</em>) + <strong style="color:#fff">API</strong> penarik data: ' +
+    "558 ribu sekolah, 72 ribu desa, 4.303 kampus, 552 poligon GeoJSON — sebagai JSON statis. " +
     "Gratis, tanpa server, tanpa API key.</p>" +
-    '<div class="hero-cta"><a class="btn btn-primary btn-lg" href="./sekolah.html">Cari Sekolah</a>' +
-    '<a class="btn btn-lg" href="./unduh.html">Unduh Dataset</a>' +
-    '<a class="btn btn-lg" href="./openapi.json">OpenAPI</a></div>' +
-    "</section>" +
-    '<section class="stats" aria-label="Statistik data">' +
+    '<div class="hero-cta"><a class="btn btn-light btn-lg" href="./sekolah.html">Mulai Cari →</a>' +
+    '<a class="btn btn-ghost btn-lg" href="./openapi.json">Spesifikasi API</a></div>' +
+    '<div class="codewin half"><div class="codewin-bar"><span class="cdot" style="background:#ff5f57"></span><span class="cdot" style="background:#febc2e"></span><span class="cdot" style="background:#28c840"></span>' +
+    '<div class="codewin-tabs"><button data-cw="js" aria-pressed="true">JavaScript</button><button data-cw="python" aria-pressed="false">Python</button><button data-cw="curl" aria-pressed="false">cURL</button></div>' +
+    '<button class="codewin-copy" id="cw-copy">Salin</button></div>' +
+    "<pre id=\"cw-pre\"></pre></div>" +
+    '<div class="hero-stats">' +
+    '<div class="hs"><div class="hsv" id="hs-schools">…</div><div class="hsk">Sekolah</div></div>' +
+    '<div class="hs"><div class="hsv" id="hs-gps">…</div><div class="hsk">GPS Terindeks</div></div>' +
+    '<div class="hs"><div class="hsv" id="hs-desa">…</div><div class="hsk">Desa Terpetakan</div></div>' +
+    '<div class="hs"><div class="hsv" id="hs-kampus">…</div><div class="hsk">Kampus</div></div>' +
+    "</div>" +
+    "</div></section>" +
+    '<section class="bleed"><div class="bleed-in logos rv">' +
+    "<p>Sumber resmi &amp; komunitas</p>" +
+    '<div class="logo-row"><a class="logo-pill" href="./sumber.html">Kemendikdasmen</a><a class="logo-pill" href="./sumber.html">Kemdiktisaintek</a>' +
+    '<a class="logo-pill" href="https://github.com/cahyadsn/wilayah" target="_blank" rel="noopener">cahyadsn ★1369</a>' +
+    '<a class="logo-pill" href="https://github.com/emsifa/api-wilayah-indonesia" target="_blank" rel="noopener">emsifa ★782</a>' +
+    '<a class="logo-pill" href="./sumber.html">+ 7 sumber lain →</a></div>' +
+    "</div></section>" +
+    '<section class="bleed"><div class="bleed-in">' +
+    '<div class="stats rv">' +
     '<div class="stat"><div class="k">Sekolah Tervalidasi</div><div class="v" id="st-schools">…</div></div>' +
     '<div class="stat"><div class="k">Skor Validitas</div><div class="v" id="st-validity">…</div></div>' +
     '<div class="stat"><div class="k">Provinsi / Kab-Kota</div><div class="v" id="st-wilayah">…</div></div>' +
     '<div class="stat"><div class="k">Kode Pos / GPS Terindeks</div><div class="v" id="st-postal-geo">…</div></div>' +
     '<div class="stat"><div class="k">Update Terakhir</div><div class="v" id="st-updated" style="font-size:1rem">…</div></div>' +
-    "</section>" +
-    '<section><h2 style="font-size:1.15rem;margin:8px 0 4px">Jelajahi modul</h2>' +
-    '<p class="sub" style="color:var(--muted);font-size:0.9rem;margin:0 0 4px">Setiap modul punya endpoint, shard, dan SDK sendiri.</p>' +
-    '<div class="mod-grid">' +
-    '<a class="mod-card" href="./sekolah.html"><h3>Sekolah <span class="lbl lbl-ok">Live</span></h3><p>Cari per kabupaten, filter jenjang dan akreditasi, export CSV/GeoJSON.</p><span class="go" id="m-sekolah">…</span></a>' +
-    '<a class="mod-card" href="./wilayah.html"><h3>Wilayah &amp; Kode Pos <span class="lbl lbl-ok">Live</span></h3><p>38 provinsi, 514 kab/kota, kecamatan, desa, plus lookup kode pos.</p><span class="go" id="m-wilayah">…</span></a>' +
-    '<a class="mod-card" href="./kampus.html"><h3>Kampus <span class="lbl lbl-ok" id="m-kampus-flag">Live</span></h3><p>Direktori perguruan tinggi PDDikti, filter provinsi dan akreditasi.</p><span class="go" id="m-kampus">…</span></a>' +
-    '<a class="mod-card" href="./peta.html"><h3>Peta &amp; GPS <span class="lbl lbl-ok">Live</span></h3><p>Ratusan poligon GeoJSON plus cari sekolah terdekat dalam radius km.</p><span class="go" id="m-peta">…</span></a>' +
-    '<a class="mod-card" href="./analitik.html"><h3>Analitik <span class="lbl lbl-ok">Live</span></h3><p>Akreditasi, rasio guru-siswa, listrik PLN dan internet per provinsi.</p><span class="go" id="m-analitik">…</span></a>' +
-    '<a class="mod-card" href="./kualitas.html"><h3>Kualitas <span class="lbl lbl-ok">Live</span></h3><p>Skor validitas, kelengkapan field, dan diff antar snapshot.</p><span class="go" id="m-kualitas">…</span></a>' +
+    "</div>" +
     "</div></section>" +
-    '<section class="card" style="margin-top:20px"><h2>Cakupan GPS nasional</h2>' +
-    '<p class="sub" id="gps-note">Memuat cakupan koordinat…</p>' +
-    '<p class="sub mb-0">Kunci API juga tersedia sebagai SDK: <a href="./unduh.html">JS/TS, Python, PHP</a> — masing-masing 1 file, zero-dependency.</p>' +
-    "</section>";
+    '<section class="bleed"><div class="bleed-in section">' +
+    '<div class="sec-head rv"><span class="sec-eyebrow">Jelajahi modul</span><h2>Semua data, satu pola akses</h2>' +
+    "<p>Setiap modul punya endpoint, shard, dan SDK sendiri. Klik kartu mana pun untuk demo live.</p></div>" +
+    '<div class="bento">' +
+    '<div class="bcell b4 rv"><h3>Coba langsung: lookup NPSN</h3><p>Query live ke file statis — tanpa daftar, tanpa key.</p>' +
+    '<div class="pg-try"><input id="pg-q" value="20223819" inputmode="numeric" maxlength="8" aria-label="NPSN sekolah" /><button class="btn btn-primary" id="pg-btn">Coba</button></div>' +
+    '<div class="pg-out" id="pg-out">Tekan Coba untuk lookup SMAN 1 Kota Depok.</div></div>' +
+    '<a class="bcell b2 rv" href="./kualitas.html"><h3><span class="b-ico" style="color:var(--success);background:#dafbe1;border-color:#9eebcf">' + ICO.kualitas + '</span>Kualitas</h3><div class="ring" id="ring-valid" data-v="…" style="--p:0"></div><span class="go" id="m-kualitas">…</span></a>' +
+    '<a class="bcell b2 rv" href="./sekolah.html"><h3><span class="b-ico" style="color:var(--brand-dark)">' + ICO.sekolah + '</span>Sekolah</h3><p>Filter jenjang, status, akreditasi. Export CSV/GeoJSON.</p><div class="big" id="m-sekolah">…</div></a>' +
+    '<a class="bcell b2 rv" href="./wilayah.html"><h3><span class="b-ico" style="color:var(--accent);background:#ddf4ff;border-color:#8ec9f5">' + ICO.wilayah + '</span>Wilayah</h3><p>38 provinsi, desa, dan kode pos.</p><div class="big" id="m-wilayah">…</div></a>' +
+    '<a class="bcell b2 rv" href="./kampus.html"><h3><span class="b-ico" style="color:#7a5c00;background:#fff8c5;border-color:#e8d189">' + ICO.kampus + '</span>Kampus</h3><p>Direktori PT Kemdiktisaintek.</p><div class="big" id="m-kampus">…</div></a>' +
+    '<a class="bcell b3 rv" href="./peta.html"><h3><span class="b-ico" style="color:var(--brand-dark)">' + ICO.peta + '</span>Peta &amp; GPS</h3><p>552 poligon + radius search Haversine.</p><div class="big" id="m-peta">…</div></a>' +
+    '<a class="bcell b3 rv" href="./analitik.html"><h3><span class="b-ico" style="color:var(--accent);background:#ddf4ff;border-color:#8ec9f5">' + ICO.analitik + '</span>Analitik</h3><p>Akreditasi, rasio guru-siswa, PLN &amp; internet.</p><div class="minibars" aria-hidden="true"><i style="height:38%"></i><i style="height:62%"></i><i style="height:45%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:92%"></i><i style="height:70%"></i><i style="height:100%"></i></div><span class="go" id="m-analitik">…</span></a>' +
+    "</div>" +
+    "</div></section>" +
+    '<section class="bleed"><div class="bleed-in" style="padding-bottom:56px">' +
+    '<div class="cta-band rv"><h2>Bangun dengan data Indonesia hari ini.</h2>' +
+    "<p>SDK 1 file, widget 1 baris, atau curl langsung. MIT untuk kode, atribusi untuk data.</p>" +
+    '<div class="row"><a class="btn btn-light btn-lg" href="./unduh.html">Unduh &amp; SDK</a><a class="btn btn-ghost btn-lg" href="./sumber.html">Lihat Sumber Data</a></div></div>' +
+    "</div></section>";
 
   const script = '<script type="module">\n' +
     'import { createIkiApiClient } from "./sdk/iki-api.mjs";\n' +
     "var client = createIkiApiClient({ baseUrl: '.' });\n" +
-    "var fmt = Iki.fmt;\n" +
+    "var fmt = Iki.fmt, esc = Iki.esc, $ = Iki.$;\n" +
+    "var CW = {\n" +
+    "  js: 'import { createIkiApiClient } from \"__PAGES_BASE_URL__/sdk/iki-api.mjs\";\\n\\n' +\n" +
+    "    'const api = createIkiApiClient();\\n' +\n" +
+    "    'const s = await api.getSchoolByNpsn(\"20223819\"); // SMAN 1 Kota Depok\\n' +\n" +
+    "    'const n = await api.findNearbySchools({ lat: -6.1754, lng: 106.8272, radiusKm: 3 });',\n" +
+    "  python: 'from iki_api import IkiApiClient  # curl -O __PAGES_BASE_URL__/sdk/iki_api.py\\n\\n' +\n" +
+    "    'api = IkiApiClient()\\n' +\n" +
+    "    'print(api.get_school_by_npsn(\"20223819\")[\"name\"])',\n" +
+    "  curl: 'curl -s \"__PAGES_BASE_URL__/v1/schools/npsn/20/20223.json\" | jq \\'.\"20223819\".name\\'\\n' +\n" +
+    "    '# => \"SMAN 1 Kota Depok\"',\n" +
+    "};\n" +
+    "function showCw(lang, btn) {\n" +
+    "  $('cw-pre').textContent = CW[lang] || CW.js;\n" +
+    "  document.querySelectorAll('[data-cw]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });\n" +
+    "}\n" +
+    "document.querySelectorAll('[data-cw]').forEach(function (btn) {\n" +
+    "  btn.addEventListener('click', function () { showCw(btn.getAttribute('data-cw'), btn); });\n" +
+    "});\n" +
+    "showCw('js', document.querySelector('[data-cw=\"js\"]'));\n" +
+    "$('cw-copy').addEventListener('click', function () {\n" +
+    "  var btn = $('cw-copy');\n" +
+    "  if (!navigator.clipboard) { btn.textContent = 'Gagal'; return; }\n" +
+    "  navigator.clipboard.writeText($('cw-pre').textContent).then(function () {\n" +
+    "    btn.textContent = 'Tersalin!'; setTimeout(function () { btn.textContent = 'Salin'; }, 1400);\n" +
+    "  });\n" +
+    "});\n" +
+    "function tryPlayground() {\n" +
+    "  var out = $('pg-out'), raw = $('pg-q').value.trim();\n" +
+    "  out.textContent = 'Mencari NPSN ' + raw + '...';\n" +
+    "  client.getSchoolByNpsn(raw).then(function (s) {\n" +
+    "    if (!s) { out.textContent = 'NPSN ' + raw + ' tidak ditemukan. Coba 20223819.'; return; }\n" +
+    "    var gps = s.coordinates ? ' · GPS ' + s.coordinates.lat + ', ' + s.coordinates.lng : '';\n" +
+    "    out.innerHTML = '<strong>' + esc(s.name) + '</strong><span>' + esc((s.stage || '-') + ' · ' + (s.accreditation || '-') + ' · ' + (s.regency_name || '') + gps) + '</span>';\n" +
+    "  }).catch(function (err) { out.textContent = 'Gagal: ' + err.message; });\n" +
+    "}\n" +
+    "$('pg-btn').addEventListener('click', tryPlayground);\n" +
+    "$('pg-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryPlayground(); });\n" +
     "Iki.catalog().then(function (c) {\n" +
     "  var sch = (c.modules || {}).schools || {};\n" +
     "  var wil = (c.modules || {}).wilayah_geojson || {};\n" +
@@ -53,27 +123,33 @@ function pageIndex() {
     "  var qua = (c.modules || {}).quality || {};\n" +
     "  var uni = (c.modules || {}).universities || {};\n" +
     "  var vil = (c.modules || {}).villages || {};\n" +
-    "  Iki.$('st-schools').textContent = fmt((sch.totals || {}).schools);\n" +
-    "  Iki.$('st-wilayah').textContent = fmt((wil.totals || {}).provinces) + ' / ' + fmt((wil.totals || {}).regencies);\n" +
-    "  Iki.$('st-postal-geo').textContent = fmt((post.totals || {}).unique_postal_codes) + ' / ' + fmt((geo.totals || {}).indexed_schools);\n" +
-    "  Iki.$('st-updated').textContent = String(c.generated_at || '').slice(0, 19).replace('T', ' ') + ' UTC';\n" +
-    "  Iki.$('m-sekolah').textContent = fmt((sch.totals || {}).schools) + ' sekolah →';\n" +
+    "  var nSch = (sch.totals || {}).schools || 0;\n" +
+    "  var nGps = (geo.totals || {}).indexed_schools || 0;\n" +
+    "  Iki.countUp($('hs-schools'), nSch, '+');\n" +
+    "  Iki.countUp($('hs-gps'), nGps, '+');\n" +
+    "  Iki.countUp($('hs-desa'), (vil.totals || {}).villages || 0, '+');\n" +
+    "  Iki.countUp($('hs-kampus'), (uni.totals || {}).universities || 0, '');\n" +
+    "  Iki.countUp($('st-schools'), nSch, '');\n" +
+    "  $('st-wilayah').textContent = fmt((wil.totals || {}).provinces) + ' / ' + fmt((wil.totals || {}).regencies);\n" +
+    "  $('st-postal-geo').textContent = fmt((post.totals || {}).unique_postal_codes) + ' / ' + fmt(nGps);\n" +
+    "  $('st-updated').textContent = String(c.generated_at || '').slice(0, 19).replace('T', ' ') + ' UTC';\n" +
+    "  Iki.countUp($('m-sekolah'), nSch, '+');\n" +
     "  var vTotal = (vil.totals || {}).villages;\n" +
-    "  Iki.$('m-wilayah').textContent = (vTotal ? fmt(vTotal) + ' desa' : fmt((wil.totals || {}).regencies) + ' kab/kota') + ' →';\n" +
+    "  $('m-wilayah').textContent = vTotal ? fmt(vTotal) + '+' : fmt((wil.totals || {}).regencies);\n" +
     "  var uTotal = (uni.totals || {}).universities || 0;\n" +
-    "  Iki.$('m-kampus').textContent = (uTotal > 0 ? fmt(uTotal) + ' kampus →' : 'Dalam pengisian →');\n" +
-    "  Iki.$('m-peta').textContent = fmt((geo.totals || {}).indexed_schools) + ' GPS →';\n" +
-    "  Iki.$('m-analitik').textContent = fmt((ana.totals || {}).schools) + ' sekolah →';\n" +
-    "  Iki.$('m-kualitas').textContent = (qua.validity_rate_pct ?? '-') + '% valid →';\n" +
-    "  var enr = (sch.totals || {}).enriched_schools || 0;\n" +
-    "  var tot = (sch.totals || {}).schools || 1;\n" +
-    "  Iki.$('gps-note').textContent = 'Koordinat GPS terisi di ' + fmt((geo.totals || {}).indexed_schools) + ' sekolah (' +\n" +
-    "    Math.round((enr / tot) * 1000) / 10 + '% enriched) dalam ' + fmt((geo.totals || {}).tiles) + ' tile spasial. Coba di halaman Peta.';\n" +
+    "  $('m-kampus').textContent = uTotal > 0 ? fmt(uTotal) : 'Segera';\n" +
+    "  Iki.countUp($('m-peta'), nGps, '+');\n" +
+    "  $('m-analitik').textContent = fmt((ana.totals || {}).schools) + ' sekolah →';\n" +
     "  return client.getQualityReport().catch(function () { return null; });\n" +
     "}).then(function (q) {\n" +
-    "  if (q) Iki.$('st-validity').textContent = q.schools.validity_rate_pct + '%';\n" +
+    "  if (!q) return;\n" +
+    "  $('st-validity').textContent = q.schools.validity_rate_pct + '%';\n" +
+    "  var ring = $('ring-valid');\n" +
+    "  ring.style.setProperty('--p', q.schools.validity_rate_pct);\n" +
+    "  ring.setAttribute('data-v', q.schools.validity_rate_pct + '%');\n" +
+    "  $('m-kualitas').textContent = q.overall_status === 'passed' ? 'VALIDATED PASS →' : 'Lihat laporan →';\n" +
     "}).catch(function (err) {\n" +
-    "  Iki.$('st-schools').textContent = 'offline (' + err.message + ')';\n" +
+    "  $('st-schools').textContent = 'offline (' + err.message + ')';\n" +
     "});\n" +
     "</script>";
 
@@ -88,7 +164,7 @@ function pageIndex() {
 // --------------------------------------------------------------- sekolah ---
 function pageSekolah() {
   const body =
-    pagehead("Cari Sekolah", "558 ribu sekolah per kabupaten. Filter jenjang, status, akreditasi. NPSN 8 karakter bisa dicari langsung tanpa pilih wilayah.") +
+    pagehead("Modul 1 · Sekolah", "Cari Sekolah", "558 ribu sekolah per kabupaten. Filter jenjang, status, akreditasi. NPSN 8 karakter bisa dicari langsung tanpa pilih wilayah.") +
     '<section class="card"><h2>Filter pencarian</h2>' +
     '<div class="form-row">' +
     '<div class="field"><label for="f-reg">Kabupaten/Kota</label><select id="f-reg"><option value="">— pilih dulu —</option></select></div>' +
@@ -201,7 +277,7 @@ function pageSekolah() {
 // --------------------------------------------------------------- wilayah ---
 function pageWilayah() {
   const body =
-    pagehead("Wilayah, Desa & Kode Pos", "38 provinsi, 514 kab/kota, 7.285 kecamatan, 72 ribu desa terpetakan, dan 14 ribu kode pos — semua dari file statis.") +
+    pagehead("Modul 2 · Wilayah", "Wilayah, Desa & Kode Pos", "38 provinsi, 514 kab/kota, 7.285 kecamatan, 72 ribu desa terpetakan, dan 14 ribu kode pos — semua dari file statis.") +
     '<div class="grid-2">' +
     '<section class="card"><h2>Cari Wilayah</h2><p class="sub">Provinsi, kab/kota, kecamatan sekaligus. Contoh: <code>depok</code>, <code>beji</code>.</p>' +
     '<div class="form-row"><div class="field" style="flex:2 1 180px"><label for="w-q">Kata kunci</label><input id="w-q" value="Depok" /></div><button class="btn btn-primary" id="btn-w-search">Cari</button></div>' +
@@ -269,7 +345,7 @@ function pageWilayah() {
 // ---------------------------------------------------------------- kampus ---
 function pageKampus() {
   const body =
-    pagehead("Direktori Kampus", "Perguruan tinggi PDDikti Kemdiktisaintek: cari nama, filter provinsi, lihat akreditasi.") +
+    pagehead("Modul 3 · Kampus", "Direktori Kampus", "4.303 perguruan tinggi Kemdiktisaintek: cari nama, filter provinsi, lihat bentuk dan status.") +
     '<section class="card"><h2>Cari kampus</h2>' +
     '<div class="form-row">' +
     '<div class="field" style="flex:2 1 220px"><label for="u-q">Nama kampus</label><input id="u-q" placeholder="mis. universitas indonesia" /></div>' +
@@ -323,7 +399,7 @@ export const LEAFLET_JS_SRI = "sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YH
 
 function pagePeta() {
   const body =
-    pagehead("Peta Interaktif & Cari Sekolah Terdekat", "552 poligon GeoJSON provinsi dan kab/kota. Klik poligon untuk zoom, klik kanan di mana saja untuk cari sekolah dalam radius GPS.") +
+    pagehead("Spasial · GPS", "Peta Interaktif & Cari Sekolah Terdekat", "552 poligon GeoJSON provinsi dan kab/kota. Klik poligon untuk zoom, klik kanan di mana saja untuk cari sekolah dalam radius GPS.") +
     '<section class="card"><h2 class="mt-0">Jelajahi peta</h2>' +
     '<div class="form-row" style="margin-bottom:10px">' +
     '<div class="field"><label for="map-prov">Fokus provinsi</label><select id="map-prov"><option value="">38 Provinsi (Nasional)</option></select></div>' +
@@ -425,7 +501,7 @@ function pagePeta() {
 // -------------------------------------------------------------- analitik ---
 function pageAnalitik() {
   const body =
-    pagehead("Analitik Nasional", "Agregat 558 ribu sekolah: akreditasi, status negeri/swasta, GPS, listrik, internet, dan rasio guru-siswa.") +
+    pagehead("Agregat · Nasional", "Analitik Nasional", "Agregat 558 ribu sekolah: akreditasi, status negeri/swasta, GPS, listrik, internet, dan rasio guru-siswa.") +
     '<div class="grid-2">' +
     '<section class="card"><h2>Indikator utama (%)</h2><div id="analytics-bars">Memuat analitik…</div></section>' +
     '<section class="card"><h2>Detail agregat</h2><p class="sub">Total, rasio, sebaran akreditasi, dan 8 kab/kota teratas.</p><pre id="out-analytics">Memuat /v1/analytics/national.json …</pre></section>' +
@@ -459,7 +535,7 @@ function pageAnalitik() {
 // -------------------------------------------------------------- kualitas ---
 function pageKualitas() {
   const body =
-    pagehead("Kualitas & Validasi", "Setiap rilis melewati quality gate: skor validitas, kelengkapan field, sampel anomali, dan diff antar snapshot. Status: <span class=\"lbl\" id=\"badge-status\">…</span>") +
+    pagehead("Quality Gate", "Kualitas & Validasi", "Setiap rilis melewati quality gate: skor validitas, kelengkapan field, sampel anomali, dan diff antar snapshot. Status: <span class=\"lbl\" id=\"badge-status\">…</span>") +
     '<div class="grid-2">' +
     '<section class="card"><h2>Kelengkapan field (%)</h2><div id="quality-bars">Memuat laporan validasi…</div></section>' +
     '<section class="card"><h2>Ringkasan &amp; diff terbaru</h2><pre id="out-quality">Memuat /v1/quality-report.json …</pre></section>' +
@@ -497,7 +573,7 @@ function pageKualitas() {
 // ----------------------------------------------------------------- unduh ---
 function pageUnduh() {
   const body =
-    pagehead("Unduh & SDK", "Dump penuh tervalidasi via GitHub Releases, tiga SDK zero-dependency, dan Web Components siap tempel.") +
+    pagehead("Dataset · SDK", "Unduh & SDK", "Dump penuh tervalidasi via GitHub Releases, tiga SDK zero-dependency, dan Web Components siap tempel.") +
     '<section class="card"><h2>Dataset penuh (GitHub Releases)</h2>' +
     '<div class="dl-grid">' +
     '<a class="dl-btn" href="__RELEASE_BASE__/schools-full.ndjson.gz"><span><strong>schools-full.ndjson.gz</strong><span>Seluruh sekolah, 1 baris 1 JSON</span></span><span>↓</span></a>' +
@@ -584,7 +660,7 @@ function pageUnduh() {
 // ---------------------------------------------------------------- sumber ---
 function pageSumber() {
   const body =
-    pagehead("Sumber Data & Atribusi", "IkiApi berdiri di atas data pemerintah dan kerja komunitas. Sumber primer dipakai langsung di pipeline; sisanya dirujuk sebagai endpoint pelengkap.") +
+    pagehead("Atribusi · Ekosistem", "Sumber Data & Atribusi", "IkiApi berdiri di atas data pemerintah dan kerja komunitas. Sumber primer dipakai langsung di pipeline; sisanya dirujuk sebagai endpoint pelengkap.") +
     '<section class="card"><h2>Atribusi</h2><div class="src-grid">' +
     '<div class="src-card primary"><div class="src-head"><span class="src-name">Kemendikdasmen 2026</span><span class="src-flags"><span class="lbl lbl-brand">primer</span></span></div>' +
     '<p class="src-desc">Sekolah Kita + Portal Data: 558rb sekolah, wilayah Dapodik/Kemendagri/BPS, GeoJSON nasional.</p>' +

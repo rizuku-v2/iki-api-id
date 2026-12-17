@@ -13,6 +13,14 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl }) {
   await atomicWriteFile(path.join(distDir, "assets", "site.css"), siteCss());
   await atomicWriteFile(path.join(distDir, "assets", "site.js"), siteJs());
   const files = ["assets/site.css", "assets/site.js"];
+  const sitemapUrls = allPages()
+    .map((p) => `  <url><loc>${pagesBaseUrl}/${p.file}</loc></url>`)
+    .join("\n");
+  await atomicWriteFile(
+    path.join(distDir, "sitemap.xml"),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`
+  );
+  files.push("sitemap.xml");
   for (const page of allPages()) {
     const html = shell({
       page: page.file,

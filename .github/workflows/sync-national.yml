@@ -179,6 +179,7 @@ jobs:
           cp dist/icon-maskable.svg _site/icon-maskable.svg
           cp dist/apple-touch-icon.svg _site/apple-touch-icon.svg
           cp dist/robots.txt _site/robots.txt
+          cp dist/sitemap.xml _site/sitemap.xml
           du -sh _site
 
       - name: Configure GitHub Pages

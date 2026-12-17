@@ -307,7 +307,7 @@ export async function buildDocsSite({
   await atomicWriteFile(path.join(distDir, "icon-512.svg"), buildIconSvg("icon"));
   await atomicWriteFile(path.join(distDir, "icon-maskable.svg"), buildIconSvg("maskable"));
   await atomicWriteFile(path.join(distDir, "apple-touch-icon.svg"), buildIconSvg("icon"));
-  await atomicWriteFile(path.join(distDir, "robots.txt"), "User-agent: *\nAllow: /\n");
+  await atomicWriteFile(path.join(distDir, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${pagesBaseUrl}/sitemap.xml\n`);
 
   logger?.info("IkiApi multi-halaman PWA (9 halaman, openapi.json, manifest.webmanifest, sw.js, ikon aksara Jawa) selesai dibuat.");
   return {
