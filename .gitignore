@@ -11,6 +11,9 @@ node_modules/
 checkpoints/
 data/raw/
 data/tmp/
+# Snapshot diff 22MB+ diregenerasi tiap build; versi CI hidup di Actions cache.
+# Jangan track: tiap komit baseline menggelembungkan clone selamanya.
+data/baselines/
 dist/
 logs/
 *.log

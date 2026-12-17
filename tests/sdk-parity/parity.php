@@ -89,5 +89,31 @@ check('nearby within', ($out['meta']['total_within_radius'] ?? null) === $nb['ex
 check('nearby first', ($out['data'][0]['npsn'] ?? null) === $nb['expect_first_npsn']);
 check('nearby dist', ($out['data'][0]['distance_km'] ?? null) === $nb['expect_first_distance_km']);
 
+// Robust: input sampah tidak crash (selaras JS/Python).
+$gc = new ParityMockClient([
+    '/v1/schools/npsn/20/20223.json' => $n['pointer_shard'],
+    '/v1/schools/district/020000/026600-kec-beji.json' => $n['district_shard'],
+]);
+$gout = $gc->searchSchools('sma', '026600', '', '', 'abc', 'xyz');
+check('robust page/limit', ($gout['meta']['page'] ?? 0) === 1 && ($gout['meta']['limit'] ?? 0) === 20);
+try {
+    $gc->findNearbySchools('x', 'y');
+    check('robust lat/lng', false, 'tidak melempar');
+} catch (InvalidArgumentException $e) {
+    check('robust lat/lng', true);
+}
+$badRoutes = ['/v1/geo-index/manifest.json' => ['step_deg' => 'rusak', 'tiles' => ['-25_427' => true]]];
+$badRoutes['/v1/geo-index/tiles/-25_427.json'] = $nb['tiles']['-13_213'];
+$bout = (new ParityMockClient($badRoutes))->findNearbySchools($nb['lat'], $nb['lng'], 'jumbo', '', 'banyak');
+check('robust radius/step', ($bout['meta']['total_within_radius'] ?? null) === $nb['expect_within']);
+check('npsn int', ($gc->getSchoolByNpsn(20223819)['name'] ?? null) === 'SMAN 1 Kota Depok');
+check('postal int', ((new ParityMockClient(["/v1/postal/{$p['prefix']}.json" => $p['shard']]))->getPostalCode(16432)['district'] ?? null) === 'Beji');
+try {
+    (new ParityMockClient([]))->searchSchools('sma', '026600', '', 'SMA', 1, 20, 'N', 'A');
+    check('status/acc filter', true);
+} catch (Throwable $e) {
+    check('status/acc filter', false, $e->getMessage());
+}
+
 echo $fail > 0 ? "\n$fail gagal\n" : "\nSemua paritas PHP lolos.\n";
 exit($fail > 0 ? 1 : 0);

@@ -1,6 +1,19 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 import { ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
 import { cleanWhitespace } from "../utils/normalizer.js";
+
+// Seed resmi Kemdiktisaintek (tracked). Dipakai otomatis bila gateway mati
+// dan pemanggil tidak memberi seed eksplisit, agar scrape tak snapshot kosong.
+const DEFAULT_SEED_CSV = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+  "data",
+  "seed",
+  "universities-national.csv"
+);
 
 function parseCsvRows(content) {
   const text = String(content || "");
@@ -107,23 +120,36 @@ export class UniversitiesScraperRunner {
     }
     await this.checkpoints.markStarted(this.jobName, { provider: "pddikti-kemdiktisaintek" });
 
+    const { readFile } = await import("node:fs/promises");
+    const loadSeed = async (csvPath, label) => {
+      const content = await readFile(csvPath, "utf8");
+      const parsed = seedFromCsv(content);
+      this.logger?.info(`Seed CSV: ${parsed.length} kampus dari ${csvPath} (${label}).`);
+      return parsed;
+    };
+
     let rows = [];
     let origin = "none";
     if (seedCsvPath) {
-      const { readFile } = await import("node:fs/promises");
-      const content = await readFile(seedCsvPath, "utf8");
-      rows = seedFromCsv(content);
+      rows = await loadSeed(seedCsvPath, "eksplisit");
       origin = "seed-csv";
-      this.logger?.info(`Seed CSV: ${rows.length} kampus dari ${seedCsvPath}.`);
     } else if (this.adapter) {
       try {
         rows = await this.adapter.searchUniversities(keyword, { limit: 5000 });
         origin = "gateway-api";
       } catch (err) {
-        this.logger?.warn(`Scrape gateway gagal (${err.message}). Tulis snapshot kosong + instruksi seed.`);
-        rows = [];
-        origin = `gateway-${err.code || "error"}`;
+        if (existsSync(DEFAULT_SEED_CSV)) {
+          rows = await loadSeed(DEFAULT_SEED_CSV, "fallback gateway mati");
+          origin = "seed-csv-default";
+        } else {
+          this.logger?.warn(`Scrape gateway gagal (${err.message}). Tulis snapshot kosong + instruksi seed.`);
+          rows = [];
+          origin = `gateway-${err.code || "error"}`;
+        }
       }
+    } else if (existsSync(DEFAULT_SEED_CSV)) {
+      rows = await loadSeed(DEFAULT_SEED_CSV, "tanpa adapter");
+      origin = "seed-csv-default";
     }
 
     const byCode = new Map();

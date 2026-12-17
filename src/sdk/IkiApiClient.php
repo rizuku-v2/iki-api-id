@@ -5,6 +5,13 @@ declare(strict_types=1);
  * Official Zero-Dependency PHP 8+ Client for IkiApi Open API (GitHub Pages / jsDelivr).
  * Maintained by RizukiDesz (https://www.rizuku.my.id/) - MIT License.
  */
+
+// Error bertipe selaras IkiApiError (JS) / IkiApiError (Python).
+// extends RuntimeException agar tangkapan lama tetap jalan.
+class IkiApiException extends RuntimeException
+{
+}
+
 class IkiApiClient
 {
     private string $baseUrl;
@@ -23,6 +30,22 @@ class IkiApiClient
     public function clearCache(): void
     {
         $this->cache = [];
+    }
+
+    // Koersi defensif: nilai $_GET selalu string, SDK JS/Python fallback ke
+    // default saat sampah. Tanpa ini strict_types melempar TypeError.
+    private static function toInt(mixed $value, int $default): int
+    {
+        return is_numeric($value) ? (int) $value : $default;
+    }
+
+    private static function toFloat(mixed $value, float $default): float
+    {
+        if (!is_numeric($value)) {
+            return $default;
+        }
+        $out = (float) $value;
+        return is_finite($out) ? $out : $default;
     }
 
     /**
@@ -48,7 +71,7 @@ class IkiApiClient
 
         $raw = @file_get_contents($url, false, $context);
         if ($raw === false) {
-            throw new RuntimeException("Gagal mengambil URL: {$url}");
+            throw new IkiApiException("Gagal mengambil URL: {$url}");
         }
 
         $statusCode = 200;
@@ -60,7 +83,7 @@ class IkiApiClient
             return null;
         }
         if ($statusCode < 200 || $statusCode >= 300) {
-            throw new RuntimeException("HTTP {$statusCode} pada {$clean}");
+            throw new IkiApiException("HTTP {$statusCode} pada {$clean}");
         }
 
         $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
@@ -102,9 +125,9 @@ class IkiApiClient
         return $this->fetchJson($path) ?? [];
     }
 
-    public function getSchoolByNpsn(string $rawNpsn): ?array
+    public function getSchoolByNpsn(string|int $rawNpsn): ?array
     {
-        $npsn = preg_replace('/[^A-Z0-9]+/', '', strtoupper($rawNpsn));
+        $npsn = preg_replace('/[^A-Z0-9]+/', '', strtoupper((string) $rawNpsn));
         if ($npsn === null || strlen($npsn) !== 8) {
             return null;
         }
@@ -132,9 +155,9 @@ class IkiApiClient
         return $entry; // shard lama (full record inline) tetap didukung.
     }
 
-    public function getPostalCode(string $rawPostal): ?array
+    public function getPostalCode(string|int $rawPostal): ?array
     {
-        $code = preg_replace('/\D+/', '', $rawPostal);
+        $code = preg_replace('/\D+/', '', (string) $rawPostal);
         if ($code === null || strlen($code) !== 5) {
             return null;
         }
@@ -156,18 +179,27 @@ class IkiApiClient
     }
 
     public function findNearbySchools(
-        float $lat,
-        float $lng,
-        float $radiusKm = 5.0,
+        float|string $lat,
+        float|string $lng,
+        float|string $radiusKm = 5.0,
         string $stage = '',
-        int $limit = 30,
+        int|string $limit = 30,
         string $status = '',
         string $accreditation = ''
     ): array {
-        $radius = max(0.1, min(100.0, $radiusKm));
-        $maxItems = max(1, min(200, $limit));
+        if (!is_numeric($lat) || !is_numeric($lng) || !is_finite((float) $lat) || !is_finite((float) $lng)) {
+            throw new InvalidArgumentException('Parameter lat dan lng numerik wajib diisi.');
+        }
+        $lat = (float) $lat;
+        $lng = (float) $lng;
+        $radius = max(0.1, min(100.0, self::toFloat($radiusKm, 5.0)));
+        $maxItems = max(1, min(200, self::toInt($limit, 30)));
         $manifest = $this->fetchJson('/v1/geo-index/manifest.json') ?? [];
-        $step = (float) ($manifest['step_deg'] ?? 0.25);
+        // step rusak/nol = DivisionByZeroError di floor() bawah. Fallback 0.25 selaras JS/Python.
+        $step = self::toFloat($manifest['step_deg'] ?? 0.25, 0.25);
+        if ($step <= 0) {
+            $step = 0.25;
+        }
         $tilesMap = $manifest['tiles'] ?? [];
 
         $latDelta = $radius / 111.0;
@@ -206,6 +238,9 @@ class IkiApiClient
                     continue;
                 }
                 foreach ($tile['items'] as $item) {
+                    if (!is_array($item) || !isset($item['n'], $item['m'])) {
+                        continue;
+                    }
                     if ($stageUpper !== '' && strtoupper((string) ($item['g'] ?? '')) !== $stageUpper) {
                         continue;
                     }
@@ -213,6 +248,9 @@ class IkiApiClient
                         continue;
                     }
                     if ($accUpper !== '' && strtoupper((string) ($item['a'] ?? '')) !== $accUpper) {
+                        continue;
+                    }
+                    if (!isset($item['lt'], $item['lg']) || !is_numeric($item['lt']) || !is_numeric($item['lg'])) {
                         continue;
                     }
                     $dist = self::haversineKm($lat, $lng, (float) $item['lt'], (float) $item['lg']);
@@ -291,7 +329,7 @@ class IkiApiClient
         return $this->fetchJson("/v1/analytics/province/{$clean}.json");
     }
 
-    public function searchWilayah(string $q = '', string $level = 'all', int $limit = 20): array
+    public function searchWilayah(string $q = '', string $level = 'all', int|string $limit = 20): array
     {
         $index = $this->fetchJson('/v1/search/wilayah.json') ?? [];
         $norm = static function (string $s): string {
@@ -301,12 +339,13 @@ class IkiApiClient
         };
         $qn = $norm($q);
         $out = [];
-        $scan = function (array $arr) use (&$out, $qn, $norm, $limit): bool {
+        $maxItems = max(1, min(200, self::toInt($limit, 20)));
+        $scan = function (array $arr) use (&$out, $qn, $norm, $maxItems): bool {
             foreach ($arr as $it) {
                 $hay = $norm(($it['n'] ?? '') . ' ' . ($it['ns'] ?? '') . ' ' . ($it['c'] ?? ''));
                 if ($qn === '' || str_contains($hay, $qn)) {
                     $out[] = $it;
-                    if (count($out) >= max(1, min(200, $limit))) return true;
+                    if (count($out) >= $maxItems) return true;
                 }
             }
             return false;
@@ -335,17 +374,18 @@ class IkiApiClient
         return $this->fetchJson('/v1/wilayah/villages/regency/' . rawurlencode($code) . '.json');
     }
 
-    public function searchPostalCodes(string $q = '', int $limit = 20): array
+    public function searchPostalCodes(string $q = '', int|string $limit = 20): array
     {
+        $maxItems = max(1, min(200, self::toInt($limit, 20)));
         $idx = $this->fetchJson('/v1/postal/index.json') ?? [];
         $items = $idx['items'] ?? [];
-        if (trim($q) === '') return array_slice($items, 0, max(1, min(200, $limit)));
+        if (trim($q) === '') return array_slice($items, 0, $maxItems);
         $out = [];
         foreach ($items as $it) {
             $hay = strtolower(($it['code'] ?? '') . ' ' . ($it['regency_name'] ?? '') . ' ' . ($it['province_name'] ?? ''));
             if (str_contains($hay, strtolower($q))) {
                 $out[] = $it;
-                if (count($out) >= max(1, min(200, $limit))) break;
+                if (count($out) >= $maxItems) break;
             }
         }
         return $out;
@@ -365,8 +405,9 @@ class IkiApiClient
         return $map[$code] ?? null;
     }
 
-    public function searchUniversities(string $q = '', string $province = '', int $limit = 50): array
+    public function searchUniversities(string $q = '', string $province = '', int|string $limit = 50): array
     {
+        $maxItems = max(1, min(500, self::toInt($limit, 50)));
         $payload = $this->fetchJson('/v1/universities/all.json') ?? [];
         $items = $payload['data'] ?? [];
         $out = [];
@@ -374,12 +415,12 @@ class IkiApiClient
             if (trim($province) !== '' && strcasecmp((string)($u['province_name'] ?? ''), trim($province)) !== 0) continue;
             if (trim($q) !== '' && stripos(($u['name'] ?? '') . ' ' . ($u['code'] ?? ''), trim($q)) === false) continue;
             $out[] = $u;
-            if (count($out) >= max(1, min(500, $limit))) break;
+            if (count($out) >= $maxItems) break;
         }
         return ['ok' => true, 'meta' => ['total' => count($out)], 'data' => $out];
     }
 
-    public function searchSchools(string $q = '', string $regencyCode = '', string $provinceCode = '', string $stage = '', int $page = 1, int $limit = 20): array
+    public function searchSchools(string $q = '', string $regencyCode = '', string $provinceCode = '', string $stage = '', int|string $page = 1, int|string $limit = 20, string $status = '', string $accreditation = ''): array
     {
         if (preg_match('/^(\d{8}|[A-Z]\d{7})$/i', trim($q))) {
             $one = $this->getSchoolByNpsn(trim($q));
@@ -400,23 +441,31 @@ class IkiApiClient
                 $codes = array_slice(array_column($regs, 'code'), 0, 12);
             }
         }
+        $safePage = max(1, self::toInt($page, 1));
+        $safeLimit = max(1, min(100, self::toInt($limit, 20)));
         $matched = [];
         foreach ($codes as $rc) {
             $shard = $this->fetchJson('/v1/search/regency/' . rawurlencode($rc) . '.json');
             if (!is_array($shard) || empty($shard['items'])) continue;
             foreach ($shard['items'] as $it) {
+                if (!is_array($it) || !isset($it['n'], $it['m'])) continue;
                 if ($stage !== '' && strtoupper((string)($it['g'] ?? '')) !== strtoupper($stage)) continue;
+                if ($status !== '' && strtoupper((string)($it['s'] ?? '')) !== strtoupper($status)) continue;
+                if ($accreditation !== '' && strtoupper((string)($it['a'] ?? '')) !== strtoupper($accreditation)) continue;
                 if (trim($q) !== '' && stripos(($it['m'] ?? '') . ' ' . ($it['n'] ?? ''), trim($q)) === false) continue;
                 $matched[] = $it;
             }
         }
         $total = count($matched);
-        $offset = (max(1, $page) - 1) * max(1, min(100, $limit));
-        return ['ok' => true, 'meta' => ['total' => $total, 'page' => $page], 'data' => array_slice($matched, $offset, max(1, min(100, $limit)))];
+        $offset = ($safePage - 1) * $safeLimit;
+        return ['ok' => true, 'meta' => ['total' => $total, 'page' => $safePage, 'limit' => $safeLimit], 'data' => array_slice($matched, $offset, $safeLimit)];
     }
 }
 
 // Kompatibilitas mundur: nama lama sebelum rebrand.
 if (!class_exists('NusaDataClient')) {
     class_alias('IkiApiClient', 'NusaDataClient');
+}
+if (!class_exists('NusaDataException')) {
+    class_alias('IkiApiException', 'NusaDataException');
 }

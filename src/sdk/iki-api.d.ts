@@ -94,12 +94,6 @@ export interface PostalCodeRecord {
   }>;
 }
 
-export interface IkiApiClientOptions {
-  baseUrl?: string;
-  fetchImpl?: typeof fetch;
-  maxCacheEntries?: number;
-}
-
 export class IkiApiError extends Error {
   status: number | null;
   url: string;

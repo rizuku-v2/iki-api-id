@@ -38,7 +38,7 @@ test("PddiktiAdapter.probe melaporkan blocked tanpa melempar saat gateway menola
   assert.equal(res.apiStatus, "blocked");
 });
 
-test("UniversitiesScraperRunner + builder menulis snapshot kosong dan meta saat gateway diblokir", async () => {
+test("UniversitiesScraperRunner fallback ke seed resmi saat gateway diblokir (bukan snapshot kosong)", async () => {
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), "ikiapi-pt-"));
   try {
     const blockedFetch = async () => ({
@@ -53,17 +53,17 @@ test("UniversitiesScraperRunner + builder menulis snapshot kosong dan meta saat 
     const checkpoints = new CheckpointManager(path.join(tmpDir, "cp"));
     const runner = new UniversitiesScraperRunner({ adapter, checkpoints, rawDir: path.join(tmpDir, "raw") });
     const res = await runner.run({ keyword: "universitas" });
-    assert.equal(res.total, 0);
-    assert.match(res.origin, /gateway/);
+    assert.equal(res.origin, "seed-csv-default");
+    assert.ok(res.total > 100, `total fallback ${res.total} <= 100`);
 
     const { meta } = await buildUniversitiesStaticApi({
       rawDir: path.join(tmpDir, "raw"),
       distDir: path.join(tmpDir, "dist"),
     });
-    assert.equal(meta.totals.universities, 0);
+    assert.ok(meta.totals.universities > 100);
     const all = await readJsonSafe(path.join(tmpDir, "dist", "v1", "universities", "all.json"));
-    assert.equal(all.total, 0);
-    assert.deepEqual(all.data, []);
+    assert.equal(all.total, res.total);
+    assert.equal(all.data.length, res.total);
   } finally {
     await rm(tmpDir, { recursive: true, force: true });
   }

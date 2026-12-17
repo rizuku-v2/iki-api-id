@@ -63,3 +63,24 @@ test("seed -> runner -> builder: all.json total > 100 dan by-code bisa lookup", 
     await rm(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("runner tanpa seed eksplisit fallback ke seed resmi bila gateway mati", async () => {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "iki-api-pt-fallback-"));
+  try {
+    const checkpoints = new CheckpointManager(path.join(tmpDir, "checkpoints"));
+    const runner = new UniversitiesScraperRunner({
+      checkpoints,
+      rawDir: path.join(tmpDir, "raw"),
+    });
+    runner.adapter = {
+      searchUniversities: async () => {
+        throw Object.assign(new Error("diblokir"), { code: 403 });
+      },
+    };
+    const res = await runner.run({ keyword: "universitas" });
+    assert.equal(res.origin, "seed-csv-default");
+    assert.ok(res.total > 100, `total fallback ${res.total} <= 100`);
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+});

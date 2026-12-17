@@ -148,10 +148,10 @@ Penggunaan:
     --delay <ms>                 Override jeda antar request (ms)
     --retry-failed               Ulangi kab/kota yang sebelumnya gagal
     --fresh                      Reset checkpoint & mulai dari awal
-  node src/cli/index.js scrape wilayah [--no-kabupaten-geo] [--fresh]
+  node src/cli/index.js scrape wilayah [--no-kabupaten-geo] [--fresh]  Tarik 38 provinsi, 514 kab/kota + 552 GeoJSON
   node src/cli/index.js scrape villages [--fresh] [--source cahyadsn|edwardsamuel]  Tarik 83rb+ desa/kelurahan (default: cahyadsn Kepmendagri 2025, MIT)
-  node src/cli/index.js scrape universities [--keyword "universitas"] [--seed-csv data/seed/pt.csv] [--fresh]
-                                                         Tarik 38 provinsi, 514 kab/kota + 552 GeoJSON
+  node src/cli/index.js scrape universities [--keyword "universitas"] [--seed-csv data/seed/universities-national.csv] [--fresh]
+                                                         Tarik kampus (gateway, fallback seed resmi bila mati)
   node src/cli/index.js enrich schools [opsi]            Perkaya data mentah yang sudah ada (--shard, --province, --regency)
   node src/cli/index.js build schools [--no-releases]    Bangun Static JSON API v1 (Modul 1 Sekolah)
   node src/cli/index.js build wilayah [--no-releases]    Bangun Static JSON API v1 (Modul 2 Wilayah & GeoJSON)
