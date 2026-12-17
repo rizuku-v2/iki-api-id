@@ -217,6 +217,16 @@ jobs:
           git push --force --quiet origin gh-pages
           echo "OK: gh-pages mirror pushed ($(git ls-files | wc -l) files)."
 
+      - name: Purge jsDelivr entry files (anti-stale @branch)
+        timeout-minutes: 10
+        run: |
+          # jsDelivr @branch men-cache per file: tanpa purge, entry file bisa basi
+          # 1 deploy sementara shard lain sudah segar (terbukti 2026-12-17).
+          for f in v1/catalog.json openapi.json index.html sw.js manifest.webmanifest sdk/iki-api.mjs widgets/iki-api-widgets.mjs; do
+            curl -sf "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@gh-pages/$f" -o /dev/null \
+              && echo "purged $f" || echo "WARN: purge $f gagal (non-fatal)";
+          done
+
       - name: Publish validated datasets & SHA256SUMS to GitHub Releases (latest)
         if: ${{ github.event_name == 'schedule' || inputs.publish_release == true }}
         env:
