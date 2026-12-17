@@ -28,7 +28,7 @@
 | 🏫 Sekolah (PAUD → SMA/SMK, madrasah, PKBM) | **561.417** | [`/v1/schools/…`](https://rizuku-v2.github.io/iki-api-id/sekolah.html) |
 | 📍 GPS terindeks (radius search) | **429.059** | [`/v1/geo-index/…`](https://rizuku-v2.github.io/iki-api-id/peta.html) |
 | 🗺️ Provinsi / Kab-Kota / Kecamatan | **38 / 514 / 7.285** | [`/v1/wilayah/…`](https://rizuku-v2.github.io/iki-api-id/wilayah.html) |
-| 🏘️ Desa/kelurahan (Kepmendagri 2025, match 98,9%) | **82.928** | `/v1/wilayah/villages/…` |
+| 🏘️ Desa/kelurahan (Kepmendagri 2025, match 99,6%) | **83.508** | `/v1/wilayah/villages/…` |
 | 🎓 Kampus (Kemdiktisaintek 2025) | **4.303** | [`/v1/universities/…`](https://rizuku-v2.github.io/iki-api-id/kampus.html) |
 | ✉️ Kode pos | **14.672** | `/v1/postal/…` |
 | 🧭 Poligon GeoJSON + crosswalk Dapodik↔Kemendagri↔BPS | **552** | `/v1/geojson/…` |
