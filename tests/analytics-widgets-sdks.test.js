@@ -67,6 +67,32 @@ test("buildAnalyticsApi menghitung agregasi nasional, provinsi, rasio guru-siswa
       assert.equal(r.status, 200);
       const body = await r.json();
       assert.equal(body.data.totals.schools, 2);
+
+      // Soket mati / tulis gagal tidak boleh melempar keluar handler.
+      const deadRes = {
+        destroyed: false,
+        writableEnded: false,
+        headersSent: false,
+        on() {},
+        setHeader() {},
+        writeHead() {
+          throw new Error("socket mati");
+        },
+        end() {},
+      };
+      started.server.emit(
+        "request",
+        { method: "GET", url: "/v1/analytics/national", headers: {}, socket: { remoteAddress: "127.0.0.1" } },
+        deadRes
+      );
+      started.server.emit(
+        "request",
+        { method: "OPTIONS", url: "/", headers: {}, socket: { remoteAddress: "127.0.0.1" } },
+        deadRes
+      );
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const r2 = await fetch(`http://127.0.0.1:${started.port}/v1/analytics/national`);
+      assert.equal(r2.status, 200);
     } finally {
       await new Promise((resolve) => started.server.close(resolve));
     }

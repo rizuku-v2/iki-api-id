@@ -121,12 +121,12 @@ test("Villages builder mengisi regency_name dan province_name (tidak null)", asy
   }
 });
 
-test("searchSchools 1 provinsi memindai sampai 34 shard (bukan 12)", async () => {
-  const regencies = Array.from({ length: 20 }, (_, i) => ({
-    code: `02${String(100 + i)}`,
+test("searchSchools 1 provinsi memindai semua shard tanpa cap (Jatim 38)", async () => {
+  const regencies = Array.from({ length: 38 }, (_, i) => ({
+    code: `05${String(100 + i)}`,
     name: `Kab Uji ${i}`,
-    province_code: "020000",
-    province_name: "Jawa Barat",
+    province_code: "050000",
+    province_name: "Jawa Timur",
     total: 1,
   }));
   const fetchImpl = async (url) => {
@@ -154,10 +154,10 @@ test("searchSchools 1 provinsi memindai sampai 34 shard (bukan 12)", async () =>
     return { ok: false, status: 404, json: async () => ({}) };
   };
   const client = new IkiApiClient({ baseUrl: "https://uji.local", fetchImpl });
-  const res = await client.searchSchools({ provinceCode: "020000", limit: 100 });
-  assert.equal(res.meta.shards_requested, 20);
+  const res = await client.searchSchools({ provinceCode: "050000", limit: 100 });
+  assert.equal(res.meta.shards_requested, 38);
   assert.equal(res.meta.shards_capped, false);
-  assert.equal(res.meta.total, 20);
+  assert.equal(res.meta.total, 38);
 
   // Tanpa filter provinsi tetap dibatasi 12 (anti-OOM nasional).
   const res2 = await client.searchSchools({ q: "sma uji", limit: 100 });

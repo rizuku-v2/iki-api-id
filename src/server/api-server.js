@@ -59,6 +59,8 @@ class SlidingWindowLimiter {
 }
 
 function sendJson(req, res, statusCode, payload, { cacheSeconds = 300 } = {}) {
+  // Soket mati di tengah jalan tidak boleh melempar (mematikan proses).
+  if (!res || res.destroyed || res.writableEnded) return;
   const body = JSON.stringify(payload);
   const etag = `"${crypto.createHash("sha1").update(body).digest("hex").slice(0, 16)}"`;
 
@@ -73,14 +75,18 @@ function sendJson(req, res, statusCode, payload, { cacheSeconds = 300 } = {}) {
     ETag: etag,
   };
 
-  if (statusCode === 200 && req.headers["if-none-match"] === etag) {
-    res.writeHead(304, headers);
-    res.end();
-    return;
-  }
+  try {
+    if (statusCode === 200 && req.headers["if-none-match"] === etag) {
+      res.writeHead(304, headers);
+      res.end();
+      return;
+    }
 
-  res.writeHead(statusCode, headers);
-  res.end(body);
+    res.writeHead(statusCode, headers);
+    res.end(body);
+  } catch {
+    // Soket ditutup klien saat menulis: abaikan, server tetap hidup.
+  }
 }
 
 export function createIkiApiServer({
@@ -105,14 +111,19 @@ export function createIkiApiServer({
   });
 
   const server = http.createServer(async (req, res) => {
+    if (typeof res.on === "function") res.on("error", () => {});
     if (req.method === "OPTIONS") {
-      res.writeHead(204, {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization, X-API-Key",
-        "Access-Control-Max-Age": "86400",
-      });
-      res.end();
+      try {
+        res.writeHead(204, {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type, Authorization, X-API-Key",
+          "Access-Control-Max-Age": "86400",
+        });
+        res.end();
+      } catch {
+        // abaikan, lihat sendJson
+      }
       return;
     }
 
@@ -130,7 +141,11 @@ export function createIkiApiServer({
 
     const rl = limiter.check(clientIp);
     if (!rl.allowed) {
-      res.setHeader("Retry-After", String(rl.retryAfterSec));
+      try {
+        res.setHeader("Retry-After", String(rl.retryAfterSec));
+      } catch {
+        return;
+      }
       sendJson(req, res, 429, {
         ok: false,
         error: "Terlalu banyak request. Coba lagi sebentar.",
@@ -138,7 +153,13 @@ export function createIkiApiServer({
       return;
     }
 
-    const url = new URL(req.url || "/", "http://localhost");
+    let url;
+    try {
+      url = new URL(req.url || "/", "http://localhost");
+    } catch {
+      sendJson(req, res, 400, { ok: false, error: "URL request tidak valid." });
+      return;
+    }
     const pathname = url.pathname.replace(/\/+$/, "") || "/";
     const params = url.searchParams;
 

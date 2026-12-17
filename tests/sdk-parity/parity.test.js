@@ -77,6 +77,25 @@ test("paritas: lookup kode pos + invalid", async () => {
   }
 });
 
+test("input sampah tidak crash: page/limit/coords fallback aman", async () => {
+  const n = VECTORS.npsn;
+  const client = mockClient([
+    ["/v1/schools/npsn/20/20223.json", n.pointer_shard],
+    ["/v1/schools/district/020000/026600-kec-beji.json", n.district_shard],
+  ]);
+  const res = await client.searchSchools({ q: "sma", regencyCode: "026600", page: "abc", limit: "xyz" });
+  assert.equal(res.meta.page, 1);
+  assert.equal(res.meta.limit, 20);
+  await assert.rejects(() => client.findNearbySchools({ lat: "x", lng: NaN }), /lat dan lng numerik/);
+
+  const nb = VECTORS.nearby;
+  // step rusak -> fallback 0.25: kunci tile grid 0.25 untuk Monas r=3 adalah -25_427.
+  const routes = [["/v1/geo-index/manifest.json", { step_deg: "rusak", tiles: { "-25_427": true } }]];
+  routes.push(["/v1/geo-index/tiles/-25_427.json", nb.tiles["-13_213"]]);
+  const res2 = await mockClient(routes).findNearbySchools({ lat: nb.lat, lng: nb.lng, radiusKm: "jumbo", limit: "banyak" });
+  assert.equal(res2.meta.total_within_radius, nb.expect_within);
+});
+
 test("timeout request selaras Python/PHP (default 15 detik)", async () => {
   const hanging = new IkiApiClient({
     baseUrl: "https://uji.local",

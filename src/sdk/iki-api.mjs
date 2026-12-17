@@ -513,9 +513,9 @@ export class IkiApiClient {
 
     if (provinceCode) {
       const pClean = String(provinceCode).trim();
-      const inProv = available.filter((r) => r.province_code === pClean).map((r) => r.code);
-      // Anti-OOM nasional: 1 provinsi max 34 kab/kota masih aman (34 x ~15k = ~500k scan, paginasi 100)
-      return inProv.slice(0, 34);
+      // Tanpa cap: 1 provinsi terbatas alamiah (maks 38 kab/kota di Jatim),
+      // selaras SDK Python/PHP. Cap 12 hanya untuk query nasional tanpa filter.
+      return available.filter((r) => r.province_code === pClean).map((r) => r.code);
     }
 
     if (available.length <= 6) {
@@ -602,9 +602,10 @@ export class IkiApiClient {
       regencyCode,
       provinceCode,
     });
-    // Anti-OOM: query nasional tanpa filter max 12 shard (token routing).
-    // Query 1 provinsi boleh sampai 34 shard (1 provinsi = max 34 kab/kota, aman ~500k scan).
-    const MAX_SHARDS_PER_QUERY = provinceCode && !regencyCode ? 34 : 12;
+    // Cap 12 hanya untuk nasional tanpa filter (token routing).
+    // Query 1 provinsi tidak di-cap: Jatim punya 38 kab/kota dan
+    // tetap aman (~570k scan worst-case), selaras SDK Python/PHP.
+    const MAX_SHARDS_PER_QUERY = provinceCode && !regencyCode ? Infinity : 12;
     const cappedCodes = candidateCodes.slice(0, MAX_SHARDS_PER_QUERY);
     const shardsCapped = candidateCodes.length > cappedCodes.length;
 

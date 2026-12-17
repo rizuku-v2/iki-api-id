@@ -24,6 +24,21 @@ class IkiApiError(Exception):
         self.url = url
 
 
+def _safe_int(value: Any, default: int) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _safe_float(value: Any, default: float) -> float:
+    try:
+        out = float(value)
+    except (TypeError, ValueError):
+        return default
+    return out if math.isfinite(out) else default
+
+
 def _normalize_query(text: Any) -> str:
     raw = str(text or "").lower()
     norm = unicodedata.normalize("NFKD", raw)
@@ -54,7 +69,7 @@ class IkiApiClient:
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
-        self.max_cache_entries = max(10, int(max_cache_entries))
+        self.max_cache_entries = max(10, _safe_int(max_cache_entries, 120))
         self._fetcher = fetcher
         self._cache: "OrderedDict[str, Any]" = OrderedDict()
 
@@ -166,11 +181,18 @@ class IkiApiClient:
         accreditation: str = "",
         limit: int = 30,
     ) -> Dict[str, Any]:
-        radius = max(0.1, min(100.0, float(radius_km)))
-        max_items = max(1, min(200, int(limit)))
+        try:
+            lat = float(lat)
+            lng = float(lng)
+        except (TypeError, ValueError):
+            raise ValueError("Parameter lat dan lng numerik wajib diisi.")
+        if not (math.isfinite(lat) and math.isfinite(lng)):
+            raise ValueError("Parameter lat dan lng numerik wajib diisi.")
+        radius = max(0.1, min(100.0, _safe_float(radius_km, 5.0)))
+        max_items = max(1, min(200, _safe_int(limit, 30)))
 
         manifest = self.fetch_json("/v1/geo-index/manifest.json")
-        step = float(manifest.get("step_deg") or 0.25)
+        step = _safe_float(manifest.get("step_deg") or 0.25, 0.25)
         tiles_map = manifest.get("tiles") or {}
 
         lat_delta = radius / 111.0
@@ -198,9 +220,9 @@ class IkiApiClient:
         keys = [k for _, k in cands[:MAX_TILES]]
         tiles_truncated = len(cands) > len(keys)
 
-        stage_u = stage.strip().upper()
-        status_u = status.strip().upper()
-        acc_u = accreditation.strip().upper()
+        stage_u = str(stage or "").strip().upper()
+        status_u = str(status or "").strip().upper()
+        acc_u = str(accreditation or "").strip().upper()
 
         hits: List[Dict[str, Any]] = []
         scanned = 0
@@ -217,7 +239,12 @@ class IkiApiClient:
                     continue
                 if acc_u and str(item.get("a") or "").upper() != acc_u:
                     continue
-                dist = haversine_km(lat, lng, float(item["lt"]), float(item["lg"]))
+                try:
+                    item_lat = float(item["lt"])
+                    item_lng = float(item["lg"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                dist = haversine_km(lat, lng, item_lat, item_lng)
                 if dist <= radius:
                     hits.append(
                         {
@@ -262,10 +289,10 @@ class IkiApiClient:
         page: int = 1,
         limit: int = 20,
     ) -> Dict[str, Any]:
-        safe_page = max(1, int(page))
-        safe_limit = max(1, min(100, int(limit)))
+        safe_page = max(1, _safe_int(page, 1))
+        safe_limit = max(1, min(100, _safe_int(limit, 20)))
 
-        q_clean = q.strip()
+        q_clean = str(q or "").strip()
         if re.match(r"^(\d{8}|[A-Z]\d{7})$", q_clean, re.I):
             one = self.get_school_by_npsn(q_clean)
             items = [one] if one else []
@@ -287,9 +314,9 @@ class IkiApiClient:
                 reg_codes = [r["code"] for r in avail[:12]]
 
         q_terms = _normalize_query(q).split() if q_clean else []
-        stage_u = stage.strip().upper()
-        status_u = status.strip().upper()
-        acc_u = accreditation.strip().upper()
+        stage_u = str(stage or "").strip().upper()
+        status_u = str(status or "").strip().upper()
+        acc_u = str(accreditation or "").strip().upper()
 
         matched: List[Dict[str, Any]] = []
         for rc in reg_codes:
@@ -308,6 +335,8 @@ class IkiApiClient:
                     hay = _normalize_query(f"{item.get('n','')} {item.get('m','')} {item.get('dn','')} {item.get('ad','')}")
                     if not all(t in hay for t in q_terms):
                         continue
+                if not isinstance(item, dict) or "n" not in item or "m" not in item:
+                    continue
                 matched.append(
                     {
                         "npsn": item["n"],
@@ -373,10 +402,10 @@ class IkiApiClient:
             return None
 
     def search_universities(self, q: str = "", province: str = "", limit: int = 50) -> Dict[str, Any]:
-        max_items = max(1, min(500, int(limit)))
+        max_items = max(1, min(500, _safe_int(limit, 50)))
         payload = self.get_universities()
         items = payload.get("data") if isinstance(payload, dict) else []
-        q_terms = _normalize_query(q).split() if q.strip() else []
+        q_terms = _normalize_query(q).split() if str(q or "").strip() else []
         prov_norm = _normalize_query(province)
         matched = []
         for u in items or []:
@@ -392,7 +421,7 @@ class IkiApiClient:
     def search_wilayah(self, query: str = "", level: str = "all", limit: int = 20) -> List[Dict[str, Any]]:
         index = self.fetch_json("/v1/search/wilayah.json")
         q = _normalize_query(query)
-        max_items = max(1, min(200, int(limit)))
+        max_items = max(1, min(200, _safe_int(limit, 20)))
         out: List[Dict[str, Any]] = []
 
         def _scan(arr: List[Dict[str, Any]], type_name: str) -> bool:
@@ -426,7 +455,7 @@ class IkiApiClient:
     def search_postal_codes(self, query: str = "", limit: int = 20) -> List[Dict[str, Any]]:
         idx = self.fetch_json("/v1/postal/index.json")
         q = _normalize_query(query)
-        max_items = max(1, min(200, int(limit)))
+        max_items = max(1, min(200, _safe_int(limit, 20)))
         out: List[Dict[str, Any]] = []
         for item in idx.get("items") or []:
             hay = _normalize_query(f"{item.get('code','')} {item.get('regency_name','')} {item.get('province_name','')}")

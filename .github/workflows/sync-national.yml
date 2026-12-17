@@ -167,11 +167,23 @@ jobs:
             PROV="$(echo "$PROV" | tr -d '[:space:]')"
             [ -z "$PROV" ] && continue
             echo "--- Unduh enrich $PROV dari tag prov-$PROV ---"
-            if gh release download "prov-$PROV" -p "enriched-regencies-$PROV.tar.gz" -D /tmp/enriched-dl 2>/dev/null; then
-              tar -xzf "/tmp/enriched-dl/enriched-regencies-$PROV.tar.gz" -C /tmp/enriched
-              echo "OK: $PROV terunduh ($(tar -tzf /tmp/enriched-dl/enriched-regencies-$PROV.tar.gz | wc -l) file)."
-            else
-              echo "WARN: rilis prov-$PROV belum ada, lewati (jalankan enrich-rolling dulu)."
+            # Retry 3x: unduhan bisa gagal/korup bila bersamaan dengan upload ulang
+            # enrich-rolling provinsi yang sama (--clobber). Gagal 3x = lewati eksplisit.
+            OK=""
+            for attempt in 1 2 3; do
+              rm -f "/tmp/enriched-dl/enriched-regencies-$PROV.tar.gz"
+              if gh release download "prov-$PROV" -p "enriched-regencies-$PROV.tar.gz" -D /tmp/enriched-dl 2>/dev/null \
+                && tar -tzf "/tmp/enriched-dl/enriched-regencies-$PROV.tar.gz" >/dev/null 2>&1; then
+                tar -xzf "/tmp/enriched-dl/enriched-regencies-$PROV.tar.gz" -C /tmp/enriched
+                echo "OK: $PROV terunduh ($(tar -tzf /tmp/enriched-dl/enriched-regencies-$PROV.tar.gz | wc -l) file)."
+                OK=1
+                break
+              fi
+              echo "WARN: unduh $PROV percobaan $attempt gagal, tunggu 30 dtk..."
+              sleep 30
+            done
+            if [ -z "$OK" ]; then
+              echo "WARN: rilis prov-$PROV tak terunduh setelah 3x, lewati (GPS provinsi ini kosong di build ini)."
             fi
           done
           # MERGE (bukan timpa): field enrich mengisi kekosongan scrape segar.

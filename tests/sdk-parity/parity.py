@@ -86,6 +86,23 @@ def main():
     check("nearby dist", (data[0].get("distance_km") if data else None) == nb["expect_first_distance_km"],
           f"got {data[0].get('distance_km') if data else None}")
 
+    gc = MockClient({
+        "/v1/schools/npsn/20/20223.json": n["pointer_shard"],
+        "/v1/schools/district/020000/026600-kec-beji.json": n["district_shard"],
+    })
+    gout = gc.search_schools(q="sma", regency_code="026600", page="abc", limit="xyz")
+    check("robust page/limit", gout["meta"]["page"] == 1 and gout["meta"]["limit"] == 20, f"got {gout['meta']}")
+    try:
+        gc.find_nearby_schools(lat="x", lng=float("nan"))
+        check("robust lat/lng", False, "tidak raise")
+    except ValueError:
+        check("robust lat/lng", True)
+    # step rusak -> fallback 0.25: kunci tile grid 0.25 untuk Monas r=3 adalah -25_427.
+    bad_routes = {"/v1/geo-index/manifest.json": {"step_deg": "rusak", "tiles": {"-25_427": True}}}
+    bad_routes["/v1/geo-index/tiles/-25_427.json"] = nb["tiles"]["-13_213"]
+    bout = MockClient(bad_routes).find_nearby_schools(lat=nb["lat"], lng=nb["lng"], radius_km="jumbo", limit="banyak")
+    check("robust radius/step", (bout.get("meta") or {}).get("total_within_radius") == nb["expect_within"])
+
     print(f"\n{len(FAILURES)} gagal" if FAILURES else "\nSemua paritas Python lolos.")
     return 1 if FAILURES else 0
 
