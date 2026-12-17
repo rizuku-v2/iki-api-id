@@ -141,12 +141,49 @@ export function normalizeWilayahCode(rawCode) {
 const DISTRICT_PREFIX_RE = /^(kecamatan|kec|distrik|kapanewon|kemantren|kota)\.?[\s.]+/i;
 
 export function stripDistrictPrefix(rawName) {
-  return cleanWhitespace(rawName).replace(DISTRICT_PREFIX_RE, "").trim();
+  // Rekursif: "Kec. Kota Sigli" -> "Sigli" (dua lapis prefiks, dua sisi konsisten).
+  let prev = cleanWhitespace(rawName);
+  for (;;) {
+    const next = prev.replace(DISTRICT_PREFIX_RE, "").trim();
+    if (next === prev) return prev;
+    prev = next;
+  }
 }
 
-// Nama rapat untuk join: tanpa prefiks, huruf kecil, alfanumerik saja.
+// Angka Romawi tunggal di AKHIR nama -> kata ("Ilir Barat II" -> "... Dua").
+// Trailing-only: "IV Nagari" (leading) tidak tersentuh agar suffix-match lama utuh.
+const ROMAN_WORD = {
+  i: "satu", ii: "dua", iii: "tiga", iv: "empat", v: "lima",
+  vi: "enam", vii: "tujuh", viii: "delapan", ix: "sembilan", x: "sepuluh",
+};
+
+// Singkatan baku toponimi (token utuh saja): Sei/S->Sungai, Gn->Gunung, Kep->Kepulauan.
+// "S" tunggal aman: satu-satunya di Indonesia ("S. Tualang Raso").
+const TOKEN_EXPANSIONS = { sei: "sungai", s: "sungai", gn: "gunung", kep: "kepulauan" };
+
+export function expandDistrictTokens(name) {
+  // Token = kata utuh (pisah spasi); apostrof TIDAK memecah token agar "Ri'i"
+  // tetap satu token (bukan "ri"+"i" yang dikira angka Romawi).
+  const tokens = String(name || "")
+    .toLowerCase()
+    .split(/\s+/)
+    .map((t) => t.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ""))
+    .filter(Boolean);
+  const last = tokens.length - 1;
+  return tokens
+    .map((t, i) => {
+      if (i === last && ROMAN_WORD[t]) return ROMAN_WORD[t];
+      if (TOKEN_EXPANSIONS[t]) return TOKEN_EXPANSIONS[t];
+      return t.replace(/[^a-z0-9]+/g, "");
+    })
+    .join("");
+}
+
+// Nama rapat untuk join: kupas alias kurung ("Bua Ponrang (Bupon)"),
+// tanpa prefiks, ekspansi token, huruf kecil, alfanumerik saja.
 export function squishName(rawName) {
-  return stripDistrictPrefix(rawName).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const noAlias = String(rawName || "").replace(/\([^)]*\)/g, " ");
+  return expandDistrictTokens(stripDistrictPrefix(noAlias));
 }
 
 // Kecocokan sufiks: nama Kemendagri sering berprefiks nama kota/kab

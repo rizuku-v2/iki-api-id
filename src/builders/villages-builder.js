@@ -8,9 +8,17 @@ function safeCode(val, fallback = "00") {
   return cleaned || fallback;
 }
 
-export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, logger = null } = {}) {
+export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, logger = null, seedDir = null } = {}) {
   if (!rawDir || !distDir) {
     throw new Error("rawDir dan distDir wajib diisi untuk buildVillagesStaticApi.");
+  }
+  // Crosswalk manual (data/seed/district-overrides.json): rename/singkatan/dialek
+  // yang tak bisa dijangkau pencocokan nama. Default = repo root dari CWD (CLI).
+  const seedRoot = seedDir || path.join(process.cwd(), "data", "seed");
+  const overrideDoc = await readJsonSafe(path.join(seedRoot, "district-overrides.json"), null);
+  const manualOverrides = overrideDoc?.overrides && typeof overrideDoc.overrides === "object" ? overrideDoc.overrides : {};
+  if (overrideDoc && !overrideDoc.overrides) {
+    logger?.warn("district-overrides.json tanpa kunci 'overrides' — diabaikan.");
   }
   const payload = await readJsonSafe(path.join(rawDir, "wilayah-villages", "villages-national.json"), null);
   if (!payload?.villages) {
@@ -119,9 +127,13 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   for (const list of villagesByDist.values()) {
     list.sort((a, b) => a.code.localeCompare(b.code));
   }
+  const dagriByCode = new Map((payload.districts || []).map((d) => [d.code, d]));
   let matchedDistricts = 0;
   let ambiguousDistricts = 0;
   let fuzzyMatches = 0;
+  let overrideMatches = 0;
+  const overrideApplied = [];
+  const overrideSkipped = [];
   let totalVillages = 0;
   const unplacedDagriDistricts = [];
   const byProvince = new Map();
@@ -135,6 +147,30 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
     const districtsOut = [];
 
     for (const sd of sreg.districts.sort((a, b) => a.code.localeCompare(b.code))) {
+      // 0. Crosswalk manual (prioritas tertinggi; target harus ada & belum terpakai).
+      const manualCode = manualOverrides[sd.code];
+      if (manualCode) {
+        const target = dagriByCode.get(String(manualCode));
+        if (target && !usedDagri.has(target.code)) {
+          usedDagri.add(target.code);
+          matchedDistricts += 1;
+          overrideMatches += 1;
+          const villList = villagesByDist.get(target.code) || [];
+          totalVillages += villList.length;
+          overrideApplied.push(`${sd.code}->${target.code}`);
+          districtsOut.push({
+            kemendagri_code: target.code,
+            dapodik_district_code: sd.code,
+            name: sd.name,
+            name_short: stripDistrictPrefix(sd.name),
+            village_count: villList.length,
+            villages: villList,
+          });
+          continue;
+        }
+        overrideSkipped.push(`${sd.code}->${manualCode}`);
+        logger?.warn(`Override ${sd.code}->${manualCode} dilewati (target tak ada/sudah terpakai).`);
+      }
       const sq = squishName(sd.name);
       // 1. Exact dalam kab/kota yang sama (paling tepat).
       let candidates = dagriReg
@@ -147,8 +183,22 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
       let chosen = candidates[0] || null;
       let fuzzyUsed = false;
       if (candidates.length > 1) {
-        ambiguousDistricts += 1;
-        chosen = candidates.sort((a, b) => a.code.localeCompare(b.code))[0];
+        // Tie-break nama mentah: "Kota Manna" vs kandidat "Manna"/"Kota Manna"
+        // (tabrakan efek kupas prefiks "Kota"). Tanpa ini pasangannya terbalik.
+        const rawSd = String(sd.name || "")
+          .replace(/^(kecamatan|kec|distrik|kapanewon|kemantren)\.?[\s.]+/i, "")
+          .toLowerCase()
+          .replace(/\s+/g, " ")
+          .trim();
+        const rawHits = candidates.filter(
+          (c) => String(c.name || "").toLowerCase().replace(/\s+/g, " ").trim() === rawSd
+        );
+        if (rawHits.length === 1) {
+          chosen = rawHits[0];
+        } else {
+          ambiguousDistricts += 1;
+          chosen = candidates.sort((a, b) => a.code.localeCompare(b.code))[0];
+        }
       }
       // 3. Fuzzy unik dalam kab/kota (typo/singkatan satu-dua huruf).
       if (!chosen && dagriReg && sq.length >= 4) {
@@ -285,6 +335,9 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
       matched_districts: matchedDistricts,
       ambiguous_districts: ambiguousDistricts,
       fuzzy_matches: fuzzyMatches,
+      override_matches: overrideMatches,
+      overrides_applied: overrideApplied,
+      overrides_skipped: overrideSkipped,
       match_rate_pct: districtTotal ? Number(((matchedDistricts / districtTotal) * 100).toFixed(2)) : 0,
     },
     by_province: Array.from(byProvince.values()).sort((a, b) => String(a.province_kemendagri_code).localeCompare(String(b.province_kemendagri_code))),
@@ -297,7 +350,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
     generated_at: new Date().toISOString(),
     source: payload.source || "edwardsamuel/Wilayah-Administratif-Indonesia (MIT, atribusi Edward Samuel Pasaribu)",
     coverage_note: `Seed Kemendagri ${payload.totals?.provinces || "?"} provinsi, ${payload.totals?.regencies || "?"} kab/kota. Shard dikunci ke kode Kemendagri Dapodik agar konsisten dengan modul wilayah.`,
-    join_strategy: "Exact dalam kab/kota > exact seprovinsi > fuzzy Levenshtein unik (<=2) > sufiks unik dalam kab/kota. Prefiks Kec./Kecamatan/Distrik/Kapanewon/Kemantren/Kota dikupas dua sisi. Kab/kota tanpa distrik Dapodik diterbitkan langsung dari sisi Kemendagri.",
+    join_strategy: "Override manual (data/seed/district-overrides.json) > exact dalam kab/kota > exact seprovinsi > fuzzy Levenshtein unik (<=2) > sufiks unik dalam kab/kota. Normalisasi: kupas alias kurung, prefiks Kec./Kecamatan/Distrik/Kapanewon/Kemantren/Kota (rekursif), singkatan Sei/Gn/Kep, romawi akhir -> kata. Kab/kota tanpa distrik Dapodik diterbitkan langsung dari sisi Kemendagri.",
     totals: index.totals,
     endpoints: {
       index: "/v1/wilayah/villages/index.json",

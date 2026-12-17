@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { levenshtein, squishName, stripDistrictPrefix, suffixMatch } from "../src/utils/normalizer.js";
+import { expandDistrictTokens, levenshtein, squishName, stripDistrictPrefix, suffixMatch } from "../src/utils/normalizer.js";
 import {
   VillagesScraperRunner,
   matchDistrictName,
@@ -19,7 +19,20 @@ test("stripDistrictPrefix mengupas Kec/Distrik/Kapanewon/Kemantren", () => {
   assert.equal(stripDistrictPrefix("Kapanewon Mlati"), "Mlati");
   assert.equal(stripDistrictPrefix("Kemantren Gondokusuman"), "Gondokusuman");
   assert.equal(stripDistrictPrefix("Kota Kisaran Barat"), "Kisaran Barat");
+  assert.equal(stripDistrictPrefix("Kec. Kota Sigli"), "Sigli");
+  assert.equal(stripDistrictPrefix("Kota"), "Kota");
   assert.equal(stripDistrictPrefix("Beji"), "Beji");
+  assert.equal(squishName("Kec. Bua Ponrang (Bupon)"), "buaponrang");
+  assert.equal(squishName("Kec. Ilir Barat II"), "ilirbaratdua");
+  assert.equal(squishName("Ilir Barat Dua"), "ilirbaratdua");
+  assert.equal(squishName("IV Nagari Bayang Utara"), "ivnagaribayangutara");
+  assert.equal(squishName("Kec. Sei Lala"), "sungailala");
+  assert.equal(squishName("Kec. Gn. Bintang Awai"), "gunungbintangawai");
+  assert.equal(squishName("Kec. Kep. Sangkarrang"), "kepulauansangkarrang");
+  assert.equal(squishName("Kec. Wae Ri'i"), "waerii");
+  assert.equal(squishName("Kec. S. Tualang Raso"), "sungaitualangraso");
+  assert.equal(squishName("Sei Tualang Raso"), "sungaitualangraso");
+  assert.equal(expandDistrictTokens("Kota"), "kota");
   assert.equal(suffixMatch("Padangsidimpuan Batunadua", "Batu Nadua"), true);
   assert.equal(suffixMatch("IV Nagari Bayang Utara", "Bayang Utara"), true);
   assert.equal(suffixMatch("Beji", "Beji Timur"), false);
@@ -158,6 +171,97 @@ test("Builder: exact se-kabupaten + fuzzy unik + tolak fuzzy seri", async () => 
     assert.equal(byCode["026600-kec-cibinnong"].kemendagri_code, "327602");
     assert.equal(byCode["026600-kec-batunadua"].kemendagri_code, "327605");
     assert.equal(byCode["026600-kec-semplx"].kemendagri_code, null);
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
+
+test("Builder: override manual menang atas nama + kode tak dikenal dilewati", async () => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), "iki-api-vovr-"));
+  try {
+    const rawDir = path.join(tmp, "raw");
+    const distDir = path.join(tmp, "dist");
+    const seedDir = path.join(tmp, "seed");
+    await writeJsonAtomic(path.join(seedDir, "district-overrides.json"), {
+      version: 1,
+      overrides: {
+        "026600-kec-pelabai": "327699",
+        "026600-kec-hantu": "999999",
+      },
+    });
+    await writeJsonAtomic(path.join(rawDir, "wilayah-villages", "villages-national.json"), {
+      source: "test",
+      totals: { provinces: 1, regencies: 1, districts: 1, villages: 1 },
+      districts: [{ code: "327699", regency_code: "3276", name: "Tubei" }],
+      villages: [{ code: "3276990001", district_code: "327699", name: "Tubei" }],
+    });
+    await writeJsonAtomic(path.join(distDir, "v1", "wilayah", "districts", "026600.json"), [
+      { code: "026600-kec-pelabai", regency_code: "026600", province_code: "020000", name: "Kec. Pelabai", school_count: 1 },
+      { code: "026600-kec-hantu", regency_code: "026600", province_code: "020000", name: "Kec. Hantu", school_count: 1 },
+    ]);
+    await writeJsonAtomic(path.join(distDir, "v1", "wilayah", "national", "regencies-all.json"), [
+      { dapodik_code: "026600", kemendagri_code: "3276", province_dapodik_code: "020000", name: "Kota Depok" },
+    ]);
+    await writeJsonAtomic(path.join(distDir, "v1", "wilayah", "national", "provinces.json"), [
+      { dapodik_code: "020000", kemendagri_code: "32", name: "Jawa Barat" },
+    ]);
+    await writeJsonAtomic(path.join(distDir, "v1", "wilayah", "crosswalk.json"), {
+      regencies_dapodik_to_kemendagri: { "026600": "3276" },
+      provinces_dapodik_to_kemendagri: { "020000": "32" },
+    });
+
+    const { meta } = await buildVillagesStaticApi({ rawDir, distDir, seedDir });
+    assert.equal(meta.totals.override_matches, 1);
+    assert.deepEqual(meta.totals.overrides_applied, ["026600-kec-pelabai->327699"]);
+    assert.deepEqual(meta.totals.overrides_skipped, ["026600-kec-hantu->999999"]);
+    const shard = JSON.parse(await readFile(path.join(distDir, "v1", "wilayah", "villages", "regency", "3276.json"), "utf8"));
+    const byCode = Object.fromEntries(shard.districts.map((d) => [d.dapodik_district_code, d]));
+    assert.equal(byCode["026600-kec-pelabai"].kemendagri_code, "327699");
+    assert.equal(byCode["026600-kec-pelabai"].village_count, 1);
+    assert.equal(byCode["026600-kec-hantu"].kemendagri_code, null);
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
+
+test("Builder: tie-break nama mentah cegah inversi Manna/Kota Manna", async () => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), "iki-api-vtie-"));
+  try {
+    const rawDir = path.join(tmp, "raw");
+    const distDir = path.join(tmp, "dist");
+    await writeJsonAtomic(path.join(rawDir, "wilayah-villages", "villages-national.json"), {
+      source: "test",
+      totals: { provinces: 1, regencies: 1, districts: 2, villages: 2 },
+      districts: [
+        { code: "170104", regency_code: "1701", name: "Manna" },
+        { code: "170105", regency_code: "1701", name: "Kota Manna" },
+      ],
+      villages: [
+        { code: "1701040001", district_code: "170104", name: "A" },
+        { code: "1701050001", district_code: "170105", name: "B" },
+      ],
+    });
+    await writeJsonAtomic(path.join(distDir, "v1", "wilayah", "districts", "260300.json"), [
+      { code: "260300-kec-manna", regency_code: "260300", province_code: "260000", name: "Kec. Manna", school_count: 1 },
+      { code: "260300-kec-kota-manna", regency_code: "260300", province_code: "260000", name: "Kec. Kota Manna", school_count: 1 },
+    ]);
+    await writeJsonAtomic(path.join(distDir, "v1", "wilayah", "national", "regencies-all.json"), [
+      { dapodik_code: "260300", kemendagri_code: "1701", province_dapodik_code: "260000", name: "Bengkulu Selatan" },
+    ]);
+    await writeJsonAtomic(path.join(distDir, "v1", "wilayah", "national", "provinces.json"), [
+      { dapodik_code: "260000", kemendagri_code: "17", name: "Bengkulu" },
+    ]);
+    await writeJsonAtomic(path.join(distDir, "v1", "wilayah", "crosswalk.json"), {
+      regencies_dapodik_to_kemendagri: { "260300": "1701" },
+      provinces_dapodik_to_kemendagri: { "260000": "17" },
+    });
+
+    const { meta } = await buildVillagesStaticApi({ rawDir, distDir, seedDir: path.join(tmp, "empty-seed") });
+    assert.equal(meta.totals.ambiguous_districts, 0);
+    const shard = JSON.parse(await readFile(path.join(distDir, "v1", "wilayah", "villages", "regency", "1701.json"), "utf8"));
+    const byCode = Object.fromEntries(shard.districts.map((d) => [d.dapodik_district_code, d]));
+    assert.equal(byCode["260300-kec-manna"].kemendagri_code, "170104");
+    assert.equal(byCode["260300-kec-kota-manna"].kemendagri_code, "170105");
   } finally {
     await rm(tmp, { recursive: true, force: true });
   }

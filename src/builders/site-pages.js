@@ -21,7 +21,7 @@ function pageIndex() {
     '<a class="announce" href="./kampus.html"><span class="new">Baru</span><span>4.303 kampus Kemdiktisaintek · GPS nasional 429rb →</span></a>' +
     '<h1 class="display">Data Indonesia, <span class="grad-word">siap query.</span></h1>' +
     '<p class="hero-sub"><strong style="color:#fff">Iki</strong> (ꦲꦶꦏꦶ, Bhs. Jawa: <em>ini</em>) + <strong style="color:#fff">API</strong> penarik data: ' +
-    "561 ribu sekolah, 82 ribu desa, 4.303 kampus, 552 poligon GeoJSON — sebagai JSON statis. " +
+    "561 ribu sekolah, 83 ribu desa, 4.303 kampus, 552 poligon GeoJSON — sebagai JSON statis. " +
     "Gratis, tanpa server, tanpa API key.</p>" +
     '<div class="hero-cta"><a class="btn btn-light btn-lg" href="./sekolah.html">Mulai Cari →</a>' +
     '<a class="btn btn-ghost btn-lg" href="./openapi.json">Spesifikasi API</a></div>' +
@@ -278,7 +278,7 @@ function pageSekolah() {
 // --------------------------------------------------------------- wilayah ---
 function pageWilayah() {
   const body =
-    pagehead("Modul 2 · Wilayah", "Wilayah, Desa & Kode Pos", "38 provinsi, 514 kab/kota, 7.285 kecamatan, 82 ribu desa (match 98,9%), dan 14 ribu kode pos — semua dari file statis.") +
+    pagehead("Modul 2 · Wilayah", "Wilayah, Desa & Kode Pos", "38 provinsi, 514 kab/kota, 7.285 kecamatan, 83 ribu desa (match 99,6%), dan 14 ribu kode pos — semua dari file statis.") +
     '<div class="grid-2">' +
     '<section class="card"><h2>Cari Wilayah</h2><p class="sub">Provinsi, kab/kota, kecamatan sekaligus. Contoh: <code>depok</code>, <code>beji</code>.</p>' +
     '<div class="form-row"><div class="field" style="flex:2 1 180px"><label for="w-q">Kata kunci</label><input id="w-q" value="Depok" /></div><button class="btn btn-primary" id="btn-w-search">Cari</button></div>' +
@@ -338,7 +338,7 @@ function pageWilayah() {
   return {
     file: "wilayah.html",
     title: "Wilayah, Desa & Kode Pos · IkiApi",
-    desc: "38 provinsi, 514 kab/kota, 82 ribu desa, 14 ribu kode pos Indonesia. Cari wilayah, desa per kecamatan, lookup kode pos.",
+    desc: "38 provinsi, 514 kab/kota, 83 ribu desa, 14 ribu kode pos Indonesia. Cari wilayah, desa per kecamatan, lookup kode pos.",
     body, script,
   };
 }
@@ -674,7 +674,7 @@ function pageSumber() {
     '<p class="src-desc">"Data Perguruan Tinggi Tahun 2025" (Satu Data Indonesia): 4.303 kampus — kode, nama, bentuk, negeri/swasta, alamat, website. Tanpa akreditasi.</p>' +
     '<div class="src-links"><a href="https://data.go.id/dataset/dataset/data-perguruan-tinggi-tahun-2025" target="_blank" rel="noopener">data.go.id</a><a href="https://data.kemdiktisaintek.go.id/" target="_blank" rel="noopener">Open Data Kemdiktisaintek</a></div></div>' +
     '<div class="src-card primary"><div class="src-head"><span class="src-name">cahyadsn/wilayah</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl lbl-warn">★ 1369</span><span class="lbl lbl-brand">primer</span></span></div>' +
-    '<p class="src-desc">Seed desa 83.762 (Kepmendagri 300.2.2-2430/2025): 82.928 terpetakan ke kecamatan Dapodik (98,9%). Plus arsip Permendagri 137/2017, 72/2019, 58/2021.</p>' +
+    '<p class="src-desc">Seed desa 83.762 (Kepmendagri 300.2.2-2430/2025): 83.508 terpetakan ke kecamatan Dapodik (99,6%). Plus arsip Permendagri 137/2017, 72/2019, 58/2021.</p>' +
     '<div class="src-links"><a href="https://github.com/cahyadsn/wilayah" target="_blank" rel="noopener">GitHub</a><a href="https://wilayah.cahyadsn.com/" target="_blank" rel="noopener">Demo</a><a href="https://github.com/cahyadsn/wilayah_kodepos" target="_blank" rel="noopener">kodepos</a><a href="https://github.com/cahyadsn/wilayah_boundaries" target="_blank" rel="noopener">boundaries</a><a href="https://github.com/cahyadsn/wilayah_api" target="_blank" rel="noopener">API self-host</a></div></div>' +
     '<div class="src-card"><div class="src-head"><span class="src-name">emsifa/api-wilayah-indonesia</span><span class="src-flags"><span class="lbl lbl-warn">★ 782</span><span class="lbl lbl-ok">coba live</span></span></div>' +
     '<p class="src-desc">API statis v2 (Muhammad Syifa): 38 prov, 514 kab/kota, 7.285 kec, 83.762 desa + kodepos, lat/lng, polygon. Agregator cahyadsn.</p>' +
