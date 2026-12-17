@@ -4,6 +4,26 @@ import os from "node:os";
 import path from "node:path";
 import { mkdtemp, rm } from "node:fs/promises";
 import { CheckpointManager } from "../src/core/checkpoint.js";
+import { writeJsonAtomic } from "../src/core/fs-utils.js";
+
+test("CheckpointManager menormalisasi checkpoint parsial tanpa crash", async () => {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "iki-api-cp-partial-"));
+  try {
+    await writeJsonAtomic(path.join(tmpDir, "parsial.checkpoint.json"), {});
+    const manager = new CheckpointManager(tmpDir);
+    const loaded = await manager.load("parsial");
+    assert.deepEqual(loaded.completedKeys, []);
+    assert.deepEqual(loaded.failedKeys, {});
+    assert.equal(loaded.stats.processed, 0);
+    await manager.markKeyDone("parsial", "010100");
+    await manager.markKeyFailed("parsial", "010200", "boom");
+    const after = await manager.load("parsial");
+    assert.deepEqual(after.completedKeys, ["010100"]);
+    assert.equal(after.failedKeys["010200"].attempts, 1);
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+});
 
 test("CheckpointManager mendukung save, resume, fail tracking, dan reset", async () => {
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), "iki-api-cp-"));

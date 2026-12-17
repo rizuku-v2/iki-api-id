@@ -7,6 +7,7 @@ import {
   writeJsonAtomic,
 } from "../core/fs-utils.js";
 import {
+  escapeCsvCell as csvEscape,
   normalizeAddress,
   normalizeNpsn,
   normalizeSchoolName,
@@ -14,15 +15,6 @@ import {
   normalizeWilayahName,
   slugify,
 } from "../utils/normalizer.js";
-
-function csvEscape(value) {
-  if (value === null || value === undefined) return "";
-  const str = String(value);
-  if (/[",\r\n]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
 
 const CSV_COLUMNS = [
   "npsn",

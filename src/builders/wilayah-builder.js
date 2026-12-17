@@ -7,14 +7,7 @@ import {
   writeJsonAtomic,
 } from "../core/fs-utils.js";
 
-function csvEscape(value) {
-  if (value === null || value === undefined) return "";
-  const str = String(value);
-  if (/[",\r\n]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
+import { escapeCsvCell as csvEscape } from "../utils/normalizer.js";
 
 function safeCode(val, fallback = "00") {
   const cleaned = String(val ?? "").replace(/[^A-Za-z0-9_-]+/g, "");

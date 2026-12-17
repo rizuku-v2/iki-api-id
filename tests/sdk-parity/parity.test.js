@@ -218,6 +218,27 @@ test("paritas: geo, kampus, desa, wilayah selaras", async () => {
   }
 });
 
+test("token routing: 2 token prefix sama tetap dihitung (1 fetch)", async () => {
+  const seen = [];
+  const client = mockClient(
+    [
+      [
+        "/v1/search/manifest.json",
+        { regencies: Array.from({ length: 10 }, (_, i) => ({ code: `0${i + 1}0000`, province_code: `0${i + 1}0000` })) },
+      ],
+      ["/v1/search/tokens/sm.json", { sma: ["010000"], smk: ["020000"], sman: ["010000"] }],
+    ],
+    (url) => seen.push(url)
+  );
+  const codes = await client.resolveCandidateRegencyCodes({ q: "sma smk" });
+  assert.deepEqual(codes, ["010000", "020000"]);
+  assert.equal(
+    seen.filter((u) => u.includes("/v1/search/tokens/")).length,
+    1,
+    "shard sm.json hanya diambil sekali"
+  );
+});
+
 test("paritas: nearby wiring + jarak sama", async () => {
   const nb = VECTORS.nearby;
   const routes = [["/v1/geo-index/manifest.json", nb.manifest]];

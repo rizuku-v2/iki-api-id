@@ -220,7 +220,7 @@ function pageSekolah() {
     "    var rows = res.data || [];\n" +
     "    if (rows.length === 0) { alert('Tidak ada data sekolah untuk diekspor dengan filter saat ini.'); return; }\n" +
     "    if (format === 'csv') {\n" +
-    "      var csvEsc = function (v) { var s = String(v ?? ''); return /[',\\r\\n]/.test(s) ? '\"' + s.replace(/\"/g, '\"\"') + '\"' : s; };\n" +
+    "      var csvEsc = function (v) { var s = String(v ?? ''); if (/^[=+\\-@]/.test(s)) s = \"'\" + s; return /[\",\\r\\n]/.test(s) ? '\"' + s.replace(/\"/g, '\"\"') + '\"' : s; };\n" +
     "      var header = 'npsn,name,stage,status,accreditation,address,postal_code,lat,lng,district_name,regency_name,province_name';\n" +
     "      var lines = rows.map(function (s) {\n" +
     "        return [s.npsn, s.name, s.stage, s.status, s.accreditation, s.address, s.postal_code, s.coordinates ? s.coordinates.lat : '', s.coordinates ? s.coordinates.lng : '', s.district_name, s.regency_name, s.province_name].map(csvEsc).join(',');\n" +
@@ -228,7 +228,7 @@ function pageSekolah() {
     "      downloadBlob('iki-api-filtered-schools.csv', 'text/csv;charset=utf-8', header + '\\n' + lines.join('\\n') + '\\n');\n" +
     "      return;\n" +
     "    }\n" +
-    "    var geo = { type: 'FeatureCollection', features: rows.filter(function (s) { return s.coordinates && typeof s.coordinates.lat === 'number'; }).map(function (s) {\n" +
+    "    var geo = { type: 'FeatureCollection', features: rows.filter(function (s) { return s.coordinates && typeof s.coordinates.lat === 'number' && typeof s.coordinates.lng === 'number'; }).map(function (s) {\n" +
     "      return { type: 'Feature', properties: { npsn: s.npsn, name: s.name, stage: s.stage, status: s.status, accreditation: s.accreditation, address: s.address, district_name: s.district_name }, geometry: { type: 'Point', coordinates: [s.coordinates.lng, s.coordinates.lat] } };\n" +
     "    }) };\n" +
     "    downloadBlob('iki-api-filtered-schools.geojson', 'application/geo+json;charset=utf-8', JSON.stringify(geo, null, 2));\n" +

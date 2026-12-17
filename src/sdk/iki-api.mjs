@@ -538,24 +538,29 @@ export class IkiApiClient {
 
     if (tokens.length > 0) {
       const counts = new Map();
-      const fetchedPrefixes = new Set();
+      const prefixCache = new Map();
       for (const tok of tokens.slice(0, 3)) {
         const p2 = tok.slice(0, 2);
-        if (fetchedPrefixes.has(p2)) continue;
-        fetchedPrefixes.add(p2);
-        try {
-          const mapObj = await this.fetchJson(`/v1/search/tokens/${p2}.json`);
-          for (const [k, regs] of Object.entries(mapObj)) {
-            if (k.startsWith(tok)) {
-              for (const rc of regs) {
-                if (availableSet.has(rc)) {
-                  counts.set(rc, (counts.get(rc) || 0) + 1);
-                }
+        // Token ke-2 dengan prefix sama (mis. "sma smk") tetap dicocokkan
+        // ke shard yang sudah diambil; tanpa ini suaranya hilang diam-diam.
+        if (!prefixCache.has(p2)) {
+          try {
+            prefixCache.set(p2, await this.fetchJson(`/v1/search/tokens/${p2}.json`));
+          } catch {
+            // Prefix shard tidak ditemukan, lanjut ke token berikutnya
+            prefixCache.set(p2, null);
+          }
+        }
+        const mapObj = prefixCache.get(p2);
+        if (!mapObj) continue;
+        for (const [k, regs] of Object.entries(mapObj)) {
+          if (k.startsWith(tok)) {
+            for (const rc of regs) {
+              if (availableSet.has(rc)) {
+                counts.set(rc, (counts.get(rc) || 0) + 1);
               }
             }
           }
-        } catch {
-          // Prefix shard tidak ditemukan, lanjut ke token berikutnya
         }
       }
       if (counts.size > 0) {

@@ -102,7 +102,7 @@ export class VillagesScraperRunner {
     return path.join(this.rawDir, "wilayah-villages");
   }
 
-  async run({ fresh = false, source = null } = {}) {
+  async run({ fresh = false, source = null, minVillages = 80000 } = {}) {
     const useSource = source || this.source || "cahyadsn";
     if (!["cahyadsn", "edwardsamuel"].includes(useSource)) {
       throw new Error(`Sumber desa tidak dikenal: ${useSource} (pilih cahyadsn|edwardsamuel).`);
@@ -127,7 +127,7 @@ export class VillagesScraperRunner {
     if (useSource === "cahyadsn") {
       const sql = await this.httpClient.getText(CAHYADSN_SQL_URL, {});
       const parsed = parseCahyadsnSql(sql);
-      if (parsed.villages.length < 80000) {
+      if (parsed.villages.length < minVillages) {
         throw new Error(`Seed cahyadsn tampak rusak: hanya ${parsed.villages.length} desa (batas minimal 80.000).`);
       }
       if (parsed.skipped > 0) this.logger?.warn(`Seed cahyadsn: ${parsed.skipped} baris malformasi dilewati.`);
@@ -152,6 +152,9 @@ export class VillagesScraperRunner {
       regencies = tables["regencies.csv"].map(([code, provCode, name]) => ({ code, province_code: provCode, name: normalizeWilayahName(name) })).filter(isDataRow);
       districts = tables["districts.csv"].map(([code, regCode, name]) => ({ code, regency_code: regCode, name: normalizeWilayahName(name), name_short: shortKecamatanName(name) })).filter(isDataRow);
       villages = tables["villages.csv"].map(([code, distCode, name]) => ({ code, district_code: distCode, name: normalizeWilayahName(name) })).filter(isDataRow);
+      if (villages.length < minVillages) {
+        throw new Error(`Seed edwardsamuel tampak rusak: hanya ${villages.length} desa (batas minimal 80.000).`);
+      }
       origin = "edwardsamuel/Wilayah-Administratif-Indonesia (MIT)";
       attribution = ATTRIBUTION;
     }

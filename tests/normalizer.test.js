@@ -9,6 +9,7 @@ import {
   normalizeAccreditation,
   normalizeCoordinate,
   normalizeAddress,
+  escapeCsvCell,
   slugify,
 } from "../src/utils/normalizer.js";
 
@@ -58,6 +59,17 @@ test("normalizeCoordinate mendukung bounding box Indonesia & opsi allowGlobal (S
   assert.equal(normalizeCoordinate("35.6762", "lat", { allowGlobal: true }), 35.6762);
   assert.equal(normalizeCoordinate("139.6503", "lng", { allowGlobal: true }), 139.6503);
   assert.equal(normalizeCoordinate("200", "lng", { allowGlobal: true }), null);
+});
+
+test("escapeCsvCell: RFC 4180 + anti formula-injection", () => {
+  assert.equal(escapeCsvCell(null), "");
+  assert.equal(escapeCsvCell("SMAN 1 Depok"), "SMAN 1 Depok");
+  assert.equal(escapeCsvCell('a"b,c\nd'), '"a""b,c\nd"');
+  assert.equal(escapeCsvCell("=1+1"), "'=1+1");
+  assert.equal(escapeCsvCell("+62812"), "'+62812");
+  assert.equal(escapeCsvCell("-2"), "'-2");
+  assert.equal(escapeCsvCell("@x"), "'@x");
+  assert.equal(escapeCsvCell(16432), "16432");
 });
 
 test("normalizeAddress & slugify", () => {

@@ -208,7 +208,7 @@ test("Villages runner menolak baris header CSV upstream", async () => {
       rawDir: path.join(tmp, "raw"),
       source: "edwardsamuel",
     });
-    const res = await runner.run();
+    const res = await runner.run({ minVillages: 0 });
     assert.equal(res.provincesCount, 1);
     assert.equal(res.regenciesCount, 1);
     assert.equal(res.districtsCount, 1);
@@ -235,12 +235,33 @@ test("Database exporter menulis seed SQL dan SQLite transaksional bila node:sqli
       total: 2,
       data: [compactSchool("20223819"), compactSchool("20223820")],
     });
+    // Simulasi crash build sebelumnya: DB tmp parsial dengan 1 baris basi.
+    if (hasSqlite) {
+      await ensureDir(path.join(tmp, "releases"));
+      const { DatabaseSync } = await import("node:sqlite");
+      const stale = new DatabaseSync(path.join(tmp, "releases", ".iki-api-tmp.sqlite"));
+      stale.exec("CREATE TABLE schools(npsn TEXT PRIMARY KEY, name TEXT)");
+      stale.exec("INSERT INTO schools VALUES ('00000000', 'BASI')");
+      stale.close();
+    }
     const meta = await buildDatabaseExports({ distDir: tmp, includeSqlite: true });
     assert.equal(meta.totals.schools, 2);
     assert.ok(meta.artifacts.includes("releases/iki-api-seed.sql.gz"));
     assert.equal(meta.sqlite_fts5_enabled, hasSqlite);
     if (hasSqlite) {
       assert.ok(meta.artifacts.includes("releases/iki-api.sqlite.gz"));
+      const { DatabaseSync } = await import("node:sqlite");
+      const { gunzipSync } = await import("node:zlib");
+      const raw = await readFile(path.join(tmp, "releases", "iki-api.sqlite.gz"));
+      const probePath = path.join(tmp, "releases", ".probe.sqlite");
+      await writeFile(probePath, gunzipSync(raw));
+      const probe = new DatabaseSync(probePath);
+      try {
+        const rows = probe.prepare("SELECT npsn FROM schools ORDER BY npsn").all();
+        assert.deepEqual(rows.map((r) => r.npsn), ["20223819", "20223820"]);
+      } finally {
+        probe.close();
+      }
     }
   } finally {
     await rm(tmp, { recursive: true, force: true });

@@ -25,18 +25,31 @@ function createEdgeCachedFetch(ttlSec = 3600) {
       return fetch(urlStr, init);
     }
     const cacheKey = new Request(urlStr, { method: "GET" });
-    const cached = await caches.default.match(cacheKey);
+    const cached = await caches.default.match(cacheKey).catch(() => null);
     if (cached) return cached;
 
     const upstream = await fetch(urlStr, init);
     if (upstream.ok) {
       const toCache = new Response(upstream.body, upstream);
       toCache.headers.set("Cache-Control", `public, max-age=${ttlSec}`);
-      await caches.default.put(cacheKey, toCache.clone());
+      // Gagal put (kuota/body besar) tidak boleh 500-kan respons yang valid.
+      await caches.default.put(cacheKey, toCache.clone()).catch(() => {});
       return toCache;
     }
     return upstream;
   };
+}
+
+// Perbandingan kunci waktu-konstan tanpa node:crypto (Workers-safe).
+function safeKeyEqualEdge(provided, expected) {
+  const a = String(provided || "");
+  const b = String(expected || "");
+  if (a.length !== b.length || a.length === 0) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
 }
 
 export default {
@@ -60,7 +73,7 @@ export default {
       const bearerKey = authHeader.toLowerCase().startsWith("bearer ")
         ? authHeader.slice(7).trim()
         : "";
-      if (headerKey !== env.IKI_API_KEY && bearerKey !== env.IKI_API_KEY) {
+      if (!safeKeyEqualEdge(headerKey, env.IKI_API_KEY) && !safeKeyEqualEdge(bearerKey, env.IKI_API_KEY)) {
         return jsonResponse({ ok: false, error: "Unauthorized API key." }, 401, 0);
       }
     }
@@ -96,7 +109,7 @@ export default {
         const data = await client.findNearbySchools({
           lat,
           lng,
-          radiusKm: Number(params.get("radius") || 5),
+          radiusKm: Number(params.get("radius") || params.get("radius_km") || 5),
           stage: params.get("stage") || params.get("grade") || "",
           status: params.get("status") || "",
           accreditation: params.get("accreditation") || "",
@@ -130,7 +143,8 @@ export default {
       }
 
       if (pathname === "/v1/wilayah/provinces") {
-        const data = await client.getProvinces({ national: true });
+        const national = params.get("scope") !== "schools";
+        const data = await client.getProvinces({ national });
         return jsonResponse({ ok: true, total: data.length, data }, 200, ttlSec);
       }
 
@@ -255,7 +269,11 @@ export default {
       if (err instanceof IkiApiError && err.status === 404) {
         return jsonResponse({ ok: false, error: "Data tidak ditemukan." }, 404, 0);
       }
-      return jsonResponse({ ok: false, error: err.message || "Internal edge error." }, 500, 0);
+      // Pesan upstream bisa bocorkan URL internal; selaras server: generik + log.
+      try {
+        console.error(`Edge error pada ${pathname}: ${err && err.message}`);
+      } catch { /* abaikan */ }
+      return jsonResponse({ ok: false, error: "Internal server error." }, 500, 0);
     }
   },
 };

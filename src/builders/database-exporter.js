@@ -132,6 +132,9 @@ export async function buildDatabaseExports({ distDir, includeSqlite = true, logg
       const DbClass = sqliteMod.DatabaseSync || sqliteMod.Database;
       if (!DbClass) throw new Error("node:sqlite tidak menyediakan DatabaseSync.");
       const tmpDbPath = path.join(releasesDir, ".iki-api-tmp.sqlite");
+      // Build crash sebelumnya bisa tinggalkan DB parsial; DatabaseSync MEMBUKA
+      // file lama (bukan menimpa) sehingga baris basi ikut ke ekspor.
+      await rm(tmpDbPath, { force: true }).catch(() => {});
       const db = new DbClass(tmpDbPath);
       try {
         db.exec(`

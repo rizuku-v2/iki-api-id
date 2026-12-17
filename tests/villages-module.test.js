@@ -40,9 +40,10 @@ test("VillagesScraperRunner + builder menulis shard per kab dan index", async ()
     const http = new HttpClient({ minDelayMs: 0, maxRetries: 0, fetchImpl: mockFetch });
     const checkpoints = new CheckpointManager(path.join(tmpDir, "cp"));
     const runner = new VillagesScraperRunner({ httpClient: http, checkpoints, rawDir: path.join(tmpDir, "raw"), source: "edwardsamuel" });
-    const res = await runner.run();
+    const res = await runner.run({ minVillages: 0 });
     assert.equal(res.provincesCount, 1);
     assert.equal(res.villagesCount, 3);
+    await assert.rejects(() => runner.run(), /tampak rusak/);
 
     // siapkan crosswalk + district sekolah agar match terhitung
     const v1w = path.join(tmpDir, "dist", "v1", "wilayah");

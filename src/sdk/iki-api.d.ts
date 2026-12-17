@@ -60,6 +60,9 @@ export interface SearchSchoolsResponse {
     limit: number;
     total_pages: number;
     shards_scanned: number;
+    shards_requested: number;
+    shards_capped: boolean;
+    truncated: boolean;
   };
   data: SchoolSummary[];
 }
@@ -72,8 +75,63 @@ export interface NearbySchoolsResponse {
     total_within_radius: number;
     returned: number;
     tiles_scanned: number;
+    tiles_total_available: number;
+    tiles_truncated: boolean;
   };
   data: NearbySchool[];
+}
+
+export interface UniversityRecord {
+  code: string;
+  name: string;
+  type: string | null;
+  status: string | null;
+  accreditation: string | null;
+  address: string | null;
+  province_name: string | null;
+  regency_name: string | null;
+  website: string | null;
+}
+
+export interface UniversitiesResponse {
+  generated_at: string;
+  origin: string;
+  total: number;
+  data: UniversityRecord[];
+}
+
+export interface UniversityProvinceEntry {
+  province_name: string;
+  slug: string;
+  total: number;
+}
+
+export interface SearchUniversitiesResponse {
+  ok: boolean;
+  meta: {
+    total: number;
+    limit: number;
+  };
+  data: UniversityRecord[];
+}
+
+export interface VillageRecord {
+  code: string;
+  name: string;
+  district_name?: string;
+  district_code?: string | null;
+  regency_name?: string | null;
+  regency_code?: string | null;
+}
+
+export interface SearchVillagesResponse {
+  ok: boolean;
+  meta: {
+    total: number;
+    limit: number;
+    shards_scanned: number;
+  };
+  data: VillageRecord[];
 }
 
 export interface PostalCodeRecord {
@@ -97,6 +155,7 @@ export interface PostalCodeRecord {
 export class IkiApiError extends Error {
   status: number | null;
   url: string;
+  constructor(message?: string, options?: { status?: number | null; url?: string });
 }
 
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number;
@@ -110,6 +169,10 @@ export interface IkiApiClientOptions {
 }
 
 export class IkiApiClient {
+  baseUrl: string;
+  timeoutMs: number;
+  fetchJson<T = any>(relativePath: string, options?: { useCache?: boolean }): Promise<T>;
+  resolveCandidateRegencyCodes(options: { q?: string; regencyCode?: string; provinceCode?: string; districtCode?: string }): Promise<string[]>;
   constructor(options?: string | IkiApiClientOptions);
   clearCache(): void;
   fetchJson<T = unknown>(relativePath: string, options?: { useCache?: boolean }): Promise<T>;
@@ -127,10 +190,18 @@ export class IkiApiClient {
   getDistricts(regencyCode: string): Promise<Array<Record<string, unknown>>>;
   getProvinceGeoJson(kemendagriCode?: string | null): Promise<Record<string, unknown>>;
   getRegencyGeoJson(provinceKemendagriCode: string): Promise<Record<string, unknown>>;
-  getPostalCode(rawPostalCode: string): Promise<PostalCodeRecord | null>;
+  getPostalCode(rawPostalCode: string | number): Promise<PostalCodeRecord | null>;
   searchPostalCodes(query: string, options?: { limit?: number }): Promise<Array<Record<string, unknown>>>;
-  getSchoolByNpsn(rawNpsn: string): Promise<SchoolSummary | null>;
+  getSchoolByNpsn(rawNpsn: string | number): Promise<SchoolSummary | null>;
   getSchoolsByDistrict(provinceCode: string, districtCode: string): Promise<Record<string, unknown>>;
+  getUniversities(): Promise<UniversitiesResponse>;
+  getUniversityProvinces(): Promise<Array<UniversityProvinceEntry>>;
+  getUniversitiesByProvince(provinceSlug: string): Promise<Record<string, unknown>>;
+  getUniversityByCode(rawCode: string): Promise<UniversityRecord | null>;
+  searchUniversities(query?: string, options?: { province?: string; limit?: number }): Promise<SearchUniversitiesResponse>;
+  getVillageIndex(): Promise<Record<string, unknown>>;
+  getVillagesByRegency(regencyKemendagriCode: string): Promise<Record<string, unknown>>;
+  searchVillages(query?: string, options?: { regencyCode?: string; limit?: number }): Promise<SearchVillagesResponse>;
   findNearbySchools(options: NearbySchoolsOptions): Promise<NearbySchoolsResponse>;
   searchWilayah(query: string, options?: { level?: "all" | "province" | "regency" | "district"; limit?: number }): Promise<Array<Record<string, unknown>>>;
   searchSchools(options?: SearchSchoolsOptions): Promise<SearchSchoolsResponse>;

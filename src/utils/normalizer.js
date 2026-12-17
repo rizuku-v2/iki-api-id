@@ -276,6 +276,18 @@ export function normalizeNonNegativeInt(value) {
   return Number.isFinite(num) && num >= 0 ? num : null;
 }
 
+// Escape sel CSV (RFC 4180) + anti formula-injection: sel diawali = + - @
+// dieksekusi Excel/Sheets sebagai formula bila file dibuka langsung.
+export function escapeCsvCell(value) {
+  if (value === null || value === undefined) return "";
+  let str = String(value);
+  if (/^[=+\-@]/.test(str)) str = `'${str}`;
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
 export function slugify(text) {
   return cleanWhitespace(text)
     .toLowerCase()

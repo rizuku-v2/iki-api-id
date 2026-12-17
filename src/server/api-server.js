@@ -235,7 +235,7 @@ export function createIkiApiServer({
               "GET /v1/wilayah/crosswalk",
               "GET /v1/universities?q=&province=&limit=50",
               "GET /v1/universities/:code",
-              "GET /v1/wilayah/villages?kecamatan={kode7}",
+              "GET /v1/wilayah/villages?kecamatan={kode6}",
               "GET /v1/wilayah/villages?regency={kode4}",
               "GET /v1/postal/:code",
               "GET /v1/postal?q=&limit=20",

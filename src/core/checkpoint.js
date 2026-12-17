@@ -50,8 +50,9 @@ export class CheckpointManager {
   async loadUnlocked(cleanJobName) {
     const filePath = path.join(this.baseDir, `${cleanJobName}.checkpoint.json`);
     const data = await readJsonSafe(filePath, null);
-    if (data) return data;
-
+    // Checkpoint edit-tangan/parsial ({}) dinormalisasi: tanpa ini markKeyDone
+    // crash TypeError samar (stats/completedKeys undefined).
+    const d = data && typeof data === "object" ? data : {};
     return {
       job: cleanJobName,
       version: 1,
@@ -67,6 +68,17 @@ export class CheckpointManager {
         failed: 0,
       },
       meta: {},
+      ...d,
+      job: cleanJobName,
+      completedKeys: Array.isArray(d.completedKeys) ? d.completedKeys : [],
+      failedKeys: d.failedKeys && typeof d.failedKeys === "object" ? d.failedKeys : {},
+      stats: {
+        processed: 0,
+        succeeded: 0,
+        failed: 0,
+        ...(d.stats && typeof d.stats === "object" ? d.stats : {}),
+      },
+      meta: d.meta && typeof d.meta === "object" ? d.meta : {},
     };
   }
 

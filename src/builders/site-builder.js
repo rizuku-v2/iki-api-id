@@ -14,7 +14,7 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl }) {
   await atomicWriteFile(path.join(distDir, "assets", "site.js"), siteJs());
   const files = ["assets/site.css", "assets/site.js"];
   const sitemapUrls = allPages()
-    .map((p) => `  <url><loc>${pagesBaseUrl}/${p.file}</loc></url>`)
+    .map((p) => `  <url><loc>${pagesBaseUrl}/${p.file === "index.html" ? "" : p.file}</loc></url>`)
     .join("\n");
   await atomicWriteFile(
     path.join(distDir, "sitemap.xml"),
