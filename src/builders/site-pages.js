@@ -21,7 +21,7 @@ function pageIndex() {
     '<a class="announce" href="./kampus.html"><span class="new">Baru</span><span>4.303 kampus Kemdiktisaintek · GPS nasional 429rb →</span></a>' +
     '<h1 class="display">Data Indonesia, <span class="grad-word">siap query.</span></h1>' +
     '<p class="hero-sub"><strong style="color:#fff">Iki</strong> (ꦲꦶꦏꦶ, Bhs. Jawa: <em>ini</em>) + <strong style="color:#fff">API</strong> penarik data: ' +
-    "558 ribu sekolah, 72 ribu desa, 4.303 kampus, 552 poligon GeoJSON — sebagai JSON statis. " +
+    "561 ribu sekolah, 82 ribu desa, 4.303 kampus, 552 poligon GeoJSON — sebagai JSON statis. " +
     "Gratis, tanpa server, tanpa API key.</p>" +
     '<div class="hero-cta"><a class="btn btn-light btn-lg" href="./sekolah.html">Mulai Cari →</a>' +
     '<a class="btn btn-ghost btn-lg" href="./openapi.json">Spesifikasi API</a></div>' +
@@ -164,7 +164,7 @@ function pageIndex() {
 // --------------------------------------------------------------- sekolah ---
 function pageSekolah() {
   const body =
-    pagehead("Modul 1 · Sekolah", "Cari Sekolah", "558 ribu sekolah per kabupaten. Filter jenjang, status, akreditasi. NPSN 8 karakter bisa dicari langsung tanpa pilih wilayah.") +
+    pagehead("Modul 1 · Sekolah", "Cari Sekolah", "561 ribu sekolah per kabupaten. Filter jenjang, status, akreditasi. NPSN 8 karakter bisa dicari langsung tanpa pilih wilayah.") +
     '<section class="card"><h2>Filter pencarian</h2>' +
     '<div class="form-row">' +
     '<div class="field"><label for="f-reg">Kabupaten/Kota</label><select id="f-reg"><option value="">— pilih dulu —</option></select></div>' +
@@ -269,7 +269,7 @@ function pageSekolah() {
   return {
     file: "sekolah.html",
     title: "Cari Sekolah · IkiApi",
-    desc: "Cari 558 ribu sekolah Indonesia per kabupaten: filter jenjang, status, akreditasi. Export CSV dan GeoJSON.",
+    desc: "Cari 561 ribu sekolah Indonesia per kabupaten: filter jenjang, status, akreditasi. Export CSV dan GeoJSON.",
     body, script,
   };
 }
@@ -277,7 +277,7 @@ function pageSekolah() {
 // --------------------------------------------------------------- wilayah ---
 function pageWilayah() {
   const body =
-    pagehead("Modul 2 · Wilayah", "Wilayah, Desa & Kode Pos", "38 provinsi, 514 kab/kota, 7.285 kecamatan, 72 ribu desa terpetakan, dan 14 ribu kode pos — semua dari file statis.") +
+    pagehead("Modul 2 · Wilayah", "Wilayah, Desa & Kode Pos", "38 provinsi, 514 kab/kota, 7.285 kecamatan, 82 ribu desa (match 98,9%), dan 14 ribu kode pos — semua dari file statis.") +
     '<div class="grid-2">' +
     '<section class="card"><h2>Cari Wilayah</h2><p class="sub">Provinsi, kab/kota, kecamatan sekaligus. Contoh: <code>depok</code>, <code>beji</code>.</p>' +
     '<div class="form-row"><div class="field" style="flex:2 1 180px"><label for="w-q">Kata kunci</label><input id="w-q" value="Depok" /></div><button class="btn btn-primary" id="btn-w-search">Cari</button></div>' +
@@ -337,7 +337,7 @@ function pageWilayah() {
   return {
     file: "wilayah.html",
     title: "Wilayah, Desa & Kode Pos · IkiApi",
-    desc: "38 provinsi, 514 kab/kota, 72 ribu desa, 14 ribu kode pos Indonesia. Cari wilayah, desa per kecamatan, lookup kode pos.",
+    desc: "38 provinsi, 514 kab/kota, 82 ribu desa, 14 ribu kode pos Indonesia. Cari wilayah, desa per kecamatan, lookup kode pos.",
     body, script,
   };
 }
@@ -501,7 +501,7 @@ function pagePeta() {
 // -------------------------------------------------------------- analitik ---
 function pageAnalitik() {
   const body =
-    pagehead("Agregat · Nasional", "Analitik Nasional", "Agregat 558 ribu sekolah: akreditasi, status negeri/swasta, GPS, listrik, internet, dan rasio guru-siswa.") +
+    pagehead("Agregat · Nasional", "Analitik Nasional", "Agregat 561 ribu sekolah: akreditasi, status negeri/swasta, GPS, listrik, internet, dan rasio guru-siswa.") +
     '<div class="grid-2">' +
     '<section class="card"><h2>Indikator utama (%)</h2><div id="analytics-bars">Memuat analitik…</div></section>' +
     '<section class="card"><h2>Detail agregat</h2><p class="sub">Total, rasio, sebaran akreditasi, dan 8 kab/kota teratas.</p><pre id="out-analytics">Memuat /v1/analytics/national.json …</pre></section>' +
@@ -527,7 +527,7 @@ function pageAnalitik() {
   return {
     file: "analitik.html",
     title: "Analitik Nasional · IkiApi",
-    desc: "Analitik 558 ribu sekolah Indonesia: akreditasi, negeri/swasta, GPS, listrik, internet, rasio guru-siswa.",
+    desc: "Analitik 561 ribu sekolah Indonesia: akreditasi, negeri/swasta, GPS, listrik, internet, rasio guru-siswa.",
     body, script,
   };
 }
@@ -663,16 +663,16 @@ function pageSumber() {
     pagehead("Atribusi · Ekosistem", "Sumber Data & Atribusi", "IkiApi berdiri di atas data pemerintah dan kerja komunitas. Sumber primer dipakai langsung di pipeline; sisanya dirujuk sebagai endpoint pelengkap.") +
     '<section class="card"><h2>Atribusi</h2><div class="src-grid">' +
     '<div class="src-card primary"><div class="src-head"><span class="src-name">Kemendikdasmen 2026</span><span class="src-flags"><span class="lbl lbl-brand">primer</span></span></div>' +
-    '<p class="src-desc">Sekolah Kita + Portal Data: 558rb sekolah, wilayah Dapodik/Kemendagri/BPS, GeoJSON nasional.</p>' +
+    '<p class="src-desc">Sekolah Kita + Portal Data: 561rb sekolah, wilayah Dapodik/Kemendagri/BPS, GeoJSON nasional.</p>' +
     '<div class="src-links"><a href="https://sekolah.data.kemendikdasmen.go.id/" target="_blank" rel="noopener">Sekolah Kita</a><a href="https://api.data.belajar.id/data-portal-backend" target="_blank" rel="noopener">Portal Data</a></div></div>' +
-    '<div class="src-card primary"><div class="src-head"><span class="src-name">edwardsamuel/Wilayah-Administratif-Indonesia</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl lbl-brand">primer</span></span></div>' +
-    '<p class="src-desc">Seed CSV 80.534 desa/kelurahan oleh Edward Samuel Pasaribu; 72.753 terpetakan ke kecamatan Dapodik.</p>' +
+    '<div class="src-card"><div class="src-head"><span class="src-name">edwardsamuel/Wilayah-Administratif-Indonesia</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl">fallback</span></span></div>' +
+    '<p class="src-desc">Seed CSV 80.534 desa oleh Edward Samuel Pasaribu; dipakai bila sumber primer gagal (<code>--source edwardsamuel</code>).</p>' +
     '<div class="src-links"><a href="https://github.com/edwardsamuel/Wilayah-Administratif-Indonesia" target="_blank" rel="noopener">GitHub</a></div></div>' +
     '<div class="src-card primary"><div class="src-head"><span class="src-name">Kemdiktisaintek via data.go.id</span><span class="src-flags"><span class="lbl lbl-brand">primer</span></span></div>' +
     '<p class="src-desc">"Data Perguruan Tinggi Tahun 2025" (Satu Data Indonesia): 4.303 kampus — kode, nama, bentuk, negeri/swasta, alamat, website. Tanpa akreditasi.</p>' +
     '<div class="src-links"><a href="https://data.go.id/dataset/dataset/data-perguruan-tinggi-tahun-2025" target="_blank" rel="noopener">data.go.id</a><a href="https://data.kemdiktisaintek.go.id/" target="_blank" rel="noopener">Open Data Kemdiktisaintek</a></div></div>' +
-    '<div class="src-card"><div class="src-head"><span class="src-name">cahyadsn/wilayah</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl lbl-warn">★ 1369</span></span></div>' +
-    '<p class="src-desc">Kode &amp; data wilayah + pulau sesuai Kepmendagri 300.2.2-2430/2025, plus arsip Permendagri 137/2017, 72/2019, 58/2021. Rujukan silang kode Kemendagri.</p>' +
+    '<div class="src-card primary"><div class="src-head"><span class="src-name">cahyadsn/wilayah</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl lbl-warn">★ 1369</span><span class="lbl lbl-brand">primer</span></span></div>' +
+    '<p class="src-desc">Seed desa 83.762 (Kepmendagri 300.2.2-2430/2025): 82.928 terpetakan ke kecamatan Dapodik (98,9%). Plus arsip Permendagri 137/2017, 72/2019, 58/2021.</p>' +
     '<div class="src-links"><a href="https://github.com/cahyadsn/wilayah" target="_blank" rel="noopener">GitHub</a><a href="https://wilayah.cahyadsn.com/" target="_blank" rel="noopener">Demo</a><a href="https://github.com/cahyadsn/wilayah_kodepos" target="_blank" rel="noopener">kodepos</a><a href="https://github.com/cahyadsn/wilayah_boundaries" target="_blank" rel="noopener">boundaries</a><a href="https://github.com/cahyadsn/wilayah_api" target="_blank" rel="noopener">API self-host</a></div></div>' +
     '<div class="src-card"><div class="src-head"><span class="src-name">emsifa/api-wilayah-indonesia</span><span class="src-flags"><span class="lbl lbl-warn">★ 782</span><span class="lbl lbl-ok">coba live</span></span></div>' +
     '<p class="src-desc">API statis v2 (Muhammad Syifa): 38 prov, 514 kab/kota, 7.285 kec, 83.762 desa + kodepos, lat/lng, polygon. Agregator cahyadsn.</p>' +

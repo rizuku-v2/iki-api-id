@@ -136,6 +136,51 @@ export function normalizeWilayahCode(rawCode) {
   return digits.padEnd(6, "0");
 }
 
+// Prefiks level kecamatan di Indonesia: Kec./Kecamatan (umum), Distrik (Papua),
+// Kapanewon/Kemantren (DIY), Kota (mis. "Kota Kisaran Barat"). Dikupas sebelum join.
+const DISTRICT_PREFIX_RE = /^(kecamatan|kec|distrik|kapanewon|kemantren|kota)\.?[\s.]+/i;
+
+export function stripDistrictPrefix(rawName) {
+  return cleanWhitespace(rawName).replace(DISTRICT_PREFIX_RE, "").trim();
+}
+
+// Nama rapat untuk join: tanpa prefiks, huruf kecil, alfanumerik saja.
+export function squishName(rawName) {
+  return stripDistrictPrefix(rawName).toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+// Kecocokan sufiks: nama Kemendagri sering berprefiks nama kota/kab
+// ("Padangsidimpuan Batunadua" vs "Batu Nadua"). Aman bila sisi pendek >= 6 huruf.
+export function suffixMatch(a, b, minLen = 6) {
+  const s = squishName(a);
+  const t = squishName(b);
+  if (s.length < minLen || t.length < minLen) return false;
+  return s.endsWith(t) || t.endsWith(s);
+}
+
+// Levenshtein klasik dengan batas: berhenti dini bila baris minimum > maxDist.
+// Dipakai untuk fuzzy match nama kecamatan dalam satu kab/kota.
+export function levenshtein(a, b, maxDist = 2) {
+  const s = String(a || "");
+  const t = String(b || "");
+  if (s === t) return 0;
+  if (Math.abs(s.length - t.length) > maxDist) return maxDist + 1;
+  let prev = Array.from({ length: t.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= s.length; i += 1) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= t.length; j += 1) {
+      const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+      const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      cur.push(v);
+      if (v < rowMin) rowMin = v;
+    }
+    if (rowMin > maxDist) return maxDist + 1;
+    prev = cur;
+  }
+  return prev[t.length];
+}
+
 export function normalizeWilayahName(rawName) {
   const cleaned = cleanWhitespace(rawName);
   if (!cleaned) return "";

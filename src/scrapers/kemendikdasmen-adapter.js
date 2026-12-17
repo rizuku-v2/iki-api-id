@@ -44,6 +44,34 @@ export function normalizeRegencyMatchKey(rawName) {
     .trim();
 }
 
+export function titleCaseRegencyQuery(rawQuery) {
+  const clean = cleanWhitespace(rawQuery);
+  if (!clean) return "";
+  return clean
+    .split(" ")
+    .map((token) => {
+      const match = token.match(/^([^A-Za-zÀ-ÿ]*)([A-Za-zÀ-ÿ]+)(.*)$/);
+      if (!match) return token;
+      return `${match[1]}${match[2].charAt(0).toUpperCase()}${match[2].slice(1).toLowerCase()}${match[3]}`;
+    })
+    .join(" ");
+}
+
+export function deriveRegencyKeyword(portalRegencyName) {
+  const clean = cleanWhitespace(portalRegencyName);
+  if (!clean) return "";
+  const tokens = clean.split(" ").filter(Boolean);
+  const prefixTokens = new Set(["kabupaten", "kab", "kota", "adm", "kep"]);
+  let idx = 0;
+  while (idx < tokens.length) {
+    const normalized = tokens[idx].toLowerCase().replace(/\.+$/, "");
+    if (prefixTokens.has(normalized)) idx += 1;
+    else break;
+  }
+  const rest = tokens.slice(idx).join(" ");
+  return rest || clean;
+}
+
 export function buildRegencyQueryCandidates(portalRegencyName) {
   const clean = cleanWhitespace(portalRegencyName);
   if (!clean) return [];
@@ -62,6 +90,12 @@ export function buildRegencyQueryCandidates(portalRegencyName) {
 
   add(clean.replace(/^Kabupaten\s+/i, "Kab. "));
   add(clean);
+
+  // Upstream `kabupaten_kota` cocok persis kapitalisasi ("Pangkajene Dan Kepulauan"
+  // vs "Pangkajene dan Kepulauan" di Portal Data), jadi sertakan varian Title Case generik.
+  for (const base of [...candidates]) {
+    add(titleCaseRegencyQuery(base));
+  }
 
   return candidates;
 }
@@ -382,8 +416,11 @@ export class KemendikdasmenAdapter {
 
   async searchRegencyFirstPage(portalRegencyName, extraFilters = {}) {
     const candidates = buildRegencyQueryCandidates(portalRegencyName);
-    let lastRes = { total: 0, rows: [], queryUsed: candidates[0] || portalRegencyName };
+    let best = { total: 0, rows: [], queryUsed: candidates[0] || portalRegencyName };
 
+    // Kandidat pertama yang cocok belum tentu ejaan kanonis upstream (mis. "Kota Jakarta
+    // Pusat" hanya cocok 1 baris liar sementara "Kota Adm. Jakarta Pusat" yang benar memuat
+    // ribuan). Pindai SEMUA kandidat, menangkan total terbesar.
     for (const candidate of candidates) {
       const res = await this.searchSchoolsPage({
         page: 0,
@@ -391,12 +428,49 @@ export class KemendikdasmenAdapter {
         kabupatenKota: candidate,
         ...extraFilters,
       });
-      lastRes = { ...res, queryUsed: candidate };
-      if (res.total > 0 || res.rows.length > 0) {
-        return lastRes;
+      if (res.total > best.total || (res.total === best.total && res.rows.length > best.rows.length)) {
+        best = { ...res, queryUsed: candidate };
       }
     }
-    return lastRes;
+    if (best.total > 0) return best;
+
+    // Fallback: ejaan kapitalisasi upstream bisa berbeda total dari Portal Data
+    // ("Kab. halmahera Utara" vs "Kab. Halmahera Utara") sehingga semua kandidat persis
+    // mengembalikan 0. Temukan ejaan persis upstream lewat pencarian keyword, lalu
+    // tanyakan ulang memakai tiap nilai `kabupaten` berbeda yang ditemukan.
+    const keyword = deriveRegencyKeyword(portalRegencyName);
+    if (keyword) {
+      const kabFrequency = new Map();
+      for (let page = 0; page < 2; page += 1) {
+        const res = await this.searchSchoolsPage({
+          page,
+          size: 100,
+          keyword,
+          ...extraFilters,
+        });
+        for (const row of res.rows) {
+          const kab = cleanWhitespace(row.kabupaten);
+          if (kab) kabFrequency.set(kab, (kabFrequency.get(kab) || 0) + 1);
+        }
+        if (res.rows.length < 100) break;
+      }
+      const ranked = [...kabFrequency.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([kab]) => kab)
+        .slice(0, 5);
+      for (const kab of ranked) {
+        const res = await this.searchSchoolsPage({
+          page: 0,
+          size: this.pageSize,
+          kabupatenKota: kab,
+          ...extraFilters,
+        });
+        if (res.total > best.total) {
+          best = { ...res, queryUsed: kab };
+        }
+      }
+    }
+    return best;
   }
 
   async fetchSchoolFullDetail(schoolUuid) {

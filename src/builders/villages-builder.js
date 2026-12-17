@@ -1,6 +1,7 @@
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
+import { levenshtein, squishName, stripDistrictPrefix, suffixMatch } from "../utils/normalizer.js";
 
 function safeCode(val, fallback = "00") {
   const cleaned = String(val ?? "").replace(/[^A-Za-z0-9_-]+/g, "");
@@ -92,13 +93,23 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
     // dist sekolah belum ada, matching dilewati
   }
 
-  // Indeks kecamatan versi Kemendagri per provinsi: (prov2, namaRapat) -> [entries]
+  // Indeks kecamatan Kemendagri: per kab/kota dulu (tepat), fallback per provinsi,
+  // terakhir fuzzy dalam kab/kota. Nama dinormalisasi dua sisi (kupas Kec./Distrik/dsb).
+  const dagriByRegName = new Map();
   const dagriByProvName = new Map();
+  const dagriByReg = new Map();
   for (const d of payload.districts || []) {
-    const prov2 = String(d.regency_code || "").slice(0, 2);
-    const key = `${prov2}|${String(d.name || "").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
-    if (!dagriByProvName.has(key)) dagriByProvName.set(key, []);
-    dagriByProvName.get(key).push(d);
+    const reg4 = String(d.regency_code || d.code || "").slice(0, 4);
+    const prov2 = reg4.slice(0, 2);
+    const sq = squishName(d.name);
+    const rk = `${reg4}|${sq}`;
+    if (!dagriByRegName.has(rk)) dagriByRegName.set(rk, []);
+    dagriByRegName.get(rk).push(d);
+    const pk = `${prov2}|${sq}`;
+    if (!dagriByProvName.has(pk)) dagriByProvName.set(pk, []);
+    dagriByProvName.get(pk).push(d);
+    if (!dagriByReg.has(reg4)) dagriByReg.set(reg4, []);
+    dagriByReg.get(reg4).push(d);
   }
   const villagesByDist = new Map();
   for (const v of payload.villages) {
@@ -108,10 +119,9 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   for (const list of villagesByDist.values()) {
     list.sort((a, b) => a.code.localeCompare(b.code));
   }
-  const squish = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-
   let matchedDistricts = 0;
   let ambiguousDistricts = 0;
+  let fuzzyMatches = 0;
   let totalVillages = 0;
   const unplacedDagriDistricts = [];
   const byProvince = new Map();
@@ -125,24 +135,64 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
     const districtsOut = [];
 
     for (const sd of sreg.districts.sort((a, b) => a.code.localeCompare(b.code))) {
-      const key = `${dagriProv}|${squish(sd.name.replace(/^Kec\.?\s+/i, ""))}`;
-      const candidates = (dagriByProvName.get(key) || []).filter((c) => !usedDagri.has(c.code));
+      const sq = squishName(sd.name);
+      // 1. Exact dalam kab/kota yang sama (paling tepat).
+      let candidates = dagriReg
+        ? (dagriByRegName.get(`${dagriReg}|${sq}`) || []).filter((c) => !usedDagri.has(c.code))
+        : [];
+      // 2. Exact dalam provinsi (toleransi drift kode kab).
+      if (candidates.length === 0 && dagriProv) {
+        candidates = (dagriByProvName.get(`${dagriProv}|${sq}`) || []).filter((c) => !usedDagri.has(c.code));
+      }
       let chosen = candidates[0] || null;
+      let fuzzyUsed = false;
       if (candidates.length > 1) {
         ambiguousDistricts += 1;
         chosen = candidates.sort((a, b) => a.code.localeCompare(b.code))[0];
+      }
+      // 3. Fuzzy unik dalam kab/kota (typo/singkatan satu-dua huruf).
+      if (!chosen && dagriReg && sq.length >= 4) {
+        const pool = (dagriByReg.get(dagriReg) || []).filter((c) => !usedDagri.has(c.code));
+        const maxDist = sq.length <= 5 ? 1 : 2;
+        let best = null;
+        let bestD = maxDist + 1;
+        let ties = 0;
+        for (const c of pool) {
+          const dd = levenshtein(sq, squishName(c.name), maxDist);
+          if (dd < bestD) {
+            best = c;
+            bestD = dd;
+            ties = 1;
+          } else if (dd === bestD) {
+            ties += 1;
+          }
+        }
+        if (best && bestD <= maxDist && ties === 1) {
+          chosen = best;
+          fuzzyUsed = true;
+        }
+      }
+      // 4. Sufiks dalam kab/kota ("Padangsidimpuan Batunadua" vs "Batu Nadua").
+      if (!chosen && dagriReg && sq.length >= 6) {
+        const pool = (dagriByReg.get(dagriReg) || []).filter((c) => !usedDagri.has(c.code));
+        const hits = pool.filter((c) => suffixMatch(sq, squishName(c.name)));
+        if (hits.length === 1) {
+          chosen = hits[0];
+          fuzzyUsed = true;
+        }
       }
       const villList = chosen ? villagesByDist.get(chosen.code) || [] : [];
       if (chosen) {
         usedDagri.add(chosen.code);
         matchedDistricts += 1;
+        if (fuzzyUsed) fuzzyMatches += 1;
         totalVillages += villList.length;
       }
       districtsOut.push({
         kemendagri_code: chosen?.code || null,
         dapodik_district_code: sd.code,
         name: sd.name,
-        name_short: sd.name,
+        name_short: stripDistrictPrefix(sd.name),
         village_count: villList.length,
         villages: villList,
       });
@@ -170,16 +220,73 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
     pe.villages += districtsOut.reduce((n, d) => n + d.village_count, 0);
   }
 
+  // Shard langsung Kemendagri untuk kab/kota yang tak punya distrik Dapodik sama sekali
+  // (mis. Jakpus/Pangkep/Halut yang upstream-nya kosong): desanya tetap terbit,
+  // hanya kode Dapodik yang null. Tanpa ini 3 kab/kota hilang dari output.
+  const dagriRegsCovered = new Set();
+  for (const dapodikReg of sortedDapodikRegs) {
+    const code = regDapodikToDagri[dapodikReg];
+    if (code) dagriRegsCovered.add(code);
+  }
+  const dagriOnlyRegs = new Map();
+  for (const d of payload.districts || []) {
+    const reg4 = String(d.regency_code || d.code || "").slice(0, 4);
+    if (!reg4 || dagriRegsCovered.has(reg4)) continue;
+    if (!dagriOnlyRegs.has(reg4)) dagriOnlyRegs.set(reg4, []);
+    dagriOnlyRegs.get(reg4).push(d);
+  }
+  const dagriRegNames = new Map((payload.regencies || []).map((r) => [r.code, r.name]));
+  const dagriProvNames = new Map((payload.provinces || []).map((p) => [p.code, p.name]));
+  let dagriOnlyVillages = 0;
+  for (const [reg4, dlist] of Array.from(dagriOnlyRegs.entries()).sort()) {
+    const districtsOut = dlist
+      .sort((a, b) => a.code.localeCompare(b.code))
+      .map((d) => {
+        const villList = villagesByDist.get(d.code) || [];
+        dagriOnlyVillages += villList.length;
+        return {
+          kemendagri_code: d.code,
+          dapodik_district_code: null,
+          name: d.name,
+          name_short: stripDistrictPrefix(d.name),
+          village_count: villList.length,
+          villages: villList,
+        };
+      });
+    const prov2 = reg4.slice(0, 2);
+    const outKey = safeCode(reg4);
+    await writeJsonAtomic(path.join(outDir, "regency", `${outKey}.json`), {
+      regency_kemendagri_code: reg4,
+      regency_dapodik_code: null,
+      regency_name: dagriRegNames.get(reg4) || null,
+      province_kemendagri_code: prov2,
+      province_name: dagriProvNames.get(prov2) || null,
+      total_districts: districtsOut.length,
+      matched_districts: districtsOut.length,
+      total_villages: districtsOut.reduce((n, d) => n + d.village_count, 0),
+      districts: districtsOut,
+    });
+    totalVillages += districtsOut.reduce((n, d) => n + d.village_count, 0);
+    matchedDistricts += districtsOut.length;
+    if (!byProvince.has(prov2)) {
+      byProvince.set(prov2, { province_kemendagri_code: prov2, province_name: dagriProvNames.get(prov2) || null, regencies: 0, villages: 0 });
+    }
+    const pe = byProvince.get(prov2);
+    pe.regencies += 1;
+    pe.villages += districtsOut.reduce((n, d) => n + d.village_count, 0);
+  }
+
   const districtTotal = (payload.districts || []).length;
   const index = {
     generated_at: new Date().toISOString(),
     totals: {
       villages: totalVillages,
       districts: districtTotal,
-      regencies: sortedDapodikRegs.length,
+      regencies: sortedDapodikRegs.length + dagriOnlyRegs.size,
       provinces_covered: byProvince.size,
       matched_districts: matchedDistricts,
       ambiguous_districts: ambiguousDistricts,
+      fuzzy_matches: fuzzyMatches,
       match_rate_pct: districtTotal ? Number(((matchedDistricts / districtTotal) * 100).toFixed(2)) : 0,
     },
     by_province: Array.from(byProvince.values()).sort((a, b) => String(a.province_kemendagri_code).localeCompare(String(b.province_kemendagri_code))),
@@ -190,9 +297,9 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
     module: "wilayah-villages",
     version: "v1",
     generated_at: new Date().toISOString(),
-    source: "edwardsamuel/Wilayah-Administratif-Indonesia (MIT, atribusi Edward Samuel Pasaribu)",
-    coverage_note: "Snapshot komunitas 34 provinsi. Provinsi hasil pemekaran Papua mungkin belum tercakup penuh dan dilaporkan di quality.",
-    join_strategy: "Kecamatan dicocokkan per nama dalam provinsi (kode kab komunitas bisa drift, mis. DKI). Shard dikunci ke kode Kemendagri Dapodik agar konsisten dengan modul wilayah.",
+    source: payload.source || "edwardsamuel/Wilayah-Administratif-Indonesia (MIT, atribusi Edward Samuel Pasaribu)",
+    coverage_note: `Seed Kemendagri ${payload.totals?.provinces || "?"} provinsi, ${payload.totals?.regencies || "?"} kab/kota. Shard dikunci ke kode Kemendagri Dapodik agar konsisten dengan modul wilayah.`,
+    join_strategy: "Exact dalam kab/kota > exact seprovinsi > fuzzy Levenshtein unik (<=2) > sufiks unik dalam kab/kota. Prefiks Kec./Kecamatan/Distrik/Kapanewon/Kemantren/Kota dikupas dua sisi. Kab/kota tanpa distrik Dapodik diterbitkan langsung dari sisi Kemendagri.",
     totals: index.totals,
     endpoints: {
       index: "/v1/wilayah/villages/index.json",

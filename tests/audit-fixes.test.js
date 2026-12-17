@@ -206,6 +206,7 @@ test("Villages runner menolak baris header CSV upstream", async () => {
       httpClient,
       checkpoints: new CheckpointManager(path.join(tmp, "cp")),
       rawDir: path.join(tmp, "raw"),
+      source: "edwardsamuel",
     });
     const res = await runner.run();
     assert.equal(res.provincesCount, 1);

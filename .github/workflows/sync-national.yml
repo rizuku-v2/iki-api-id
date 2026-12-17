@@ -139,7 +139,7 @@ jobs:
           done
           ls data/raw/schools/regencies | wc -l
 
-      - name: Scrape villages (80rb desa, seed komunitas MIT)
+      - name: Scrape villages (83rb desa, cahyadsn Kepmendagri 2025 MIT)
         run: npm run scrape:villages
 
       - name: Scrape universities (gateway dulu, fallback seed bila gagal)

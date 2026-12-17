@@ -149,7 +149,7 @@ Penggunaan:
     --retry-failed               Ulangi kab/kota yang sebelumnya gagal
     --fresh                      Reset checkpoint & mulai dari awal
   node src/cli/index.js scrape wilayah [--no-kabupaten-geo] [--fresh]
-  node src/cli/index.js scrape villages [--fresh]                               Tarik 80rb+ desa/kelurahan (seed komunitas MIT)
+  node src/cli/index.js scrape villages [--fresh] [--source cahyadsn|edwardsamuel]  Tarik 83rb+ desa/kelurahan (default: cahyadsn Kepmendagri 2025, MIT)
   node src/cli/index.js scrape universities [--keyword "universitas"] [--seed-csv data/seed/pt.csv] [--fresh]
                                                          Tarik 38 provinsi, 514 kab/kota + 552 GeoJSON
   node src/cli/index.js enrich schools [opsi]            Perkaya data mentah yang sudah ada (--shard, --province, --regency)
@@ -405,10 +405,11 @@ async function runScrapeUniversities({ keyword = "universitas", seedCsv = null, 
   console.log(`Status Checkpoint  : ${result.checkpointStatus}`);
 }
 
-async function runScrapeVillages({ fresh = false } = {}) {
+async function runScrapeVillages({ fresh = false, source = null } = {}) {
   const { villagesRunner } = createRunners();
-  const result = await villagesRunner.run({ fresh });
+  const result = await villagesRunner.run({ fresh, source });
   console.log("\n--- Ringkasan Scrape Desa/Kelurahan ---");
+  console.log(`Sumber             : ${result.source}`);
   console.log(`Provinsi           : ${result.provincesCount}`);
   console.log(`Kabupaten/Kota     : ${result.regenciesCount}`);
   console.log(`Kecamatan          : ${result.districtsCount}`);
@@ -902,7 +903,10 @@ async function main() {
       return;
     }
     if (subcmd === "villages") {
-      await runScrapeVillages({ fresh: Boolean(flags.fresh) });
+      await runScrapeVillages({
+        fresh: Boolean(flags.fresh),
+        source: typeof flags.source === "string" ? flags.source : null,
+      });
       return;
     }
     if (subcmd === "universities") {

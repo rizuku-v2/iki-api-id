@@ -198,6 +198,7 @@ export class SchoolsScraperRunner {
     const byNpsn = new Map();
     let droppedRows = 0;
     let droppedSample = null;
+    let duplicateRows = 0;
     const addRows = (rows) => {
       for (const rawRow of rows) {
         const mapped = mapSekolahKitaRow(rawRow, {
@@ -211,7 +212,10 @@ export class SchoolsScraperRunner {
           if (!droppedSample) droppedSample = JSON.stringify(rawRow).slice(0, 300);
           continue;
         }
-        if (byNpsn.has(mapped.npsn)) continue;
+        if (byNpsn.has(mapped.npsn)) {
+          duplicateRows += 1;
+          continue;
+        }
         const prevEnriched = existingEnrichedByNpsn.get(mapped.npsn);
         byNpsn.set(mapped.npsn, prevEnriched || mapped);
       }
@@ -285,15 +289,16 @@ export class SchoolsScraperRunner {
     }
 
     const schools = Array.from(byNpsn.values()).sort((a, b) => a.npsn.localeCompare(b.npsn));
-    if (droppedRows > 0) {
+    if (droppedRows > 0 || duplicateRows > 0) {
       this.logger?.warn(
-        `[Index ${regency.name}] ${droppedRows} baris upstream dibuang (NPSN/nama kosong). Contoh: ${droppedSample}`
+        `[Index ${regency.name}] ${droppedRows} baris upstream dibuang (NPSN/nama kosong) + ${duplicateRows} duplikat NPSN. Contoh: ${droppedSample}`
       );
     }
     return {
       queryUsed,
       reportedTotal: first.total,
       droppedRows,
+      duplicateRows,
       schools,
     };
   }
@@ -435,6 +440,7 @@ export class SchoolsScraperRunner {
               regency: { code: reg.code, name: reg.name, bps_code: reg.bps_code },
               reported_total: indexRes.reportedTotal,
               dropped_rows: indexRes.droppedRows ?? 0,
+              duplicate_npsn: indexRes.duplicateRows ?? 0,
               total: schoolsList.length,
               schools: schoolsList,
             });

@@ -32,7 +32,7 @@ dari publikasi pemerintah Indonesia dan seed komunitas. IkiApi tidak
 mengklaim kepemilikan atas data sumber. Selama memakai data ini, cantumkan
 atribusi berikut (cukup satu baris, mis. di footer aplikasi atau README):
 
-> Data: IkiApi (Kemendikdasmen, Kemdiktisaintek, seed desa Edward Samuel Pasaribu)
+> Data: IkiApi (Kemendikdasmen, Kemdiktisaintek, seed desa cahyadsn)
 
 Ketentuan per sumber:
 
@@ -40,8 +40,8 @@ Ketentuan per sumber:
 |---|---|---|
 | Sekolah, wilayah Dapodik/Kemendagri/BPS, GeoJSON | Sekolah Kita & Portal Data Kemendikdasmen 2026 | Data publik pemerintah (Satu Data Indonesia), bebas dipakai dengan atribusi |
 | 4.303 kampus (`data/seed/universities-national.csv`) | "Data Perguruan Tinggi Tahun 2025", Kemdiktisaintek via data.go.id | Data publik pemerintah, bebas dipakai dengan atribusi |
-| Seed 80.534 desa/kelurahan | edwardsamuel/Wilayah-Administratif-Indonesia | MIT License (Edward Samuel Pasaribu) |
-| Rujukan silang kode wilayah | cahyadsn/wilayah | MIT License |
+| Seed 83.762 desa/kelurahan + rujukan silang kode | cahyadsn/wilayah (Kepmendagri 300.2.2-2430/2025) | MIT License |
+| Fallback seed desa | edwardsamuel/Wilayah-Administratif-Indonesia | MIT License (Edward Samuel Pasaribu) |
 
 Batasan yang wajar: data bersifat snapshot berkala dan bisa tertinggal dari
 sumber resmi; akurasi mengikuti kualitas publikasi sumber. Jangan pakai data
