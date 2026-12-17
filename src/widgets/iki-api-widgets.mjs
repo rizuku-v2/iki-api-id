@@ -101,6 +101,7 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
     super();
     this.attachShadow({ mode: "open" });
     this.state = { province: null, regency: null, district: null };
+    this._seq = 0;
   }
 
   getClient() {
@@ -178,8 +179,10 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
 
     regSel.innerHTML = `<option value="">Memuat kab/kota...</option>`;
     regSel.disabled = true;
+    const mySeq = ++this._seq;
     try {
       const regs = await this.getClient().getRegencies(code, { by: "dapodik" });
+      if (mySeq !== this._seq) return;
       this._regs = regs;
       regSel.innerHTML = `<option value="">-- Pilih Kab/Kota (${regs.length}) --</option>`;
       for (const r of regs) {
@@ -190,6 +193,7 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
       }
       regSel.disabled = false;
     } catch {
+      if (mySeq !== this._seq) return;
       regSel.innerHTML = `<option value="">Data kab/kota tidak tersedia</option>`;
     }
     this.emitChange();
@@ -210,8 +214,10 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
 
     distSel.innerHTML = `<option value="">Memuat kecamatan...</option>`;
     distSel.disabled = true;
+    const mySeq = ++this._seq;
     try {
       const dists = await this.getClient().getDistricts(code);
+      if (mySeq !== this._seq) return;
       this._dists = dists;
       distSel.innerHTML = `<option value="">-- Pilih Kecamatan (${dists.length}) --</option>`;
       for (const d of dists) {
@@ -222,6 +228,7 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
       }
       distSel.disabled = false;
     } catch {
+      if (mySeq !== this._seq) return;
       this._dists = [];
       distSel.innerHTML = `<option value="">(Belum ada shard kecamatan)</option>`;
     }
@@ -254,6 +261,7 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
     super();
     this.attachShadow({ mode: "open" });
     this._timer = null;
+    this._seq = 0;
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -295,6 +303,7 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
   async search(query) {
     const stEl = this.shadowRoot.getElementById("st");
     const listEl = this.shadowRoot.getElementById("list");
+    const mySeq = ++this._seq;
 
     if (query.length < 2) {
       listEl.innerHTML = "";
@@ -310,6 +319,8 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
         stage: this.getAttribute("stage") || "",
         limit: 10,
       });
+      // Respons lambat dari ketikan lama tidak boleh menimpa hasil terbaru.
+      if (mySeq !== this._seq) return;
 
       listEl.innerHTML = "";
       stEl.textContent = `Ditemukan ${res.meta.total.toLocaleString("id-ID")} sekolah (menampilkan ${res.data.length})`;
@@ -346,6 +357,7 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
         listEl.appendChild(btn);
       }
     } catch (err) {
+      if (mySeq !== this._seq) return;
       stEl.textContent = `Gagal memuat: ${err.message}`;
     }
   }

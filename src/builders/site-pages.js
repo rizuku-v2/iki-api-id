@@ -98,17 +98,20 @@ function pageIndex() {
     "  if (q) $('inv-kualitas').textContent = q.schools.validity_rate_pct + '% · ' + q.overall_status;\n" +
     "}).catch(function () { $('hero-date').textContent = 'Data offline'; });\n" +
     "var KX = {};\n" +
+    "var KXSEQ = 0;\n" +
     "function kxShow(path, btn) {\n" +
+    "  var mySeq = ++KXSEQ;\n" +
     "  var out = $('kx-out');\n" +
     "  document.querySelectorAll('[data-kx]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });\n" +
     "  $('kx-url').textContent = path;\n" +
     "  $('kx-open').href = '.' + path;\n" +
     "  out.textContent = 'Memuat ' + path + '…';\n" +
     "  client.fetchJson(path, { useCache: false }).then(function (j) {\n" +
+    "    if (mySeq !== KXSEQ) return;\n" +
     "    var text = JSON.stringify(j, null, 2);\n" +
     "    KX.text = text;\n" +
     "    out.textContent = text.length > 3000 ? text.slice(0, 3000) + '\\n… (dipotong, buka URL untuk penuh)' : text;\n" +
-    "  }).catch(function (e) { out.textContent = 'Gagal: ' + e.message; });\n" +
+    "  }).catch(function (e) { if (mySeq === KXSEQ) out.textContent = 'Gagal: ' + e.message; });\n" +
     "}\n" +
     "document.querySelectorAll('[data-kx]').forEach(function (btn) {\n" +
     "  btn.addEventListener('click', function () { kxShow(btn.getAttribute('data-kx'), btn); });\n" +
@@ -116,10 +119,11 @@ function pageIndex() {
     "kxShow('/v1/catalog.json', document.querySelector('[data-kx]'));\n" +
     "$('kx-copy').addEventListener('click', function () {\n" +
     "  var btn = $('kx-copy');\n" +
-    "  if (!navigator.clipboard || !KX.text) { btn.textContent = 'Gagal'; return; }\n" +
+    "  var reset = function () { setTimeout(function () { btn.textContent = 'Salin'; }, 1400); };\n" +
+    "  if (!navigator.clipboard || !KX.text) { btn.textContent = 'Gagal'; reset(); return; }\n" +
     "  navigator.clipboard.writeText(KX.text).then(function () {\n" +
-    "    btn.textContent = 'Tersalin!'; setTimeout(function () { btn.textContent = 'Salin'; }, 1400);\n" +
-    "  });\n" +
+    "    btn.textContent = 'Tersalin!'; reset();\n" +
+    "  }, function () { btn.textContent = 'Gagal'; reset(); });\n" +
     "});\n" +
     "var SDK_COPY = {\n" +
     "  js: 'import { createIkiApiClient } from \"__PAGES_BASE_URL__/sdk/iki-api.mjs\";',\n" +
@@ -128,10 +132,11 @@ function pageIndex() {
     "};\n" +
     "document.querySelectorAll('[data-sdk]').forEach(function (btn) {\n" +
     "  btn.addEventListener('click', function () {\n" +
-    "    if (!navigator.clipboard) { btn.textContent = 'Gagal'; return; }\n" +
+    "    var reset = function () { setTimeout(function () { btn.textContent = 'Salin'; }, 1400); };\n" +
+    "    if (!navigator.clipboard) { btn.textContent = 'Gagal'; reset(); return; }\n" +
     "    navigator.clipboard.writeText(SDK_COPY[btn.getAttribute('data-sdk')] || '').then(function () {\n" +
-    "      var old = 'Salin'; btn.textContent = 'Tersalin!'; setTimeout(function () { btn.textContent = old; }, 1400);\n" +
-    "    });\n" +
+    "      btn.textContent = 'Tersalin!'; reset();\n" +
+    "    }, function () { btn.textContent = 'Gagal'; reset(); });\n" +
     "  });\n" +
     "});\n" +
     "</script>";
