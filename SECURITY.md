@@ -7,24 +7,24 @@
 1. [Private vulnerability reporting](https://github.com/rizuku-v2/iki-api-id/security/advisories/new) (disarankan), atau
 2. Email maintainer via [rizuku.my.id](https://www.rizuku.my.id/).
 
-Sertakan: deskripsi, langkah reproduksi, dampak, dan versi/komit yang terdampak.
+Sertakan deskripsi, langkah reproduksi, dampak, dan versi atau komit yang terdampak.
 
 ## Cakupan
 
 | Komponen | Didukung |
 |---|---|
-| `main` terbaru (pipeline, SDK, widget, situs) | ✅ |
-| Rilis `latest` di GitHub Releases | ✅ |
-| Komit lama / fork | ❌ (silakan upgrade dulu) |
+| `main` terbaru (pipeline, SDK, widget, situs) | Ya |
+| Rilis `latest` di GitHub Releases | Ya |
+| Komit lama / fork | Tidak (upgrade dulu) |
 
 ## Catatan model ancaman
 
-IkiApi adalah **file JSON statis + kode zero-dependency** — tidak ada server
-aplikasi, database, atau kredensial. Permukaan serangan praktis:
+IkiApi adalah file JSON statis dan kode zero-dependency. Tidak ada server
+aplikasi, database, atau kredensial. Permukaan serangan yang tersisa:
 
-- Script build/scrape (injeksi via respons upstream → kami sanitasi + validasi skema).
-- SDK/widget yang dikonsumsi situs lain (XSS via data → SDK me-render teks, bukan HTML).
-- Workflow CI (pin Actions terbaru, tanpa secrets selain `GITHUB_TOKEN` bawaan).
+- Script build/scrape. Input dari respons upstream disanitasi dan divalidasi skema.
+- SDK/widget yang dipakai situs lain. Data dirender sebagai teks, bukan HTML.
+- Workflow CI. Actions dipin ke rilis terbaru, tanpa secrets selain `GITHUB_TOKEN` bawaan.
 
-Respons target: konfirmasi ≤ 3 hari, perbaikan ≤ 14 hari untuk tingkat tinggi/kritis.
-Terima kasih sudah menjaga data terbuka Indonesia tetap aman. 🙏
+Target respons: konfirmasi maksimal 3 hari, perbaikan maksimal 14 hari untuk
+tingkat tinggi atau kritis.

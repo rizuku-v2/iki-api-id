@@ -188,7 +188,7 @@ jobs:
           TOTAL=$(node -e "const fs=require('fs');try{const j=JSON.parse(fs.readFileSync('data/raw/universities/universities-national.json','utf8'));console.log(j?.data?.length||j?.total||0);}catch{console.log(0);}")
           echo "Gateway yielded: $TOTAL kampus"
           if [ "$TOTAL" = "0" ]; then
-            echo "Gateway kosong/diblokir — fallback ke seed tracked data/seed/universities-national.csv."
+            echo "Gateway kosong/diblokir, fallback ke seed tracked data/seed/universities-national.csv."
             node src/cli/index.js scrape universities --seed-csv data/seed/universities-national.csv || true
           fi
           node -e "const fs=require('fs');const p='data/raw/universities/universities-national.json';if(!fs.existsSync(p)){fs.mkdirSync('data/raw/universities',{recursive:true});fs.writeFileSync(p,JSON.stringify({scraped_at:new Date().toISOString(),origin:'empty-gateway-blocked',total:0,data:[]},null,2));}"
@@ -273,7 +273,7 @@ jobs:
           DATE_STR=$(date -u +"%Y-%m-%d %H:%M UTC")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/releases/* --clobber
-            gh release edit "$TAG" --notes "IkiApi Validated Open Dataset Snapshot — updated $DATE_STR"
+            gh release edit "$TAG" --notes "IkiApi Validated Open Dataset Snapshot, updated $DATE_STR"
           else
-            gh release create "$TAG" dist/releases/*               --title "IkiApi Latest Validated Open Datasets"               --notes "IkiApi Validated Open Dataset Snapshot — updated $DATE_STR"
+            gh release create "$TAG" dist/releases/*               --title "IkiApi Latest Validated Open Datasets"               --notes "IkiApi Validated Open Dataset Snapshot, updated $DATE_STR"
           fi

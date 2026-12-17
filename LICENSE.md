@@ -1,6 +1,6 @@
 # Lisensi IkiApi
 
-## 1. Kode — MIT License
+## 1. Kode: MIT License
 
 Copyright (c) 2026 RizukiDesz (https://www.rizuku.my.id/)
 
@@ -25,7 +25,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## 2. Data — atribusi per sumber
+## 2. Data: atribusi per sumber
 
 Artefak data (`dist/v1/`, `dist/releases/*`, `data/seed/*`) adalah kompilasi
 dari publikasi pemerintah Indonesia dan seed komunitas. IkiApi tidak
@@ -48,7 +48,7 @@ sumber resmi; akurasi mengikuti kualitas publikasi sumber. Jangan pakai data
 ini sebagai satu-satunya dasar keputusan legal/administratif tanpa verifikasi
 ke sumber resmi.
 
-## 3. Merek & logo
+## 3. Merek dan logo
 
 Nama "IkiApi" dan logo aksara Jawa ꦲꦶꦏꦶ boleh dipakai untuk menyebut atau
 menaut ke proyek ini. Dilarang menyamar sebagai proyek resmi IkiApi.

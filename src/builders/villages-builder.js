@@ -18,7 +18,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   const overrideDoc = await readJsonSafe(path.join(seedRoot, "district-overrides.json"), null);
   const manualOverrides = overrideDoc?.overrides && typeof overrideDoc.overrides === "object" ? overrideDoc.overrides : {};
   if (overrideDoc && !overrideDoc.overrides) {
-    logger?.warn("district-overrides.json tanpa kunci 'overrides' — diabaikan.");
+    logger?.warn("district-overrides.json tanpa kunci 'overrides', diabaikan.");
   }
   const payload = await readJsonSafe(path.join(rawDir, "wilayah-villages", "villages-national.json"), null);
   if (!payload?.villages) {

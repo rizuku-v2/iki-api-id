@@ -10,11 +10,11 @@ ras, agama, atau orientasi seksual.
 
 ## Standar kami
 
-**Diharapkan:** bahasa yang ramah dan inklusif; menghargai sudut pandang
+Diharapkan: bahasa yang ramah dan inklusif; menghargai sudut pandang
 berbeda; menerima kritik membangun; fokus pada yang terbaik untuk komunitas;
 empati pada sesama anggota.
 
-**Tak diterima:** bahasa/konten seksual; trolling, penghinaan, serangan
+Tidak diterima: bahasa atau konten seksual; trolling, penghinaan, serangan
 pribadi atau politik; pelecehan publik maupun privat; publikasi informasi
 pribadi tanpa izin; perilaku lain yang tak pantas di lingkungan profesional.
 
@@ -27,8 +27,8 @@ sementara atau permanen kontributor yang berperilaku tidak pantas.
 ## Pelaporan
 
 Laporkan pelanggaran via email maintainer di
-[rizuku.my.id](https://www.rizuku.my.id/) — seluruh laporan ditanggapi dan
-diselidiki, identitas pelapor dijaga kerahasiaannya.
+[rizuku.my.id](https://www.rizuku.my.id/). Seluruh laporan ditanggapi dan
+diselidiki, dan identitas pelapor dijaga kerahasiaannya.
 
 ## Atribusi
 

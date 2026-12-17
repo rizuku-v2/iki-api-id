@@ -4,7 +4,7 @@
 //
 // Sumber  : https://data.go.id/dataset/dataset/data-perguruan-tinggi-tahun-2025
 // Unduhan : https://data.kemdiktisaintek.go.id/download/datasets/6 ("Perguruan Tinggi.xlsx")
-// Lisensi : Data terbuka pemerintah (Satu Data Indonesia) — bebas dipakai
+// Lisensi : Data terbuka pemerintah (Satu Data Indonesia), bebas dipakai
 //           dengan atribusi ke Kementerian Pendidikan Tinggi, Sains, dan Teknologi.
 // Keterbatasan sumber: tidak ada kolom akreditasi; 34 provinsi (tanpa
 //           provinsi baru hasil pemekaran Papua); beberapa website tanpa skema.

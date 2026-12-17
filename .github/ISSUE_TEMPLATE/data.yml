@@ -20,7 +20,7 @@ body:
     id: detail
     attributes:
       label: Detail (kode wilayah/NPSN/contoh URL endpoint)
-      placeholder: "cth. /v1/wilayah/villages/regency/3276.json — desa X harusnya ..."
+      placeholder: "cth. /v1/wilayah/villages/regency/3276.json, desa X harusnya ..."
     validations:
       required: true
   - type: textarea
