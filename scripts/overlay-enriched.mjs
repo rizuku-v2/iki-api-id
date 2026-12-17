@@ -1,0 +1,100 @@
+// Overlay enrich → scrape segar TANPA menimpa: field enrich (GPS, foto, stats, …)
+// disalin hanya bila nilai segar masih null. Sekolah baru upstream tetap ada,
+// sekolah yang hilang upstream tetap hilang. Mencegah tarball enrich basi
+// menghapus hasil scrape segar (kasus: Jakpus/Pangkep/Halut 2026-12-17).
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
+// Field yang hanya diisi jalur enrich (mergeFullDetailIntoSchool). Nilai segar
+// selalu menang; enrich hanya mengisi kekosongan.
+const ENRICH_FIELDS = [
+  "accreditation", "address", "rt", "rw", "hamlet", "postal_code",
+  "coordinates", "photo_url", "photos", "contact", "foundation",
+  "curriculum", "schedule", "infrastructure", "stats", "source",
+];
+
+function isPlainObject(v) {
+  return v !== null && typeof v === "object" && !Array.isArray(v);
+}
+
+// Kembalikan jumlah field yang terisi.
+export function mergeEnrichedSchool(fresh, enriched) {
+  let filled = 0;
+  for (const f of ENRICH_FIELDS) {
+    const ev = enriched?.[f];
+    if (ev === null || ev === undefined) continue;
+    const fv = fresh?.[f];
+    if (fv === null || fv === undefined) {
+      fresh[f] = ev;
+      filled += 1;
+    } else if (isPlainObject(fv) && isPlainObject(ev)) {
+      for (const [k, v] of Object.entries(ev)) {
+        if ((fv[k] === null || fv[k] === undefined) && v !== null && v !== undefined) {
+          fv[k] = v;
+          filled += 1;
+        }
+      }
+    }
+  }
+  return filled;
+}
+
+export function overlayEnriched({ freshDir, enrichedDir, write = true } = {}) {
+  const stats = { files: 0, matched: 0, fieldsFilled: 0, freshOnly: 0, enrichedOnly: 0 };
+  const freshFiles = readdirSync(freshDir).filter((f) => f.endsWith(".json"));
+  for (const file of freshFiles) {
+    const freshPath = path.join(freshDir, file);
+    const enrichedPath = path.join(enrichedDir, file);
+    const freshDoc = JSON.parse(readFileSync(freshPath, "utf8"));
+    if (!Array.isArray(freshDoc.schools)) continue;
+    let enrichedDoc = null;
+    try {
+      enrichedDoc = JSON.parse(readFileSync(enrichedPath, "utf8"));
+    } catch {
+      stats.freshOnly += freshDoc.schools.length;
+      continue;
+    }
+    if (!Array.isArray(enrichedDoc.schools)) continue;
+    stats.files += 1;
+    const byNpsn = new Map(enrichedDoc.schools.map((s) => [s?.npsn, s]));
+    const freshNpsn = new Set();
+    for (const s of freshDoc.schools) {
+      freshNpsn.add(s?.npsn);
+      const e = byNpsn.get(s?.npsn);
+      if (!e) {
+        stats.freshOnly += 1;
+        continue;
+      }
+      stats.matched += 1;
+      stats.fieldsFilled += mergeEnrichedSchool(s, e);
+    }
+    for (const npsn of byNpsn.keys()) {
+      if (!freshNpsn.has(npsn)) stats.enrichedOnly += 1;
+    }
+    freshDoc.enriched_overlay = {
+      applied_at: new Date().toISOString(),
+      enriched_source: enrichedDoc.scraped_at || enrichedDoc.source || null,
+    };
+    if (write) {
+      writeFileSync(freshPath, JSON.stringify(freshDoc));
+    }
+  }
+  return stats;
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+if (isMain) {
+  const args = process.argv.slice(2);
+  const get = (k) => {
+    const i = args.indexOf(k);
+    return i >= 0 ? args[i + 1] : null;
+  };
+  const freshDir = get("--fresh");
+  const enrichedDir = get("--enriched");
+  if (!freshDir || !enrichedDir) {
+    console.error("Pakai: node scripts/overlay-enriched.mjs --fresh <dir-regencies-segar> --enriched <dir-regencies-enrich>");
+    process.exit(2);
+  }
+  const stats = overlayEnriched({ freshDir, enrichedDir });
+  console.log(`Overlay enrich: ${stats.files} file, ${stats.matched} sekolah cocok, ${stats.freshOnly} hanya-segar (dipertahankan), ~${stats.enrichedOnly} hanya-enrich (dilewati, sudah hilang upstream).`);
+}

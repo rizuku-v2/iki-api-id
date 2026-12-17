@@ -125,18 +125,21 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          OVERLAID=0
+          mkdir -p /tmp/enriched
           echo "${{ inputs.enriched_provinces }}" | tr ',' '\n' | while read -r PROV; do
             PROV="$(echo "$PROV" | tr -d '[:space:]')"
             [ -z "$PROV" ] && continue
-            echo "--- Overlay enrich $PROV dari tag prov-$PROV ---"
-            if gh release download "prov-$PROV" -p "enriched-regencies-$PROV.tar.gz" -D /tmp/enriched 2>/dev/null; then
-              tar -xzf "/tmp/enriched/enriched-regencies-$PROV.tar.gz" -C data/raw/schools/regencies
-              echo "OK: overlay $PROV diterapkan ($(tar -tzf /tmp/enriched/enriched-regencies-$PROV.tar.gz | wc -l) file)."
+            echo "--- Unduh enrich $PROV dari tag prov-$PROV ---"
+            if gh release download "prov-$PROV" -p "enriched-regencies-$PROV.tar.gz" -D /tmp/enriched-dl 2>/dev/null; then
+              tar -xzf "/tmp/enriched-dl/enriched-regencies-$PROV.tar.gz" -C /tmp/enriched
+              echo "OK: $PROV terunduh ($(tar -tzf /tmp/enriched-dl/enriched-regencies-$PROV.tar.gz | wc -l) file)."
             else
               echo "WARN: rilis prov-$PROV belum ada, lewati (jalankan enrich-rolling dulu)."
             fi
           done
+          # MERGE (bukan timpa): field enrich mengisi kekosongan scrape segar.
+          # Sekolah baru upstream dipertahankan, sekolah tutup tetap hilang.
+          node scripts/overlay-enriched.mjs --fresh data/raw/schools/regencies --enriched /tmp/enriched
           ls data/raw/schools/regencies | wc -l
 
       - name: Scrape villages (83rb desa, cahyadsn Kepmendagri 2025 MIT)
