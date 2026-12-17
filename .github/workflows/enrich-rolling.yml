@@ -79,6 +79,12 @@ jobs:
           npm run build:all
           npm run validate:strict
 
+      - name: Pack enriched raw regencies for national overlay
+        run: |
+          mkdir -p dist/enriched-raw
+          tar -czf "dist/enriched-raw/enriched-regencies-${{ inputs.province_code }}.tar.gz" -C data/raw/schools/regencies .
+          ls -lh dist/enriched-raw/
+
       - name: Upload enriched province release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -86,8 +92,8 @@ jobs:
           TAG="prov-${{ inputs.province_code }}"
           DATE_STR=$(date -u +"%Y-%m-%d %H:%M UTC")
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/releases/* --clobber
+            gh release upload "$TAG" dist/releases/* "dist/enriched-raw/enriched-regencies-${{ inputs.province_code }}.tar.gz" --clobber
             gh release edit "$TAG" --notes "IkiApi Enriched Province ${{ inputs.province_code }} — updated $DATE_STR"
           else
-            gh release create "$TAG" dist/releases/*               --title "IkiApi Enriched Province ${{ inputs.province_code }}"               --notes "IkiApi Enriched Province ${{ inputs.province_code }} — updated $DATE_STR"
+            gh release create "$TAG" dist/releases/* "dist/enriched-raw/enriched-regencies-${{ inputs.province_code }}.tar.gz"               --title "IkiApi Enriched Province ${{ inputs.province_code }}"               --notes "IkiApi Enriched Province ${{ inputs.province_code }} — updated $DATE_STR"
           fi

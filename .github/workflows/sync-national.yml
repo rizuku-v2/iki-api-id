@@ -10,12 +10,18 @@ on:
         type: choice
         options:
           - national-index
+          - national-enriched
           - province-enriched
           - wilayah-only
       province_code:
         description: "Kode provinsi Dapodik (khusus mode province-enriched, mis. 020000 untuk Jabar)"
         required: false
         default: "020000"
+        type: string
+      enriched_provinces:
+        description: "Daftar provinsi enrich overlay, koma (khusus national-enriched, mis. 020000,010000,030000)"
+        required: false
+        default: "020000,010000,030000"
         type: string
       publish_release:
         description: "Upload arsip .gz, SQLite FTS5 & SHA256SUMS.txt ke GitHub Releases (tag: latest)"
@@ -113,6 +119,25 @@ jobs:
           pattern: raw-schools-shard-*
           path: data/raw/schools/regencies
           merge-multiple: true
+
+      - name: Overlay enriched provinces dari rilis prov-* (mode national-enriched)
+        if: ${{ inputs.mode == 'national-enriched' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          OVERLAID=0
+          echo "${{ inputs.enriched_provinces }}" | tr ',' '\n' | while read -r PROV; do
+            PROV="$(echo "$PROV" | tr -d '[:space:]')"
+            [ -z "$PROV" ] && continue
+            echo "--- Overlay enrich $PROV dari tag prov-$PROV ---"
+            if gh release download "prov-$PROV" -p "enriched-regencies-$PROV.tar.gz" -D /tmp/enriched 2>/dev/null; then
+              tar -xzf "/tmp/enriched/enriched-regencies-$PROV.tar.gz" -C data/raw/schools/regencies
+              echo "OK: overlay $PROV diterapkan ($(tar -tzf /tmp/enriched/enriched-regencies-$PROV.tar.gz | wc -l) file)."
+            else
+              echo "WARN: rilis prov-$PROV belum ada, lewati (jalankan enrich-rolling dulu)."
+            fi
+          done
+          ls data/raw/schools/regencies | wc -l
 
       - name: Scrape villages (80rb desa, seed komunitas MIT)
         run: npm run scrape:villages
