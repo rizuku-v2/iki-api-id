@@ -58,7 +58,8 @@ const analitik = await api.getNationalAnalytics();
 
 ```bash
 # Tanpa SDK pun bisa — curl langsung ke file statis
-curl -s "https://rizuku-v2.github.io/iki-api-id/v1/schools/npsn/20/20223.json" | jq '."20223819".name'
+PTR=$(curl -s "https://rizuku-v2.github.io/iki-api-id/v1/schools/npsn/20/20223.json" | jq -r '."20223819" | join("/")')
+curl -s "https://rizuku-v2.github.io/iki-api-id/v1/schools/district/$PTR.json" | jq '.data[] | select(.npsn=="20223819") | .name'
 curl -s "https://rizuku-v2.github.io/iki-api-id/v1/analytics/national.json" | jq '.rates_pct'
 ```
 
