@@ -140,7 +140,7 @@ test("WilayahScraperRunner & builder mengisi 100% kemendagri_code, bbox, centroi
   }
 });
 
-test("buildDocsSite menghasilkan index.html pangkalan-data, openapi.json 3.1, ikon aksara Jawa, dan .nojekyll", async () => {
+test("buildDocsSite menghasilkan situs 9 halaman + aset + PWA + openapi 3.1", async () => {
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), "iki-api-docs-"));
   try {
     await writeJsonAtomic(path.join(tmpDir, "v1", "catalog.json"), {
@@ -150,27 +150,60 @@ test("buildDocsSite menghasilkan index.html pangkalan-data, openapi.json 3.1, ik
     });
 
     const res = await buildDocsSite({ distDir: tmpDir });
-    const html = await readFile(path.join(tmpDir, "index.html"), "utf8");
+    const pages = ["index", "sekolah", "wilayah", "kampus", "peta", "analitik", "kualitas", "unduh", "sumber"];
+    const htmls = {};
+    for (const p of pages) {
+      htmls[p] = await readFile(path.join(tmpDir, `${p}.html`), "utf8");
+      // Tiap halaman: nav 9 link, footer, aset bersama, tanpa sisa placeholder.
+      assert.equal(htmls[p].match(/data-nav="/g)?.length, 9, `nav ${p}`);
+      assert.ok(htmls[p].includes("site-header"), `header ${p}`);
+      assert.ok(htmls[p].includes("site-footer"), `footer ${p}`);
+      assert.ok(htmls[p].includes("./assets/site.css"), `css ${p}`);
+      assert.ok(htmls[p].includes("./assets/site.js"), `js ${p}`);
+      assert.ok(!htmls[p].includes("__PAGES_BASE_URL__"), `placeholder ${p}`);
+      assert.ok(!htmls[p].includes("__REPO_SLUG__"), `repo slug ${p}`);
+    }
+    // Landing + halaman kunci.
+    assert.ok(htmls.index.includes("Pangkalan Data Indonesia"));
+    assert.ok(htmls.index.includes("RizukiDesz"));
+    assert.ok(htmls.index.includes('id="st-schools"'));
+    assert.ok(htmls.sekolah.includes('id="search-results"'));
+    assert.ok(htmls.wilayah.includes('id="out-p-search"'));
+    assert.ok(htmls.kampus.includes('id="u-results"'));
+    assert.ok(htmls.peta.includes('id="map"'));
+    assert.ok(htmls.peta.includes("leaflet"));
+    assert.ok(htmls.analitik.includes('id="analytics-bars"'));
+    assert.ok(htmls.kualitas.includes('id="badge-status"'));
+    assert.ok(htmls.unduh.includes('id="code-snippet"'));
+    assert.ok(htmls.unduh.includes("iki-api-widgets.mjs"));
+    assert.ok(htmls.sumber.includes("cahyadsn/wilayah"));
+    assert.ok(htmls.sumber.includes("EXT_APIS"));
+    assert.ok(htmls.sumber.includes('id="x-api"'));
+    // Landing menaut ke semua halaman modul.
+    for (const p of pages.slice(1)) {
+      assert.ok(htmls.index.includes(`./${p}.html`), `link ${p}`);
+    }
+
+    const css = await readFile(path.join(tmpDir, "assets", "site.css"), "utf8");
+    const js = await readFile(path.join(tmpDir, "assets", "site.js"), "utf8");
+    assert.ok(css.includes(".site-nav"));
+    assert.ok(js.includes("window.Iki"));
+
     const openapi = await readJsonSafe(path.join(tmpDir, "openapi.json"));
     const manifest = await readJsonSafe(path.join(tmpDir, "manifest.webmanifest"));
     const sw = await readFile(path.join(tmpDir, "sw.js"), "utf8");
     const favicon = await readFile(path.join(tmpDir, "favicon.svg"), "utf8");
     const nojekyll = await readFile(path.join(tmpDir, ".nojekyll"), "utf8");
 
-    assert.ok(html.includes("Pangkalan Data Indonesia"));
-    assert.ok(html.includes("RizukiDesz"));
-    assert.ok(html.includes("panel-sumber"));
-    assert.ok(html.includes("cahyadsn/wilayah"));
-    assert.ok(html.includes("emsifa"));
-    assert.ok(html.includes("EXT_APIS"));
-    assert.ok(html.includes('id="x-api"'));
-    assert.ok(html.includes("favicon.svg"));
-    assert.ok(html.includes("og:title"));
+    assert.ok(htmls.index.includes("favicon.svg"));
+    assert.ok(htmls.index.includes("og:title"));
     assert.ok(favicon.includes("ꦲꦶꦏꦶ"));
     assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 4);
     assert.equal(manifest.theme_color, "#B91C1C");
     assert.ok(sw.includes("NEVER_CACHE"));
+    assert.ok(sw.includes("sekolah.html"));
     assert.ok(res.files.includes("robots.txt"));
+    assert.ok(res.files.includes("assets/site.css"));
     assert.equal(openapi.openapi, "3.1.0");
     assert.ok(openapi.paths["/v1/geojson/provinces.geojson"]);
     assert.ok(openapi.paths["/sdk/iki_api.py"]);

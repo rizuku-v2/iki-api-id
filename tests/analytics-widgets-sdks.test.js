@@ -90,7 +90,8 @@ test("buildSearchAndSdk & buildDocsSite menyalin Multi-Language SDKs, Web Compon
     const widgetJs = await readFile(path.join(tmpDir, "widgets", "iki-api-widgets.mjs"), "utf8");
     const manifest = await readJsonSafe(path.join(tmpDir, "manifest.webmanifest"));
     const sw = await readFile(path.join(tmpDir, "sw.js"), "utf8");
-    const html = await readFile(path.join(tmpDir, "index.html"), "utf8");
+    const landing = await readFile(path.join(tmpDir, "index.html"), "utf8");
+    const sekolah = await readFile(path.join(tmpDir, "sekolah.html"), "utf8");
 
     assert.ok(pySdk.includes("class IkiApiClient"));
     assert.ok(phpSdk.includes("class IkiApiClient"));
@@ -98,7 +99,8 @@ test("buildSearchAndSdk & buildDocsSite menyalin Multi-Language SDKs, Web Compon
     assert.ok(widgetJs.includes("iki-api-school-picker"));
     assert.equal(manifest.short_name, "IkiApi");
     assert.ok(sw.includes("CACHE_NAME"));
-    assert.ok(html.includes("btn-export-csv") && html.includes("btn-export-geo"));
+    assert.ok(landing.includes("./sekolah.html"));
+    assert.ok(sekolah.includes("btn-export-csv") && sekolah.includes("btn-export-geo"));
   } finally {
     await rm(tmpDir, { recursive: true, force: true });
   }

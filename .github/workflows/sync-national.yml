@@ -142,8 +142,17 @@ jobs:
       - name: Scrape villages (80rb desa, seed komunitas MIT)
         run: npm run scrape:villages
 
-      - name: Scrape universities (best-effort, gateway bisa memblokir)
-        run: npm run scrape:universities
+      - name: Scrape universities (gateway dulu, fallback seed bila gagal)
+        run: |
+          npm run scrape:universities || true
+          TOTAL=$(node -e "const fs=require('fs');try{const j=JSON.parse(fs.readFileSync('data/raw/universities/universities-national.json','utf8'));console.log(j?.data?.length||j?.total||0);}catch{console.log(0);}")
+          echo "Gateway yielded: $TOTAL kampus"
+          if [ "$TOTAL" = "0" ]; then
+            echo "Gateway kosong/diblokir — fallback ke seed tracked data/seed/universities-national.csv."
+            node src/cli/index.js scrape universities --seed-csv data/seed/universities-national.csv || true
+          fi
+          node -e "const fs=require('fs');const p='data/raw/universities/universities-national.json';if(!fs.existsSync(p)){fs.mkdirSync('data/raw/universities',{recursive:true});fs.writeFileSync(p,JSON.stringify({scraped_at:new Date().toISOString(),origin:'empty-gateway-blocked',total:0,data:[]},null,2));}"
+          echo "Universities snapshot ready (tidak pernah gagal total)."
 
       - name: Build Full Validated API, GPS/Postal, Search SDK, SQLite FTS5 & Studio UI
         env:
@@ -158,7 +167,8 @@ jobs:
           cp -r dist/v1 _site/v1
           cp -r dist/sdk _site/sdk
           cp -r dist/widgets _site/widgets
-          cp dist/index.html _site/index.html
+          cp -r dist/assets _site/assets
+          cp dist/*.html _site/
           cp dist/openapi.json _site/openapi.json
           cp dist/manifest.webmanifest _site/manifest.webmanifest
           cp dist/sw.js _site/sw.js

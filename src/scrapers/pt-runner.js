@@ -2,28 +2,81 @@ import path from "node:path";
 import { ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
 import { cleanWhitespace } from "../utils/normalizer.js";
 
+function parseCsvRows(content) {
+  const text = String(content || "");
+  const rows = [];
+  let cur = [];
+  let field = "";
+  let quoted = false;
+  let i = 0;
+  const pushField = () => { cur.push(field); field = ""; };
+  while (i < text.length) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+        quoted = false;
+        i += 1;
+        continue;
+      }
+      field += ch;
+      i += 1;
+      continue;
+    }
+    if (ch === '"') { quoted = true; i += 1; continue; }
+    if (ch === ",") { pushField(); i += 1; continue; }
+    if (ch === "\r" || ch === "\n") {
+      pushField();
+      if (cur.some((c) => c.trim() !== "")) rows.push(cur);
+      cur = [];
+      if (ch === "\r" && text[i + 1] === "\n") i += 2; else i += 1;
+      continue;
+    }
+    field += ch;
+    i += 1;
+  }
+  pushField();
+  if (cur.some((c) => c.trim() !== "")) rows.push(cur);
+  return rows;
+}
+
 function seedFromCsv(content) {
-  const lines = String(content || "").split(/\r?\n/).filter((l) => l.trim());
-  if (lines.length < 2) return [];
-  const header = lines[0].split(",").map((h) => cleanWhitespace(h).toLowerCase());
-  const idx = (name) => header.indexOf(name);
+  const rows = parseCsvRows(content);
+  if (rows.length < 2) return [];
+  const header = rows[0].map((h) => cleanWhitespace(h).toLowerCase());
+  const idx = (...names) => {
+    for (const n of names) {
+      const at = header.indexOf(n);
+      if (at !== -1) return at;
+    }
+    return -1;
+  };
+  const iCode = idx("kode_pt", "kode", "code", "npsn");
+  const iName = idx("nama_pt", "nama", "name");
+  const iType = idx("jenis", "type", "bentuk", "nm_bp");
+  const iStatus = idx("status");
+  const iAccr = idx("akreditasi", "accreditation");
+  const iAddr = idx("alamat", "address", "jln");
+  const iProv = idx("provinsi", "province_name", "province");
+  const iReg = idx("kab_kota", "kabupaten_kota", "regency_name", "regency");
+  const iWeb = idx("website");
+  const cell = (cols, at) => (at === -1 ? "" : cleanWhitespace(cols[at] || ""));
   const out = [];
-  for (const line of lines.slice(1)) {
-    const cols = line.split(",").map((c) => cleanWhitespace(c).replace(/^"|"$/g, ""));
-    const code = cols[idx("kode_pt")] || cols[idx("kode")] || "";
-    const name = cols[idx("nama_pt")] || cols[idx("nama")] || "";
+  for (const cols of rows.slice(1)) {
+    const code = cell(cols, iCode);
+    const name = cell(cols, iName);
     if (!code || !name) continue;
     out.push({
       code,
       name,
       name_raw: name,
-      type: cols[idx("jenis")] || null,
-      status: (cols[idx("status")] || "").toUpperCase() || null,
-      accreditation: (cols[idx("akreditasi")] || "").toUpperCase() || null,
-      address: cols[idx("alamat")] || null,
-      province_name: cols[idx("provinsi")] || null,
-      regency_name: cols[idx("kab_kota")] || cols[idx("kabupaten_kota")] || null,
-      website: cols[idx("website")] || null,
+      type: cell(cols, iType) || null,
+      status: cell(cols, iStatus).toUpperCase() || null,
+      accreditation: cell(cols, iAccr).toUpperCase() || null,
+      address: cell(cols, iAddr) || null,
+      province_name: cell(cols, iProv) || null,
+      regency_name: cell(cols, iReg) || null,
+      website: cell(cols, iWeb) || null,
       source: { provider: "pddikti-seed-csv", enriched: false },
     });
   }

@@ -45,6 +45,9 @@ jobs:
       - name: Smoke test studio & artefak
         run: |
           test -f dist/index.html
+          for p in sekolah wilayah kampus peta analitik kualitas unduh sumber; do test -f dist/$p.html; done
+          test -f dist/assets/site.css
+          test -f dist/assets/site.js
           test -f dist/manifest.webmanifest
           test -f dist/sw.js
           test -f dist/openapi.json

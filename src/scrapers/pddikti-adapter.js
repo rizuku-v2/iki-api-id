@@ -1,4 +1,4 @@
-const GATEWAY_BLOCK_MARKERS = ["permintaan diblokir", "gateway kemdiktisaintek"];
+const GATEWAY_BLOCK_MARKERS = ["permintaan diblokir", "gateway kemdiktisaintek", "halaman tidak ditemukan"];
 
 export function isGatewayBlockPayload(text) {
   const lower = String(text || "").toLowerCase();
