@@ -237,13 +237,11 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   }
   const dagriRegNames = new Map((payload.regencies || []).map((r) => [r.code, r.name]));
   const dagriProvNames = new Map((payload.provinces || []).map((p) => [p.code, p.name]));
-  let dagriOnlyVillages = 0;
   for (const [reg4, dlist] of Array.from(dagriOnlyRegs.entries()).sort()) {
     const districtsOut = dlist
       .sort((a, b) => a.code.localeCompare(b.code))
       .map((d) => {
         const villList = villagesByDist.get(d.code) || [];
-        dagriOnlyVillages += villList.length;
         return {
           kemendagri_code: d.code,
           dapodik_district_code: null,

@@ -19,9 +19,9 @@ on:
         default: "020000"
         type: string
       enriched_provinces:
-        description: "Daftar provinsi enrich overlay, koma (khusus national-enriched, mis. 020000,010000,030000)"
+        description: "Daftar provinsi enrich overlay, koma (khusus national-enriched; default = 38 provinsi)"
         required: false
-        default: "020000,010000,030000"
+        default: "010000,020000,030000,040000,050000,060000,070000,080000,090000,100000,110000,120000,130000,140000,150000,160000,170000,180000,190000,200000,210000,220000,230000,240000,250000,260000,270000,280000,290000,300000,310000,320000,330000,340000,360000,370000,380000,390000"
         type: string
       publish_release:
         description: "Upload arsip .gz, SQLite FTS5 & SHA256SUMS.txt ke GitHub Releases (tag: latest)"
@@ -120,13 +120,28 @@ jobs:
           path: data/raw/schools/regencies
           merge-multiple: true
 
+      - name: Resolve effective mode (jadwal = national-enriched 38 provinsi)
+        id: resolve
+        run: |
+          # Run jadwal (cron) tidak punya inputs: tanpa ini overlay dilewati dan GPS live terhapus.
+          if [ "${{ github.event_name }}" = "schedule" ] || [ -z "${{ inputs.mode }}" ]; then
+            MODE="national-enriched"
+            PROVS=$(node -e "const p=require('./data/raw/wilayah/provinces-national.json');console.log(p.data.map(x=>x.dapodik_code).join(','))")
+          else
+            MODE="${{ inputs.mode }}"
+            PROVS="${{ inputs.enriched_provinces }}"
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "provinces=$PROVS" >> "$GITHUB_OUTPUT"
+          echo "Effective: mode=$MODE, $(echo "$PROVS" | tr ',' '\n' | grep -c .) provinsi."
+
       - name: Overlay enriched provinces dari rilis prov-* (mode national-enriched)
-        if: ${{ inputs.mode == 'national-enriched' }}
+        if: ${{ steps.resolve.outputs.mode == 'national-enriched' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p /tmp/enriched
-          echo "${{ inputs.enriched_provinces }}" | tr ',' '\n' | while read -r PROV; do
+          echo "${{ steps.resolve.outputs.provinces }}" | tr ',' '\n' | while read -r PROV; do
             PROV="$(echo "$PROV" | tr -d '[:space:]')"
             [ -z "$PROV" ] && continue
             echo "--- Unduh enrich $PROV dari tag prov-$PROV ---"
