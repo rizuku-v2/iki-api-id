@@ -21,10 +21,10 @@
 
 | Dataset | Jumlah | Endpoint |
 |---|---|---|
-| 🏫 Sekolah (PAUD → SMA/SMK, madrasah, PKBM) | **558.685** | [`/v1/schools/…`](https://rizuku-v2.github.io/iki-api-id/sekolah.html) |
+| 🏫 Sekolah (PAUD → SMA/SMK, madrasah, PKBM) | **561.417** | [`/v1/schools/…`](https://rizuku-v2.github.io/iki-api-id/sekolah.html) |
 | 📍 GPS terindeks (radius search) | **429.059** | [`/v1/geo-index/…`](https://rizuku-v2.github.io/iki-api-id/peta.html) |
 | 🗺️ Provinsi / Kab-Kota / Kecamatan | **38 / 514 / 7.285** | [`/v1/wilayah/…`](https://rizuku-v2.github.io/iki-api-id/wilayah.html) |
-| 🏘️ Desa/kelurahan terpetakan | **72.753** | `/v1/wilayah/villages/…` |
+| 🏘️ Desa/kelurahan (Kepmendagri 2025, match 98,9%) | **82.928** | `/v1/wilayah/villages/…` |
 | 🎓 Kampus (Kemdiktisaintek 2025) | **4.303** | [`/v1/universities/…`](https://rizuku-v2.github.io/iki-api-id/kampus.html) |
 | ✉️ Kode pos | **14.672** | `/v1/postal/…` |
 | 🧭 Poligon GeoJSON + crosswalk Dapodik↔Kemendagri↔BPS | **552** | `/v1/geojson/…` |
@@ -132,10 +132,10 @@ Arsitektur: `scrape` (adapter upstream + checkpoint) → `build` (shard per kode
 
 | Sumber | Dipakai untuk | Lisensi |
 |---|---|---|
-| [Sekolah Kita & Portal Data Kemendikdasmen 2026](https://sekolah.data.kemendikdasmen.go.id/) | 558rb sekolah, wilayah, GeoJSON | Data publik pemerintah |
+| [Sekolah Kita & Portal Data Kemendikdasmen 2026](https://sekolah.data.kemendikdasmen.go.id/) | 561rb sekolah, wilayah, GeoJSON | Data publik pemerintah |
 | [Kemdiktisaintek via data.go.id](https://data.go.id/dataset/dataset/data-perguruan-tinggi-tahun-2025) | 4.303 kampus | Satu Data Indonesia |
-| [edwardsamuel/Wilayah-Administratif-Indonesia](https://github.com/edwardsamuel/Wilayah-Administratif-Indonesia) | Seed 80.534 desa | MIT |
-| [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) ★1369 | Rujukan silang kode Kemendagri | MIT |
+| [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) ★1369 | Seed 83.762 desa (Kepmendagri 300.2.2-2430/2025) + rujukan silang kode | MIT |
+| [edwardsamuel/Wilayah-Administratif-Indonesia](https://github.com/edwardsamuel/Wilayah-Administratif-Indonesia) | Fallback seed desa (`--source edwardsamuel`) | MIT |
 | [emsifa/api-wilayah-indonesia](https://github.com/emsifa/api-wilayah-indonesia) ★782 | Endpoint pelengkap (coba live di situs) | — |
 | [kodewilayah.web.id](https://kodewilayah.web.id/) · [kodepos.api.hizb.or.id](https://kodepos.api.hizb.or.id/docs) | Endpoint pelengkap | — |
 | [guzfirdaus](https://github.com/guzfirdaus/Wilayah-Administrasi-Indonesia) · [bahrye](https://github.com/bahrye/api-wilayah-indonesia) · [wilayah.id](https://wilayah.id/) · [carikodepos.id](https://carikodepos.id/api/docs) | Tautan ekosistem | beragam |
