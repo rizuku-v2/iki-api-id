@@ -416,7 +416,7 @@ function pagePeta() {
     '  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="' + LEAFLET_CSS_SRI + '" crossorigin="anonymous" />\n';
 
   const script =
-    '  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="' + LEAFLET_JS_SRI + '" crossorigin="anonymous"></script>\n' +
+    '  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="' + LEAFLET_JS_SRI + '" crossorigin="anonymous"></script>\n' +
     '<script type="module">\n' +
     'import { createIkiApiClient } from "./sdk/iki-api.mjs";\n' +
     "var client = createIkiApiClient({ baseUrl: '.' });\n" +
