@@ -45,14 +45,14 @@ jobs:
   scrape-wilayah:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
       - name: Scrape 38 Provinsi, 514 Kab/Kota & 552 GeoJSON
         run: npm run scrape:wilayah
       - name: Upload raw wilayah artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: raw-wilayah
           path: data/raw/wilayah
@@ -66,8 +66,8 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
       - name: Scrape shard ${{ matrix.shard }}/8
@@ -78,7 +78,7 @@ jobs:
             node src/cli/index.js scrape schools               --shard "${{ matrix.shard }}/8"               --regency-concurrency 3               --concurrency 8               --delay 80
           fi
       - name: Upload shard ${{ matrix.shard }} artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: raw-schools-shard-${{ matrix.shard }}
           path: data/raw/schools/regencies
@@ -93,13 +93,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
 
       - name: Restore snapshot baseline cache for diff tracking
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data/baselines
           key: iki-api-baseline-${{ github.run_id }}
@@ -107,14 +107,14 @@ jobs:
             iki-api-baseline-
 
       - name: Download raw wilayah
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: raw-wilayah
           path: data/raw/wilayah
 
       - name: Download all school shards
         if: ${{ needs.scrape-schools-matrix.result == 'success' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: raw-schools-shard-*
           path: data/raw/schools/regencies
@@ -182,16 +182,18 @@ jobs:
           du -sh _site
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          # v4+ mengecualikan dotfiles secara default; .nojekyll wajib ikut agar Pages tidak memproses Jekyll.
+          include-hidden-files: true
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Publish validated datasets & SHA256SUMS to GitHub Releases (latest)
         if: ${{ github.event_name == 'schedule' || inputs.publish_release == true }}

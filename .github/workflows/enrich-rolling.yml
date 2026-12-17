@@ -30,13 +30,13 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
 
       - name: Restore enriched raw cache for province ${{ inputs.province_code }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data/raw/schools/regencies
           key: iki-api-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-${{ github.run_id }}
@@ -48,7 +48,7 @@ jobs:
           node src/cli/index.js scrape schools             --province "${{ inputs.province_code }}"             --shard "${{ matrix.shard }}/4"             --enrich             --regency-concurrency 2             --concurrency "${{ inputs.concurrency }}"             --delay "${{ inputs.delay_ms }}"
 
       - name: Upload enriched shard ${{ matrix.shard }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: enriched-${{ inputs.province_code }}-shard-${{ matrix.shard }}
           path: data/raw/schools/regencies
@@ -59,8 +59,8 @@ jobs:
     needs: [enrich-province-matrix]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
 
@@ -68,7 +68,7 @@ jobs:
         run: npm run scrape:wilayah
 
       - name: Download enriched province shards
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: enriched-${{ inputs.province_code }}-shard-*
           path: data/raw/schools/regencies
