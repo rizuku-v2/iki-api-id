@@ -13,6 +13,10 @@
 
 **100% file JSON statis. Tanpa server. Tanpa API key. Tanpa biaya.**
 
+> 🪞 Mirror CDN: `https://cdn.jsdelivr.net/gh/rizuku-v2/iki-api-id@gh-pages/…`
+> (salinan 1:1 situs ini via branch `gh-pages`, diperbarui tiap deploy —
+> fallback bila GitHub Pages lambat).
+
 </div>
 
 ---
