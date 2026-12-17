@@ -288,6 +288,7 @@ class IkiApiClient:
         accreditation: str = "",
         page: int = 1,
         limit: int = 20,
+        district_code: str = "",
     ) -> Dict[str, Any]:
         safe_page = max(1, _safe_int(page, 1))
         safe_limit = max(1, min(100, _safe_int(limit, 20)))
@@ -302,16 +303,22 @@ class IkiApiClient:
                 "data": items,
             }
 
+        dist_f = str(district_code or "").strip()
         if regency_code:
             reg_codes = [regency_code.strip()]
         else:
-            manifest = self.fetch_json("/v1/search/manifest.json")
-            avail = manifest.get("regencies") or []
-            if province_code:
-                p_clean = province_code.strip()
-                reg_codes = [r["code"] for r in avail if r.get("province_code") == p_clean]
+            # Kode kecamatan selalu diawali kode kab/kota (7260/7260 shard).
+            dist_match = re.match(r"^(\d{6})-", dist_f)
+            if dist_match:
+                reg_codes = [dist_match.group(1)]
             else:
-                reg_codes = [r["code"] for r in avail[:12]]
+                manifest = self.fetch_json("/v1/search/manifest.json")
+                avail = manifest.get("regencies") or []
+                if province_code:
+                    p_clean = province_code.strip()
+                    reg_codes = [r["code"] for r in avail if r.get("province_code") == p_clean]
+                else:
+                    reg_codes = [r["code"] for r in avail[:12]]
 
         q_terms = _normalize_query(q).split() if q_clean else []
         stage_u = str(stage or "").strip().upper()
@@ -331,6 +338,8 @@ class IkiApiClient:
                     continue
                 if acc_u and str(item.get("a") or "").upper() != acc_u:
                     continue
+                if dist_f and item.get("dc") != dist_f:
+                    continue
                 if q_terms:
                     hay = _normalize_query(f"{item.get('n','')} {item.get('m','')} {item.get('dn','')} {item.get('ad','')}")
                     if not all(t in hay for t in q_terms):
@@ -344,9 +353,16 @@ class IkiApiClient:
                         "stage": item.get("g"),
                         "status": item.get("s"),
                         "accreditation": item.get("a"),
+                        "district_code": item.get("dc"),
                         "district_name": item.get("dn"),
                         "address": item.get("ad"),
                         "postal_code": item.get("pc"),
+                        "coordinates": {"lat": item.get("lt"), "lng": item.get("lg")}
+                        if item.get("lt") is not None and item.get("lg") is not None
+                        else None,
+                        "stats": {"students": item.get("st"), "teachers": item.get("tc")}
+                        if item.get("st") is not None or item.get("tc") is not None
+                        else None,
                         "regency_code": shard.get("regency_code"),
                         "regency_name": shard.get("regency_name"),
                         "province_code": shard.get("province_code"),
@@ -383,6 +399,18 @@ class IkiApiClient:
         code = urllib.parse.quote(str(regency_code).strip(), safe="")
         return self.fetch_json(f"/v1/wilayah/districts/{code}.json")
 
+    def get_province_geojson(self, kemendagri_code: Optional[str] = None) -> Dict[str, Any]:
+        if not kemendagri_code:
+            return self.fetch_json("/v1/geojson/provinces.geojson")
+        code = urllib.parse.quote(str(kemendagri_code).strip(), safe="")
+        return self.fetch_json(f"/v1/geojson/provinsi/{code}.geojson")
+
+    def get_regency_geojson(self, province_kemendagri_code: str) -> Dict[str, Any]:
+        if not province_kemendagri_code:
+            raise IkiApiError("province_kemendagri_code wajib diisi.")
+        code = urllib.parse.quote(str(province_kemendagri_code).strip(), safe="")
+        return self.fetch_json(f"/v1/geojson/kabupaten/{code}.geojson")
+
     def get_schools_by_district(self, province_code: str, district_code: str) -> Dict[str, Any]:
         pc = urllib.parse.quote(str(province_code).strip(), safe="")
         dc = urllib.parse.quote(str(district_code).strip(), safe="")
@@ -390,6 +418,13 @@ class IkiApiClient:
 
     def get_universities(self) -> Dict[str, Any]:
         return self.fetch_json("/v1/universities/all.json")
+
+    def get_university_provinces(self) -> Dict[str, Any]:
+        return self.fetch_json("/v1/universities/provinces.json")
+
+    def get_universities_by_province(self, province_slug: str) -> Dict[str, Any]:
+        slug = urllib.parse.quote(str(province_slug).strip(), safe="")
+        return self.fetch_json(f"/v1/universities/by-province/{slug}.json")
 
     def get_university_by_code(self, raw_code: str) -> Optional[Dict[str, Any]]:
         code = str(raw_code or "").strip()
@@ -426,9 +461,19 @@ class IkiApiClient:
 
         def _scan(arr: List[Dict[str, Any]], type_name: str) -> bool:
             for item in arr or []:
-                hay = _normalize_query(f"{item.get('n','')} {item.get('ns','')} {item.get('c','')} {item.get('d','')}")
+                hay = _normalize_query(f"{item.get('n','')} {item.get('ns','')} {item.get('c','')} {item.get('d','')} {item.get('b','')}")
                 if (not q) or (q in hay):
-                    out.append(item)
+                    out.append({
+                        "level": type_name,
+                        "code": item.get("c"),
+                        "kemendagri_code": item.get("d"),
+                        "bps_code": item.get("b"),
+                        "name": item.get("n"),
+                        "province_code": item.get("pc"),
+                        "province_name": item.get("pn"),
+                        "regency_code": item.get("rc"),
+                        "school_count": item.get("sc"),
+                    })
                     if len(out) >= max_items:
                         return True
             return False
@@ -452,13 +497,59 @@ class IkiApiClient:
             raise IkiApiError("regency_code wajib diisi.")
         return self.fetch_json(f"/v1/wilayah/villages/regency/{urllib.parse.quote(code, safe='')}.json")
 
+    def search_villages(self, query: str = "", regency_code: str = "", limit: int = 50) -> Dict[str, Any]:
+        max_items = max(1, min(500, _safe_int(limit, 50)))
+        q_terms = _normalize_query(query).split() if str(query or "").strip() else []
+        reg_filter = re.sub(r"\D+", "", str(regency_code or ""))
+        regs: List[str] = []
+        if reg_filter:
+            regs.append(reg_filter)
+        else:
+            try:
+                manifest = self.fetch_json("/v1/wilayah/national/regencies-all.json")
+            except IkiApiError:
+                manifest = []
+            for r in manifest if isinstance(manifest, list) else []:
+                if r.get("kemendagri_code") and len(regs) < 12:
+                    regs.append(r["kemendagri_code"])
+        matched: List[Dict[str, Any]] = []
+        for rc in regs:
+            try:
+                shard = self.fetch_json(f"/v1/wilayah/villages/regency/{urllib.parse.quote(rc, safe='')}.json")
+            except IkiApiError:
+                continue
+            if not shard or not isinstance(shard.get("districts"), list):
+                continue
+            for d in shard["districts"]:
+                for v in d.get("villages") or []:
+                    if q_terms:
+                        hay = _normalize_query(f"{v.get('name','')} {d.get('name','')} {shard.get('regency_name','')}")
+                        if not all(t in hay for t in q_terms):
+                            continue
+                    row = dict(v)
+                    row.update({
+                        "district_name": d.get("name"),
+                        "district_code": d.get("kemendagri_code"),
+                        "regency_name": shard.get("regency_name"),
+                        "regency_code": rc,
+                    })
+                    matched.append(row)
+                    if len(matched) >= max_items:
+                        break
+                if len(matched) >= max_items:
+                    break
+            if len(matched) >= max_items:
+                break
+        return {"ok": True, "meta": {"total": len(matched), "limit": max_items, "shards_scanned": len(regs)}, "data": matched}
+
     def search_postal_codes(self, query: str = "", limit: int = 20) -> List[Dict[str, Any]]:
         idx = self.fetch_json("/v1/postal/index.json")
         q = _normalize_query(query)
         max_items = max(1, min(200, _safe_int(limit, 20)))
         out: List[Dict[str, Any]] = []
         for item in idx.get("items") or []:
-            hay = _normalize_query(f"{item.get('code','')} {item.get('regency_name','')} {item.get('province_name','')}")
+            districts = item.get("districts") or []
+            hay = _normalize_query(f"{item.get('code','')} {item.get('regency_name','')} {item.get('province_name','')} {' '.join(districts)}")
             if (not q) or (q in hay):
                 out.append(item)
                 if len(out) >= max_items:

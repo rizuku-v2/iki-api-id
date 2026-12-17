@@ -40,7 +40,7 @@ jobs:
       - name: Build full API (offline)
         run: |
           npm run build:all
-          npm run validate || true
+          npm run validate || echo "PERINGATAN: validasi sampel gagal (cek log di atas)"
 
       - name: Smoke test studio & artefak
         run: |

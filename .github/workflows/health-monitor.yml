@@ -31,13 +31,14 @@ jobs:
             const optional = [
               "https://rizuku-v2.github.io/iki-api-id/sdk/iki-api.mjs",
               "https://rizuku-v2.github.io/iki-api-id/sdk/iki_api.py",
-              "https://rizuku-v2.github.io/iki-api-id/widgets/iki-api-widgets.mjs"
+              "https://rizuku-v2.github.io/iki-api-id/widgets/iki-api-widgets.mjs",
+              "https://cdn.jsdelivr.net/gh/rizuku-v2/iki-api-id@gh-pages/v1/catalog.json"
             ];
             let failed = false;
             const check = async (u, isCritical) => {
               const t0 = Date.now();
               try {
-                const r = await fetch(u);
+                const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
                 console.log(`${r.ok ? "OK" : "FAIL"} [${r.status}] ${Date.now() - t0}ms ${u}`);
                 if (!r.ok && isCritical) failed = true;
               } catch (e) {

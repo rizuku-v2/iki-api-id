@@ -302,7 +302,7 @@ function pageWilayah() {
     "    var dist = (res.districts || []).find(function (d) { return d.kemendagri_code === raw; });\n" +
     "    if (!dist) { out.textContent = 'Kecamatan ' + raw + ' tidak ketemu di shard ini.'; return; }\n" +
     "    out.textContent = JSON.stringify({ kecamatan: dist.name, total_desa: dist.village_count, desa: (dist.villages || []).map(function (v) { return v.code + ' ' + v.name; }) }, null, 2);\n" +
-    "  }).catch(function (err) { out.textContent = 'Gagal memuat: ' + err.message + ' (modul desa aktif setelah build villages)'; });\n" +
+    "  }).catch(function (err) { out.textContent = 'Gagal memuat laporan kualitas (' + err.message + '). Periksa koneksi lalu muat ulang.'; });\n" +
     "});\n" +
     "$('btn-p-search').addEventListener('click', function () {\n" +
     "  var raw = $('p-q').value.trim();\n" +

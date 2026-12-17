@@ -509,8 +509,13 @@ export class IkiApiClient {
     return matches;
   }
 
-  async resolveCandidateRegencyCodes({ q, regencyCode, provinceCode }) {
+  async resolveCandidateRegencyCodes({ q, regencyCode, provinceCode, districtCode = "" }) {
     if (regencyCode) return [String(regencyCode).trim()];
+
+    // Kode kecamatan selalu diawali kode kab/kota 6 digit (7260/7260 shard).
+    // Tanpa ini, districtCode saja jatuh ke routing nasional 12 shard yang tidak lengkap.
+    const distMatch = String(districtCode || "").trim().match(/^(\d{6})-/);
+    if (distMatch) return [distMatch[1]];
 
     const manifest = await this.fetchJson("/v1/search/manifest.json");
     const available = manifest.regencies || [];
@@ -603,6 +608,7 @@ export class IkiApiClient {
     }
 
     const candidateCodes = await this.resolveCandidateRegencyCodes({
+      districtCode,
       q,
       regencyCode,
       provinceCode,

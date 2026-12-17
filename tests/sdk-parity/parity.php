@@ -21,6 +21,8 @@ class ParityMockClient extends IkiApiClient
 {
     /** @var array<string, mixed> */
     public array $routes;
+    /** @var string[] */
+    public array $seen = [];
 
     public function __construct(array $routes)
     {
@@ -31,6 +33,7 @@ class ParityMockClient extends IkiApiClient
     public function fetchJson(string $relativePath, bool $useCache = true)
     {
         $url = 'https://uji.local' . $relativePath;
+        $this->seen[] = $url;
         foreach ($this->routes as $suffix => $body) {
             if (str_ends_with($url, $suffix)) {
                 return $body;
@@ -114,6 +117,74 @@ try {
 } catch (Throwable $e) {
     check('status/acc filter', false, $e->getMessage());
 }
+
+$d = $vectors['district'];
+$dclient = new ParityMockClient([
+    '/v1/search/manifest.json' => $d['manifest'],
+    $d['expect_shard'] => $d['shard_026600'],
+]);
+$dres = $dclient->searchSchools('', '', '', '', 1, 20, '', '', $d['district_code']);
+check('district total', ($dres['meta']['total'] ?? null) === $d['expect_total']);
+check('district npsn', ($dres['data'][0]['npsn'] ?? null) === $d['expect_npsn']);
+check('district shape', ($dres['data'][0]['district_code'] ?? null) === $d['district_code']
+    && ($dres['data'][0]['coordinates'] ?? null) === ['lat' => -6.39, 'lng' => 106.82]);
+$manifestHit = array_filter($dclient->seen, static fn(string $u): bool => str_ends_with($u, '/v1/search/manifest.json'));
+check('district no-manifest', $manifestHit === []);
+$shardHit = array_values(array_filter($dclient->seen, static fn(string $u): bool => str_contains($u, '/v1/search/regency/')));
+check('district one-shard', $shardHit === ['https://uji.local' . $d['expect_shard']]);
+$tres = $dclient->searchSchools($d['terms_query'], '026600');
+check('terms total+npsn', ($tres['meta']['total'] ?? null) === $d['expect_terms_total']
+    && ($tres['data'][0]['npsn'] ?? null) === $d['expect_terms_npsn']);
+
+$g = $vectors['geo'];
+$gclient = new ParityMockClient([
+    '/v1/geojson/provinces.geojson' => $g['provinces'],
+    '/v1/geojson/provinsi/31.geojson' => $g['provinsi_31'],
+    '/v1/geojson/kabupaten/31.geojson' => $g['kabupaten_31'],
+]);
+check('geo provinces', $gclient->getProvinceGeojson() === $g['provinces']);
+check('geo provinsi', $gclient->getProvinceGeojson('31') === $g['provinsi_31']);
+check('geo kabupaten', $gclient->getRegencyGeojson('31') === $g['kabupaten_31']);
+try {
+    $gclient->getRegencyGeojson('');
+    check('geo wajib', false, 'tidak melempar');
+} catch (IkiApiException $e) {
+    check('geo wajib', true);
+}
+check('district passthrough', (new ParityMockClient([
+    '/v1/schools/district/020000/026600-kec-beji.json' => $n['district_shard'],
+]))->getSchoolsByDistrict('020000', '026600-kec-beji') === $n['district_shard']);
+
+$up = $vectors['uniprov'];
+$uclient = new ParityMockClient([
+    '/v1/universities/provinces.json' => $up['provinces'],
+    '/v1/universities/by-province/jawa-barat.json' => $up['by_province'],
+]);
+check('uni provinces', $uclient->getUniversityProvinces() === $up['provinces']);
+check('uni by-province', $uclient->getUniversitiesByProvince('jawa-barat') === $up['by_province']);
+
+$v = $vectors['villages'];
+$vres = (new ParityMockClient([
+    '/v1/wilayah/national/regencies-all.json' => $v['regencies_all'],
+    '/v1/wilayah/villages/regency/3201.json' => $v['shard_3201'],
+]))->searchVillages($v['query']);
+check('villages total', ($vres['meta']['total'] ?? null) === $v['expect_total']);
+check('villages row', ($vres['data'][0]['code'] ?? null) === $v['expect_code']
+    && ($vres['data'][0]['district_name'] ?? null) === 'Cibinong'
+    && ($vres['data'][0]['regency_code'] ?? null) === '3201');
+
+$un = $vectors['uni'];
+$ures = (new ParityMockClient(['/v1/universities/all.json' => $un['all']]))->searchUniversities($un['query'], $un['province']);
+check('uni terms', ($ures['meta']['total'] ?? null) === $un['expect_total']
+    && ($ures['data'][0]['code'] ?? null) === $un['expect_code']);
+
+$w = $vectors['wilayah'];
+$wres = (new ParityMockClient(['/v1/search/wilayah.json' => $w['index']]))->searchWilayah($w['query']);
+$wok = isset($wres[0]);
+foreach ($w['expect'] as $k => $val) {
+    if (($wres[0][$k] ?? null) !== $val) $wok = false;
+}
+check('wilayah shape', $wok);
 
 echo $fail > 0 ? "\n$fail gagal\n" : "\nSemua paritas PHP lolos.\n";
 exit($fail > 0 ? 1 : 0);

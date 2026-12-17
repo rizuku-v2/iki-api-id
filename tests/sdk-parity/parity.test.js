@@ -148,6 +148,76 @@ test("timeout request selaras Python/PHP (default 15 detik)", async () => {
   assert.equal(new IkiApiClient({}).timeoutMs, 15000);
 });
 
+test("paritas: districtCode saja turunkan regency (tanpa manifest)", async () => {
+  const d = VECTORS.district;
+  const seen = [];
+  const client = mockClient(
+    [
+      ["/v1/search/manifest.json", d.manifest],
+      [d.expect_shard, d.shard_026600],
+    ],
+    (url) => seen.push(url)
+  );
+  const res = await client.searchSchools({ districtCode: d.district_code });
+  assert.equal(res.meta.total, d.expect_total);
+  assert.equal(res.data[0]?.npsn, d.expect_npsn);
+  assert.equal(res.data[0]?.district_code, d.district_code);
+  assert.ok(!seen.some((u) => u.endsWith("/v1/search/manifest.json")), "manifest tidak boleh diambil");
+  assert.deepEqual(
+    seen.filter((u) => u.includes("/v1/search/regency/")),
+    [`https://uji.local${d.expect_shard}`]
+  );
+
+  const terms = await client.searchSchools({ q: d.terms_query, regencyCode: "026600" });
+  assert.equal(terms.meta.total, d.expect_terms_total);
+  assert.equal(terms.data[0]?.npsn, d.expect_terms_npsn);
+});
+
+test("paritas: geo, kampus, desa, wilayah selaras", async () => {
+  const g = VECTORS.geo;
+  const geo = mockClient([
+    ["/v1/geojson/provinces.geojson", g.provinces],
+    ["/v1/geojson/provinsi/31.geojson", g.provinsi_31],
+    ["/v1/geojson/kabupaten/31.geojson", g.kabupaten_31],
+  ]);
+  assert.deepEqual(await geo.getProvinceGeoJson(), g.provinces);
+  assert.deepEqual(await geo.getProvinceGeoJson("31"), g.provinsi_31);
+  assert.deepEqual(await geo.getRegencyGeoJson("31"), g.kabupaten_31);
+  assert.throws(() => geo.getRegencyGeoJson(""), /wajib diisi/);
+
+  const u = VECTORS.uniprov;
+  const uni = mockClient([
+    ["/v1/universities/provinces.json", u.provinces],
+    ["/v1/universities/by-province/jawa-barat.json", u.by_province],
+  ]);
+  assert.deepEqual(await uni.getUniversityProvinces(), u.provinces);
+  assert.deepEqual(await uni.getUniversitiesByProvince("jawa-barat"), u.by_province);
+
+  const v = VECTORS.villages;
+  const vil = mockClient([
+    ["/v1/wilayah/national/regencies-all.json", v.regencies_all],
+    ["/v1/wilayah/villages/regency/3201.json", v.shard_3201],
+  ]);
+  const vres = await vil.searchVillages(v.query);
+  assert.equal(vres.meta.total, v.expect_total);
+  assert.equal(vres.data[0]?.code, v.expect_code);
+  assert.equal(vres.data[0]?.district_name, "Cibinong");
+  assert.equal(vres.data[0]?.regency_code, "3201");
+
+  const un = VECTORS.uni;
+  const us = mockClient([["/v1/universities/all.json", un.all]]);
+  const ures = await us.searchUniversities(un.query, { province: un.province });
+  assert.equal(ures.meta.total, un.expect_total);
+  assert.equal(ures.data[0]?.code, un.expect_code);
+
+  const w = VECTORS.wilayah;
+  const wc = mockClient([["/v1/search/wilayah.json", w.index]]);
+  const wres = await wc.searchWilayah(w.query);
+  for (const [k, val] of Object.entries(w.expect)) {
+    assert.equal(wres[0]?.[k], val, `wilayah.${k}`);
+  }
+});
+
 test("paritas: nearby wiring + jarak sama", async () => {
   const nb = VECTORS.nearby;
   const routes = [["/v1/geo-index/manifest.json", nb.manifest]];

@@ -103,6 +103,65 @@ def main():
     bout = MockClient(bad_routes).find_nearby_schools(lat=nb["lat"], lng=nb["lng"], radius_km="jumbo", limit="banyak")
     check("robust radius/step", (bout.get("meta") or {}).get("total_within_radius") == nb["expect_within"])
 
+    d = VECTORS["district"]
+    dclient = MockClient({
+        "/v1/search/manifest.json": d["manifest"],
+        d["expect_shard"]: d["shard_026600"],
+    })
+    dres = dclient.search_schools(district_code=d["district_code"])
+    check("district total", dres["meta"]["total"] == d["expect_total"], f"got {dres['meta']}")
+    check("district npsn", (dres["data"][0].get("npsn") if dres["data"] else None) == d["expect_npsn"])
+    check("district shape", (dres["data"][0].get("district_code") if dres["data"] else None) == d["district_code"])
+    check("district no-manifest", not any(u.endswith("/v1/search/manifest.json") for u in dclient.seen_urls),
+          f"got {dclient.seen_urls}")
+    check("district one-shard", [u for u in dclient.seen_urls if "/v1/search/regency/" in u] == [f"https://uji.local{d['expect_shard']}"])
+    tres = dclient.search_schools(q=d["terms_query"], regency_code="026600")
+    check("district terms", tres["meta"]["total"] == d["expect_terms_total"] and (tres["data"][0].get("npsn") if tres["data"] else None) == d["expect_terms_npsn"])
+
+    g = VECTORS["geo"]
+    gclient = MockClient({
+        "/v1/geojson/provinces.geojson": g["provinces"],
+        "/v1/geojson/provinsi/31.geojson": g["provinsi_31"],
+        "/v1/geojson/kabupaten/31.geojson": g["kabupaten_31"],
+    })
+    check("geo provinces", gclient.get_province_geojson() == g["provinces"])
+    check("geo provinsi", gclient.get_province_geojson("31") == g["provinsi_31"])
+    check("geo kabupaten", gclient.get_regency_geojson("31") == g["kabupaten_31"])
+    try:
+        gclient.get_regency_geojson("")
+        check("geo wajib", False, "tidak raise")
+    except sdk.IkiApiError:
+        check("geo wajib", True)
+
+    up = VECTORS["uniprov"]
+    uclient = MockClient({
+        "/v1/universities/provinces.json": up["provinces"],
+        "/v1/universities/by-province/jawa-barat.json": up["by_province"],
+    })
+    check("uni provinces", uclient.get_university_provinces() == up["provinces"])
+    check("uni by-province", uclient.get_universities_by_province("jawa-barat") == up["by_province"])
+
+    v = VECTORS["villages"]
+    vclient = MockClient({
+        "/v1/wilayah/national/regencies-all.json": v["regencies_all"],
+        "/v1/wilayah/villages/regency/3201.json": v["shard_3201"],
+    })
+    vres = vclient.search_villages(v["query"])
+    check("villages total", vres["meta"]["total"] == v["expect_total"], f"got {vres['meta']}")
+    check("villages row", (vres["data"][0].get("code") if vres["data"] else None) == v["expect_code"]
+          and (vres["data"][0].get("district_name") if vres["data"] else None) == "Cibinong"
+          and (vres["data"][0].get("regency_code") if vres["data"] else None) == "3201")
+
+    un = VECTORS["uni"]
+    ures = MockClient({"/v1/universities/all.json": un["all"]}).search_universities(q=un["query"], province=un["province"])
+    check("uni terms", ures["meta"]["total"] == un["expect_total"] and (ures["data"][0].get("code") if ures["data"] else None) == un["expect_code"],
+          f"got {ures['meta']}")
+
+    w = VECTORS["wilayah"]
+    wres = MockClient({"/v1/search/wilayah.json": w["index"]}).search_wilayah(w["query"])
+    wok = bool(wres) and all(wres[0].get(k) == val for k, val in w["expect"].items())
+    check("wilayah shape", wok, f"got {wres[0] if wres else None}")
+
     print(f"\n{len(FAILURES)} gagal" if FAILURES else "\nSemua paritas Python lolos.")
     return 1 if FAILURES else 0
 

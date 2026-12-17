@@ -17,7 +17,7 @@ sebelum buka PR.
 
 ```bash
 npm run doctor        # cek environment
-npm test              # 77 test, harus hijau sebelum dan sesudah perubahan
+npm test              # 79 test, harus hijau sebelum dan sesudah perubahan
 npm run build:all     # bila menyentuh builder (berat, ~10 menit)
 ```
 

@@ -1,54 +1,339 @@
 {
-  "version": 1,
-  "note": "Vektor paritas lintas SDK (JS/Python/PHP). Nilai haversine = referensi float64; runner menegaskan epsilon 1e-6.",
-  "haversine": [
-    { "args": [-6.1754, 106.8272, -6.1664, 106.8272], "expect": 1.000754339801 },
-    { "args": [-6.1754, 106.8272, -6.1844, 106.8362], "expect": 1.411174105309 },
-    { "args": [0.0, 0.0, 0.0, 1.0], "expect": 111.194926644559 },
-    { "args": [-6.9175, 107.6191, -6.1754, 106.8272], "expect": 120.258112190403 },
-    { "args": [-6.1754, 106.8272, -6.1754, 106.8272], "expect": 0.0 }
-  ],
-  "baseurl": [
-    { "in": "https://x.test///", "expect": "https://x.test" },
-    { "in": "https://x.test", "expect": "https://x.test" },
-    { "in": "/", "expect": "" }
-  ],
-  "npsn": {
-    "input": "20223819",
-    "pointer_shard": { "20223819": ["020000", "026600-kec-beji"] },
-    "district_shard": {
-      "total": 1,
-      "data": [
-        { "npsn": "20223819", "name": "SMAN 1 Kota Depok", "stage": "SMA", "status": "N", "accreditation": "A" }
-      ]
-    },
-    "legacy_shard": {
-      "20223819": { "npsn": "20223819", "name": "SMAN 1 Kota Depok", "stage": "SMA", "status": "N", "accreditation": "A" }
-    },
-    "invalid": ["123", "", "ABCDEFGH!", "2022381"],
-    "missing": "00000000"
+ "version": 1,
+ "note": "Vektor paritas lintas SDK (JS/Python/PHP). Nilai haversine = referensi float64; runner menegaskan epsilon 1e-6.",
+ "haversine": [
+  {
+   "args": [
+    -6.1754,
+    106.8272,
+    -6.1664,
+    106.8272
+   ],
+   "expect": 1.000754339801
   },
-  "postal": {
-    "input": "16432",
-    "prefix": "164",
-    "shard": { "16432": { "postal_code": "16432", "district": "Beji", "regency": "Depok" } },
-    "invalid": ["1234", "abcde", ""]
+  {
+   "args": [
+    -6.1754,
+    106.8272,
+    -6.1844,
+    106.8362
+   ],
+   "expect": 1.411174105309
   },
-  "nearby": {
-    "lat": -6.1754,
-    "lng": 106.8272,
-    "radius_km": 3,
-    "manifest": { "step_deg": 0.5, "tiles": { "-13_213": true } },
-    "tiles": {
-      "-13_213": {
-        "items": [
-          { "n": "20223819", "m": "SMAN 1 Kota Depok", "g": "SMA", "s": "N", "a": "A", "lt": -6.1664, "lg": 106.8272 },
-          { "n": "20100001", "m": "Sekolah Jauh", "g": "SMA", "s": "N", "a": "A", "lt": -6.6754, "lg": 106.8272 }
-        ]
-      }
-    },
-    "expect_within": 1,
-    "expect_first_npsn": "20223819",
-    "expect_first_distance_km": 1.001
+  {
+   "args": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "expect": 111.194926644559
+  },
+  {
+   "args": [
+    -6.9175,
+    107.6191,
+    -6.1754,
+    106.8272
+   ],
+   "expect": 120.258112190403
+  },
+  {
+   "args": [
+    -6.1754,
+    106.8272,
+    -6.1754,
+    106.8272
+   ],
+   "expect": 0
   }
+ ],
+ "baseurl": [
+  {
+   "in": "https://x.test///",
+   "expect": "https://x.test"
+  },
+  {
+   "in": "https://x.test",
+   "expect": "https://x.test"
+  },
+  {
+   "in": "/",
+   "expect": ""
+  }
+ ],
+ "npsn": {
+  "input": "20223819",
+  "pointer_shard": {
+   "20223819": [
+    "020000",
+    "026600-kec-beji"
+   ]
+  },
+  "district_shard": {
+   "total": 1,
+   "data": [
+    {
+     "npsn": "20223819",
+     "name": "SMAN 1 Kota Depok",
+     "stage": "SMA",
+     "status": "N",
+     "accreditation": "A"
+    }
+   ]
+  },
+  "legacy_shard": {
+   "20223819": {
+    "npsn": "20223819",
+    "name": "SMAN 1 Kota Depok",
+    "stage": "SMA",
+    "status": "N",
+    "accreditation": "A"
+   }
+  },
+  "invalid": [
+   "123",
+   "",
+   "ABCDEFGH!",
+   "2022381"
+  ],
+  "missing": "00000000"
+ },
+ "postal": {
+  "input": "16432",
+  "prefix": "164",
+  "shard": {
+   "16432": {
+    "postal_code": "16432",
+    "district": "Beji",
+    "regency": "Depok"
+   }
+  },
+  "invalid": [
+   "1234",
+   "abcde",
+   ""
+  ]
+ },
+ "nearby": {
+  "lat": -6.1754,
+  "lng": 106.8272,
+  "radius_km": 3,
+  "manifest": {
+   "step_deg": 0.5,
+   "tiles": {
+    "-13_213": true
+   }
+  },
+  "tiles": {
+   "-13_213": {
+    "items": [
+     {
+      "n": "20223819",
+      "m": "SMAN 1 Kota Depok",
+      "g": "SMA",
+      "s": "N",
+      "a": "A",
+      "lt": -6.1664,
+      "lg": 106.8272
+     },
+     {
+      "n": "20100001",
+      "m": "Sekolah Jauh",
+      "g": "SMA",
+      "s": "N",
+      "a": "A",
+      "lt": -6.6754,
+      "lg": 106.8272
+     }
+    ]
+   }
+  },
+  "expect_within": 1,
+  "expect_first_npsn": "20223819",
+  "expect_first_distance_km": 1.001
+ },
+ "district": {
+  "district_code": "026600-kec-beji",
+  "manifest": {
+   "regencies": [
+    {
+     "code": "026600",
+     "province_code": "020000"
+    },
+    {
+     "code": "026601",
+     "province_code": "020000"
+    },
+    {
+     "code": "056100",
+     "province_code": "050000"
+    }
+   ]
+  },
+  "shard_026600": {
+   "regency_code": "026600",
+   "regency_name": "Kota Depok",
+   "province_code": "020000",
+   "province_name": "Jawa Barat",
+   "total": 2,
+   "items": [
+    {
+     "n": "20223819",
+     "m": "SMAN 1 Kota Depok",
+     "g": "SMA",
+     "s": "N",
+     "a": "A",
+     "dc": "026600-kec-beji",
+     "dn": "Kec. Beji",
+     "ad": "Jl. Merdeka",
+     "pc": "16432",
+     "lt": -6.39,
+     "lg": 106.82,
+     "st": 1000,
+     "tc": 50
+    },
+    {
+     "n": "20223820",
+     "m": "SMAN 2 Cimanggis",
+     "g": "SMA",
+     "s": "N",
+     "a": "A",
+     "dc": "026600-kec-cimanggis",
+     "dn": "Kec. Cimanggis",
+     "ad": "Jl. Raya",
+     "pc": "16454",
+     "lt": -6.36,
+     "lg": 106.9,
+     "st": 900,
+     "tc": 45
+    }
+   ]
+  },
+  "expect_total": 1,
+  "expect_npsn": "20223819",
+  "expect_shard": "/v1/search/regency/026600.json",
+  "terms_query": "sman depok",
+  "expect_terms_total": 1,
+  "expect_terms_npsn": "20223819"
+ },
+ "geo": {
+  "provinces": {
+   "type": "FeatureCollection",
+   "features": []
+  },
+  "provinsi_31": {
+   "type": "FeatureCollection",
+   "features": [
+    {
+     "id": "31"
+    }
+   ]
+  },
+  "kabupaten_31": {
+   "type": "FeatureCollection",
+   "features": [
+    {
+     "id": "3101"
+    }
+   ]
+  }
+ },
+ "uniprov": {
+  "provinces": {
+   "total": 1,
+   "provinces": [
+    {
+     "slug": "jawa-barat"
+    }
+   ]
+  },
+  "by_province": {
+   "slug": "jawa-barat",
+   "total": 1,
+   "data": [
+    {
+     "code": "001002",
+     "name": "Institut Teknologi Bandung"
+    }
+   ]
+  }
+ },
+ "villages": {
+  "regencies_all": [
+   {
+    "kemendagri_code": "3201",
+    "name": "Kab. Bogor"
+   }
+  ],
+  "shard_3201": {
+   "regency_name": "Kab. Bogor",
+   "districts": [
+    {
+     "name": "Cibinong",
+     "kemendagri_code": "320101",
+     "villages": [
+      {
+       "code": "32010101",
+       "name": "Cirimekar"
+      },
+      {
+       "code": "32010102",
+       "name": "Cibinong"
+      }
+     ]
+    }
+   ]
+  },
+  "query": "cirimekar",
+  "expect_total": 1,
+  "expect_code": "32010101"
+ },
+ "uni": {
+  "all": {
+   "total": 2,
+   "data": [
+    {
+     "code": "001001",
+     "name": "Universitas Indonesia",
+     "province_name": "Jawa Barat",
+     "regency_name": "Kota Depok"
+    },
+    {
+     "code": "001002",
+     "name": "Institut Teknologi Bandung",
+     "province_name": "Jawa Barat",
+     "regency_name": "Kota Bandung"
+    }
+   ]
+  },
+  "query": "teknologi bandung",
+  "province": "jawa-barat",
+  "expect_total": 1,
+  "expect_code": "001002"
+ },
+ "wilayah": {
+  "index": {
+   "provinces": [
+    {
+     "c": "020000",
+     "d": "32",
+     "b": "32",
+     "n": "Jawa Barat",
+     "sc": 100
+    }
+   ],
+   "regencies": [],
+   "districts": []
+  },
+  "query": "jawa barat",
+  "expect": {
+   "level": "province",
+   "code": "020000",
+   "kemendagri_code": "32",
+   "bps_code": "32",
+   "name": "Jawa Barat",
+   "school_count": 100
+  }
+ }
 }

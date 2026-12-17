@@ -143,7 +143,7 @@ class IkiApiClient
         }
         // pointer-v2: [province_code, district_code] -> resolve 1 fetch tambahan.
         if (is_array($entry) && isset($entry[0], $entry[1])) {
-            $dist = $this->fetchJson("/v1/schools/district/{$entry[0]}/{$entry[1]}.json");
+            $dist = $this->getSchoolsByDistrict((string) $entry[0], (string) $entry[1]);
             $items = is_array($dist) && isset($dist['data']) && is_array($dist['data']) ? $dist['data'] : [];
             foreach ($items as $s) {
                 if (is_array($s) && ($s['npsn'] ?? null) === $npsn) {
@@ -318,6 +318,46 @@ class IkiApiClient
         return $this->fetchJson("/v1/wilayah/districts/{$clean}.json") ?? [];
     }
 
+    private static function normQuery(mixed $s): string
+    {
+        $t = strtolower((string) ($s ?? ''));
+        if (function_exists('iconv')) {
+            $t = (string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $t);
+        }
+        return trim(preg_replace('/[^a-z0-9]+/', ' ', $t) ?? '');
+    }
+
+    private static function allTermsHit(string $hay, array $terms): bool
+    {
+        foreach ($terms as $t) {
+            if (!str_contains($hay, $t)) return false;
+        }
+        return true;
+    }
+
+    public function getProvinceGeojson(?string $kemendagriCode = null): ?array
+    {
+        if ($kemendagriCode === null || trim($kemendagriCode) === '') {
+            return $this->fetchJson('/v1/geojson/provinces.geojson');
+        }
+        return $this->fetchJson('/v1/geojson/provinsi/' . rawurlencode(trim($kemendagriCode)) . '.geojson');
+    }
+
+    public function getRegencyGeojson(string $provinceKemendagriCode): ?array
+    {
+        if (trim($provinceKemendagriCode) === '') {
+            throw new IkiApiException('provinceKemendagriCode wajib diisi.');
+        }
+        return $this->fetchJson('/v1/geojson/kabupaten/' . rawurlencode(trim($provinceKemendagriCode)) . '.geojson');
+    }
+
+    public function getSchoolsByDistrict(string $provinceCode, string $districtCode): ?array
+    {
+        $pc = rawurlencode(trim($provinceCode));
+        $dc = rawurlencode(trim($districtCode));
+        return $this->fetchJson("/v1/schools/district/{$pc}/{$dc}.json");
+    }
+
     public function getRankings(): ?array
     {
         return $this->fetchJson('/v1/analytics/rankings.json');
@@ -332,32 +372,37 @@ class IkiApiClient
     public function searchWilayah(string $q = '', string $level = 'all', int|string $limit = 20): array
     {
         $index = $this->fetchJson('/v1/search/wilayah.json') ?? [];
-        $norm = static function (string $s): string {
-            $s = strtolower($s);
-            $s = (string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
-            return trim(preg_replace('/[^a-z0-9]+/', ' ', $s) ?? '');
-        };
-        $qn = $norm($q);
+        $qn = self::normQuery($q);
         $out = [];
         $maxItems = max(1, min(200, self::toInt($limit, 20)));
-        $scan = function (array $arr) use (&$out, $qn, $norm, $maxItems): bool {
+        $scan = function (array $arr, string $type) use (&$out, $qn, $maxItems): bool {
             foreach ($arr as $it) {
-                $hay = $norm(($it['n'] ?? '') . ' ' . ($it['ns'] ?? '') . ' ' . ($it['c'] ?? ''));
+                $hay = self::normQuery(($it['n'] ?? '') . ' ' . ($it['ns'] ?? '') . ' ' . ($it['c'] ?? '') . ' ' . ($it['d'] ?? '') . ' ' . ($it['b'] ?? ''));
                 if ($qn === '' || str_contains($hay, $qn)) {
-                    $out[] = $it;
+                    $out[] = [
+                        'level' => $type,
+                        'code' => $it['c'] ?? null,
+                        'kemendagri_code' => $it['d'] ?? null,
+                        'bps_code' => $it['b'] ?? null,
+                        'name' => $it['n'] ?? null,
+                        'province_code' => $it['pc'] ?? null,
+                        'province_name' => $it['pn'] ?? null,
+                        'regency_code' => $it['rc'] ?? null,
+                        'school_count' => $it['sc'] ?? null,
+                    ];
                     if (count($out) >= $maxItems) return true;
                 }
             }
             return false;
         };
         if ($level === 'all' || $level === 'province') {
-            if ($scan($index['provinces'] ?? [])) return $out;
+            if ($scan($index['provinces'] ?? [], 'province')) return $out;
         }
         if ($level === 'all' || $level === 'regency') {
-            if ($scan($index['regencies'] ?? [])) return $out;
+            if ($scan($index['regencies'] ?? [], 'regency')) return $out;
         }
         if ($level === 'all' || $level === 'district') {
-            $scan($index['districts'] ?? []);
+            $scan($index['districts'] ?? [], 'district');
         }
         return $out;
     }
@@ -379,11 +424,12 @@ class IkiApiClient
         $maxItems = max(1, min(200, self::toInt($limit, 20)));
         $idx = $this->fetchJson('/v1/postal/index.json') ?? [];
         $items = $idx['items'] ?? [];
-        if (trim($q) === '') return array_slice($items, 0, $maxItems);
+        $qn = self::normQuery($q);
         $out = [];
         foreach ($items as $it) {
-            $hay = strtolower(($it['code'] ?? '') . ' ' . ($it['regency_name'] ?? '') . ' ' . ($it['province_name'] ?? ''));
-            if (str_contains($hay, strtolower($q))) {
+            $districts = is_array($it['districts'] ?? null) ? implode(' ', $it['districts']) : '';
+            $hay = self::normQuery(($it['code'] ?? '') . ' ' . ($it['regency_name'] ?? '') . ' ' . ($it['province_name'] ?? '') . ' ' . $districts);
+            if ($qn === '' || str_contains($hay, $qn)) {
                 $out[] = $it;
                 if (count($out) >= $maxItems) break;
             }
@@ -394,6 +440,16 @@ class IkiApiClient
     public function getUniversities(): ?array
     {
         return $this->fetchJson('/v1/universities/all.json');
+    }
+
+    public function getUniversityProvinces(): ?array
+    {
+        return $this->fetchJson('/v1/universities/provinces.json');
+    }
+
+    public function getUniversitiesByProvince(string $provinceSlug): ?array
+    {
+        return $this->fetchJson('/v1/universities/by-province/' . rawurlencode(trim($provinceSlug)) . '.json');
     }
 
     public function getUniversityByCode(string $rawCode): ?array
@@ -410,26 +466,37 @@ class IkiApiClient
         $maxItems = max(1, min(500, self::toInt($limit, 50)));
         $payload = $this->fetchJson('/v1/universities/all.json') ?? [];
         $items = $payload['data'] ?? [];
-        $out = [];
+        $qn = self::normQuery($q);
+        $terms = $qn === '' ? [] : explode(' ', $qn);
+        $provNorm = self::normQuery($province);
+        $matched = [];
         foreach ($items as $u) {
-            if (trim($province) !== '' && strcasecmp((string)($u['province_name'] ?? ''), trim($province)) !== 0) continue;
-            if (trim($q) !== '' && stripos(($u['name'] ?? '') . ' ' . ($u['code'] ?? ''), trim($q)) === false) continue;
-            $out[] = $u;
-            if (count($out) >= $maxItems) break;
+            if ($provNorm !== '' && self::normQuery($u['province_name'] ?? '') !== $provNorm) continue;
+            if ($terms !== []) {
+                $hay = self::normQuery(($u['name'] ?? '') . ' ' . ($u['code'] ?? '') . ' ' . ($u['province_name'] ?? '') . ' ' . ($u['regency_name'] ?? ''));
+                if (!self::allTermsHit($hay, $terms)) continue;
+            }
+            $matched[] = $u;
         }
-        return ['ok' => true, 'meta' => ['total' => count($out)], 'data' => $out];
+        return ['ok' => true, 'meta' => ['total' => count($matched), 'limit' => $maxItems], 'data' => array_slice($matched, 0, $maxItems)];
     }
 
-    public function searchSchools(string $q = '', string $regencyCode = '', string $provinceCode = '', string $stage = '', int|string $page = 1, int|string $limit = 20, string $status = '', string $accreditation = ''): array
+    public function searchSchools(string $q = '', string $regencyCode = '', string $provinceCode = '', string $stage = '', int|string $page = 1, int|string $limit = 20, string $status = '', string $accreditation = '', string $districtCode = ''): array
     {
+        $safePage = max(1, self::toInt($page, 1));
+        $safeLimit = max(1, min(100, self::toInt($limit, 20)));
         if (preg_match('/^(\d{8}|[A-Z]\d{7})$/i', trim($q))) {
             $one = $this->getSchoolByNpsn(trim($q));
             $list = $one ? [$one] : [];
-            return ['ok' => true, 'meta' => ['total' => count($list), 'page' => 1], 'data' => $list];
+            return ['ok' => true, 'meta' => ['total' => count($list), 'page' => 1, 'limit' => $safeLimit, 'total_pages' => count($list) ? 1 : 0], 'data' => $list];
         }
+        $distFilter = trim($districtCode);
         $codes = [];
         if (trim($regencyCode) !== '') {
             $codes = [trim($regencyCode)];
+        } elseif ($distFilter !== '' && preg_match('/^(\d{6})-/', $distFilter, $dm)) {
+            // Kode kecamatan selalu diawali kode kab/kota (7260/7260 shard).
+            $codes = [$dm[1]];
         } else {
             $manifest = $this->fetchJson('/v1/search/manifest.json') ?? [];
             $regs = $manifest['regencies'] ?? [];
@@ -441,24 +508,87 @@ class IkiApiClient
                 $codes = array_slice(array_column($regs, 'code'), 0, 12);
             }
         }
-        $safePage = max(1, self::toInt($page, 1));
-        $safeLimit = max(1, min(100, self::toInt($limit, 20)));
+        $qn = self::normQuery($q);
+        $terms = $qn === '' ? [] : explode(' ', $qn);
+        $stageU = strtoupper(trim($stage));
+        $statusU = strtoupper(trim($status));
+        $accU = strtoupper(trim($accreditation));
         $matched = [];
         foreach ($codes as $rc) {
-            $shard = $this->fetchJson('/v1/search/regency/' . rawurlencode($rc) . '.json');
+            $shard = $this->fetchJson('/v1/search/regency/' . rawurlencode((string) $rc) . '.json');
             if (!is_array($shard) || empty($shard['items'])) continue;
             foreach ($shard['items'] as $it) {
                 if (!is_array($it) || !isset($it['n'], $it['m'])) continue;
-                if ($stage !== '' && strtoupper((string)($it['g'] ?? '')) !== strtoupper($stage)) continue;
-                if ($status !== '' && strtoupper((string)($it['s'] ?? '')) !== strtoupper($status)) continue;
-                if ($accreditation !== '' && strtoupper((string)($it['a'] ?? '')) !== strtoupper($accreditation)) continue;
-                if (trim($q) !== '' && stripos(($it['m'] ?? '') . ' ' . ($it['n'] ?? ''), trim($q)) === false) continue;
-                $matched[] = $it;
+                if ($stageU !== '' && strtoupper((string)($it['g'] ?? '')) !== $stageU) continue;
+                if ($statusU !== '' && strtoupper((string)($it['s'] ?? '')) !== $statusU) continue;
+                if ($accU !== '' && strtoupper((string)($it['a'] ?? '')) !== $accU) continue;
+                if ($distFilter !== '' && ($it['dc'] ?? null) !== $distFilter) continue;
+                if ($terms !== []) {
+                    $hay = self::normQuery(($it['n'] ?? '') . ' ' . ($it['m'] ?? '') . ' ' . ($it['dn'] ?? '') . ' ' . ($it['ad'] ?? ''));
+                    if (!self::allTermsHit($hay, $terms)) continue;
+                }
+                $matched[] = [
+                    'npsn' => $it['n'],
+                    'name' => $it['m'],
+                    'stage' => $it['g'] ?? null,
+                    'status' => $it['s'] ?? null,
+                    'accreditation' => $it['a'] ?? null,
+                    'district_code' => $it['dc'] ?? null,
+                    'district_name' => $it['dn'] ?? null,
+                    'address' => $it['ad'] ?? null,
+                    'postal_code' => $it['pc'] ?? null,
+                    'coordinates' => (isset($it['lt'], $it['lg']) && $it['lt'] !== null && $it['lg'] !== null) ? ['lat' => $it['lt'], 'lng' => $it['lg']] : null,
+                    'stats' => (($it['st'] ?? null) !== null || ($it['tc'] ?? null) !== null) ? ['students' => $it['st'] ?? null, 'teachers' => $it['tc'] ?? null] : null,
+                    'province_code' => $shard['province_code'] ?? null,
+                    'province_name' => $shard['province_name'] ?? null,
+                    'regency_code' => $shard['regency_code'] ?? null,
+                    'regency_name' => $shard['regency_name'] ?? null,
+                ];
             }
         }
         $total = count($matched);
         $offset = ($safePage - 1) * $safeLimit;
-        return ['ok' => true, 'meta' => ['total' => $total, 'page' => $safePage, 'limit' => $safeLimit], 'data' => array_slice($matched, $offset, $safeLimit)];
+        return ['ok' => true, 'meta' => ['total' => $total, 'page' => $safePage, 'limit' => $safeLimit, 'total_pages' => $total ? (int) ceil($total / $safeLimit) : 0], 'data' => array_slice($matched, $offset, $safeLimit)];
+    }
+
+    public function searchVillages(string $q = '', string $regencyCode = '', int|string $limit = 50): array
+    {
+        $maxItems = max(1, min(500, self::toInt($limit, 50)));
+        $qn = self::normQuery($q);
+        $terms = $qn === '' ? [] : explode(' ', $qn);
+        $regFilter = preg_replace('/\D+/', '', $regencyCode) ?? '';
+        $regs = [];
+        if ($regFilter !== '') {
+            $regs[] = $regFilter;
+        } else {
+            $manifest = $this->fetchJson('/v1/wilayah/national/regencies-all.json');
+            if (is_array($manifest)) {
+                foreach ($manifest as $r) {
+                    if (!empty($r['kemendagri_code']) && count($regs) < 12) $regs[] = $r['kemendagri_code'];
+                }
+            }
+        }
+        $matched = [];
+        foreach ($regs as $rc) {
+            $shard = $this->fetchJson('/v1/wilayah/villages/regency/' . rawurlencode((string) $rc) . '.json');
+            if (!is_array($shard) || empty($shard['districts']) || !is_array($shard['districts'])) continue;
+            foreach ($shard['districts'] as $d) {
+                foreach (($d['villages'] ?? []) as $v) {
+                    if ($terms !== []) {
+                        $hay = self::normQuery(($v['name'] ?? '') . ' ' . ($d['name'] ?? '') . ' ' . ($shard['regency_name'] ?? ''));
+                        if (!self::allTermsHit($hay, $terms)) continue;
+                    }
+                    $row = is_array($v) ? $v : [];
+                    $row['district_name'] = $d['name'] ?? null;
+                    $row['district_code'] = $d['kemendagri_code'] ?? null;
+                    $row['regency_name'] = $shard['regency_name'] ?? null;
+                    $row['regency_code'] = $rc;
+                    $matched[] = $row;
+                    if (count($matched) >= $maxItems) break 3;
+                }
+            }
+        }
+        return ['ok' => true, 'meta' => ['total' => count($matched), 'limit' => $maxItems, 'shards_scanned' => count($regs)], 'data' => $matched];
     }
 }
 
