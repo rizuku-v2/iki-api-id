@@ -120,6 +120,28 @@ jobs:
           path: data/raw/schools/regencies
           merge-multiple: true
 
+      - name: Verifikasi 514 kab/kota (gagal daripada deploy regresi)
+        run: |
+          node -e "
+          const fs=require('fs'),path=require('path');
+          const dir='data/raw/schools/regencies';
+          const files=fs.readdirSync(dir).filter(f=>/^[0-9]{6}\.json$/.test(f));
+          const bad=[];
+          for(const f of files){
+            try{
+              const d=JSON.parse(fs.readFileSync(path.join(dir,f),'utf8'));
+              if(!Array.isArray(d.schools)) bad.push(f);
+            }catch(e){ bad.push(f); }
+          }
+          console.log('files:'+files.length+' bad:'+bad.length);
+          if(files.length!==514||bad.length){
+            console.error('RUSAK:'+bad.join(','));
+            console.error('Bukan 514 (DOB baru? perbarui angka ini) atau ada file rusak.');
+            process.exit(1);
+          }
+          console.log('OK: 514 kab/kota valid.');
+          "
+
       - name: Resolve effective mode (jadwal = national-enriched 38 provinsi)
         id: resolve
         run: |

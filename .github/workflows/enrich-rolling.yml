@@ -9,14 +9,14 @@ on:
         default: "010000"
         type: string
       concurrency:
-        description: "Paralel HTTP per shard (disarankan 6-8)"
+        description: "Paralel HTTP per shard (maks 6; upstream memblokir bila agresif)"
         required: false
-        default: "6"
+        default: "4"
         type: string
       delay_ms:
-        description: "Jeda antar request ms (disarankan 100-150)"
+        description: "Jeda antar request ms (min 120; 150+ bila paralel provinsi)"
         required: false
-        default: "120"
+        default: "150"
         type: string
 
 permissions:
@@ -38,7 +38,9 @@ jobs:
       - name: Restore enriched raw cache for province ${{ inputs.province_code }}
         uses: actions/cache@v6
         with:
-          path: data/raw/schools/regencies
+          path: |
+            data/raw/schools
+            checkpoints
           key: iki-api-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-${{ github.run_id }}
           restore-keys: |
             iki-api-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-
@@ -51,8 +53,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: enriched-${{ inputs.province_code }}-shard-${{ matrix.shard }}
-          path: data/raw/schools/regencies
-          if-no-files-found: ignore
+          path: data/raw/schools
+          if-no-files-found: error
           retention-days: 3
 
   publish-province-bundle:
@@ -71,8 +73,34 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           pattern: enriched-${{ inputs.province_code }}-shard-*
-          path: data/raw/schools/regencies
+          path: data/raw/schools
           merge-multiple: true
+
+      - name: Verifikasi kelengkapan shard (gagal bila ada kab hilang)
+        run: |
+          node -e "
+          const fs=require('fs'),path=require('path');
+          const prov='${{ inputs.province_code }}';
+          const idx=JSON.parse(fs.readFileSync('data/raw/schools/regencies.json','utf8'));
+          const exp=idx.filter(r=>r.parent_code===prov).map(r=>r.code+'.json').sort();
+          const dir='data/raw/schools/regencies';
+          const got=fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>f.endsWith('.json')).sort():[];
+          const miss=exp.filter(f=>!got.includes(f));
+          const bad=[];
+          for(const f of got){
+            try{
+              const d=JSON.parse(fs.readFileSync(path.join(dir,f),'utf8'));
+              if(!Array.isArray(d.schools)) bad.push(f+':tanpa-array-schools');
+            }catch(e){ bad.push(f+':rusak'); }
+          }
+          console.log('expected:'+exp.length+' got:'+got.length);
+          if(miss.length||bad.length){
+            console.error('HILANG:'+miss.join(','));
+            console.error('RUSAK:'+bad.join(','));
+            process.exit(1);
+          }
+          console.log('OK: '+exp.length+' kab/kota hadir & valid.');
+          "
 
       - name: Build validated province bundle & SQLite FTS5
         run: |
