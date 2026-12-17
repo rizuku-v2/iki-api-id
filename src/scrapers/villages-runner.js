@@ -20,7 +20,12 @@ function parseCsv(text) {
     for (let i = 0; i < line.length; i += 1) {
       const ch = line[i];
       if (ch === '"') {
-        quoted = !quoted;
+        if (quoted && line[i + 1] === '"') {
+          cur += '"';
+          i += 1;
+        } else {
+          quoted = !quoted;
+        }
       } else if (ch === "," && !quoted) {
         cols.push(cur);
         cur = "";

@@ -535,7 +535,7 @@ function pageKualitas() {
   const script = '<script type="module">\n' +
     'import { createIkiApiClient } from "./sdk/iki-api.mjs";\n' +
     "var client = createIkiApiClient({ baseUrl: '.' });\n" +
-    "var esc = Iki.esc, $ = Iki.$;\n" +
+    "var esc = Iki.esc, $ = Iki.$, fmt = Iki.fmt;\n" +
     "Promise.all([client.getQualityReport().catch(function () { return null; }), client.getDiffLatest().catch(function () { return null; })]).then(function (pair) {\n" +
     "  var quality = pair[0], diff = pair[1];\n" +
     "  if (!quality) { $('quality-bars').textContent = 'Laporan kualitas belum tersedia.'; return; }\n" +
@@ -546,6 +546,11 @@ function pageKualitas() {
     "    return '<div class=\"bar-row\"><span>' + esc(kv[0]) + '</span><div class=\"bar-track\"><div class=\"bar-fill green\" style=\"width:' + Math.min(100, kv[1]) + '%\"></div></div><span>' + esc(kv[1]) + '%</span></div>';\n" +
     "  }).join('');\n" +
     "  $('quality-bars').innerHTML = bars || 'Belum ada metrik sekolah.';\n" +
+    "  var tiers = Object.entries(quality.schools.tiers || {}).map(function (kv) {\n" +
+    "    var desc = (quality.schools.tiers_desc || {})[kv[0]] || '';\n" +
+    "    return '<div class=\"bar-row\"><span>' + esc(kv[0]) + '</span><b>' + fmt(kv[1]) + '</b><span class=\"muted\">' + esc(desc) + '</span></div>';\n" +
+    "  }).join('');\n" +
+    "  if (tiers) $('quality-bars').innerHTML += '<h3>Tier data</h3>' + tiers;\n" +
     "  $('out-quality').textContent = JSON.stringify({ overall_status: quality.overall_status, schools_tiers: quality.schools.tiers, warning_counts: quality.schools.warning_counts, wilayah_geojson: (quality.wilayah_geojson || {}).totals, latest_diff: (diff || {}).totals || null }, null, 2);\n" +
     "});\n" +
     "</script>";

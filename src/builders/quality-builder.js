@@ -205,6 +205,12 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
       invalid,
       validity_rate_pct: validityRate,
       tiers: { verified, indexed, flagged, invalid },
+      tiers_desc: {
+        verified: "GPS + akreditasi + (enrich/stats): siap analitik spasial",
+        indexed: "punya GPS atau stats, belum lengkap",
+        flagged: "valid NPSN/nama, belum diperkaya (tanpa GPS/stats)",
+        invalid: "NPSN/nama kosong atau tak dikenal, lihat anomalies-sample",
+      },
       completeness_pct: completeness,
       warning_counts: warnings,
     },

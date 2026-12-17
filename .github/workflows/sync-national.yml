@@ -164,7 +164,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p /tmp/enriched
+          mkdir -p /tmp/enriched /tmp/enriched-dl
           echo "${{ steps.resolve.outputs.provinces }}" | tr ',' '\n' | while read -r PROV; do
             PROV="$(echo "$PROV" | tr -d '[:space:]')"
             [ -z "$PROV" ] && continue
@@ -217,6 +217,7 @@ jobs:
 
       - name: Prepare lean GitHub Pages bundle (exclude heavy .gz releases)
         run: |
+          find dist -name "*.tmp" -delete
           mkdir -p _site
           cp -r dist/v1 _site/v1
           cp -r dist/sdk _site/sdk

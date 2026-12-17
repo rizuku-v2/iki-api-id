@@ -7,7 +7,38 @@ import { readJsonSafe, writeGzipLinesAtomic, writeJsonAtomic } from "../src/core
 import { buildAnalyticsApi } from "../src/builders/analytics-builder.js";
 import { buildSearchAndSdk } from "../src/builders/search-builder.js";
 import { buildDocsSite } from "../src/builders/docs-builder.js";
-import { startIkiApiServer } from "../src/server/api-server.js";
+import { resolveClientIp, safeKeyEqual, startIkiApiServer } from "../src/server/api-server.js";
+
+test("server: XFF hanya dari proxy privat, kunci timing-safe", async () => {
+  const req = (ip, xff) => ({ socket: { remoteAddress: ip }, headers: xff ? { "x-forwarded-for": xff } : {} });
+  assert.equal(resolveClientIp(req("203.0.113.9", "1.2.3.4")), "203.0.113.9");
+  assert.equal(resolveClientIp(req("127.0.0.1", "1.2.3.4")), "1.2.3.4");
+  assert.equal(resolveClientIp(req("172.18.0.1", "1.2.3.4")), "1.2.3.4");
+  assert.equal(resolveClientIp(req("::ffff:10.0.0.2", "1.2.3.4")), "1.2.3.4");
+  assert.equal(resolveClientIp(req("203.0.113.9", null)), "203.0.113.9");
+  assert.equal(safeKeyEqual("kunci-rahasia", "kunci-rahasia"), true);
+  assert.equal(safeKeyEqual("salah", "kunci-rahasia"), false);
+  assert.equal(safeKeyEqual("", "kunci-rahasia"), false);
+  assert.equal(safeKeyEqual("kunci-rahasia", ""), false);
+
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "iki-api-auth-"));
+  try {
+    await writeJsonAtomic(path.join(tmpDir, "v1", "quality-report.json"), { overall_status: "passed" });
+    const started = await startIkiApiServer({ distDir: tmpDir, host: "127.0.0.1", port: 0, apiKey: "kunci-rahasia" });
+    try {
+      const base = `http://127.0.0.1:${started.port}`;
+      assert.equal((await fetch(`${base}/v1/quality`)).status, 401);
+      assert.equal((await fetch(`${base}/v1/quality`, { headers: { "X-API-Key": "salah" } })).status, 401);
+      assert.equal((await fetch(`${base}/v1/quality`, { headers: { "X-API-Key": "kunci-rahasia" } })).status, 200);
+      assert.equal((await fetch(`${base}/v1/quality`, { headers: { Authorization: "Bearer kunci-rahasia" } })).status, 200);
+      assert.equal((await fetch(`${base}/v1/health`)).status, 200);
+    } finally {
+      await new Promise((resolve) => started.server.close(resolve));
+    }
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+});
 
 test("buildAnalyticsApi menghitung agregasi nasional, provinsi, rasio guru-siswa, infrastruktur, & rankings", async () => {
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), "iki-api-analytics-"));

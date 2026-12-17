@@ -58,6 +58,41 @@ class SlidingWindowLimiter {
   }
 }
 
+// X-Forwarded-For hanya dipercaya dari proxy lokal/Jaringan privat.
+// Klien internet (IP soket publik) yang mengirim XFF palsu tidak bisa
+// memutar bucket rate-limit; tanpa ini limit mudah dilewati via curl.
+function isPrivateOrLoopbackIp(ip) {
+  const v = String(ip || "").replace(/^::ffff:/i, "").toLowerCase();
+  if (v === "::1" || v === "localhost") return true;
+  const parts = v.split(".").map((x) => Number.parseInt(x, 10));
+  if (parts.length === 4 && parts.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)) {
+    if (parts[0] === 10) return true;
+    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
+    if (parts[0] === 192 && parts[1] === 168) return true;
+    if (parts[0] === 127) return true;
+    return false;
+  }
+  return v.startsWith("fc") || v.startsWith("fd") || v === "::1";
+}
+
+export function resolveClientIp(req) {
+  const socketIp = req.socket?.remoteAddress || "unknown";
+  const xff = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  if (xff && isPrivateOrLoopbackIp(socketIp)) return xff;
+  return socketIp;
+}
+
+export function safeKeyEqual(provided, expected) {
+  const a = String(provided || "");
+  const b = String(expected || "");
+  if (a.length !== b.length || a.length === 0) return false;
+  try {
+    return crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+  } catch {
+    return false;
+  }
+}
+
 function sendJson(req, res, statusCode, payload, { cacheSeconds = 300 } = {}) {
   // Soket mati di tengah jalan tidak boleh melempar (mematikan proses).
   if (!res || res.destroyed || res.writableEnded) return;
@@ -132,12 +167,7 @@ export function createIkiApiServer({
       return;
     }
 
-    const clientIp =
-      String(req.headers["x-forwarded-for"] || "")
-        .split(",")[0]
-        .trim() ||
-      req.socket?.remoteAddress ||
-      "unknown";
+    const clientIp = resolveClientIp(req);
 
     const rl = limiter.check(clientIp);
     if (!rl.allowed) {
@@ -170,7 +200,7 @@ export function createIkiApiServer({
       const bearerKey = authHeader.toLowerCase().startsWith("bearer ")
         ? authHeader.slice(7).trim()
         : "";
-      if (headerKey !== apiKey && bearerKey !== apiKey) {
+      if (!safeKeyEqual(headerKey, apiKey) && !safeKeyEqual(bearerKey, apiKey)) {
         sendJson(req, res, 401, {
           ok: false,
           error: "Unauthorized. Sertakan header X-API-Key atau Authorization: Bearer <key>.",

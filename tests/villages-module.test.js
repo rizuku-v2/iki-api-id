@@ -18,6 +18,8 @@ const SAMPLE = {
 
 test("parseCsv dan matchDistrictName menangani nama kecamatan", () => {
   assert.deepEqual(parseCsv("a,b,c\n")[0], ["a", "b", "c"]);
+  assert.deepEqual(parseCsv('"a""b",c\n')[0], ['a"b', "c"]);
+  assert.deepEqual(parseCsv('"a,b",c\n')[0], ["a,b", "c"]);
   assert.equal(matchDistrictName("Kec. Pancoran Mas", "PANCORAN MAS"), true);
   assert.equal(matchDistrictName("Kec. Beji", "PANCORAN MAS"), false);
 });
