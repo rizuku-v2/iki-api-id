@@ -114,7 +114,22 @@ class IkiApiClient
         if (!is_array($shard)) {
             return null;
         }
-        return $shard[$npsn] ?? null;
+        $entry = $shard[$npsn] ?? null;
+        if ($entry === null) {
+            return null;
+        }
+        // pointer-v2: [province_code, district_code] -> resolve 1 fetch tambahan.
+        if (is_array($entry) && isset($entry[0], $entry[1])) {
+            $dist = $this->fetchJson("/v1/schools/district/{$entry[0]}/{$entry[1]}.json");
+            $items = is_array($dist) && isset($dist['data']) && is_array($dist['data']) ? $dist['data'] : [];
+            foreach ($items as $s) {
+                if (is_array($s) && ($s['npsn'] ?? null) === $npsn) {
+                    return $s;
+                }
+            }
+            return null;
+        }
+        return $entry; // shard lama (full record inline) tetap didukung.
     }
 
     public function getPostalCode(string $rawPostal): ?array

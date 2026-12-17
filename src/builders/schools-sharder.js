@@ -362,11 +362,15 @@ export async function buildSchoolsStaticApi({
     npsnBuckets.get(bucketId).keys.push(npsn);
   }
 
+  // Slim shard: npsn/ menyimpan POINTER [province_code, district_code] (±50B),
+  // bukan full record (±850B). Record penuh hanya di district/ (hemat ~400MB).
+  // Kode dinormalisasi ulang di atas (region.dapodik.*) = kunci file district persis.
   let npsnShardFiles = 0;
   for (const bucket of npsnBuckets.values()) {
     const mapObj = {};
     for (const npsn of bucket.keys) {
-      mapObj[npsn] = toCompactSchool(dedupedByNpsn.get(npsn));
+      const dap = dedupedByNpsn.get(npsn)?.region?.dapodik || {};
+      mapObj[npsn] = [dap.province_code ?? null, dap.district_code ?? null];
     }
     const target = path.join(v1Dir, "schools", "npsn", bucket.p2, `${bucket.p5}.json`);
     await writeJsonAtomic(target, mapObj);
@@ -419,6 +423,7 @@ export async function buildSchoolsStaticApi({
       school_by_npsn: "/v1/schools/npsn/{npsn[0..1]}/{npsn[0..4]}.json",
       summary: "/v1/summary.json",
     },
+    npsn_index_format: "pointer-v2: {npsn: [province_code, district_code]}",
     shards: {
       district_files: districtShardFiles,
       npsn_files: npsnShardFiles,

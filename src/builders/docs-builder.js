@@ -98,12 +98,12 @@ function buildOpenApiSpec(catalog, baseUrl) {
       },
       "/v1/schools/npsn/{prefix2}/{prefix5}.json": {
         get: {
-          summary: "Lookup detail sekolah berdasarkan NPSN (sharded 2/5 karakter)",
+          summary: "Indeks pointer NPSN -> [province_code, district_code] (slim; resolve via schools_by_district)",
           parameters: [
             { name: "prefix2", in: "path", required: true, schema: { type: "string", example: "20" } },
             { name: "prefix5", in: "path", required: true, schema: { type: "string", example: "20223" } },
           ],
-          responses: { "200": { description: "Key-value map NPSN -> objek sekolah" } },
+          responses: { "200": { description: "Key-value map NPSN -> pointer [province_code, district_code]" } },
         },
       },
       "/v1/geojson/provinces.geojson": { get: { summary: "FeatureCollection GeoJSON 38 provinsi Indonesia", responses: { "200": { description: "GeoJSON FeatureCollection" } } } },

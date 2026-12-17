@@ -85,7 +85,8 @@ function pageIndex() {
     "  python: 'from iki_api import IkiApiClient  # curl -O __PAGES_BASE_URL__/sdk/iki_api.py\\n\\n' +\n" +
     "    'api = IkiApiClient()\\n' +\n" +
     "    'print(api.get_school_by_npsn(\"20223819\")[\"name\"])',\n" +
-    "  curl: 'curl -s \"__PAGES_BASE_URL__/v1/schools/npsn/20/20223.json\" | jq \\'.\"20223819\".name\\'\\n' +\n" +
+    "  curl: 'PTR=$(curl -s \"__PAGES_BASE_URL__/v1/schools/npsn/20/20223.json\" | jq -r \\'.\"20223819\" | join(\"/\")\\')\\n' +\n" +
+    "    'curl -s \"__PAGES_BASE_URL__/v1/schools/district/$PTR.json\" | jq \\'.data[] | select(.npsn==\"20223819\") | .name\\'\\n' +\n" +
     "    '# => \"SMAN 1 Kota Depok\"',\n" +
     "};\n" +
     "function showCw(lang, btn) {\n" +
@@ -630,7 +631,8 @@ function pageUnduh() {
     "      '# Docker Compose di VPS\\ndocker compose up -d --build\\n\\n' +\n" +
     "      '# Cloudflare Workers Edge Rp 0\\nnpx wrangler deploy -c workers/wrangler.toml',\n" +
     "    curl: 'curl -s \"__PAGES_BASE_URL__/v1/analytics/national.json\" | jq \".rates_pct\"\\n' +\n" +
-    "      'curl -s \"__PAGES_BASE_URL__/v1/schools/npsn/20/20223.json\" | jq \".\\\"20223819\\\"\"',\n" +
+    "      'PTR=$(curl -s \"__PAGES_BASE_URL__/v1/schools/npsn/20/20223.json\" | jq -r \".\\\"20223819\\\" | join(\\\"/\\\")\")\\n' +\n" +
+    "      'curl -s \"__PAGES_BASE_URL__/v1/schools/district/$PTR.json\" | jq \\'.data[] | select(.npsn==\"20223819\")\\'',\n" +
     "  };\n" +
     "  function show(lang, btn) {\n" +
     "    document.getElementById('code-snippet').textContent = SNIPPETS[lang] || SNIPPETS.sdk;\n" +

@@ -247,7 +247,15 @@ export class IkiApiClient {
     const p5 = npsn.slice(0, 5);
     try {
       const shard = await this.fetchJson(`/v1/schools/npsn/${p2}/${p5}.json`);
-      return shard[npsn] || null;
+      const entry = shard[npsn];
+      if (!entry) return null;
+      // pointer-v2: [province_code, district_code] -> resolve 1 fetch tambahan.
+      if (Array.isArray(entry)) {
+        const dist = await this.getSchoolsByDistrict(entry[0], entry[1]);
+        const list = Array.isArray(dist?.data) ? dist.data : [];
+        return list.find((s) => s?.npsn === npsn) || null;
+      }
+      return entry; // shard lama (full record inline) tetap didukung.
     } catch (err) {
       if (err instanceof IkiApiError && err.status === 404) return null;
       throw err;

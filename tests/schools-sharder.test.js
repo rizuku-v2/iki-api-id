@@ -84,10 +84,10 @@ test("buildSchoolsStaticApi membuat shard wilayah, district lengkap, NPSN 2/5, s
     assert.equal(meta.shards.npsn_files, 2);
 
     const npsnFormal = await readJsonSafe(path.join(distDir, "v1", "schools", "npsn", "20", "20228.json"));
-    assert.equal(npsnFormal["20228801"].name, "SDN Harjamukti 1");
+    assert.deepEqual(npsnFormal["20228801"], ["020000", "026601"]);
 
     const npsnNonFormal = await readJsonSafe(path.join(distDir, "v1", "schools", "npsn", "P9", "P9984.json"));
-    assert.equal(npsnNonFormal["P9984383"].stage, "PKBM");
+    assert.deepEqual(npsnNonFormal["P9984383"], ["020000", "026601"]);
 
     const districtShard = await readJsonSafe(
       path.join(distDir, "v1", "schools", "district", "020000", "026601.json")

@@ -127,7 +127,18 @@ class IkiApiClient:
             return None
         try:
             shard = self.fetch_json(f"/v1/schools/npsn/{npsn[:2]}/{npsn[:5]}.json")
-            return shard.get(npsn)
+            entry = shard.get(npsn)
+            if not entry:
+                return None
+            # pointer-v2: [province_code, district_code] -> resolve 1 fetch tambahan.
+            if isinstance(entry, list):
+                dist = self.get_schools_by_district(entry[0], entry[1])
+                items = dist.get("data") if isinstance(dist, dict) else None
+                for s in items or []:
+                    if isinstance(s, dict) and s.get("npsn") == npsn:
+                        return s
+                return None
+            return entry  # shard lama (full record inline) tetap didukung.
         except IkiApiError as exc:
             if exc.status == 404:
                 return None
