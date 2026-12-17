@@ -159,6 +159,11 @@ test("buildDocsSite menghasilkan index.html pangkalan-data, openapi.json 3.1, ik
 
     assert.ok(html.includes("Pangkalan Data Indonesia"));
     assert.ok(html.includes("RizukiDesz"));
+    assert.ok(html.includes("panel-sumber"));
+    assert.ok(html.includes("cahyadsn/wilayah"));
+    assert.ok(html.includes("emsifa"));
+    assert.ok(html.includes("EXT_APIS"));
+    assert.ok(html.includes('id="x-api"'));
     assert.ok(html.includes("favicon.svg"));
     assert.ok(html.includes("og:title"));
     assert.ok(favicon.includes("ꦲꦶꦏꦶ"));

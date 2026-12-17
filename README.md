@@ -74,5 +74,11 @@ print_r($api->getSchoolByNpsn("20223819"));
 Dirilis di bawah lisensi [MIT](LICENSE.md).
 Maintained by **RizukiDesz** ([rizuku.my.id](https://www.rizuku.my.id/)).
 
-## Atribusi Data
-- Wilayah desa/kelurahan: `edwardsamuel/Wilayah-Administratif-Indonesia` (MIT, Edward Samuel Pasaribu).
+## Atribusi Data & Ekosistem
+- Sekolah & wilayah Dapodik/Kemendagri/BPS: Sekolah Kita & Portal Data Kemendikdasmen 2026.
+- Seed desa/kelurahan: `edwardsamuel/Wilayah-Administratif-Indonesia` (MIT, Edward Samuel Pasaribu).
+- Rujukan silang kode Kemendagri: [`cahyadsn/wilayah`](https://github.com/cahyadsn/wilayah) (MIT, ★1369) — Kepmendagri 300.2.2-2430/2025; plus [`wilayah_kodepos`](https://github.com/cahyadsn/wilayah_kodepos), [`wilayah_boundaries`](https://github.com/cahyadsn/wilayah_boundaries), [`wilayah_api`](https://github.com/cahyadsn/wilayah_api) (self-host REST+GraphQL).
+- API eksternal pelengkap (tab Studio "9. Sumber & API Eksternal", bisa dicoba live): [`emsifa/api-wilayah-indonesia`](https://github.com/emsifa/api-wilayah-indonesia) v2 (★782, JSON statis + kodepos + polygon), [`kodewilayah.web.id`](https://kodewilayah.web.id/) (REST + `?q=`), [`kodepos.api.hizb.or.id`](https://kodepos.api.hizb.or.id/docs) (kodepos + wilayah v1).
+- Tautan API lain: [wilayah.id](https://wilayah.id/) (statis, sumber cahyadsn), [carikodepos.id](https://carikodepos.id/api/docs) (83rb+ kodepos, search + nearby GPS + bulk), [`bahrye/api-wilayah-indonesia`](https://github.com/bahrye/api-wilayah-indonesia) (MIT, Cloudflare), [`guzfirdaus/Wilayah-Administrasi-Indonesia`](https://github.com/guzfirdaus/Wilayah-Administrasi-Indonesia) (MIT, CSV/SQL Permendagri 72/2019).
+- Referensi resmi: [Permendagri 58/2021](https://peraturan.bpk.go.id/Details/196233/permendagri-no-58-tahun-2021) (JDIH BPK), [BIG TanahAir](https://tanahair.indonesia.go.id/portal-web/unduh) (batas wilayah), Ditjen Dukcapil (penduduk).
+- Alternatif komersial/freemium (bukan sumber, butuh key): [apiindonesia.id](https://apiindonesia.id/produk/wilayah/), [apipedia.id](https://apipedia.id/docs/data-wilayah), [kodepos.dev](https://www.kodepos.dev/dokumentasi/rest-api).

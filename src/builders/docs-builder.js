@@ -319,6 +319,10 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       color: var(--text);
       line-height: 1.55;
       min-height: 100vh;
+      overflow-x: clip;
+    }
+    section[id], nav[id], div[id] {
+      scroll-margin-top: 86px;
     }
     .flag-stripe {
       height: 8px;
@@ -498,6 +502,53 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       color: var(--amber); font-family: var(--mono); font-size: 0.8rem;
     }
     .dl-btn:hover { border-color: var(--amber); text-decoration: none; }
+    .src-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 12px; margin-top: 12px; }
+    .src-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 13px 14px; display: grid; gap: 7px; align-content: start;
+    }
+    .src-card.primary { border-top: 4px solid var(--coral); }
+    .src-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .src-name { font-weight: 700; font-size: 0.92rem; }
+    .src-flags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .src-desc { font-size: 0.82rem; color: var(--muted); margin: 0; }
+    .src-links { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.82rem; font-weight: 600; }
+    .flag {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: #E8F5E9; color: #1B5E20; border: 1px solid #A5D6A7;
+    }
+    .flag.star { background: #FFF8E1; color: #7A5C00; border-color: #FFE082; font-family: var(--mono); }
+    .flag.key { background: #F3E5F5; color: #6A1B9A; border-color: #CE93D8; }
+    .flag.nocors { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+    .ext-controls { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px; }
+    .ext-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ext-row > * { flex: 1 1 140px; min-width: 0; }
+    .ext-row > button { flex: 0 0 auto; }
+    .ext-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .ext-list li {
+      font-size: 0.82rem; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    }
+    .ext-list code { font-family: var(--mono); font-size: 0.76rem; color: var(--coral-dark); word-break: break-all; }
+    .ext-list .lnk { margin-left: auto; font-weight: 700; white-space: nowrap; }
+    #map { isolation: isolate; z-index: 0; }
+    #panel-map .row > select { max-width: 100%; }
+    @media (max-width: 760px) {
+      section[id], nav[id], div[id] {
+        scroll-margin-top: 130px;
+      }
+      #map { height: 330px; }
+      .topbar nav { margin-left: 0; }
+      .ext-row > button { flex: 1 1 100%; }
+      #panel-map .row > button { flex: 1 1 100%; }
+    }
+    @media (max-width: 430px) {
+      .wrap { padding: 18px 12px 48px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat-val { font-size: 1.15rem; }
+      .src-grid { grid-template-columns: 1fr; }
+      .modules { grid-template-columns: 1fr; }
+    }
     footer {
       margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--border);
       color: var(--muted); font-size: 0.82rem; display: flex; flex-wrap: wrap;
@@ -604,6 +655,7 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       <button class="tab-btn" data-tab="widgets">6. Live Web Components</button>
       <button class="tab-btn" data-tab="quality">7. Validasi &amp; Diff</button>
       <button class="tab-btn" data-tab="dev">8. Multi-SDK &amp; Releases</button>
+      <button class="tab-btn" data-tab="sumber">9. Sumber &amp; API Eksternal</button>
     </nav>
 
     <section class="panel active" id="panel-search">
@@ -811,6 +863,113 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       </div>
     </section>
 
+    <section class="panel" id="panel-sumber">
+      <div class="card">
+        <h2>Sumber Data &amp; Atribusi</h2>
+        <p class="subtitle" style="margin:0">IkiApi berdiri di atas data pemerintah dan kerja komunitas. Sumber primer dipakai langsung di pipeline; sisanya dirujuk sebagai endpoint pelengkap di bawah.</p>
+        <div class="src-grid">
+          <div class="src-card primary">
+            <div class="src-head"><span class="src-name">Kemendikdasmen 2026</span><span class="src-flags"><span class="flag">primer</span></span></div>
+            <p class="src-desc">Sekolah Kita + Portal Data: 558rb sekolah, wilayah Dapodik/Kemendagri/BPS, GeoJSON nasional.</p>
+            <div class="src-links"><a href="https://sekolah.data.kemendikdasmen.go.id/" target="_blank">Sekolah Kita</a><a href="https://api.data.belajar.id/data-portal-backend" target="_blank">Portal Data</a></div>
+          </div>
+          <div class="src-card primary">
+            <div class="src-head"><span class="src-name">edwardsamuel/Wilayah-Administratif-Indonesia</span><span class="src-flags"><span class="flag">MIT</span><span class="flag">primer</span></span></div>
+            <p class="src-desc">Seed CSV 80.534 desa/kelurahan oleh Edward Samuel Pasaribu; 72.753 terpetakan ke kecamatan Dapodik.</p>
+            <div class="src-links"><a href="https://github.com/edwardsamuel/Wilayah-Administratif-Indonesia" target="_blank">GitHub</a></div>
+          </div>
+          <div class="src-card">
+            <div class="src-head"><span class="src-name">cahyadsn/wilayah</span><span class="src-flags"><span class="flag">MIT</span><span class="flag star">★ 1369</span></span></div>
+            <p class="src-desc">Kode &amp; data wilayah + pulau sesuai Kepmendagri 300.2.2-2430/2025, plus arsip Permendagri 137/2017, 72/2019, 58/2021. Rujukan silang kode Kemendagri.</p>
+            <div class="src-links"><a href="https://github.com/cahyadsn/wilayah" target="_blank">GitHub</a><a href="https://wilayah.cahyadsn.com/" target="_blank">Demo</a><a href="https://github.com/cahyadsn/wilayah_kodepos" target="_blank">kodepos</a><a href="https://github.com/cahyadsn/wilayah_boundaries" target="_blank">boundaries</a><a href="https://github.com/cahyadsn/wilayah_api" target="_blank">API self-host</a></div>
+          </div>
+          <div class="src-card">
+            <div class="src-head"><span class="src-name">emsifa/api-wilayah-indonesia</span><span class="src-flags"><span class="flag star">★ 782</span><span class="flag">coba live</span></span></div>
+            <p class="src-desc">API statis v2 (Muhammad Syifa): 38 prov, 514 kab/kota, 7.285 kec, 83.762 desa + kodepos, lat/lng, polygon. Agregator cahyadsn.</p>
+            <div class="src-links"><a href="https://github.com/emsifa/api-wilayah-indonesia" target="_blank">GitHub</a><a href="https://www.emsifa.com/api-wilayah-indonesia/" target="_blank">Docs</a></div>
+          </div>
+          <div class="src-card">
+            <div class="src-head"><span class="src-name">guzfirdaus/Wilayah-Administrasi-Indonesia</span><span class="src-flags"><span class="flag">MIT</span><span class="flag star">★ 247</span></span></div>
+            <p class="src-desc">CSV + SQL (MySQL/PostgreSQL) wilayah 4 level berbasis Permendagri 72/2019. Alternatif unduhan massal.</p>
+            <div class="src-links"><a href="https://github.com/guzfirdaus/Wilayah-Administrasi-Indonesia" target="_blank">GitHub</a></div>
+          </div>
+          <div class="src-card">
+            <div class="src-head"><span class="src-name">wilayah.id</span><span class="src-flags"><span class="flag nocors">link saja</span></span></div>
+            <p class="src-desc">API JSON statis per level (sumber: cahyadsn), Kepmendagri 300.2.2-2138/2025. Tanpa header CORS jadi dibuka sebagai tautan.</p>
+            <div class="src-links"><a href="https://wilayah.id/" target="_blank">Docs</a><a href="https://wilayah.id/api/provinces.json" target="_blank">provinces.json</a></div>
+          </div>
+          <div class="src-card">
+            <div class="src-head"><span class="src-name">kodewilayah.web.id</span><span class="src-flags"><span class="flag">coba live</span></span></div>
+            <p class="src-desc">REST live oleh Galih (gratis, tanpa key): 4 endpoint + pencarian ?q=. Kode numerik gaya BPS.</p>
+            <div class="src-links"><a href="https://kodewilayah.web.id/" target="_blank">Docs</a><a href="https://api.kodewilayah.web.id/provinces" target="_blank">provinces</a></div>
+          </div>
+          <div class="src-card">
+            <div class="src-head"><span class="src-name">carikodepos.id</span><span class="src-flags"><span class="flag nocors">link saja</span></span></div>
+            <p class="src-desc">API 83rb+ kodepos: search, nearby GPS, trending, bulk (gratis, tanpa auth, 500 req/dtk). Tanpa CORS jadi dibuka sebagai tautan.</p>
+            <div class="src-links"><a href="https://carikodepos.id/api/docs" target="_blank">API Docs</a><a href="https://carikodepos.id/" target="_blank">Situs</a></div>
+          </div>
+          <div class="src-card">
+            <div class="src-head"><span class="src-name">kodepos.api.hizb.or.id</span><span class="src-flags"><span class="flag">coba live</span></span></div>
+            <p class="src-desc">API kodepos + wilayah v1 gratis dengan CORS terbuka. Skema ID internal + lookup langsung per kodepos.</p>
+            <div class="src-links"><a href="https://kodepos.api.hizb.or.id/docs" target="_blank">Docs</a></div>
+          </div>
+          <div class="src-card">
+            <div class="src-head"><span class="src-name">bahrye/api-wilayah-indonesia</span><span class="src-flags"><span class="flag">MIT</span><span class="flag nocors">link saja</span></span></div>
+            <p class="src-desc">API wilayah + kodepos di Cloudflare (Pages + D1), respons Bahasa Indonesia. Tanpa CORS jadi dibuka sebagai tautan.</p>
+            <div class="src-links"><a href="https://github.com/bahrye/api-wilayah-indonesia" target="_blank">GitHub</a><a href="https://api-wilayah-indo.pages.dev/" target="_blank">Live</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:16px">
+        <div class="card">
+          <h2>Coba API Eksternal Langsung</h2>
+          <p class="subtitle" style="margin:0 0 10px">Hanya API bendera <span class="flag">coba live</span> yang bisa dicoba (CORS terbuka, tanpa key).</p>
+          <div class="ext-controls">
+            <div class="field" style="margin:0">
+              <label for="x-api">Penyedia API</label>
+              <select id="x-api"></select>
+            </div>
+            <div class="field" style="margin:0">
+              <label for="x-ep">Endpoint</label>
+              <select id="x-ep"></select>
+            </div>
+            <div class="ext-row">
+              <input id="x-param" placeholder="Parameter, mis. 32.76.01" />
+              <button class="action" id="btn-x-try">Coba</button>
+              <button class="secondary" id="btn-x-copy">Salin URL</button>
+            </div>
+          </div>
+          <pre id="out-x">Pilih penyedia dan endpoint, lalu tekan Coba.</pre>
+        </div>
+        <div class="card">
+          <h2>Endpoint Link Saja</h2>
+          <p class="subtitle" style="margin:0">Tanpa CORS atau butuh API key: buka langsung di tab baru.</p>
+          <ul class="ext-list">
+            <li><code>wilayah.id/api/provinces.json</code><a class="lnk" href="https://wilayah.id/api/provinces.json" target="_blank">buka</a></li>
+            <li><code>wilayah.id/api/regencies/32.json</code><a class="lnk" href="https://wilayah.id/api/regencies/32.json" target="_blank">buka</a></li>
+            <li><code>wilayah.id/api/districts/32.76.json</code><a class="lnk" href="https://wilayah.id/api/districts/32.76.json" target="_blank">buka</a></li>
+            <li><code>wilayah.id/api/villages/32.76.01.json</code><a class="lnk" href="https://wilayah.id/api/villages/32.76.01.json" target="_blank">buka</a></li>
+            <li><code>carikodepos.id/api/postal-codes?search=depok</code><a class="lnk" href="https://carikodepos.id/api/docs" target="_blank">docs</a></li>
+            <li><code>carikodepos.id/api/postal-codes/nearby?lat=&amp;lng=</code><a class="lnk" href="https://carikodepos.id/api/docs" target="_blank">docs</a></li>
+            <li><code>api-wilayah-indo.pages.dev/api/provinsi</code><a class="lnk" href="https://api-wilayah-indo.pages.dev/api/provinsi" target="_blank">buka</a></li>
+            <li><code>use.apiindonesia.id/api/v1/wilayah/provinsi</code><span class="flag key">butuh key</span><a class="lnk" href="https://docs.apiindonesia.id/" target="_blank">docs</a></li>
+            <li><code>api.apipedia.id/v1/kodepos</code><span class="flag key">butuh token</span><a class="lnk" href="https://apipedia.id/docs/kode-pos" target="_blank">docs</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h2>Referensi Resmi &amp; Bacaan</h2>
+        <ul class="ext-list">
+          <li><span>Permendagri 58/2021: Kode &amp; Data Wilayah Administrasi Pemerintahan + Pulau (JDIH BPK, PDF)</span><a class="lnk" href="https://peraturan.bpk.go.id/Details/196233/permendagri-no-58-tahun-2021" target="_blank">buka</a></li>
+          <li><span>Kepmendagri 300.2.2-2430/2025: pemutakhiran kode wilayah 2025 (via arsip cahyadsn)</span><a class="lnk" href="https://github.com/cahyadsn/wilayah" target="_blank">buka</a></li>
+          <li><span>BIG TanahAir: unduhan resmi Data Batas Wilayah (butuh akun)</span><a class="lnk" href="https://tanahair.indonesia.go.id/portal-web/unduh" target="_blank">buka</a></li>
+          <li><span>Wikipedia: Daftar kecamatan &amp; kelurahan di Indonesia (bacaan)</span><a class="lnk" href="https://id.wikipedia.org/wiki/Daftar_kecamatan_dan_kelurahan_di_Indonesia" target="_blank">buka</a></li>
+        </ul>
+      </div>
+    </section>
+
     <footer>
       <span>ꦲꦶꦏꦶ IkiApi · Maintained by <a href="https://www.rizuku.my.id/" target="_blank">RizukiDesz</a> · <a href="https://github.com/__REPO_SLUG__/blob/main/LICENSE.md" target="_blank">MIT License</a></span>
       <span>Sumber: Kemendikdasmen 2026 · Seed desa MIT Edward Samuel Pasaribu</span>
@@ -847,6 +1006,21 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
     });
 
     document.getElementById("cta-map").addEventListener("click", () => switchTab("map"));
+
+    // Tautan nav ke target di dalam tab non-aktif (mis. #unduh di panel dev):
+    // aktifkan tabnya dulu baru scroll, kalau tidak pengguna tidak melihat apa-apa.
+    document.querySelectorAll('.topbar nav a[href^="#"]').forEach((a) => {
+      a.addEventListener("click", (e) => {
+        const target = document.getElementById(a.getAttribute("href").slice(1));
+        if (!target) return;
+        const panel = target.closest(".panel");
+        if (panel && !panel.classList.contains("active")) {
+          e.preventDefault();
+          switchTab(panel.id.replace("panel-", ""));
+          setTimeout(() => target.scrollIntoView({ block: "start" }), 80);
+        }
+      });
+    });
 
     function getCurrentSearchFilters() {
       return {
@@ -1243,6 +1417,119 @@ function buildDocsHtml({ repoSlug = "rizuku-v2/iki-api-id", pagesBaseUrl = "http
       btn.addEventListener("click", () => showSnippet(btn.dataset.lang));
     });
     showSnippet("sdk");
+
+    const EXT_APIS = {
+      emsifa: {
+        label: "emsifa v2 (JSON statis)",
+        base: "https://www.emsifa.com/api-wilayah-indonesia/v2",
+        endpoints: [
+          { label: "Statistik nasional", path: "/stats.json" },
+          { label: "Detail provinsi", path: "/provinces/{p}.json", hint: "32", def: "32" },
+          { label: "Kab/kota per provinsi", path: "/regencies/{p}.json", hint: "32", def: "32" },
+          { label: "Detail kab/kota", path: "/regencies/{p}.json", hint: "32.76", def: "32.76" },
+          { label: "Kecamatan per kab/kota", path: "/districts/{p}.json", hint: "32.76", def: "32.76" },
+          { label: "Detail kecamatan", path: "/districts/{p}.json", hint: "32.76.01", def: "32.76.01" },
+          { label: "Desa per kecamatan (+kodepos, lat/lng)", path: "/villages/{p}.json", hint: "32.76.01", def: "32.76.01" },
+          { label: "Detail desa", path: "/villages/{p}.json", hint: "32.76.01.1007", def: "32.76.01.1007" },
+          { label: "Desa by kodepos", path: "/postal-codes/{p}.json", hint: "16432", def: "16432" },
+          { label: "Data belum lengkap", path: "/missings.json" },
+        ],
+      },
+      kodewilayah: {
+        label: "kodewilayah.web.id (REST + ?q=)",
+        base: "https://api.kodewilayah.web.id",
+        endpoints: [
+          { label: "Semua provinsi", path: "/provinces" },
+          { label: "Cari provinsi", path: "/provinces?q={p}", hint: "jawa", def: "jawa" },
+          { label: "Kab/kota per provinsi", path: "/regencies/{p}", hint: "32", def: "32" },
+          { label: "Kecamatan per kab/kota", path: "/districts/{p}", hint: "3276", def: "3276" },
+          { label: "Desa per kecamatan", path: "/villages/{p}", hint: "327601", def: "327601" },
+        ],
+      },
+      hizb: {
+        label: "hizb kodepos API v1",
+        base: "https://kodepos.api.hizb.or.id",
+        endpoints: [
+          { label: "Semua provinsi", path: "/api/v1/provinces" },
+          { label: "Kab/kota (province_id)", path: "/api/v1/regencies?province_id={p}", hint: "3 = Jabar", def: "3" },
+          { label: "Lookup kodepos", path: "/api/v1/postal-codes/{p}", hint: "16432", def: "16432" },
+        ],
+      },
+    };
+
+    function extCurrent() {
+      const api = EXT_APIS[document.getElementById("x-api").value] || EXT_APIS.emsifa;
+      const ep = api.endpoints[Number(document.getElementById("x-ep").value)] || api.endpoints[0];
+      return { api: api, ep: ep };
+    }
+
+    function extBuildUrl() {
+      const cur = extCurrent();
+      const raw = document.getElementById("x-param").value.trim() || cur.ep.def || "";
+      return cur.api.base + cur.ep.path.replace("{p}", encodeURIComponent(raw));
+    }
+
+    function extRenderParam() {
+      const cur = extCurrent();
+      const inp = document.getElementById("x-param");
+      if (cur.ep.path.indexOf("{p}") === -1) {
+        inp.value = "";
+        inp.placeholder = "Endpoint ini tanpa parameter";
+        inp.disabled = true;
+      } else {
+        inp.disabled = false;
+        inp.placeholder = "Parameter, mis. " + (cur.ep.hint || "");
+        if (!inp.value) inp.value = cur.ep.def || "";
+      }
+    }
+
+    function extRenderEndpoints() {
+      const sel = document.getElementById("x-ep");
+      sel.innerHTML = "";
+      extCurrent().api.endpoints.forEach((ep, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = ep.label;
+        sel.appendChild(opt);
+      });
+      extRenderParam();
+    }
+
+    document.getElementById("x-api").innerHTML = Object.keys(EXT_APIS).map((k) =>
+      '<option value="' + k + '">' + esc(EXT_APIS[k].label) + '</option>'
+    ).join("");
+    document.getElementById("x-api").addEventListener("change", extRenderEndpoints);
+    document.getElementById("x-ep").addEventListener("change", extRenderParam);
+    extRenderEndpoints();
+
+    document.getElementById("btn-x-try").addEventListener("click", async () => {
+      const out = document.getElementById("out-x");
+      const url = extBuildUrl();
+      out.textContent = "GET " + url + "\n\nMemuat...";
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 15000);
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        let text = JSON.stringify(await res.json(), null, 2);
+        if (text.length > 4000) text = text.slice(0, 4000) + "\n... (dipotong, buka URL penuh di tab baru)";
+        out.textContent = "GET " + url + "\n\n" + text;
+      } catch (err) {
+        out.textContent = "GET " + url + "\n\nGagal: " + err.message + " (API eksternal bisa lambat/mati; coba lagi atau buka URL langsung)";
+      }
+    });
+
+    document.getElementById("btn-x-copy").addEventListener("click", async () => {
+      const out = document.getElementById("out-x");
+      const url = extBuildUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        out.textContent = "URL tersalin:\n" + url;
+      } catch {
+        out.textContent = "Salin manual:\n" + url;
+      }
+    });
 
     async function bootstrap() {
       try {
