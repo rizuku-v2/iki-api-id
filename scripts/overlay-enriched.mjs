@@ -66,7 +66,17 @@ export function overlayEnriched({ freshDir, enrichedDir, write = true } = {}) {
         continue;
       }
       stats.matched += 1;
-      stats.fieldsFilled += mergeEnrichedSchool(s, e);
+      const filled = mergeEnrichedSchool(s, e);
+      stats.fieldsFilled += filled;
+      // Sekolah yang menerima field enrich kini valid berlabel enriched
+      // (penting untuk counter katalog + skip enrich ulang).
+      if (filled > 0 && e?.source?.enriched) {
+        s.source = {
+          ...s.source,
+          enriched: true,
+          enriched_at: e.source.enriched_at || new Date().toISOString(),
+        };
+      }
     }
     for (const npsn of byNpsn.keys()) {
       if (!freshNpsn.has(npsn)) stats.enrichedOnly += 1;

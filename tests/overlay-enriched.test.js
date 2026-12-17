@@ -76,3 +76,24 @@ test("overlayEnriched: sekolah baru dipertahankan, hilang dilewati", async () =>
     await rm(tmp, { recursive: true, force: true });
   }
 });
+
+test("overlayEnriched menandai enriched=true pada sekolah yang menerima field", async () => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), "iki-api-ovf-"));
+  try {
+    const freshDir = path.join(tmp, "fresh");
+    const enrDir = path.join(tmp, "enr");
+    await import("node:fs/promises").then((m) => Promise.all([m.mkdir(freshDir), m.mkdir(enrDir)]));
+    await writeFile(path.join(freshDir, "026600.json"), JSON.stringify({
+      schools: [{ npsn: "20223819", coordinates: null, source: { school_id: "x", enriched: false } }],
+    }));
+    await writeFile(path.join(enrDir, "026600.json"), JSON.stringify({
+      schools: [{ npsn: "20223819", coordinates: { lat: 1, lng: 2 }, source: { school_id: "x", enriched: true, enriched_at: "2026-12-01" } }],
+    }));
+    overlayEnriched({ freshDir, enrichedDir: enrDir });
+    const out = JSON.parse(await readFile(path.join(freshDir, "026600.json"), "utf8"));
+    assert.equal(out.schools[0].source.enriched, true);
+    assert.equal(out.schools[0].source.enriched_at, "2026-12-01");
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
