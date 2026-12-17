@@ -1,5 +1,5 @@
-# IkiApi Self-Hosted REST API (zero-dependency, Node.js 24)
-FROM node:24-alpine
+# IkiApi Self-Hosted REST API (zero-dependency, Node.js 26)
+FROM node:26-alpine
 
 WORKDIR /app
 
