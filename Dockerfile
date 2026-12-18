@@ -3,8 +3,11 @@ FROM node:26-alpine
 
 WORKDIR /app
 
-COPY package.json ./
+COPY package.json LICENSE.md ./
 COPY src/ ./src/
+
+# Jalan sebagai non-root: server hanya baca dist/ (volume) + serve HTTP, tak perlu tulis.
+USER node
 
 # dist/ di-mount sebagai volume (hasil `npm run build:all`), bukan di-copy ke image.
 VOLUME ["/app/dist"]

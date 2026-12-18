@@ -97,7 +97,7 @@ function seedFromCsv(content) {
 }
 
 export class UniversitiesScraperRunner {
-  constructor({ adapter = null, checkpoints, rawDir, logger = null, jobName = "pt-pddikti-2026" } = {}) {
+  constructor({ adapter = null, checkpoints, rawDir, logger = null, jobName = "pt-pddikti-2027" } = {}) {
     if (!checkpoints || !rawDir) {
       throw new Error("checkpoints dan rawDir wajib diisi untuk UniversitiesScraperRunner.");
     }

@@ -405,7 +405,7 @@ export async function buildSchoolsStaticApi({
     name: "IkiApi Static API",
     version: "v1",
     generated_at: generatedAt,
-    source: "Sekolah Kita & Portal Data Kemendikdasmen 2026",
+    source: "Sekolah Kita & Portal Data Kemendikdasmen 2027",
     totals: summary.totals,
     endpoints: {
       provinces: "/v1/wilayah/provinces.json",

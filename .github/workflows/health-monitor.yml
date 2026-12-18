@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: "26"
 
-      - name: Probe upstream Kemendikdasmen 2026 APIs
+      - name: Probe upstream Kemendikdasmen 2027 APIs
         run: npm run probe
 
       - name: Verify live GitHub Pages Static API
@@ -32,7 +32,8 @@ jobs:
               "https://rizuku-v2.github.io/iki-api-id/sdk/iki-api.mjs",
               "https://rizuku-v2.github.io/iki-api-id/sdk/iki_api.py",
               "https://rizuku-v2.github.io/iki-api-id/widgets/iki-api-widgets.mjs",
-              "https://cdn.jsdelivr.net/gh/rizuku-v2/iki-api-id@gh-pages/v1/catalog.json"
+              "https://cdn.jsdelivr.net/gh/rizuku-v2/iki-api-id@gh-pages/v1/catalog.json",
+              "https://github.com/rizuku-v2/iki-api-id/releases/download/latest/SHA256SUMS.txt"
             ];
             let failed = false;
             const check = async (u, isCritical) => {

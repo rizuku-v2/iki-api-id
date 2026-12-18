@@ -1,5 +1,5 @@
 import { createReadStream } from "node:fs";
-import { access, readdir, rm } from "node:fs/promises";
+import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { createGunzip } from "node:zlib";
 import readline from "node:readline";
@@ -13,22 +13,18 @@ function tileKey(lat, lng, step = STEP_DEG) {
   return `${la}_${ln}`;
 }
 
-async function fileExists(p) {
-  try {
-    await access(p);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function iterateSchools(distDir, onSchool) {
+async function iterateNdjsonFallback(distDir, onSchool) {
   const ndjsonGz = path.join(distDir, "releases", "schools-full.ndjson.gz");
-  if (await fileExists(ndjsonGz)) {
-    const fileStream = createReadStream(ndjsonGz);
-    const gunzip = createGunzip();
-    fileStream.on("error", (err) => gunzip.destroy(err));
-    const rl = readline.createInterface({ input: fileStream.pipe(gunzip), crlfDelay: Infinity });
+  let fileStream;
+  try {
+    fileStream = createReadStream(ndjsonGz);
+  } catch {
+    return;
+  }
+  const gunzip = createGunzip();
+  fileStream.on("error", (err) => gunzip.destroy(err));
+  const rl = readline.createInterface({ input: fileStream.pipe(gunzip), crlfDelay: Infinity });
+  try {
     for await (const line of rl) {
       const trimmed = line.trim();
       if (!trimmed) continue;
@@ -38,16 +34,25 @@ async function iterateSchools(distDir, onSchool) {
         // skip baris korup
       }
     }
-    return;
+  } catch {
+    // arsip hilang/rusak di tengah baca: perlakukan sebagai tidak ada
   }
+}
 
+async function iterateSchools(distDir, onSchool) {
   const root = path.join(distDir, "v1", "schools", "district");
   let provDirs = [];
   try {
     provDirs = (await readdir(root)).sort();
   } catch (err) {
-    if (err && err.code === "ENOENT") return;
-    throw err;
+    if (err && err.code === "ENOENT") provDirs = [];
+    else throw err;
+  }
+  // Shard segar diutamakan; NDJSON hanya fallback bila shard belum ada.
+  // (Urutan build menaruh NDJSON sesudah geo/analitik, jadi NDJSON = build lama = basi.)
+  if (provDirs.length === 0) {
+    await iterateNdjsonFallback(distDir, onSchool);
+    return;
   }
   for (const prov of provDirs) {
     const provPath = path.join(root, prov);

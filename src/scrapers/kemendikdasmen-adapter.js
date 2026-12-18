@@ -202,7 +202,7 @@ export function mapSekolahKitaRow(row, context = {}) {
       asn_teachers_pct: null,
     },
     source: {
-      provider: "sekolah-kita-kemendikdasmen-2026",
+      provider: "sekolah-kita-kemendikdasmen-2027",
       semester_id: null,
       semester_label: null,
       school_id: cleanWhitespace(row.sekolah_id || "") || null,

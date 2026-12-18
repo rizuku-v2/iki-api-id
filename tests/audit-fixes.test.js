@@ -100,7 +100,7 @@ import { buildAnalyticsApi } from "../src/builders/analytics-builder.js";
 import { buildDatabaseExports } from "../src/builders/database-exporter.js";
 import { VillagesScraperRunner } from "../src/scrapers/villages-runner.js";
 import { IkiApiClient } from "../src/sdk/iki-api.mjs";
-import { ensureDir, readJsonSafe, writeJsonAtomic } from "../src/core/fs-utils.js";
+import { ensureDir, readJsonSafe, writeGzipLinesAtomic, writeJsonAtomic } from "../src/core/fs-utils.js";
 
 function compactSchool(npsn, { accreditation = "A", postal = "16432", lat = -6.38, lng = 106.82 } = {}) {
   return {
@@ -251,6 +251,31 @@ test("searchSchools 1 provinsi memindai semua shard tanpa cap (Jatim 38)", async
   // Tanpa filter provinsi tetap dibatasi 12 (anti-OOM nasional).
   const res2 = await client.searchSchools({ q: "sma uji", limit: 100 });
   assert.ok(res2.meta.shards_scanned <= 12);
+});
+
+test("Analytics/geo: shard segar menang atas NDJSON basi (fallback hanya bila shard kosong)", async () => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), "iki-api-fresh-"));
+  try {
+    // NDJSON build lama: 2 sekolah basi.
+    await writeGzipLinesAtomic(path.join(tmp, "releases", "schools-full.ndjson.gz"), [
+      JSON.stringify({ npsn: "00000001", name: "Basi 1" }) + "\n",
+      JSON.stringify({ npsn: "00000002", name: "Basi 2" }) + "\n",
+    ]);
+    // Shard segar: 1 sekolah.
+    await writeJsonAtomic(path.join(tmp, "v1", "schools", "district", "020000", "026600-kec-beji.json"), {
+      province_code: "020000",
+      regency_code: "026600",
+      district_code: "026600-kec-beji",
+      total: 1,
+      data: [compactSchool("20223819")],
+    });
+    const res = await buildAnalyticsApi({ distDir: tmp });
+    assert.equal(res.totals.schools, 1);
+    const national = await readJsonSafe(path.join(tmp, "v1", "analytics", "national.json"));
+    assert.equal(national.totals.schools, 1);
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
 });
 
 test("Analytics melewati baris NDJSON korup tanpa crash", async () => {

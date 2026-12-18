@@ -17,7 +17,9 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng =
   if (!distDir || !repoSlug || !pagesBaseUrl) {
     throw new Error("distDir, repoSlug, dan pagesBaseUrl wajib diisi untuk buildSitePages.");
   }
-  const releaseBase = `https://github.com/${repoSlug}/releases/latest/download`;
+  // Tag eksplisit: shortcut /latest resolve ke rilis TERBARU (prov-*, dump 1 provinsi),
+  // bukan tag "latest" (dump nasional penuh). Salah tautan = unduhan 81 KB dikira 32 MB.
+  const releaseBase = `https://github.com/${repoSlug}/releases/download/latest`;
   await ensureDir(path.join(distDir, "assets"));
   await atomicWriteFile(path.join(distDir, "assets", "site.css"), siteCss());
   await atomicWriteFile(path.join(distDir, "assets", "site.js"), siteJs());

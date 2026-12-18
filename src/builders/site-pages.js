@@ -141,11 +141,32 @@ function pageIndex() {
     "});\n" +
     "</script>";
 
+  // schema.org Dataset: mesin pencari memahami ini sebagai dataset, bukan sekadar halaman.
+  const head =
+    '<script type="application/ld+json">' +
+    JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      name: "IkiApi: Pangkalan Data Indonesia",
+      description: "Data terbuka Indonesia: 561rb sekolah (NPSN), 38 provinsi, 514 kab/kota, 83rb desa, 4.303 kampus, kode pos, 552 poligon GeoJSON, analitik. JSON statis + SQLite.",
+      url: "__PAGES_BASE_URL__/",
+      inLanguage: "id",
+      keywords: "sekolah indonesia, NPSN, wilayah administratif, desa, kampus, kode pos, GeoJSON, open data",
+      license: "https://github.com/rizuku-v2/iki-api-id/blob/main/LICENSE.md",
+      creator: { "@type": "Person", name: "RizukiDesz", url: "https://www.rizuku.my.id/" },
+      distribution: [
+        { "@type": "DataDownload", name: "schools-full.ndjson.gz", contentUrl: "__RELEASE_BASE__/schools-full.ndjson.gz", encodingFormat: "application/gzip" },
+        { "@type": "DataDownload", name: "iki-api.sqlite.gz", contentUrl: "__RELEASE_BASE__/iki-api.sqlite.gz", encodingFormat: "application/gzip" },
+        { "@type": "DataDownload", name: "regencies-indonesia.geojson.gz", contentUrl: "__RELEASE_BASE__/regencies-indonesia.geojson.gz", encodingFormat: "application/gzip" },
+      ],
+    }) +
+    "</script>";
+
   return {
     file: "index.html",
     title: "IkiApi: Pangkalan Data Indonesia (Sekolah, Wilayah, Desa, Kampus, Peta)",
     desc: "IkiApi: pangkalan data terbuka Indonesia. Sekolah, wilayah, desa, kampus, kode pos, GeoJSON, analitik. File JSON statis, tanpa API key.",
-    body, script,
+    body, script, head,
   };
 }
 
@@ -722,7 +743,7 @@ function pageSumber() {
   const body =
     pagehead("Atribusi · Ekosistem", "Sumber Data & Atribusi", "IkiApi berdiri di atas data pemerintah dan kerja komunitas. Sumber primer dipakai langsung di pipeline; sisanya dirujuk sebagai endpoint pelengkap.") +
     '<section class="card"><h2>Atribusi</h2><div class="src-grid">' +
-    '<div class="src-card primary"><div class="src-head"><span class="src-name">Kemendikdasmen 2026</span><span class="src-flags"><span class="lbl lbl-brand">primer</span></span></div>' +
+    '<div class="src-card primary"><div class="src-head"><span class="src-name">Kemendikdasmen 2027</span><span class="src-flags"><span class="lbl lbl-brand">primer</span></span></div>' +
     '<p class="src-desc">Sekolah Kita + Portal Data: 561rb sekolah, wilayah Dapodik/Kemendagri/BPS, GeoJSON nasional.</p>' +
     '<div class="src-links"><a href="https://sekolah.data.kemendikdasmen.go.id/" target="_blank" rel="noopener">Sekolah Kita</a><a href="https://api.data.belajar.id/data-portal-backend" target="_blank" rel="noopener">Portal Data</a></div></div>' +
     '<div class="src-card"><div class="src-head"><span class="src-name">edwardsamuel/Wilayah-Administratif-Indonesia</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl">fallback</span></span></div>' +

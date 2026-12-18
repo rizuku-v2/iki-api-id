@@ -277,11 +277,11 @@ async function runDoctor() {
 }
 
 async function runProbe() {
-  console.log("\n--- Probe Live API Kemendikdasmen 2026 (Modul 1 & 2) ---");
+  console.log("\n--- Probe Live API Kemendikdasmen 2027 (Modul 1 & 2) ---");
   const { adapter } = createRunners();
   const res = await adapter.probe();
   if (!res.ok) {
-    console.error("Status: GAGAL terhubung ke API 2026.");
+    console.error("Status: GAGAL terhubung ke API 2027.");
     process.exitCode = 1;
     return;
   }
@@ -314,7 +314,7 @@ async function runScrapeSchools(options = {}) {
 
   try {
     const result = await schoolsRunner.run(options);
-    console.log("\n--- Ringkasan Scrape Sekolah 2026 ---");
+    console.log("\n--- Ringkasan Scrape Sekolah 2027 ---");
     if (result.shard) console.log(`Shard              : ${result.shard}`);
     console.log(`Target Kab/Kota    : ${result.totalTargetRegencies}`);
     console.log(`Di-skip (Resume)   : ${result.skippedRegencies}`);
@@ -650,7 +650,7 @@ async function runScrapeWizard(session) {
   while (step >= 0 && step < 5) {
     if (step === 0) {
       const mode = await session.selectMenu(
-        "Pilih Cakupan Scrape Sekolah 2026",
+        "Pilih Cakupan Scrape Sekolah 2027",
         [
           { label: "TURBO Nasional 514 Kab/Kota (560rb+ sekolah, 3 kab paralel)", value: "turbo_national" },
           { label: "Smoke Test Cepat (Kota Depok + 30 sekolah Full-Detail)", value: "sample" },
@@ -1024,7 +1024,7 @@ async function main() {
   if (cmd === "reset" || flags.reset) {
     const jobName = subcmd;
     if (!jobName) {
-      logger.error("Sebutkan nama job. Contoh: node src/cli/index.js reset wilayah-geojson-2026");
+      logger.error("Sebutkan nama job. Contoh: node src/cli/index.js reset wilayah-geojson-2027");
       process.exitCode = 1;
       return;
     }

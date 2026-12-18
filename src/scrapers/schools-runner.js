@@ -68,7 +68,7 @@ export class SchoolsScraperRunner {
     regencyConcurrency = 1,
     pageSize = 100,
     logger = null,
-    jobName = "schools-kemendikdasmen-2026",
+    jobName = "schools-kemendikdasmen-2027",
   } = {}) {
     if (!adapter || !checkpoints || !rawDir) {
       throw new Error("adapter, checkpoints, dan rawDir wajib diisi untuk SchoolsScraperRunner.");
@@ -391,7 +391,7 @@ export class SchoolsScraperRunner {
     }
 
     let state = await this.checkpoints.markStarted(effectiveJobName, {
-      provider: "sekolah-kita-kemendikdasmen-2026-partitioned",
+      provider: "sekolah-kita-kemendikdasmen-2027-partitioned",
       shard: shardSpec?.label || null,
       enrich,
       regencyConcurrency: this.regencyConcurrency,

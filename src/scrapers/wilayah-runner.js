@@ -109,7 +109,7 @@ export class WilayahScraperRunner {
     checkpoints,
     rawDir,
     logger = null,
-    jobName = "wilayah-geojson-2026",
+    jobName = "wilayah-geojson-2027",
   } = {}) {
     if (!adapter || !checkpoints || !rawDir) {
       throw new Error("adapter, checkpoints, dan rawDir wajib diisi untuk WilayahScraperRunner.");

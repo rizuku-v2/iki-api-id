@@ -2,7 +2,7 @@
 
 ## 1. Kode: MIT License
 
-Copyright (c) 2026 RizukiDesz (https://www.rizuku.my.id/)
+Copyright (c) 2026-2027 RizukiDesz (https://www.rizuku.my.id/)
 
 Berlaku untuk seluruh kode sumber di repo ini: scraper, builder, CLI, SDK
 (JavaScript, Python, PHP), Web Components, Edge Worker, dan generator situs.
@@ -38,7 +38,7 @@ Ketentuan per sumber:
 
 | Data | Sumber | Ketentuan |
 |---|---|---|
-| Sekolah, wilayah Dapodik/Kemendagri/BPS, GeoJSON | Sekolah Kita & Portal Data Kemendikdasmen 2026 | Data publik pemerintah (Satu Data Indonesia), bebas dipakai dengan atribusi |
+| Sekolah, wilayah Dapodik/Kemendagri/BPS, GeoJSON | Sekolah Kita & Portal Data Kemendikdasmen 2027 | Data publik pemerintah (Satu Data Indonesia), bebas dipakai dengan atribusi |
 | 4.303 kampus (`data/seed/universities-national.csv`) | "Data Perguruan Tinggi Tahun 2025", Kemdiktisaintek via data.go.id | Data publik pemerintah, bebas dipakai dengan atribusi |
 | Seed 83.762 desa/kelurahan + rujukan silang kode | cahyadsn/wilayah (Kepmendagri 300.2.2-2430/2025) | MIT License |
 | Fallback seed desa | edwardsamuel/Wilayah-Administratif-Indonesia | MIT License (Edward Samuel Pasaribu) |

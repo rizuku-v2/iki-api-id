@@ -328,8 +328,9 @@ test("buildDocsSite menghasilkan situs 9 halaman + aset + PWA + openapi 3.1", as
     assert.ok(htmls.unduh.includes("codepen.io/pen/define"));
     // Regresi: skrip inline tiap halaman harus lolos node --check
     // (pernah ada escape \n ganda yang mematikan seluruh IIFE unduh.html).
+    // JSON-LD bukan JS: dikecualikan dari --check, divalidasi sebagai JSON.
     for (const p of pages) {
-      const inlines = [...htmls[p].matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)];
+      const inlines = [...htmls[p].matchAll(/<script(?![^>]*src)(?![^>]*ld\+json)[^>]*>([\s\S]*?)<\/script>/g)];
       assert.ok(inlines.length > 0, `inline script ${p}`);
       for (let i = 0; i < inlines.length; i += 1) {
         const f = path.join(tmpDir, `${p}-inline-${i}.mjs`);
@@ -337,6 +338,20 @@ test("buildDocsSite menghasilkan situs 9 halaman + aset + PWA + openapi 3.1", as
         execFileSync(process.execPath, ["--check", f], { stdio: "pipe" });
       }
     }
+    // JSON-LD Dataset di landing: JSON valid + tautan kanonis (tag latest).
+    const ld = [...htmls.index.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert.equal(ld.length, 1, "satu blok JSON-LD di landing");
+    const dataset = JSON.parse(ld[0][1]);
+    assert.equal(dataset["@type"], "Dataset");
+    assert.ok(dataset.url.startsWith("https://rizuku-v2.github.io/iki-api-id/"), "url kanonis");
+    assert.ok(!JSON.stringify(dataset).includes("__RELEASE_BASE__"), "tanpa placeholder rilis");
+    for (const d of dataset.distribution) {
+      assert.ok(d.contentUrl.includes("/releases/download/latest/"), `distribusi kanonis ${d.name}`);
+    }
+    // Unduhan menunjuk tag latest eksplisit, bukan shortcut /latest (prov-* parsial).
+    assert.ok(htmls.unduh.includes("/releases/download/latest/"), "unduh tag latest");
+    assert.ok(!htmls.unduh.includes("/releases/latest/download/"), "tanpa shortcut latest");
+    assert.ok(htmls.sumber.includes("Kemendikdasmen 2027"), "label tahun 2027 di atribusi");
     assert.ok(favicon.includes("ꦲꦶꦏꦶ"));
     assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 4);
     assert.equal(manifest.theme_color, "#0d1117");

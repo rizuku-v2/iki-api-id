@@ -19,7 +19,7 @@ function buildOpenApiSpec(catalog, baseUrl) {
       title: "IkiApi Validated Open API",
       version: "1.2.0",
       description:
-        "Platform open data GitHub-Native (Rp 0) untuk data satuan pendidikan Indonesia (Kemendikdasmen 2026), wilayah administratif (Dapodik/Kemendagri/BPS), kode pos, 552 poligon GeoJSON, pencarian radius GPS, analitik pendidikan, embeddable Web Components, multi-language SDK (JS/TS/Python/PHP), dan dump SQLite FTS5/SQL.",
+        "Platform open data GitHub-Native (Rp 0) untuk data satuan pendidikan Indonesia (Kemendikdasmen 2027), wilayah administratif (Dapodik/Kemendagri/BPS), kode pos, 552 poligon GeoJSON, pencarian radius GPS, analitik pendidikan, embeddable Web Components, multi-language SDK (JS/TS/Python/PHP), dan dump SQLite FTS5/SQL.",
       contact: {
         name: "RizukiDesz",
         url: "https://www.rizuku.my.id/",
