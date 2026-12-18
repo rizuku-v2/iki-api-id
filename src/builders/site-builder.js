@@ -41,7 +41,7 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng =
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`
   );
   files.push("sitemap.xml");
-  const render = (page) =>
+  const render = (page, extra = {}) =>
     shell({
       page: page.file,
       title: page.title,
@@ -51,6 +51,7 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng =
       script: page.script || "",
       pagesBaseUrl,
       hasPng,
+      noindex: extra.noindex === true,
     })
       .replaceAll("__REPO_SLUG__", repoSlug)
       .replaceAll("__PAGES_BASE_URL__", pagesBaseUrl)
@@ -59,9 +60,9 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng =
     await atomicWriteFile(path.join(distDir, page.file), render(page));
     files.push(page.file);
   }
-  // 404 + offline: di luar sitemap/nav, tapi ikut tema + cache SW.
+  // 404 + offline: di luar sitemap/nav, tapi ikut tema + cache SW. Noindex agar tidak terindeks.
   for (const page of extraPages()) {
-    await atomicWriteFile(path.join(distDir, page.file), render(page));
+    await atomicWriteFile(path.join(distDir, page.file), render(page, { noindex: true }));
     files.push(page.file);
   }
   return { files };

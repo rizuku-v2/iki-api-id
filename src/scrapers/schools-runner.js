@@ -185,7 +185,14 @@ export class SchoolsScraperRunner {
     const first = await this.adapter.searchRegencyFirstPage(regency.name);
     const queryUsed = first.queryUsed;
 
-    const existingRaw = await readJsonSafe(this.getRegencyFilePath(regency.code), null);
+    // Cache regency korup (tulis separuh saat stop paksa) bukan alasan gagal:
+    // anggap cache kosong dan scrape ulang.
+    let existingRaw = null;
+    try {
+      existingRaw = await readJsonSafe(this.getRegencyFilePath(regency.code), null);
+    } catch (err) {
+      this.logger?.warn(`[Index ${regency.name}] Cache regency korup, diabaikan (${err.message}).`);
+    }
     const existingEnrichedByNpsn = new Map();
     if (existingRaw && Array.isArray(existingRaw.schools)) {
       for (const s of existingRaw.schools) {
@@ -552,7 +559,13 @@ export class SchoolsScraperRunner {
     for (let i = 0; i < files.length; i += 1) {
       if (this.stopRequested) break;
       const filePath = path.join(regenciesDir, files[i]);
-      const payload = await readJsonSafe(filePath, null);
+      let payload = null;
+      try {
+        payload = await readJsonSafe(filePath, null);
+      } catch (err) {
+        this.logger?.warn(`Cache korup dilewati: ${files[i]} (${err.message}).`);
+        continue;
+      }
       if (!payload || !Array.isArray(payload.schools)) continue;
 
       const savePayload = async (schoolsList) => {

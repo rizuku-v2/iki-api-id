@@ -196,10 +196,11 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
         regSel.appendChild(opt);
       }
       regSel.disabled = false;
-    } catch {
-      if (mySeq !== this._seq) return;
-      regSel.innerHTML = `<option value="">Data kab/kota tidak tersedia</option>`;
-    }
+      } catch (err) {
+        if (mySeq !== this._seq) return;
+        regSel.innerHTML = `<option value="">Data kab/kota tidak tersedia</option>`;
+        this.shadowRoot.getElementById("st").textContent = `Gagal memuat kab/kota: ${err.message}`;
+      }
     this.emitChange();
   }
 
@@ -231,11 +232,12 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
         distSel.appendChild(opt);
       }
       distSel.disabled = false;
-    } catch {
-      if (mySeq !== this._seq) return;
-      this._dists = [];
-      distSel.innerHTML = `<option value="">(Belum ada shard kecamatan)</option>`;
-    }
+      } catch (err) {
+        if (mySeq !== this._seq) return;
+        this._dists = [];
+        distSel.innerHTML = `<option value="">(Belum ada shard kecamatan)</option>`;
+        this.shadowRoot.getElementById("st").textContent = `Gagal memuat kecamatan: ${err.message}`;
+      }
     this.emitChange();
   }
 

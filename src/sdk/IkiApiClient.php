@@ -10,6 +10,15 @@ declare(strict_types=1);
 // extends RuntimeException agar tangkapan lama tetap jalan.
 class IkiApiException extends RuntimeException
 {
+    public ?int $status;
+    public string $url;
+
+    public function __construct(string $message = "", ?int $status = null, string $url = "")
+    {
+        parent::__construct($message);
+        $this->status = $status;
+        $this->url = $url;
+    }
 }
 
 class IkiApiClient
@@ -70,7 +79,7 @@ class IkiApiClient
 
         $raw = @file_get_contents($url, false, $context);
         if ($raw === false) {
-            throw new IkiApiException("Gagal mengambil URL: {$url}");
+            throw new IkiApiException("Gagal mengambil URL: {$url}", null, $url);
         }
 
         $statusCode = 200;
@@ -89,7 +98,11 @@ class IkiApiClient
         $url = $this->baseUrl . $clean;
 
         if ($useCache && array_key_exists($url, $this->cache)) {
-            return $this->cache[$url];
+            // Promosi LRU saat hit, selaras JS/Python: kunci panas tidak digusur duluan.
+            $hit = $this->cache[$url];
+            unset($this->cache[$url]);
+            $this->cache[$url] = $hit;
+            return $hit;
         }
 
         [$raw, $statusCode] = $this->fetchRaw($url);
@@ -98,14 +111,14 @@ class IkiApiClient
             return null;
         }
         if ($statusCode < 200 || $statusCode >= 300) {
-            throw new IkiApiException("HTTP {$statusCode} pada {$clean}");
+            throw new IkiApiException("HTTP {$statusCode} pada {$clean}", $statusCode, $url);
         }
 
         try {
             $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
             // Selaras JS/Python: JSON racun = IkiApiException, bukan JsonException mentah.
-            throw new IkiApiException("Invalid JSON pada {$clean}: {$e->getMessage()}");
+            throw new IkiApiException("Invalid JSON pada {$clean}: {$e->getMessage()}", $statusCode, $url);
         }
         if ($useCache) {
             if (count($this->cache) >= $this->maxCacheEntries) {
@@ -249,14 +262,23 @@ class IkiApiClient
             }
         }
         usort($cands, static fn($a, $b) => $a['d'] <=> $b['d']);
+        $tilesTotalAvailable = count($cands);
         $cands = array_slice($cands, 0, 36);
+        $tilesTruncated = $tilesTotalAvailable > count($cands);
 
+        $tilesScanned = 0;
         foreach ($cands as $c) {
             $key = $c['key'];
-                $tile = $this->fetchJson("/v1/geo-index/tiles/{$key}.json");
+                try {
+                    $tile = $this->fetchJson("/v1/geo-index/tiles/{$key}.json");
+                } catch (IkiApiException $e) {
+                    // Satu tile gagal tidak menggugurkan query, selaras JS/Python.
+                    continue;
+                }
                 if (!is_array($tile) || empty($tile['items'])) {
                     continue;
                 }
+                $tilesScanned++;
                 foreach ($tile['items'] as $item) {
                     if (!is_array($item) || !isset($item['n'], $item['m'])) {
                         continue;
@@ -293,7 +315,8 @@ class IkiApiClient
                 }
         }
 
-        usort($hits, static fn(array $a, array $b): int => $a['distance_km'] <=> $b['distance_km']);
+        // Jarak lalu NPSN, selaras JS/Python agar urutan seri deterministik.
+        usort($hits, static fn(array $a, array $b): int => $a['distance_km'] <=> $b['distance_km'] ?: strcmp((string) $a['npsn'], (string) $b['npsn']));
         return [
             'ok' => true,
             'meta' => [
@@ -301,6 +324,9 @@ class IkiApiClient
                 'radius_km' => $radius,
                 'total_within_radius' => count($hits),
                 'returned' => min(count($hits), $maxItems),
+                'tiles_scanned' => $tilesScanned,
+                'tiles_total_available' => $tilesTotalAvailable,
+                'tiles_truncated' => $tilesTruncated,
             ],
             'total_within_radius' => count($hits),
             'data' => array_slice($hits, 0, $maxItems),
@@ -435,7 +461,8 @@ class IkiApiClient
     public function getVillagesByRegency(string $regencyCode): ?array
     {
         $code = preg_replace('/\D+/', '', $regencyCode);
-        if ($code === null || $code === '') return null;
+        // Selaras JS/Python: kode kosong melempar, bukan null diam-diam.
+        if ($code === null || $code === '') throw new IkiApiException('regencyCode wajib diisi.');
         return $this->fetchJson('/v1/wilayah/villages/regency/' . rawurlencode($code) . '.json');
     }
 
@@ -501,6 +528,68 @@ class IkiApiClient
         return ['ok' => true, 'meta' => ['total' => count($matched), 'limit' => $maxItems], 'data' => array_slice($matched, 0, $maxItems)];
     }
 
+    /**
+     * Cermin resolveCandidateRegencyCodes JS: token routing via shard prefix.
+     * @return string[]
+     */
+    public function resolveCandidateRegencyCodes(string $q = '', string $regencyCode = '', string $provinceCode = '', string $districtCode = ''): array
+    {
+        if (trim($regencyCode) !== '') {
+            return [trim($regencyCode)];
+        }
+        $distF = trim($districtCode);
+        if ($distF !== '' && preg_match('/^(\d{6})-/', $distF, $dm)) {
+            // Kode kecamatan selalu diawali kode kab/kota 6 digit.
+            return [$dm[1]];
+        }
+        $manifest = $this->fetchJson('/v1/search/manifest.json') ?? [];
+        $avail = array_values(array_filter($manifest['regencies'] ?? [], static fn($r): bool => is_array($r) && isset($r['code'])));
+        $availSet = [];
+        foreach ($avail as $r) {
+            $availSet[$r['code']] = true;
+        }
+        if (trim($provinceCode) !== '') {
+            // Tanpa cap: 1 provinsi terbatas alamiah, selaras JS.
+            $out = [];
+            foreach ($avail as $r) {
+                if (($r['province_code'] ?? '') === trim($provinceCode)) $out[] = $r['code'];
+            }
+            return $out;
+        }
+        if (count($avail) <= 6) {
+            return array_column($avail, 'code');
+        }
+        $tokens = array_values(array_filter(explode(' ', self::normQuery($q)), static fn($t): bool => strlen($t) >= 3 && !ctype_digit($t)));
+        if ($tokens !== []) {
+            $counts = [];
+            $prefixCache = [];
+            foreach (array_slice($tokens, 0, 3) as $tok) {
+                $p2 = substr($tok, 0, 2);
+                if (!array_key_exists($p2, $prefixCache)) {
+                    try {
+                        $prefixCache[$p2] = $this->fetchJson('/v1/search/tokens/' . rawurlencode($p2) . '.json');
+                    } catch (IkiApiException $e) {
+                        // Prefix shard tidak ditemukan: lanjut ke token berikutnya.
+                        $prefixCache[$p2] = null;
+                    }
+                }
+                $mapObj = $prefixCache[$p2];
+                if (!is_array($mapObj)) continue;
+                foreach ($mapObj as $key => $regs) {
+                    if (!str_starts_with((string) $key, $tok)) continue;
+                    foreach ((array) $regs as $rc) {
+                        if (isset($availSet[$rc])) $counts[$rc] = ($counts[$rc] ?? 0) + 1;
+                    }
+                }
+            }
+            if ($counts !== []) {
+                arsort($counts);
+                return array_slice(array_keys($counts), 0, 12);
+            }
+        }
+        return array_slice(array_column($avail, 'code'), 0, 12);
+    }
+
     public function searchSchools(string $q = '', string $regencyCode = '', string $provinceCode = '', string $stage = '', int|string $page = 1, int|string $limit = 20, string $status = '', string $accreditation = '', string $districtCode = '', string $npsn = '', bool $hasCoordinates = false): array
     {
         $safePage = max(1, self::toInt($page, 1));
@@ -513,34 +602,33 @@ class IkiApiClient
         if ($exactNpsn !== '') {
             $one = $this->getSchoolByNpsn($exactNpsn);
             $list = $one ? [$one] : [];
-            return ['ok' => true, 'meta' => ['total' => count($list), 'page' => 1, 'limit' => $safeLimit, 'total_pages' => count($list) ? 1 : 0], 'data' => $list];
+            return ['ok' => true, 'meta' => ['total' => count($list), 'page' => 1, 'limit' => $safeLimit, 'total_pages' => count($list) ? 1 : 0, 'shards_scanned' => 1, 'shards_requested' => 1, 'shards_capped' => false, 'truncated' => false], 'data' => $list];
         }
         $distFilter = trim($districtCode);
-        $codes = [];
-        if (trim($regencyCode) !== '') {
-            $codes = [trim($regencyCode)];
-        } elseif ($distFilter !== '' && preg_match('/^(\d{6})-/', $distFilter, $dm)) {
-            // Kode kecamatan selalu diawali kode kab/kota (7260/7260 shard).
-            $codes = [$dm[1]];
+        $candidateCodes = $this->resolveCandidateRegencyCodes($qTrim, $regencyCode, $provinceCode, $districtCode);
+        // Cap 12 hanya nasional tanpa filter; 1 provinsi tidak di-cap, selaras JS.
+        if (trim($provinceCode) !== '' && trim($regencyCode) === '') {
+            $cappedCodes = $candidateCodes;
         } else {
-            $manifest = $this->fetchJson('/v1/search/manifest.json') ?? [];
-            $regs = $manifest['regencies'] ?? [];
-            if (trim($provinceCode) !== '') {
-                foreach ($regs as $r) {
-                    if (($r['province_code'] ?? '') === trim($provinceCode)) $codes[] = $r['code'];
-                }
-            } else {
-                $codes = array_slice(array_column($regs, 'code'), 0, 12);
-            }
+            $cappedCodes = array_slice($candidateCodes, 0, 12);
         }
+        $shardsCapped = count($candidateCodes) > count($cappedCodes);
         $qn = self::normQuery($q);
         $terms = $qn === '' ? [] : explode(' ', $qn);
         $stageU = strtoupper(trim($stage));
         $statusU = strtoupper(trim($status));
         $accU = strtoupper(trim($accreditation));
         $matched = [];
-        foreach ($codes as $rc) {
-            $shard = $this->fetchJson('/v1/search/regency/' . rawurlencode((string) $rc) . '.json');
+        $shardsScanned = 0;
+        $truncated = false;
+        foreach ($cappedCodes as $rc) {
+            try {
+                $shard = $this->fetchJson('/v1/search/regency/' . rawurlencode((string) $rc) . '.json');
+            } catch (IkiApiException $e) {
+                // Satu shard gagal tidak menggugurkan query, selaras JS/Python.
+                continue;
+            }
+            $shardsScanned++;
             if (!is_array($shard) || empty($shard['items'])) continue;
             foreach ($shard['items'] as $it) {
                 if (!is_array($it) || !isset($it['n'], $it['m'])) continue;
@@ -570,11 +658,16 @@ class IkiApiClient
                     'regency_code' => $shard['regency_code'] ?? null,
                     'regency_name' => $shard['regency_name'] ?? null,
                 ];
+                if (count($matched) >= 5000) {
+                    $truncated = true;
+                    break;
+                }
             }
+            if ($truncated) break;
         }
         $total = count($matched);
         $offset = ($safePage - 1) * $safeLimit;
-        return ['ok' => true, 'meta' => ['total' => $total, 'page' => $safePage, 'limit' => $safeLimit, 'total_pages' => $total ? (int) ceil($total / $safeLimit) : 0], 'data' => array_slice($matched, $offset, $safeLimit)];
+        return ['ok' => true, 'meta' => ['total' => $total, 'page' => $safePage, 'limit' => $safeLimit, 'total_pages' => $total ? (int) ceil($total / $safeLimit) : 0, 'shards_scanned' => $shardsScanned, 'shards_requested' => count($candidateCodes), 'shards_capped' => $shardsCapped, 'truncated' => $truncated], 'data' => array_slice($matched, $offset, $safeLimit)];
     }
 
     public function searchVillages(string $q = '', string $regencyCode = '', int|string $limit = 50): array
@@ -596,7 +689,12 @@ class IkiApiClient
         }
         $matched = [];
         foreach ($regs as $rc) {
-            $shard = $this->fetchJson('/v1/wilayah/villages/regency/' . rawurlencode((string) $rc) . '.json');
+            try {
+                $shard = $this->fetchJson('/v1/wilayah/villages/regency/' . rawurlencode((string) $rc) . '.json');
+            } catch (IkiApiException $e) {
+                // Satu shard gagal tidak menggugurkan query, selaras JS/Python.
+                continue;
+            }
             if (!is_array($shard) || empty($shard['districts']) || !is_array($shard['districts'])) continue;
             foreach ($shard['districts'] as $d) {
                 foreach (($d['villages'] ?? []) as $v) {

@@ -213,6 +213,7 @@ export function siteCss() {
     ".bar-fill { height: 100%; background: var(--brand); border-radius: 2em; }",
     ".bar-fill.green { background: var(--success); }",
     "@media (max-width: 560px) { .bar-row { grid-template-columns: 110px 1fr 52px; } }",
+    ".bar-row > span:first-child, .bar-row > span:last-child { min-width: 0; overflow-wrap: anywhere; }",
     "",
     "/* Unduhan & sumber */",
     ".dl-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }",
@@ -227,7 +228,7 @@ export function siteCss() {
     ".src-card { background: var(--canvas); border: 1px solid var(--border-muted); border-radius: 8px;",
     "  padding: 14px; display: grid; gap: 7px; align-content: start; }",
     ".src-card.primary { border-top: 3px solid var(--brand); }",
-    ".src-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }",
+    ".src-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }",
     ".src-name { font-weight: 700; font-size: 0.9rem; overflow-wrap: anywhere; }",
     ".src-flags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }",
     ".src-desc { font-size: 0.83rem; color: var(--muted); margin: 0; }",
@@ -304,7 +305,8 @@ export function siteJs() {
     "    return num.toLocaleString('id-ID');",
     "  }",
     "  async function getJSON(url) {",
-    "    const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });",
+    "    const timeoutSignal = (typeof AbortSignal.timeout === 'function') ? AbortSignal.timeout(20000) : undefined;",
+    "    const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: timeoutSignal });",
     "    if (!res.ok) throw new Error('HTTP ' + res.status + ' untuk ' + url);",
     "    return res.json();",
     "  }",
@@ -401,7 +403,7 @@ export function siteJs() {
   ].join("\n");
 }
 
-export function shell({ page, title, desc, body, head = "", script = "", pagesBaseUrl, hasPng = false }) {
+export function shell({ page, title, desc, body, head = "", script = "", pagesBaseUrl, hasPng = false, noindex = false }) {
   const nav = SITE_NAV.map(([href, label, key]) =>
     '<a href="./' + href + '" data-nav="' + key + '">' + label + "</a>"
   ).join("");
@@ -411,6 +413,7 @@ export function shell({ page, title, desc, body, head = "", script = "", pagesBa
     '  <meta name="viewport" content="width=device-width, initial-scale=1" />\n' +
     '  <meta name="theme-color" content="#0d1117" />\n' +
     '  <meta name="description" content="' + desc + '" />\n' +
+    (noindex ? '  <meta name="robots" content="noindex" />\n' : '') +
     '  <link rel="preconnect" href="https://unpkg.com" crossorigin />\n' +
     '  <link rel="preconnect" href="https://tile.openstreetmap.org" />\n' +
     '  <link rel="preconnect" href="https://github.com" />\n' +

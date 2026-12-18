@@ -120,7 +120,7 @@ export default {
 
       if (pathname === "/v1/schools") {
         const data = await client.searchSchools({
-          q: params.get("q") || params.get("name") || "",
+          q: params.get("q") || params.get("name") || params.get("keyword") || "",
           npsn: params.get("npsn") || "",
           provinceCode: params.get("province_code") || "",
           regencyCode: params.get("regency_code") || "",
@@ -192,9 +192,16 @@ export default {
         return jsonResponse(data, 200, ttlSec);
       }
 
-      const uniMatch = pathname.match(/^\/v1\/universities\/([A-Za-z0-9_-]+)$/);
+      const uniMatch = pathname.match(/^\/v1\/universities\/([A-Za-z0-9_%-]+)$/);
       if (uniMatch) {
-        const data = await client.getUniversityByCode(decodeURIComponent(uniMatch[1]));
+        let uniCode;
+        try {
+          uniCode = decodeURIComponent(uniMatch[1]);
+        } catch {
+          // Persen mentah bukan 500: kode tidak valid.
+          return jsonResponse({ ok: false, error: "Perguruan tinggi tidak ditemukan." }, 404, 0);
+        }
+        const data = await client.getUniversityByCode(uniCode);
         if (!data) return jsonResponse({ ok: false, error: "Perguruan tinggi tidak ditemukan." }, 404, 0);
         return jsonResponse({ ok: true, data }, 200, ttlSec);
       }

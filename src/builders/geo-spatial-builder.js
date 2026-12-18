@@ -3,7 +3,8 @@ import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { createGunzip } from "node:zlib";
 import readline from "node:readline";
-import { ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
+import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
+import { readJsonLenient } from "./read-lenient.js";
 
 const STEP_DEG = 0.25;
 
@@ -39,7 +40,7 @@ async function iterateNdjsonFallback(distDir, onSchool) {
   }
 }
 
-async function iterateSchools(distDir, onSchool) {
+async function iterateSchools(distDir, onSchool, logger = null) {
   const root = path.join(distDir, "v1", "schools", "district");
   let provDirs = [];
   try {
@@ -63,7 +64,7 @@ async function iterateSchools(distDir, onSchool) {
       continue;
     }
     for (const sf of shardFiles) {
-      const shard = await readJsonSafe(path.join(provPath, sf), null);
+      const shard = await readJsonLenient(path.join(provPath, sf), null, logger);
       if (!shard || !Array.isArray(shard.data)) continue;
       for (const s of shard.data) onSchool(s);
     }
@@ -165,7 +166,7 @@ export async function buildGeoSpatialAndPostal({ distDir, clean = true, logger =
     } else {
       skippedNoPostal += 1;
     }
-  });
+  }, logger);
 
   // Tulis tile shards
   const tileAvailability = {};

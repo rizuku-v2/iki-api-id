@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
 import { readdir, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
-import { ensureDir, readJsonSafe, writeJsonAtomic, atomicWriteFile } from "../core/fs-utils.js";
+import { createGunzip } from "node:zlib";
+import readline from "node:readline";
+import { ensureDir, writeJsonAtomic, atomicWriteFile } from "../core/fs-utils.js";
+import { readJsonLenient } from "./read-lenient.js";
 
 function isValidNpsn(npsn) {
   const c = String(npsn ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
@@ -19,13 +23,46 @@ function isValidCoord(lat, lng) {
   return true;
 }
 
-async function collectSchools(distDir) {
+async function iterateNdjsonFallback(distDir, onSchool) {
+  const ndjsonGz = path.join(distDir, "releases", "schools-full.ndjson.gz");
+  let fileStream;
+  try {
+    fileStream = createReadStream(ndjsonGz);
+  } catch {
+    return;
+  }
+  const gunzip = createGunzip();
+  fileStream.on("error", (err) => gunzip.destroy(err));
+  const rl = readline.createInterface({ input: fileStream.pipe(gunzip), crlfDelay: Infinity });
+  try {
+    for await (const line of rl) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      try {
+        onSchool(JSON.parse(trimmed));
+      } catch {
+        // skip baris korup
+      }
+    }
+  } catch {
+    // arsip hilang/rusak di tengah baca: perlakukan sebagai tidak ada
+  }
+}
+
+async function collectSchools(distDir, logger = null) {
   const out = [];
   const root = path.join(distDir, "v1", "schools", "district");
   let provDirs = [];
   try {
     provDirs = (await readdir(root)).sort();
   } catch {
+    provDirs = [];
+  }
+  // Shard segar diutamakan; NDJSON hanya fallback bila shard belum ada
+  // (komentar lama menjanjikan fallback ini tapi tak pernah diimplementasi:
+  // dist berisi releases saja membuat quality melaporkan total 0).
+  if (provDirs.length === 0) {
+    await iterateNdjsonFallback(distDir, (s) => out.push(s));
     return out;
   }
   for (const prov of provDirs) {
@@ -36,11 +73,10 @@ async function collectSchools(distDir) {
       continue;
     }
     for (const f of files) {
-      const shard = await readJsonSafe(path.join(root, prov, f), null);
+      const shard = await readJsonLenient(path.join(root, prov, f), null, logger);
       if (shard && Array.isArray(shard.data)) out.push(...shard.data);
     }
   }
-  // fallback ndjson full dari schools-sharder (compact) sudah cukup untuk validasi
   return out;
 }
 
@@ -63,7 +99,7 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
   const badgesDir = path.join(v1Dir, "badges");
   await ensureDir(badgesDir);
 
-  const schools = await collectSchools(distDir);
+  const schools = await collectSchools(distDir, logger);
   const total = schools.length;
 
   let valid = 0;
@@ -133,9 +169,9 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
   let geoReg = 0;
   let wilayahValid = false;
   try {
-    const provs = await readJsonSafe(path.join(v1Dir, "wilayah", "national", "provinces.json"), null);
-    const regs = await readJsonSafe(path.join(v1Dir, "wilayah", "national", "regencies-all.json"), null);
-    const provGeo = await readJsonSafe(path.join(v1Dir, "geojson", "provinces.geojson"), null);
+    const provs = await readJsonLenient(path.join(v1Dir, "wilayah", "national", "provinces.json"), null, logger);
+    const regs = await readJsonLenient(path.join(v1Dir, "wilayah", "national", "regencies-all.json"), null, logger);
+    const provGeo = await readJsonLenient(path.join(v1Dir, "geojson", "provinces.geojson"), null, logger);
     if (Array.isArray(provs)) provCount = provs.length;
     if (Array.isArray(regs)) regCount = regs.length;
     if (provGeo && Array.isArray(provGeo.features)) geoProv = provGeo.features.length;
@@ -148,7 +184,7 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
     }
     // total poligon kab = baca meta wilayah bila ada
     try {
-      const metaWil = await readJsonSafe(path.join(v1Dir, "wilayah", "meta.json"), null);
+      const metaWil = await readJsonLenient(path.join(v1Dir, "wilayah", "meta.json"), null, logger);
       if (metaWil?.totals?.geojson_regencies) geoReg = metaWil.totals.geojson_regencies;
       if (metaWil?.totals?.geojson_provinces) geoProv = metaWil.totals.geojson_provinces;
     } catch {
@@ -168,18 +204,21 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
   let postCount = 0;
   let geoIndexed = 0;
   let geoTiles = 0;
+  // readJsonLenient tak pernah melempar untuk file korup/hilang (fallback),
+  // jadi satu file modul korup tak lagi menzerokan hitungan modul lain.
+  // try luar = pengaman bencana FS tak terduga (dulu menelan segalanya).
   try {
-    const uni = await readJsonSafe(path.join(v1Dir, "universities", "all.json"), null);
+    const uni = await readJsonLenient(path.join(v1Dir, "universities", "all.json"), null, logger);
     uniCount = Number(uni?.total ?? (Array.isArray(uni?.data) ? uni.data.length : 0)) || 0;
-    const vil = await readJsonSafe(path.join(v1Dir, "wilayah", "villages", "index.json"), null);
+    const vil = await readJsonLenient(path.join(v1Dir, "wilayah", "villages", "index.json"), null, logger);
     vilCount = Number(vil?.totals?.villages ?? 0) || 0;
-    const post = await readJsonSafe(path.join(v1Dir, "postal", "index.json"), null);
+    const post = await readJsonLenient(path.join(v1Dir, "postal", "index.json"), null, logger);
     postCount = Number(post?.totals?.unique_postal_codes ?? post?.totals?.postal_codes ?? post?.totals?.total ?? (Array.isArray(post?.items) ? post.items.length : 0)) || 0;
-    const geo = await readJsonSafe(path.join(v1Dir, "geo-index", "manifest.json"), null);
+    const geo = await readJsonLenient(path.join(v1Dir, "geo-index", "manifest.json"), null, logger);
     geoIndexed = Number(geo?.totals?.indexed_schools ?? 0) || 0;
     geoTiles = Number(geo?.totals?.tiles ?? 0) || 0;
   } catch {
-    // readJsonSafe tidak melempar; blok ini pengaman bentuk tak terduga
+    // abaikan, hitungan tetap 0
   }
   const modulesValid =
     uniCount >= MODULE_FLOORS.universities &&

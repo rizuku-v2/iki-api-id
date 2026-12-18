@@ -3,7 +3,8 @@ import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { createGunzip } from "node:zlib";
 import readline from "node:readline";
-import { ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
+import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
+import { readJsonLenient } from "./read-lenient.js";
 
 function pct(part, total) {
   if (!total) return 0;
@@ -152,7 +153,7 @@ async function iterateNdjsonFallback(distDir, onSchool) {
   }
 }
 
-async function iterateSchools(distDir, onSchool) {
+async function iterateSchools(distDir, onSchool, logger = null) {
   const root = path.join(distDir, "v1", "schools", "district");
   let provDirs = [];
   try {
@@ -176,7 +177,7 @@ async function iterateSchools(distDir, onSchool) {
       continue;
     }
     for (const sf of shardFiles) {
-      const shard = await readJsonSafe(path.join(provPath, sf), null);
+      const shard = await readJsonLenient(path.join(provPath, sf), null, logger);
       if (!shard || !Array.isArray(shard.data)) continue;
       for (const s of shard.data) onSchool(s);
     }
@@ -229,7 +230,7 @@ export async function buildAnalyticsApi({
       });
     }
     accumulateSchool(byRegency.get(rCode).bucket, school);
-  });
+  }, logger);
 
   const generatedAt = new Date().toISOString();
   const nationalFinal = {
@@ -245,7 +246,7 @@ export async function buildAnalyticsApi({
   const regencySummaries = [];
 
   for (const [pCode, entry] of Array.from(byProvince.entries()).sort((a, b) =>
-    a[0].localeCompare(b[0])
+    String(a[0] ?? "").localeCompare(String(b[0] ?? ""))
   )) {
     const provSummary = finalizeBucket(entry.bucket);
     provinceSummaries.push(provSummary);

@@ -1,5 +1,12 @@
 const GATEWAY_BLOCK_MARKERS = ["permintaan diblokir", "gateway kemdiktisaintek", "halaman tidak ditemukan"];
 
+// Upstream kadang mengembalikan objek tunggal ({data: {...}}) bukan larik.
+// Tanpa ini list.map meledak TypeError dan runner mati.
+function toArray(value) {
+  if (!value) return [];
+  return Array.isArray(value) ? value : [value];
+}
+
 export function isGatewayBlockPayload(text) {
   const lower = String(text || "").toLowerCase();
   return GATEWAY_BLOCK_MARKERS.some((m) => lower.includes(m));
@@ -65,13 +72,14 @@ export class PddiktiAdapter {
   async searchUniversities(keyword = "", { limit = 50 } = {}) {
     const q = encodeURIComponent(String(keyword || "").trim());
     const payload = await this.rawGet(`/api/search_pt?keyword=${q}`);
-    const list = Array.isArray(payload) ? payload : payload?.data || payload?.rows || [];
-    return list.map(mapPddiktiRow).filter(Boolean).slice(0, Math.max(1, limit));
+    const list = Array.isArray(payload) ? payload : toArray(payload?.data ?? payload?.rows);
+    const safeLimit = Number.isFinite(limit) ? Math.max(1, limit) : 50;
+    return list.map(mapPddiktiRow).filter(Boolean).slice(0, safeLimit);
   }
 
   async listProvinces() {
     const payload = await this.rawGet("/api/list_provinsi");
-    const list = Array.isArray(payload) ? payload : payload?.data || [];
+    const list = Array.isArray(payload) ? payload : toArray(payload?.data);
     return list
       .map((r) => ({
         code: String(r.kode ?? r.id ?? "").trim(),

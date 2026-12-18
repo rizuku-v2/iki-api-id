@@ -49,7 +49,14 @@ export class CheckpointManager {
 
   async loadUnlocked(cleanJobName) {
     const filePath = path.join(this.baseDir, `${cleanJobName}.checkpoint.json`);
-    const data = await readJsonSafe(filePath, null);
+    // Checkpoint korup (tulis separuh, edit-tangan salah) tidak boleh membunuh
+    // resume: mulai dari state segar agar scrape bisa jalan lagi.
+    let data = null;
+    try {
+      data = await readJsonSafe(filePath, null);
+    } catch {
+      data = null;
+    }
     // Checkpoint edit-tangan/parsial ({}) dinormalisasi: tanpa ini markKeyDone
     // crash TypeError samar (stats/completedKeys undefined).
     const d = data && typeof data === "object" ? data : {};
@@ -187,8 +194,13 @@ export class CheckpointManager {
       const jobs = [];
       for (const file of entries.sort()) {
         if (!file.endsWith(".checkpoint.json")) continue;
-        const state = await readJsonSafe(path.join(this.baseDir, file), null);
-        if (state) jobs.push(state);
+        // Satu file korup tidak boleh menggagalkan daftar seluruh job.
+        try {
+          const state = await readJsonSafe(path.join(this.baseDir, file), null);
+          if (state) jobs.push(state);
+        } catch {
+          continue;
+        }
       }
       return jobs;
     } catch (err) {

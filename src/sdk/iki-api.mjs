@@ -128,7 +128,9 @@ export class IkiApiClient {
       if (err && (err.name === "AbortError" || err.name === "TimeoutError")) {
         throw new IkiApiError(`Timeout (${timeoutMs}ms) pada ${cleanRel}`, { status: null, url });
       }
-      throw err;
+      // Selaras SDK Python/PHP: kegagalan transport dibungkus error bertipe,
+      // bukan TypeError mentah dari fetch.
+      throw new IkiApiError(`Network error pada ${cleanRel}: ${err?.message || err}`, { status: null, url });
     }
 
     if (!res.ok) {
@@ -446,7 +448,14 @@ export class IkiApiClient {
         if (statusUpper && String(item.s || "").toUpperCase() !== statusUpper) continue;
         if (accUpper && String(item.a || "").toUpperCase() !== accUpper) continue;
 
-        const dist = haversineKm(latNum, lngNum, item.lt, item.lg);
+        // Tile korup (lt/lg null/string) dilewati; selaras SDK Python/PHP.
+        // Number(null) adalah 0 sehingga cek null eksplisit wajib ada.
+        if (item.lt == null || item.lg == null) continue;
+        const itemLat = Number(item.lt);
+        const itemLng = Number(item.lg);
+        if (!Number.isFinite(itemLat) || !Number.isFinite(itemLng)) continue;
+
+        const dist = haversineKm(latNum, lngNum, itemLat, itemLng);
         if (dist <= radius) {
           hits.push(expandTileItem(item, dist));
         }

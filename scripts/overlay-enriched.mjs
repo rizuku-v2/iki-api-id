@@ -2,7 +2,7 @@
 // disalin hanya bila nilai segar masih null. Sekolah baru upstream tetap ada,
 // sekolah yang hilang upstream tetap hilang. Mencegah tarball enrich basi
 // menghapus hasil scrape segar (kasus: Jakpus/Pangkep/Halut 2026-12-17).
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync, renameSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -52,6 +52,11 @@ export function overlayEnriched({ freshDir, enrichedDir, write = true } = {}) {
     } catch (err) {
       throw new Error(`File segar rusak, overlay dibatalkan: ${file} (${err.message})`);
     }
+    // JSON valid tapi bukan objek (mis. "null") dulu lolos lalu crash
+    // TypeError di freshDoc.schools: gagalkan eksplisit dengan nama file.
+    if (!freshDoc || typeof freshDoc !== "object") {
+      throw new Error(`File segar rusak, overlay dibatalkan: ${file} (dokumen bukan objek sekolah)`);
+    }
     if (!Array.isArray(freshDoc.schools)) continue;
     let enrichedDoc = null;
     try {
@@ -60,7 +65,10 @@ export function overlayEnriched({ freshDir, enrichedDir, write = true } = {}) {
       stats.freshOnly += freshDoc.schools.length;
       continue;
     }
-    if (!Array.isArray(enrichedDoc.schools)) continue;
+    if (!enrichedDoc || !Array.isArray(enrichedDoc.schools)) {
+      stats.freshOnly += freshDoc.schools.length;
+      continue;
+    }
     stats.files += 1;
     const byNpsn = new Map(enrichedDoc.schools.map((s) => [s?.npsn, s]));
     const freshNpsn = new Set();
@@ -92,7 +100,15 @@ export function overlayEnriched({ freshDir, enrichedDir, write = true } = {}) {
       enriched_source: enrichedDoc.scraped_at || enrichedDoc.source || null,
     };
     if (write) {
-      writeFileSync(freshPath, JSON.stringify(freshDoc));
+      // Tulis atomik: crash di tengah tulis tak boleh menghancurkan raw.
+      const tmpPath = `${freshPath}.${process.pid}.tmp`;
+      try {
+        writeFileSync(tmpPath, JSON.stringify(freshDoc));
+        renameSync(tmpPath, freshPath);
+      } catch (err) {
+        try { unlinkSync(tmpPath); } catch { /* abaikan */ }
+        throw err;
+      }
     }
   }
   return stats;

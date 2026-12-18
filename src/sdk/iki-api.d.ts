@@ -134,21 +134,17 @@ export interface SearchVillagesResponse {
   data: VillageRecord[];
 }
 
+// Cermin shard nyata v1/postal/{p3}.json (getPostalCode passthrough mentah).
 export interface PostalCodeRecord {
-  postal_code: string;
-  province_code: string | null;
+  code: string;
+  total_schools: number;
   province_name: string | null;
-  regency_code: string | null;
   regency_name: string | null;
   districts: string[];
-  school_count: number;
-  schools: Array<{
+  sample_schools: Array<{
     npsn: string;
     name: string;
     stage: string | null;
-    status: "N" | "S" | null;
-    accreditation: string | null;
-    district_name: string | null;
   }>;
 }
 
@@ -175,7 +171,6 @@ export class IkiApiClient {
   resolveCandidateRegencyCodes(options: { q?: string; regencyCode?: string; provinceCode?: string; districtCode?: string }): Promise<string[]>;
   constructor(options?: string | IkiApiClientOptions);
   clearCache(): void;
-  fetchJson<T = unknown>(relativePath: string, options?: { useCache?: boolean }): Promise<T>;
   getCatalog(): Promise<Record<string, unknown>>;
   getSummary(): Promise<Record<string, unknown>>;
   getQualityReport(): Promise<Record<string, unknown>>;

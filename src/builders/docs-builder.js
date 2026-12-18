@@ -1,5 +1,6 @@
 import path from "node:path";
-import { atomicWriteFile, ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
+import { atomicWriteFile, ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
+import { readJsonLenient } from "./read-lenient.js";
 import { buildSitePages } from "./site-builder.js";
 
 // Path REST dinamis (Self-Host/Edge) tidak ada sebagai file statis di Pages/jsDelivr.
@@ -341,7 +342,7 @@ export async function buildDocsSite({
   }
   await ensureDir(distDir);
 
-  const catalog = await readJsonSafe(path.join(distDir, "v1", "catalog.json"), null);
+  const catalog = await readJsonLenient(path.join(distDir, "v1", "catalog.json"), null, logger);
   const openApiSpec = buildOpenApiSpec(catalog, pagesBaseUrl);
 
   // SVG dulu (sumber render PNG), lalu PNG bila resvg terinstal.

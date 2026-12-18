@@ -3,7 +3,8 @@ import { createReadStream } from "node:fs";
 import { readdir, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { createGzip } from "node:zlib";
-import { ensureDir, readJsonSafe, writeJsonAtomic, writeGzipLinesAtomic, atomicWriteFile } from "../core/fs-utils.js";
+import { ensureDir, writeJsonAtomic, writeGzipLinesAtomic, atomicWriteFile } from "../core/fs-utils.js";
+import { readJsonLenient } from "./read-lenient.js";
 
 function escapeSqlString(val) {
   if (val === null || val === undefined) return "NULL";
@@ -56,11 +57,14 @@ function* sqlSeedGenerator(schools) {
   }
 }
 
-async function collectSchools(distDir) {
-  const out = [];
+async function collectNdjson(distDir, out) {
   const ndjsonGz = path.join(distDir, "releases", "schools-full.ndjson.gz");
   try {
     await stat(ndjsonGz);
+  } catch {
+    return false;
+  }
+  try {
     const { createGunzip } = await import("node:zlib");
     const { default: readline } = await import("node:readline");
     const fileStream = createReadStream(ndjsonGz);
@@ -73,20 +77,26 @@ async function collectSchools(distDir) {
       try {
         out.push(JSON.parse(t));
       } catch {
-        // skip
+        // skip baris korup
       }
     }
-    return out;
+    return true;
   } catch {
-    // fallback ke district shards
+    return false;
   }
+}
 
+async function collectSchools(distDir, logger = null) {
+  const out = [];
+  // Shard district diutamakan (segar); NDJSON hanya fallback bila shard belum
+  // ada. Urutan lama (NDJSON dulu) mengekspor snapshot BASI diam-diam bila
+  // releases lama tertinggal setelah rebuild schools --no-releases.
   const root = path.join(distDir, "v1", "schools", "district");
   let provDirs = [];
   try {
     provDirs = (await readdir(root)).sort();
   } catch {
-    return out;
+    provDirs = [];
   }
   for (const prov of provDirs) {
     let files = [];
@@ -96,9 +106,12 @@ async function collectSchools(distDir) {
       continue;
     }
     for (const f of files) {
-      const shard = await readJsonSafe(path.join(root, prov, f), null);
+      const shard = await readJsonLenient(path.join(root, prov, f), null, logger);
       if (shard && Array.isArray(shard.data)) out.push(...shard.data);
     }
+  }
+  if (out.length === 0) {
+    await collectNdjson(distDir, out);
   }
   return out;
 }
@@ -111,7 +124,7 @@ export async function buildDatabaseExports({ distDir, includeSqlite = true, logg
   const releasesDir = path.join(distDir, "releases");
   await ensureDir(releasesDir);
 
-  const schools = await collectSchools(distDir);
+  const schools = await collectSchools(distDir, logger);
   if (schools.length === 0) {
     throw new Error("Tidak ada data sekolah untuk diekspor ke database. Jalankan build schools dulu.");
   }
@@ -187,10 +200,13 @@ export async function buildDatabaseExports({ distDir, includeSqlite = true, logg
       await rmFile(tmpDbPath, { force: true }).catch(() => {});
       artifacts.push("releases/iki-api.sqlite.gz");
       sqliteEnabled = true;
-    } catch (err) {
-      logger?.warn(`SQLite FTS5 dilewati: ${err.message}`);
-      sqliteEnabled = false;
-    }
+      } catch (err) {
+        logger?.warn(`SQLite FTS5 dilewati: ${err.message}`);
+        sqliteEnabled = false;
+        // Bersihkan DB parsial agar tak disangka hasil valid; build berikut
+        // menghapus ulang sebelum mulai, tapi jangan tinggalkan sampah kini.
+        await rm(tmpDbPath, { force: true }).catch(() => {});
+      }
   }
 
   // Checksum info ringan

@@ -286,6 +286,55 @@ class IkiApiClient:
             "data": hits[:max_items],
         }
 
+    def _resolve_candidate_regency_codes(
+        self,
+        q: str = "",
+        regency_code: str = "",
+        province_code: str = "",
+        district_code: str = "",
+    ) -> List[str]:
+        # Cermin resolveCandidateRegencyCodes JS: token routing via shard prefix.
+        if regency_code and str(regency_code).strip():
+            return [str(regency_code).strip()]
+        # Kode kecamatan selalu diawali kode kab/kota 6 digit.
+        dist_match = re.match(r"^(\d{6})-", str(district_code or "").strip())
+        if dist_match:
+            return [dist_match.group(1)]
+        manifest = self.fetch_json("/v1/search/manifest.json")
+        avail = manifest.get("regencies") or []
+        avail = [r for r in avail if isinstance(r, dict) and r.get("code")]
+        avail_set = {r.get("code") for r in avail}
+        if province_code and str(province_code).strip():
+            p_clean = str(province_code).strip()
+            # Tanpa cap: 1 provinsi terbatas alamiah, selaras JS.
+            return [r.get("code") for r in avail if r.get("province_code") == p_clean]
+        if len(avail) <= 6:
+            return [r.get("code") for r in avail]
+        tokens = [t for t in _normalize_query(q).split() if len(t) >= 3 and not t.isdigit()]
+        if tokens:
+            counts: Dict[str, int] = {}
+            prefix_cache: Dict[str, Any] = {}
+            for tok in tokens[:3]:
+                p2 = tok[:2]
+                if p2 not in prefix_cache:
+                    try:
+                        prefix_cache[p2] = self.fetch_json(f"/v1/search/tokens/{urllib.parse.quote(p2, safe='')}.json")
+                    except Exception:
+                        # Prefix shard tidak ditemukan: lanjut ke token berikutnya.
+                        prefix_cache[p2] = None
+                map_obj = prefix_cache.get(p2)
+                if not isinstance(map_obj, dict):
+                    continue
+                for key, regs in map_obj.items():
+                    if str(key).startswith(tok):
+                        for rc in regs or []:
+                            if rc in avail_set:
+                                counts[rc] = counts.get(rc, 0) + 1
+            if counts:
+                ranked = sorted(counts.items(), key=lambda kv: kv[1], reverse=True)
+                return [rc for rc, _ in ranked[:12]]
+        return [r.get("code") for r in avail[:12]]
+
     def search_schools(
         self,
         q: str = "",
@@ -313,26 +362,32 @@ class IkiApiClient:
             items = [one] if one else []
             return {
                 "ok": True,
-                "meta": {"total": len(items), "page": 1, "limit": safe_limit, "total_pages": 1 if items else 0},
+                "meta": {
+                    "total": len(items),
+                    "page": 1,
+                    "limit": safe_limit,
+                    "total_pages": 1 if items else 0,
+                    "shards_scanned": 1,
+                    "shards_requested": 1,
+                    "shards_capped": False,
+                    "truncated": False,
+                },
                 "data": items,
             }
 
         dist_f = str(district_code or "").strip()
-        if regency_code:
-            reg_codes = [regency_code.strip()]
+        candidate_codes = self._resolve_candidate_regency_codes(
+            q=q_clean,
+            regency_code=regency_code,
+            province_code=province_code,
+            district_code=district_code,
+        )
+        # Cap 12 hanya nasional tanpa filter; 1 provinsi tidak di-cap, selaras JS.
+        if province_code and not (regency_code and str(regency_code).strip()):
+            capped_codes = list(candidate_codes)
         else:
-            # Kode kecamatan selalu diawali kode kab/kota (7260/7260 shard).
-            dist_match = re.match(r"^(\d{6})-", dist_f)
-            if dist_match:
-                reg_codes = [dist_match.group(1)]
-            else:
-                manifest = self.fetch_json("/v1/search/manifest.json")
-                avail = manifest.get("regencies") or []
-                if province_code:
-                    p_clean = province_code.strip()
-                    reg_codes = [r["code"] for r in avail if r.get("province_code") == p_clean]
-                else:
-                    reg_codes = [r["code"] for r in avail[:12]]
+            capped_codes = candidate_codes[:12]
+        shards_capped = len(candidate_codes) > len(capped_codes)
 
         q_terms = _normalize_query(q).split() if q_clean else []
         stage_u = str(stage or "").strip().upper()
@@ -340,10 +395,16 @@ class IkiApiClient:
         acc_u = str(accreditation or "").strip().upper()
 
         matched: List[Dict[str, Any]] = []
-        for rc in reg_codes:
+        shards_scanned = 0
+        truncated = False
+        max_matched = 5000
+        for rc in capped_codes:
             try:
                 shard = self.fetch_json(f"/v1/search/regency/{urllib.parse.quote(rc, safe='')}.json")
             except IkiApiError:
+                continue
+            shards_scanned += 1
+            if not isinstance(shard, dict):
                 continue
             for item in shard.get("items") or []:
                 # Guard bentuk di awal: item korup membuat item.get melempar.
@@ -386,6 +447,11 @@ class IkiApiClient:
                         "province_name": shard.get("province_name"),
                     }
                 )
+                if len(matched) >= max_matched:
+                    truncated = True
+                    break
+            if truncated:
+                break
 
         total = len(matched)
         offset = (safe_page - 1) * safe_limit
@@ -396,6 +462,10 @@ class IkiApiClient:
                 "page": safe_page,
                 "limit": safe_limit,
                 "total_pages": math.ceil(total / safe_limit) if total else 0,
+                "shards_scanned": shards_scanned,
+                "shards_requested": len(candidate_codes),
+                "shards_capped": shards_capped,
+                "truncated": truncated,
             },
             "data": matched[offset : offset + safe_limit],
         }
@@ -464,7 +534,8 @@ class IkiApiClient:
             if prov_norm and _normalize_query(u.get("province_name") or "") != prov_norm:
                 continue
             if q_terms:
-                hay = _normalize_query(f"{u.get('name','')} {u.get('code','')} {u.get('province_name','')}")
+                # Selaras JS/PHP: regency_name ikut diindeks agar query kab/kota kena.
+                hay = _normalize_query(f"{u.get('name','')} {u.get('code','')} {u.get('province_name','')} {u.get('regency_name','')}")
                 if not all(term in hay for term in q_terms):
                     continue
             matched.append(u)

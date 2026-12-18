@@ -5,7 +5,8 @@ import { getConfig } from "../config/env.js";
 import { createLogger } from "../core/logger.js";
 import { CheckpointManager } from "../core/checkpoint.js";
 import { HttpClient } from "../core/http-client.js";
-import { ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
+import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
+import { readJsonLenient } from "../builders/read-lenient.js";
 import {
   normalizeSchoolName,
   normalizeNpsn,
@@ -177,17 +178,19 @@ Penggunaan:
 
 async function writeUnifiedCatalog(overrides = {}) {
   const v1Dir = path.join(config.paths.distDir, "v1");
-  const schoolsMeta = await readJsonSafe(path.join(v1Dir, "meta.json"), null);
-  const wilayahMeta = await readJsonSafe(path.join(v1Dir, "wilayah", "meta.json"), null);
-  const searchManifest = await readJsonSafe(path.join(v1Dir, "search", "manifest.json"), null);
-  const geoManifest = await readJsonSafe(path.join(v1Dir, "geo-index", "manifest.json"), null);
-  const postalManifest = await readJsonSafe(path.join(v1Dir, "postal", "index.json"), null);
-  const analyticsNational = await readJsonSafe(path.join(v1Dir, "analytics", "national.json"), null);
-  const qualityReport = await readJsonSafe(path.join(v1Dir, "quality-report.json"), null);
-  const diffLatest = await readJsonSafe(path.join(v1Dir, "diff-latest.json"), null);
-  const universitiesMeta = await readJsonSafe(path.join(v1Dir, "universities", "meta.json"), null);
-  const villagesMeta = await readJsonSafe(path.join(v1Dir, "wilayah", "villages", "meta.json"), null);
-  const prevCatalog = await readJsonSafe(path.join(v1Dir, "catalog.json"), null);
+  // Satu modul korup (mis. build lama terpotong) tidak boleh menggagalkan
+  // katalog gabungan: modul itu tercatat null, sisanya tetap terbit.
+  const schoolsMeta = await readJsonLenient(path.join(v1Dir, "meta.json"), null, logger);
+  const wilayahMeta = await readJsonLenient(path.join(v1Dir, "wilayah", "meta.json"), null, logger);
+  const searchManifest = await readJsonLenient(path.join(v1Dir, "search", "manifest.json"), null, logger);
+  const geoManifest = await readJsonLenient(path.join(v1Dir, "geo-index", "manifest.json"), null, logger);
+  const postalManifest = await readJsonLenient(path.join(v1Dir, "postal", "index.json"), null, logger);
+  const analyticsNational = await readJsonLenient(path.join(v1Dir, "analytics", "national.json"), null, logger);
+  const qualityReport = await readJsonLenient(path.join(v1Dir, "quality-report.json"), null, logger);
+  const diffLatest = await readJsonLenient(path.join(v1Dir, "diff-latest.json"), null, logger);
+  const universitiesMeta = await readJsonLenient(path.join(v1Dir, "universities", "meta.json"), null, logger);
+  const villagesMeta = await readJsonLenient(path.join(v1Dir, "wilayah", "villages", "meta.json"), null, logger);
+  const prevCatalog = await readJsonLenient(path.join(v1Dir, "catalog.json"), null, logger);
 
   const catalog = {
     name: "IkiApi Validated Open API",

@@ -1,6 +1,7 @@
 import { rm } from "node:fs/promises";
 import path from "node:path";
-import { ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
+import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
+import { readJsonLenient } from "./read-lenient.js";
 import { levenshtein, squishName, stripDistrictPrefix, suffixMatch } from "../utils/normalizer.js";
 
 function safeCode(val, fallback = "00") {
@@ -15,12 +16,12 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   // Crosswalk manual (data/seed/district-overrides.json): rename/singkatan/dialek
   // yang tak bisa dijangkau pencocokan nama. Default = repo root dari CWD (CLI).
   const seedRoot = seedDir || path.join(process.cwd(), "data", "seed");
-  const overrideDoc = await readJsonSafe(path.join(seedRoot, "district-overrides.json"), null);
+  const overrideDoc = await readJsonLenient(path.join(seedRoot, "district-overrides.json"), null, logger);
   const manualOverrides = overrideDoc?.overrides && typeof overrideDoc.overrides === "object" ? overrideDoc.overrides : {};
   if (overrideDoc && !overrideDoc.overrides) {
     logger?.warn("district-overrides.json tanpa kunci 'overrides', diabaikan.");
   }
-  const payload = await readJsonSafe(path.join(rawDir, "wilayah-villages", "villages-national.json"), null);
+  const payload = await readJsonLenient(path.join(rawDir, "wilayah-villages", "villages-national.json"), null, logger);
   if (!payload?.villages) {
     throw new Error("Data desa mentah belum ada. Jalankan 'npm run scrape:villages' dulu.");
   }
@@ -36,7 +37,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   }
   await ensureDir(path.join(outDir, "regency"));
 
-  const crosswalk = await readJsonSafe(path.join(v1Dir, "wilayah", "crosswalk.json"), null);
+  const crosswalk = await readJsonLenient(path.join(v1Dir, "wilayah", "crosswalk.json"), null, logger);
   const regDapodikToDagri = crosswalk?.regencies_dapodik_to_kemendagri || {};
   const provDapodikToDagri = crosswalk?.provinces_dapodik_to_kemendagri || {};
 
@@ -46,21 +47,21 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   const provinceNames = new Map();
   try {
     const { readdir } = await import("node:fs/promises");
-    const natRegs = (await readJsonSafe(path.join(v1Dir, "wilayah", "national", "regencies-all.json"), [])) || [];
+    const natRegs = (await readJsonLenient(path.join(v1Dir, "wilayah", "national", "regencies-all.json"), [], logger)) || [];
     for (const r of natRegs) {
       if (r?.dapodik_code) {
         regencyNames.set(r.dapodik_code, r.name || null);
         if (r.province_dapodik_code) regencyToProvince.set(r.dapodik_code, r.province_dapodik_code);
       }
     }
-    const natProvs = (await readJsonSafe(path.join(v1Dir, "wilayah", "national", "provinces.json"), [])) || [];
+    const natProvs = (await readJsonLenient(path.join(v1Dir, "wilayah", "national", "provinces.json"), [], logger)) || [];
     for (const p of natProvs) {
       if (p?.dapodik_code) provinceNames.set(p.dapodik_code, p.name || null);
     }
     if (regencyNames.size === 0) {
       const provFilesDir = path.join(v1Dir, "wilayah", "regencies");
       for (const f of (await readdir(provFilesDir)).filter((x) => x.endsWith(".json"))) {
-        const list = await readJsonSafe(path.join(provFilesDir, f), []);
+        const list = await readJsonLenient(path.join(provFilesDir, f), [], logger);
         for (const r of Array.isArray(list) ? list : []) {
           if (r?.code && !regencyNames.has(r.code)) regencyNames.set(r.code, r.name || null);
           if (r?.code && r?.province_code) regencyToProvince.set(r.code, r.province_code);
@@ -68,7 +69,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
       }
     }
     if (provinceNames.size === 0) {
-      const provs = (await readJsonSafe(path.join(v1Dir, "wilayah", "provinces.json"), [])) || [];
+      const provs = (await readJsonLenient(path.join(v1Dir, "wilayah", "provinces.json"), [], logger)) || [];
       for (const p of provs) {
         if (p?.code) provinceNames.set(p.code, p.name || null);
       }
@@ -84,7 +85,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
     const distIdxDir = path.join(v1Dir, "wilayah", "districts");
     const files = (await readdir(distIdxDir)).filter((f) => f.endsWith(".json"));
     for (const f of files) {
-      const list = await readJsonSafe(path.join(distIdxDir, f), []);
+      const list = await readJsonLenient(path.join(distIdxDir, f), [], logger);
       for (const d of Array.isArray(list) ? list : []) {
         if (!d?.regency_code) continue;
         if (!schoolRegs.has(d.regency_code)) {
@@ -129,7 +130,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
     villagesByDist.get(v.district_code).push({ code: v.code, name: v.name });
   }
   for (const list of villagesByDist.values()) {
-    list.sort((a, b) => a.code.localeCompare(b.code));
+    list.sort((a, b) => String(a?.code ?? "").localeCompare(String(b?.code ?? "")));
   }
   const dagriByCode = new Map((payload.districts || []).map((d) => [d.code, d]));
   let matchedDistricts = 0;
@@ -150,7 +151,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
     const usedDagri = new Set();
     const districtsOut = [];
 
-    for (const sd of sreg.districts.sort((a, b) => a.code.localeCompare(b.code))) {
+    for (const sd of sreg.districts.sort((a, b) => String(a?.code ?? "").localeCompare(String(b?.code ?? "")))) {
       // 0. Crosswalk manual (prioritas tertinggi; target harus ada & belum terpakai).
       const manualCode = Object.hasOwn(manualOverrides, sd.code) ? manualOverrides[sd.code] : undefined;
       if (manualCode) {
@@ -201,7 +202,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
           chosen = rawHits[0];
         } else {
           ambiguousDistricts += 1;
-          chosen = candidates.sort((a, b) => a.code.localeCompare(b.code))[0];
+          chosen = candidates.sort((a, b) => String(a?.code ?? "").localeCompare(String(b?.code ?? "")))[0];
         }
       }
       // 3. Fuzzy unik dalam kab/kota (typo/singkatan satu-dua huruf).
@@ -293,7 +294,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   const dagriProvNames = new Map((payload.provinces || []).map((p) => [p.code, p.name]));
   for (const [reg4, dlist] of Array.from(dagriOnlyRegs.entries()).sort()) {
     const districtsOut = dlist
-      .sort((a, b) => a.code.localeCompare(b.code))
+      .sort((a, b) => String(a?.code ?? "").localeCompare(String(b?.code ?? "")))
       .map((d) => {
         const villList = villagesByDist.get(d.code) || [];
         return {

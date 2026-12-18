@@ -122,7 +122,15 @@ export class UniversitiesScraperRunner {
 
     const { readFile } = await import("node:fs/promises");
     const loadSeed = async (csvPath, label) => {
-      const content = await readFile(csvPath, "utf8");
+      let content = null;
+      try {
+        content = await readFile(csvPath, "utf8");
+      } catch (err) {
+        if (err && err.code === "ENOENT") {
+          throw new Error(`Seed CSV tidak ditemukan: ${csvPath} (${label}).`);
+        }
+        throw err;
+      }
       const parsed = seedFromCsv(content);
       this.logger?.info(`Seed CSV: ${parsed.length} kampus dari ${csvPath} (${label}).`);
       return parsed;

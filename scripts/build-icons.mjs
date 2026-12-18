@@ -6,9 +6,10 @@
 //
 // Font Noto Sans Javanese (OFL, lihat OFL.txt) dibundel agar render aksara
 // ꦲꦶꦏꦶ deterministik di semua OS/CI (font sistem tidak dijamin ada).
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { atomicWriteFile } from "../src/core/fs-utils.js";
 import { Resvg } from "@resvg/resvg-js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -40,7 +41,7 @@ export async function buildPngIcons({ distDir, logger = null } = {}) {
     if (!png || png.length < 1024) {
       throw new Error(`Render ${pngName} gagal: output ${png?.length ?? 0} byte.`);
     }
-    await writeFile(path.join(distDir, pngName), png);
+    await atomicWriteFile(path.join(distDir, pngName), png);
     files.push(pngName);
     logger?.info(`Ikon PNG: ${pngName} (${width}px, ${(png.length / 1024).toFixed(1)} KB).`);
   }

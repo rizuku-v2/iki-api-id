@@ -183,10 +183,23 @@ export async function buildSchoolsStaticApi({
 
   let duplicateSkipped = 0;
   let invalidSkipped = 0;
+  let corruptSkipped = 0;
   let enrichedCount = 0;
 
   for (const filePath of inputFiles) {
-    const payload = await readJsonSafe(filePath, null);
+    let payload;
+    try {
+      payload = await readJsonSafe(filePath, null);
+    } catch (err) {
+      // Satu file mentah korup (scrape terpotong) tidak boleh membunuh
+      // build nasional 514 file: lewati + catat, file sehat tetap diproses.
+      if (err instanceof SyntaxError) {
+        corruptSkipped += 1;
+        logger?.warn(`Lewati file mentah rusak: ${filePath} (${err.message})`);
+        continue;
+      }
+      throw err;
+    }
     if (!payload || !Array.isArray(payload.schools)) continue;
 
     for (const rawSchool of payload.schools) {
@@ -293,6 +306,15 @@ export async function buildSchoolsStaticApi({
     }
   }
 
+  // File ada tapi nol sekolah valid (semua korup/invalid) tidak boleh terbit
+  // diam-diam sebagai API kosong: gagalkan dengan pesan jelas (seperti
+  // build PT dan desa yang menolak snapshot kosong).
+  if (dedupedByNpsn.size === 0) {
+    throw new Error(
+      `Tidak ada sekolah valid dari ${inputFiles.length} file mentah di ${schoolsRawDir} (invalid=${invalidSkipped}, file_korup=${corruptSkipped}). Periksa hasil scrape.`
+    );
+  }
+
   const provinces = Array.from(provinceMap.values()).sort((a, b) => a.code.localeCompare(b.code));
   const regencies = Array.from(regencyMap.values()).sort((a, b) => a.code.localeCompare(b.code));
   const districts = Array.from(districtMap.values()).sort((a, b) => a.code.localeCompare(b.code));
@@ -394,6 +416,7 @@ export async function buildSchoolsStaticApi({
       districts: districts.length,
       duplicates_skipped: duplicateSkipped,
       invalid_skipped: invalidSkipped,
+      corrupt_files_skipped: corruptSkipped,
     },
     by_status: statusCounts,
     by_stage: Object.fromEntries(

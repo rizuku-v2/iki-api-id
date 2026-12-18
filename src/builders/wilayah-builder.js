@@ -6,6 +6,7 @@ import {
   writeGzipLinesAtomic,
   writeJsonAtomic,
 } from "../core/fs-utils.js";
+import { readJsonLenient } from "./read-lenient.js";
 
 import { escapeCsvCell as csvEscape } from "../utils/normalizer.js";
 
@@ -66,7 +67,7 @@ async function loadExistingSchoolCounts(v1Dir) {
   const provCounts = new Map();
   const regCounts = new Map();
 
-  const existingProvs = await readJsonSafe(path.join(v1Dir, "wilayah", "provinces.json"), []);
+  const existingProvs = await readJsonLenient(path.join(v1Dir, "wilayah", "provinces.json"), [], null);
   if (Array.isArray(existingProvs)) {
     for (const sp of existingProvs) {
       if (sp?.code && Number.isFinite(sp.school_count)) {
@@ -79,7 +80,7 @@ async function loadExistingSchoolCounts(v1Dir) {
   try {
     const regFiles = (await readdir(regDir)).filter((f) => f.endsWith(".json"));
     for (const file of regFiles) {
-      const list = await readJsonSafe(path.join(regDir, file), []);
+      const list = await readJsonLenient(path.join(regDir, file), [], null);
       if (!Array.isArray(list)) continue;
       for (const sr of list) {
         if (sr?.code && Number.isFinite(sr.school_count)) {
@@ -112,9 +113,11 @@ export async function buildWilayahStaticApi({
   const regGeoPayload = await readJsonSafe(path.join(wilayahRawDir, "regencies.geojson"), null);
   const bentukPayload = await readJsonSafe(path.join(wilayahRawDir, "bentuk-pendidikan.json"), null);
 
-  if (!provPayload?.data || !regPayload?.data) {
+  // Array kosong itu truthy: tanpa guard panjang, index nasional kosong
+  // terbit diam-diam (pola sama seperti guard desa/PT yang menolak snapshot 0).
+  if (!Array.isArray(provPayload?.data) || provPayload.data.length === 0 || !Array.isArray(regPayload?.data) || regPayload.data.length === 0) {
     throw new Error(
-      `Data wilayah mentah belum ada di ${wilayahRawDir}. Jalankan 'npm run scrape:wilayah' dulu.`
+      `Data wilayah mentah kosong di ${wilayahRawDir} (provinsi=${provPayload?.data?.length ?? 0}, kab/kota=${regPayload?.data?.length ?? 0}). Jalankan 'npm run scrape:wilayah' dulu.`
     );
   }
 

@@ -3,9 +3,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ensureDir,
-  readJsonSafe,
   writeJsonAtomic,
 } from "../core/fs-utils.js";
+import { readJsonLenient } from "./read-lenient.js";
 import { cleanWhitespace } from "../utils/normalizer.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -84,15 +84,15 @@ export async function buildSearchAndSdk({
   await copyFile(WIDGETS_SOURCE_PATH, path.join(widgetsOutDir, "iki-api-widgets.mjs"));
 
   // 2. Build compact wilayah autocomplete index (provinces + regencies + scraped districts)
-  const natProvs = (await readJsonSafe(path.join(v1Dir, "wilayah", "national", "provinces.json"), [])) || [];
-  const natRegs = (await readJsonSafe(path.join(v1Dir, "wilayah", "national", "regencies-all.json"), [])) || [];
+  const natProvs = (await readJsonLenient(path.join(v1Dir, "wilayah", "national", "provinces.json"), [], logger)) || [];
+  const natRegs = (await readJsonLenient(path.join(v1Dir, "wilayah", "national", "regencies-all.json"), [], logger)) || [];
 
   const scrapedDistricts = [];
   const distIndexDir = path.join(v1Dir, "wilayah", "districts");
   try {
     const distFiles = (await readdir(distIndexDir)).filter((f) => f.endsWith(".json")).sort();
     for (const f of distFiles) {
-      const list = await readJsonSafe(path.join(distIndexDir, f), []);
+      const list = await readJsonLenient(path.join(distIndexDir, f), [], logger);
       if (Array.isArray(list)) scrapedDistricts.push(...list);
     }
   } catch (err) {
@@ -151,7 +151,7 @@ export async function buildSearchAndSdk({
       }
 
       for (const sf of shardFiles) {
-        const shard = await readJsonSafe(path.join(provPath, sf), null);
+        const shard = await readJsonLenient(path.join(provPath, sf), null, logger);
         if (!shard || !Array.isArray(shard.data)) continue;
 
         for (const s of shard.data) {
@@ -187,7 +187,7 @@ export async function buildSearchAndSdk({
             tc: s.stats?.teachers ?? null,
           });
 
-          const tokens = tokenizeForSearch(`${s.name} ${s.district_name || ""}`);
+          const tokens = tokenizeForSearch(`${s.name || ""} ${s.district_name || ""}`);
           for (const tok of tokens) {
             let regMap = tokenToRegencies.get(tok);
             if (!regMap) {
@@ -207,11 +207,11 @@ export async function buildSearchAndSdk({
   let totalIndexedSchools = 0;
 
   const sortedRegEntries = Array.from(byRegency.values()).sort((a, b) =>
-    a.regency_code.localeCompare(b.regency_code)
+    String(a.regency_code ?? "").localeCompare(String(b.regency_code ?? ""))
   );
 
   for (const bucket of sortedRegEntries) {
-    bucket.items.sort((a, b) => a.n.localeCompare(b.n));
+    bucket.items.sort((a, b) => String(a?.n ?? "").localeCompare(String(b?.n ?? "")));
     await writeJsonAtomic(path.join(regencySearchDir, `${bucket.regency_code}.json`), {
       regency_code: bucket.regency_code,
       regency_name: bucket.regency_name,

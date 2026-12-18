@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
-import { ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
+import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
+import { readJsonLenient } from "./read-lenient.js";
 
 async function collectCurrentMap(distDir) {
   const map = new Map(); // npsn -> { accreditation, name }
@@ -19,7 +20,7 @@ async function collectCurrentMap(distDir) {
       continue;
     }
     for (const f of files) {
-      const shard = await readJsonSafe(path.join(root, prov, f), null);
+      const shard = await readJsonLenient(path.join(root, prov, f), null);
       if (!shard || !Array.isArray(shard.data)) continue;
       for (const s of shard.data) {
         if (!s?.npsn) continue;
@@ -47,7 +48,9 @@ export async function buildDiffAndChangelog({ dataDir, distDir, updateBaseline =
   const currentMap = await collectCurrentMap(distDir);
   const currentNpsn = new Set(currentMap.keys());
 
-  const baseline = await readJsonSafe(baselinePath, null);
+  // Baseline korup = diperlakukan sebagai snapshot awal (jujur via
+  // is_initial_snapshot=true), bukan crash yang menghentikan build.
+  const baseline = await readJsonLenient(baselinePath, null, logger);
   const isInitial = !baseline || !Array.isArray(baseline.npsn_list);
 
   let added = 0;
@@ -120,8 +123,9 @@ export async function buildDiffAndChangelog({ dataDir, distDir, updateBaseline =
 
   // Changelog: prepend entry, simpan max 20
   const changelogPath = path.join(v1Dir, "changelog.json");
-  const prevLog = await readJsonSafe(changelogPath, []);
-  const entries = Array.isArray(prevLog) ? prevLog : (prevLog.entries || []);
+  const prevLog = await readJsonLenient(changelogPath, [], logger);
+  const prevEntries = Array.isArray(prevLog) ? prevLog : prevLog?.entries;
+  const entries = Array.isArray(prevEntries) ? prevEntries : [];
   const newEntry = {
     date: generatedAt.slice(0, 10),
     generated_at: generatedAt,

@@ -15,11 +15,12 @@
 // Tanpa dependensi (zip/deflate via node:zlib, XML via regex) karena
 // package.json proyek ini dependency-free.
 
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
 import { escapeCsvCell as csvField } from "../src/utils/normalizer.js";
+import { atomicWriteFile } from "../src/core/fs-utils.js";
 
 const DEFAULT_URL = "https://data.kemdiktisaintek.go.id/download/datasets/6";
 const DEFAULT_OUT = "data/seed/universities-national.csv";
@@ -188,7 +189,7 @@ async function main() {
     lines.push(headerOut.map((k) => csvField(m[k])).join(","));
   }
   await mkdir(path.dirname(outPath), { recursive: true });
-  await writeFile(outPath, `${lines.join("\n")}\n`, "utf8");
+  await atomicWriteFile(outPath, `${lines.join("\n")}\n`);
   const provs = new Set(mapped.map((m) => m.province_name));
   console.log(`OK: ${mapped.length} kampus, ${provs.size} provinsi -> ${outPath}`);
 }

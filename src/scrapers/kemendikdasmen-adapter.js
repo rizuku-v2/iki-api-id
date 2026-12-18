@@ -325,7 +325,7 @@ export class KemendikdasmenAdapter {
     this.http = httpClient;
     this.sekolahKitaUrl = sekolahKitaUrl.replace(/\/+$/, "");
     this.portalDataUrl = portalDataUrl.replace(/\/+$/, "");
-    this.pageSize = Math.max(1, Math.min(pageSize, 100));
+    this.pageSize = Number.isFinite(pageSize) ? Math.max(1, Math.min(pageSize, 100)) : 100;
     this.logger = logger;
   }
 
@@ -421,18 +421,29 @@ export class KemendikdasmenAdapter {
     // Kandidat pertama yang cocok belum tentu ejaan kanonis upstream (mis. "Kota Jakarta
     // Pusat" hanya cocok 1 baris liar sementara "Kota Adm. Jakarta Pusat" yang benar memuat
     // ribuan). Pindai SEMUA kandidat, menangkan total terbesar.
+    // Satu kandidat yang gagal transien tidak boleh membunuh kandidat sehat lain.
+    let candidateErrors = 0;
     for (const candidate of candidates) {
-      const res = await this.searchSchoolsPage({
-        page: 0,
-        size: this.pageSize,
-        kabupatenKota: candidate,
-        ...extraFilters,
-      });
+      let res = null;
+      try {
+        res = await this.searchSchoolsPage({
+          page: 0,
+          size: this.pageSize,
+          kabupatenKota: candidate,
+          ...extraFilters,
+        });
+      } catch {
+        candidateErrors += 1;
+        continue;
+      }
       if (res.total > best.total || (res.total === best.total && res.rows.length > best.rows.length)) {
         best = { ...res, queryUsed: candidate };
       }
     }
     if (best.total > 0) return best;
+    if (candidateErrors === candidates.length && candidates.length > 0) {
+      throw new Error(`Semua ${candidates.length} kandidat query kab/kota gagal untuk '${portalRegencyName}'.`);
+    }
 
     // Fallback: ejaan kapitalisasi upstream bisa berbeda total dari Portal Data
     // ("Kab. halmahera Utara" vs "Kab. Halmahera Utara") sehingga semua kandidat persis
@@ -442,12 +453,17 @@ export class KemendikdasmenAdapter {
     if (keyword) {
       const kabFrequency = new Map();
       for (let page = 0; page < 2; page += 1) {
-        const res = await this.searchSchoolsPage({
-          page,
-          size: 100,
-          keyword,
-          ...extraFilters,
-        });
+        let res = null;
+        try {
+          res = await this.searchSchoolsPage({
+            page,
+            size: 100,
+            keyword,
+            ...extraFilters,
+          });
+        } catch {
+          break;
+        }
         for (const row of res.rows) {
           const kab = cleanWhitespace(row.kabupaten);
           if (kab) kabFrequency.set(kab, (kabFrequency.get(kab) || 0) + 1);
@@ -459,12 +475,17 @@ export class KemendikdasmenAdapter {
         .map(([kab]) => kab)
         .slice(0, 5);
       for (const kab of ranked) {
-        const res = await this.searchSchoolsPage({
-          page: 0,
-          size: this.pageSize,
-          kabupatenKota: kab,
-          ...extraFilters,
-        });
+        let res = null;
+        try {
+          res = await this.searchSchoolsPage({
+            page: 0,
+            size: this.pageSize,
+            kabupatenKota: kab,
+            ...extraFilters,
+          });
+        } catch {
+          continue;
+        }
         if (res.total > best.total) {
           best = { ...res, queryUsed: kab };
         }

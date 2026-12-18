@@ -31,6 +31,7 @@ concurrency:
 jobs:
   enrich-province-matrix:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
@@ -57,6 +58,16 @@ jobs:
             echo "province_code harus 6 digit (mis. 020000), dapat: '${{ inputs.province_code }}'"
             exit 1
           fi
+          # CLI hanya clamp bawah (>0, >=0): tegakkan batas dok (maks 6, min 120)
+          # agar typo tidak menghantam upstream sampai IP diblokir.
+          if ! echo "${{ inputs.concurrency }}" | grep -Eq '^[1-6]$'; then
+            echo "concurrency harus 1-6 (dapat: '${{ inputs.concurrency }}')"
+            exit 1
+          fi
+          if ! echo "${{ inputs.delay_ms }}" | grep -Eq '^[0-9]+$' || [ "${{ inputs.delay_ms }}" -lt 120 ]; then
+            echo "delay_ms minimal 120 (dapat: '${{ inputs.delay_ms }}')"
+            exit 1
+          fi
 
       - name: Scrape & Enrich shard ${{ matrix.shard }}/4 for province ${{ inputs.province_code }}
         run: |
@@ -73,6 +84,7 @@ jobs:
   publish-province-bundle:
     needs: [enrich-province-matrix]
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

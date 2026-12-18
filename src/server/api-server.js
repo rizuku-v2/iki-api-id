@@ -394,9 +394,17 @@ export function createIkiApiServer({
         return;
       }
 
-      const uniMatch = pathname.match(/^\/v1\/universities\/([A-Za-z0-9_-]+)$/);
+      const uniMatch = pathname.match(/^\/v1\/universities\/([A-Za-z0-9_%-]+)$/);
       if (uniMatch) {
-        const data = await client.getUniversityByCode(decodeURIComponent(uniMatch[1]));
+        let uniCode;
+        try {
+          uniCode = decodeURIComponent(uniMatch[1]);
+        } catch {
+          // Persen mentah (%E0%A4%A) bukan 500: kode tidak valid.
+          sendJson(req, res, 404, { ok: false, error: "Perguruan tinggi tidak ditemukan." });
+          return;
+        }
+        const data = await client.getUniversityByCode(uniCode);
         if (!data) {
           sendJson(req, res, 404, { ok: false, error: "Perguruan tinggi tidak ditemukan." });
           return;
