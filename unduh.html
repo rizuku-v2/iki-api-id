@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="description" content="Unduh dataset Indonesia: NDJSON, CSV, GeoJSON, SQL, SQLite FTS5. SDK JS, Python, PHP dan Web Components." />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://tile.openstreetmap.org" />
+  <link rel="preconnect" href="https://github.com" />
+  <link rel="preconnect" href="https://api.github.com" />
+  <link rel="canonical" href="https://rizuku-v2.github.io/iki-api-id/unduh.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IkiApi" />
+  <meta property="og:title" content="Unduh & SDK · IkiApi" />
+  <meta property="og:description" content="Unduh dataset Indonesia: NDJSON, CSV, GeoJSON, SQL, SQLite FTS5. SDK JS, Python, PHP dan Web Components." />
+  <meta property="og:url" content="https://rizuku-v2.github.io/iki-api-id/unduh.html" />
+  <meta property="og:image" content="https://rizuku-v2.github.io/iki-api-id/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./assets/site.css" />
+  <title>Unduh & SDK · IkiApi</title>
+</head>
+<body data-page="unduh">
+  <a class="skip" href="#main">Lewati ke konten</a>
+<noscript><div class="container"><p class="callout brand">Halaman ini butuh JavaScript untuk demo interaktif. Data mentah: <a href="./v1/catalog.json">v1/catalog.json</a>.</p></div></noscript>
+<header class="site-header"><div class="flag-line" aria-hidden="true"></div><div class="container header-in">
+  <a class="brand" href="./index.html"><span class="aksara" title="dibaca iki: ini (Bhs. Jawa)">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a>
+  <nav class="site-nav" aria-label="Navigasi utama"><a href="./index.html" data-nav="index">Beranda</a><a href="./sekolah.html" data-nav="sekolah">Sekolah</a><a href="./wilayah.html" data-nav="wilayah">Wilayah</a><a href="./kampus.html" data-nav="kampus">Kampus</a><a href="./peta.html" data-nav="peta">Peta</a><a href="./analitik.html" data-nav="analitik">Analitik</a><a href="./kualitas.html" data-nav="kualitas">Kualitas</a><a href="./unduh.html" data-nav="unduh">Unduh</a><a href="./sumber.html" data-nav="sumber">Sumber</a></nav>
+  <div class="header-meta"><span class="lbl">v1</span><a class="gh-link" id="gh-widget" href="https://github.com/rizuku-v2/iki-api-id" target="_blank" rel="noopener" title="Buka di GitHub"><span class="star" aria-hidden="true">★</span><b id="gh-stars" data-repo="rizuku-v2/iki-api-id">…</b><span class="fork-part" aria-hidden="true">⑂ <span id="gh-forks">…</span></span><span class="gh-word">GitHub</span></a></div>
+</div></header>
+<main class="container" id="main">
+<div class="pagehead"><p class="crumb">Dataset · SDK</p><h1>Unduh & SDK</h1><p>Dump penuh tervalidasi via GitHub Releases, tiga SDK zero-dependency, dan Web Components siap tempel.</p></div><section class="card"><h2>Dataset penuh (GitHub Releases)</h2><div class="dl-grid"><a class="dl-btn" href="https://github.com/rizuku-v2/iki-api-id/releases/download/latest/schools-full.ndjson.gz"><span><strong>schools-full.ndjson.gz</strong><span>Seluruh sekolah, 1 baris 1 JSON</span></span><span>↓</span></a><a class="dl-btn" href="https://github.com/rizuku-v2/iki-api-id/releases/download/latest/schools-full.csv.gz"><span><strong>schools-full.csv.gz</strong><span>Seluruh sekolah format CSV</span></span><span>↓</span></a><a class="dl-btn" href="https://github.com/rizuku-v2/iki-api-id/releases/download/latest/wilayah-indonesia.json.gz"><span><strong>wilayah-indonesia.json.gz</strong><span>Wilayah 4 level + crosswalk</span></span><span>↓</span></a><a class="dl-btn" href="https://github.com/rizuku-v2/iki-api-id/releases/download/latest/wilayah-indonesia.csv.gz"><span><strong>wilayah-indonesia.csv.gz</strong><span>Wilayah format CSV</span></span><span>↓</span></a><a class="dl-btn" href="https://github.com/rizuku-v2/iki-api-id/releases/download/latest/provinces-indonesia.geojson.gz"><span><strong>provinces-indonesia.geojson.gz</strong><span>38 poligon provinsi</span></span><span>↓</span></a><a class="dl-btn" href="https://github.com/rizuku-v2/iki-api-id/releases/download/latest/regencies-indonesia.geojson.gz"><span><strong>regencies-indonesia.geojson.gz</strong><span>514 poligon kab/kota</span></span><span>↓</span></a><a class="dl-btn" href="https://github.com/rizuku-v2/iki-api-id/releases/download/latest/iki-api-seed.sql.gz"><span><strong>iki-api-seed.sql.gz</strong><span>Seed SQL Postgres/MySQL</span></span><span>↓</span></a><a class="dl-btn" href="https://github.com/rizuku-v2/iki-api-id/releases/download/latest/iki-api.sqlite.gz"><span><strong>iki-api.sqlite.gz</strong><span>SQLite + FTS5 siap query</span></span><span>↓</span></a><a class="dl-btn" href="https://github.com/rizuku-v2/iki-api-id/releases/download/latest/SHA256SUMS.txt"><span><strong>SHA256SUMS.txt</strong><span>Checksum verifikasi</span></span><span>↓</span></a></div></section><section class="card"><h2>Contoh kode</h2><div class="tabs"><button class="btn" data-lang="sdk" aria-pressed="true">JS/TS SDK</button><button class="btn" data-lang="python" aria-pressed="false">Python SDK</button><button class="btn" data-lang="php" aria-pressed="false">PHP SDK</button><button class="btn" data-lang="nearby" aria-pressed="false">GPS Nearby</button><button class="btn" data-lang="selfhost" aria-pressed="false">Self-Host / Docker</button><button class="btn" data-lang="curl" aria-pressed="false">cURL</button></div><pre id="code-snippet"></pre></section><div class="grid-2"><section class="card"><h2>Coba: <code>&lt;iki-api-region-picker&gt;</code></h2><iki-api-region-picker id="demo-region-widget" base-url="."></iki-api-region-picker><pre id="out-widget-region">Pilih wilayah di atas untuk melihat payload event 'iki-api-change'.</pre></section><section class="card"><h2>Coba: <code>&lt;iki-api-school-picker&gt;</code></h2><iki-api-school-picker id="demo-school-widget" base-url="."></iki-api-school-picker><pre id="out-widget-school">Cari &amp; klik sekolah di atas untuk melihat payload event 'iki-api-select'.</pre></section></div><section class="card"><h2>Galeri integrasi per framework</h2><p class="sub">Pola yang sama di semua stack: muat 1 file widget, pasang elemen, dengar event.</p><div class="tabs"><button class="btn" data-fw="html" aria-pressed="true">HTML</button><button class="btn" data-fw="react" aria-pressed="false">React</button><button class="btn" data-fw="vue" aria-pressed="false">Vue</button><button class="btn" data-fw="blade" aria-pressed="false">Laravel Blade</button><button class="btn" data-fw="php" aria-pressed="false">PHP Native</button></div><pre id="fw-snippet"></pre><form action="https://codepen.io/pen/define" method="POST" target="_blank" style="margin-top:10px"><input type="hidden" name="data" id="codepen-data" value="" /><button class="btn" type="submit">Buka demo HTML di CodePen</button></form></section>
+</main>
+<footer class="site-footer"><div class="container"><div class="f-top"><div class="f-brand"><a class="brand" href="./index.html"><span class="aksara">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a><p>File JSON statis: sekolah, wilayah, desa, kampus, peta, analitik. Gratis, tanpa API key.</p></div><p class="f-fresh"><span id="ft-date">Data …</span><br/>Sinkronisasi bulanan.</p></div><div class="f-rows"><div class="f-row"><span class="fk">Jelajahi</span><nav aria-label="Jelajahi"><a href="./sekolah.html">Sekolah</a><a href="./wilayah.html">Wilayah</a><a href="./kampus.html">Kampus</a><a href="./peta.html">Peta</a><a href="./analitik.html">Analitik</a></nav></div><div class="f-row"><span class="fk">Data</span><nav aria-label="Data"><a href="./kualitas.html">Kualitas</a><a href="./unduh.html">Unduh</a><a href="./openapi.json">OpenAPI</a><a href="./v1/catalog.json">Katalog</a><a href="./v1/changelog.json">Changelog</a></nav></div><div class="f-row"><span class="fk">Kode</span><nav aria-label="Kode"><a href="./sdk/iki-api.mjs">SDK JS</a><a href="./sdk/iki_api.py">SDK Python</a><a href="./sdk/IkiApiClient.php">SDK PHP</a><a href="./widgets/iki-api-widgets.mjs">Widget</a><a href="./sumber.html">Sumber</a></nav></div></div><div class="f-bottom"><span>ꦲꦶꦏꦶ IkiApi · <a href="https://www.rizuku.my.id/" target="_blank" rel="noopener">RizukiDesz</a> · <a href="https://github.com/rizuku-v2/iki-api-id/blob/main/LICENSE.md" target="_blank" rel="noopener">MIT</a></span><span>Data: Kemendikdasmen · Kemdiktisaintek · seed desa cahyadsn</span><span class="right">Base URL: <code>https://rizuku-v2.github.io/iki-api-id</code></span></div></div></footer>
+<!-- Tanpa defer: script halaman di bawah bergantung pada window.Iki (file 3 KB, block diabaikan). -->
+<script src="./assets/site.js"></script>
+  <script type="module" src="./widgets/iki-api-widgets.mjs"></script>
+<script>
+(function () {
+  var SNIPPETS = {
+    sdk: 'import { createIkiApiClient } from "https://rizuku-v2.github.io/iki-api-id/sdk/iki-api.mjs";\n\n' +
+      'const api = createIkiApiClient();\n' +
+      'const analytics = await api.getNationalAnalytics();\n' +
+      'const sma = await api.searchSchools({ regencyCode: "026600", stage: "SMA", accreditation: "A" });\n' +
+      'console.log(analytics.rates_pct, sma.meta);',
+    python: '# Unduh 1 file zero-dependency SDK: curl -O https://rizuku-v2.github.io/iki-api-id/sdk/iki_api.py\n' +
+      'from iki_api import IkiApiClient\n\n' +
+      'api = IkiApiClient()\n' +
+      'school = api.get_school_by_npsn("20223819")\n' +
+      'nearby = api.find_nearby_schools(-6.1754, 106.8272, radius_km=3, stage="SMA")\n' +
+      'print(school["name"], nearby["meta"])',
+    php: '<?php\n// Unduh 1 file zero-dependency SDK: curl -O https://rizuku-v2.github.io/iki-api-id/sdk/IkiApiClient.php\n' +
+      'require_once "IkiApiClient.php";\n\n' +
+      '$api = new IkiApiClient();\n' +
+      '$school = $api->getSchoolByNpsn("20223819");\n' +
+      '$nearby = $api->findNearbySchools(-6.1754, 106.8272, 3.0, "SMA");\n' +
+      'print_r([$school["name"] ?? null, $nearby["total_within_radius"]]);',
+    nearby: 'import { createIkiApiClient } from "https://rizuku-v2.github.io/iki-api-id/sdk/iki-api.mjs";\n\n' +
+      'const api = createIkiApiClient();\n' +
+      'const nearby = await api.findNearbySchools({ lat: -6.1754, lng: 106.8272, radiusKm: 3, stage: "SMA" });\n' +
+      'console.log(nearby.meta, nearby.data);',
+    selfhost: '# Self-Hosted REST API (zero-dependency, port 8787)\nnpm run serve\n\n' +
+      '# Docker Compose di VPS\ndocker compose up -d --build\n\n' +
+      '# Cloudflare Workers Edge Rp 0\nnpx wrangler deploy -c workers/wrangler.toml',
+    curl: 'curl -s "https://rizuku-v2.github.io/iki-api-id/v1/analytics/national.json" | jq ".rates_pct"\n' +
+      'PTR=$(curl -s "https://rizuku-v2.github.io/iki-api-id/v1/schools/npsn/20/20223.json" | jq -r ".\"20223819\" | join(\"/\")")\n' +
+      'curl -s "https://rizuku-v2.github.io/iki-api-id/v1/schools/district/$PTR.json" | jq \'.data[] | select(.npsn=="20223819")\'',
+  };
+  function show(lang, btn) {
+    document.getElementById('code-snippet').textContent = SNIPPETS[lang] || SNIPPETS.sdk;
+    document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+  }
+  document.querySelectorAll('[data-lang]').forEach(function (btn) {
+    btn.addEventListener('click', function () { show(btn.dataset.lang, btn); });
+  });
+  show('sdk', document.querySelector('[data-lang="sdk"]'));
+  var FW = {
+    html: '<script type="module" src="https://rizuku-v2.github.io/iki-api-id/widgets/iki-api-widgets.mjs"><\/script>\n\n' +
+      '<iki-api-region-picker theme="dark"><\/iki-api-region-picker>\n' +
+      '<iki-api-school-picker regency-code="026600" stage="SMA"><\/iki-api-school-picker>\n\n' +
+      '<script>\n' +
+      '  document.querySelector("iki-api-school-picker")\n' +
+      '    .addEventListener("iki-api-select", (e) => console.log(e.detail.npsn));\n' +
+      '<\/script>',
+    react: 'import { useEffect, useRef } from "react";\n\n' +
+      'export default function SekolahPicker({ onPilih }) {\n' +
+      '  const ref = useRef(null);\n' +
+      '  useEffect(() => {\n' +
+      '    import("https://rizuku-v2.github.io/iki-api-id/widgets/iki-api-widgets.mjs");\n' +
+      '    const el = ref.current;\n' +
+      '    const fn = (e) => onPilih(e.detail);\n' +
+      '    el.addEventListener("iki-api-select", fn);\n' +
+      '    return () => el.removeEventListener("iki-api-select", fn);\n' +
+      '  }, [onPilih]);\n' +
+      '  return <iki-api-school-picker ref={ref} regency-code="026600" stage="SMA" />;\n' +
+      '}',
+    vue: '<script setup>\n' +
+      'import { onMounted, ref } from "vue";\n' +
+      'const npsn = ref("");\n' +
+      'onMounted(() => import("https://rizuku-v2.github.io/iki-api-id/widgets/iki-api-widgets.mjs"));\n' +
+      '<\/script>\n\n' +
+      '<template>\n' +
+      '  <iki-api-school-picker regency-code="026600" stage="SMA"\n' +
+      '    @iki-api-select="npsn = $event.detail.npsn" />\n' +
+      '  <p>NPSN terpilih: {{ npsn }}</p>\n' +
+      '<\/template>',
+    blade: '{{-- resources/views/sekolah.blade.php --}}\n' +
+      '<iki-api-region-picker id="wil"></iki-api-region-picker>\n' +
+      '<iki-api-school-picker id="sek" stage="SMA"></iki-api-school-picker>\n' +
+      '<input type="hidden" name="npsn" id="npsn">\n\n' +
+      '@push("scripts")\n' +
+      '<script type="module" src="https://rizuku-v2.github.io/iki-api-id/widgets/iki-api-widgets.mjs"><\/script>\n' +
+      '<script type="module">\n' +
+      '  const wil = document.getElementById("wil");\n' +
+      '  const sek = document.getElementById("sek");\n' +
+      '  wil.addEventListener("iki-api-change", (e) => { sek.setAttribute("regency-code", e.detail.regency.dapodik_code); });\n' +
+      '  sek.addEventListener("iki-api-select", (e) => { document.getElementById("npsn").value = e.detail.npsn; });\n' +
+      '<\/script>\n' +
+      '@endpush',
+    php: '<?php\n// Tanpa composer: 1 file SDK stdlib\n' +
+      'require_once __DIR__ . "/IkiApiClient.php"; // curl -O https://rizuku-v2.github.io/iki-api-id/sdk/IkiApiClient.php\n\n' +
+      '$api = new IkiApiClient();\n' +
+      '$prov = $api->getProvinces();          // 38 provinsi\n' +
+      '$sma = $api->searchSchools("", "026600", "", "SMA"); // SMA di Depok\n' +
+      '$s = $api->getSchoolByNpsn($_GET["npsn"] ?? "20223819");\n' +
+      'echo htmlspecialchars($s["name"] ?? "tidak ketemu");',
+  };
+  function showFw(fw, btn) {
+    document.getElementById('fw-snippet').textContent = FW[fw] || FW.html;
+    document.querySelectorAll('[data-fw]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+  }
+  document.querySelectorAll('[data-fw]').forEach(function (btn) {
+    btn.addEventListener('click', function () { showFw(btn.dataset.fw, btn); });
+  });
+  showFw('html', document.querySelector('[data-fw="html"]'));
+  document.getElementById('codepen-data').value = JSON.stringify({ title: 'IkiApi Widget Demo', html: FW.html });
+  document.getElementById('demo-region-widget').addEventListener('iki-api-change', function (ev) {
+    document.getElementById('out-widget-region').textContent = JSON.stringify(ev.detail, null, 2);
+  });
+  document.getElementById('demo-school-widget').addEventListener('iki-api-select', function (ev) {
+    document.getElementById('out-widget-school').textContent = JSON.stringify(ev.detail, null, 2);
+  });
+})();
+</script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); }</script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+{
+  "generated_at": "2026-12-18T06:42:16.313Z",
+  "totals": {
+    "villages": 83548,
+    "districts": 7285,
+    "regencies": 514,
+    "provinces_covered": 38,
+    "matched_districts": 7258,
+    "ambiguous_districts": 0,
+    "fuzzy_matches": 124,
+    "override_matches": 25,
+    "overrides_applied": [
+      "022100-kec-kotabaru->321525",
+      "052200-kec-ijen->351119",
+      "056300-kec-kota-kediri->357102",
+      "070100-kec-stm-hilir->120708",
+      "071000-kec-tantom-angkola->120330",
+      "076000-kec-medan-kota-belawan->127108",
+      "080200-kec-ii-koto->130812",
+      "080500-kec-v-koto-kampung-dalam->130506",
+      "080500-kec-vi-lingkung->130517",
+      "080500-kec-vii-koto-sungai-sarik->130505",
+      "110600-kec-bulan-tengah-suku-ulu->160514",
+      "110900-kec-bpr-ranau-tengah->160912",
+      "210400-kec-yaru->810306",
+      "210800-kec-mdona-hiera->810803",
+      "210800-kec-moa-lakor->810801",
+      "210800-kec-pulau-pulau-babar->810804",
+      "210800-kec-pulau-pulau-terselatan->810807",
+      "210800-kec-wetar->810806",
+      "241000-kec-riung-selatan-wolomeze->530916",
+      "252800-kec-mamberamo-ilir-hilir->912005",
+      "252800-kec-mamberamo-ulu-hulu->912002",
+      "260600-kec-pelabai->170709",
+      "330300-kec-alu->760415",
+      "330300-kec-tubbitaramanu->760405",
+      "340200-kec-pulau-bunyu->650110"
+    ],
+    "overrides_skipped": [],
+    "match_rate_pct": 99.63
+  },
+  "by_province": [
+    {
+      "province_kemendagri_code": "11",
+      "province_name": "Aceh",
+      "regencies": 23,
+      "villages": 6500
+    },
+    {
+      "province_kemendagri_code": "12",
+      "province_name": "Sumatera Utara",
+      "regencies": 33,
+      "villages": 6110
+    },
+    {
+      "province_kemendagri_code": "13",
+      "province_name": "Sumatera Barat",
+      "regencies": 19,
+      "villages": 1265
+    },
+    {
+      "province_kemendagri_code": "14",
+      "province_name": "Riau",
+      "regencies": 12,
+      "villages": 1862
+    },
+    {
+      "province_kemendagri_code": "15",
+      "province_name": "Jambi",
+      "regencies": 11,
+      "villages": 1585
+    },
+    {
+      "province_kemendagri_code": "16",
+      "province_name": "Sumatera Selatan",
+      "regencies": 17,
+      "villages": 3259
+    },
+    {
+      "province_kemendagri_code": "17",
+      "province_name": "Bengkulu",
+      "regencies": 10,
+      "villages": 1513
+    },
+    {
+      "province_kemendagri_code": "18",
+      "province_name": "Lampung",
+      "regencies": 15,
+      "villages": 2651
+    },
+    {
+      "province_kemendagri_code": "19",
+      "province_name": "Kepulauan Bangka Belitung",
+      "regencies": 7,
+      "villages": 393
+    },
+    {
+      "province_kemendagri_code": "21",
+      "province_name": "Kepulauan Riau",
+      "regencies": 7,
+      "villages": 419
+    },
+    {
+      "province_kemendagri_code": "31",
+      "province_name": "DKI Jakarta",
+      "regencies": 6,
+      "villages": 267
+    },
+    {
+      "province_kemendagri_code": "32",
+      "province_name": "Jawa Barat",
+      "regencies": 27,
+      "villages": 5956
+    },
+    {
+      "province_kemendagri_code": "33",
+      "province_name": "Jawa Tengah",
+      "regencies": 35,
+      "villages": 8563
+    },
+    {
+      "province_kemendagri_code": "34",
+      "province_name": "DI Yogyakarta",
+      "regencies": 5,
+      "villages": 438
+    },
+    {
+      "province_kemendagri_code": "35",
+      "province_name": "Jawa Timur",
+      "regencies": 38,
+      "villages": 8494
+    },
+    {
+      "province_kemendagri_code": "36",
+      "province_name": "Banten",
+      "regencies": 8,
+      "villages": 1552
+    },
+    {
+      "province_kemendagri_code": "51",
+      "province_name": "Bali",
+      "regencies": 9,
+      "villages": 716
+    },
+    {
+      "province_kemendagri_code": "52",
+      "province_name": "Nusa Tenggara Barat",
+      "regencies": 10,
+      "villages": 1166
+    },
+    {
+      "province_kemendagri_code": "53",
+      "province_name": "Nusa Tenggara Timur",
+      "regencies": 22,
+      "villages": 3442
+    },
+    {
+      "province_kemendagri_code": "61",
+      "province_name": "Kalimantan Barat",
+      "regencies": 14,
+      "villages": 2145
+    },
+    {
+      "province_kemendagri_code": "62",
+      "province_name": "Kalimantan Tengah",
+      "regencies": 14,
+      "villages": 1571
+    },
+    {
+      "province_kemendagri_code": "63",
+      "province_name": "Kalimantan Selatan",
+      "regencies": 13,
+      "villages": 2016
+    },
+    {
+      "province_kemendagri_code": "64",
+      "province_name": "Kalimantan Timur",
+      "regencies": 10,
+      "villages": 1038
+    },
+    {
+      "province_kemendagri_code": "65",
+      "province_name": "Kalimantan Utara",
+      "regencies": 5,
+      "villages": 482
+    },
+    {
+      "province_kemendagri_code": "71",
+      "province_name": "Sulawesi Utara",
+      "regencies": 15,
+      "villages": 1839
+    },
+    {
+      "province_kemendagri_code": "72",
+      "province_name": "Sulawesi Tengah",
+      "regencies": 13,
+      "villages": 2017
+    },
+    {
+      "province_kemendagri_code": "73",
+      "province_name": "Sulawesi Selatan",
+      "regencies": 24,
+      "villages": 3060
+    },
+    {
+      "province_kemendagri_code": "74",
+      "province_name": "Sulawesi Tenggara",
+      "regencies": 17,
+      "villages": 2285
+    },
+    {
+      "province_kemendagri_code": "75",
+      "province_name": "Gorontalo",
+      "regencies": 6,
+      "villages": 729
+    },
+    {
+      "province_kemendagri_code": "76",
+      "province_name": "Sulawesi Barat",
+      "regencies": 6,
+      "villages": 648
+    },
+    {
+      "province_kemendagri_code": "81",
+      "province_name": "Maluku",
+      "regencies": 11,
+      "villages": 1235
+    },
+    {
+      "province_kemendagri_code": "82",
+      "province_name": "Maluku Utara",
+      "regencies": 10,
+      "villages": 1185
+    },
+    {
+      "province_kemendagri_code": "91",
+      "province_name": "Papua",
+      "regencies": 9,
+      "villages": 999
+    },
+    {
+      "province_kemendagri_code": "92",
+      "province_name": "Papua Barat",
+      "regencies": 7,
+      "villages": 817
+    },
+    {
+      "province_kemendagri_code": "93",
+      "province_name": "Papua Selatan",
+      "regencies": 4,
+      "villages": 690
+    },
+    {
+      "province_kemendagri_code": "94",
+      "province_name": "Papua Tengah",
+      "regencies": 8,
+      "villages": 1113
+    },
+    {
+      "province_kemendagri_code": "95",
+      "province_name": "Papua Pegunungan",
+      "regencies": 8,
+      "villages": 2547
+    },
+    {
+      "province_kemendagri_code": "96",
+      "province_name": "Papua Barat Daya",
+      "regencies": 6,
+      "villages": 981
+    }
+  ]
+}

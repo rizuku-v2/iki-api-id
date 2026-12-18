@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="description" content="Cari 561 ribu sekolah Indonesia per kabupaten: filter jenjang, status, akreditasi. Export CSV dan GeoJSON." />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://tile.openstreetmap.org" />
+  <link rel="preconnect" href="https://github.com" />
+  <link rel="preconnect" href="https://api.github.com" />
+  <link rel="canonical" href="https://rizuku-v2.github.io/iki-api-id/sekolah.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IkiApi" />
+  <meta property="og:title" content="Cari Sekolah · IkiApi" />
+  <meta property="og:description" content="Cari 561 ribu sekolah Indonesia per kabupaten: filter jenjang, status, akreditasi. Export CSV dan GeoJSON." />
+  <meta property="og:url" content="https://rizuku-v2.github.io/iki-api-id/sekolah.html" />
+  <meta property="og:image" content="https://rizuku-v2.github.io/iki-api-id/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./assets/site.css" />
+  <title>Cari Sekolah · IkiApi</title>
+</head>
+<body data-page="sekolah">
+  <a class="skip" href="#main">Lewati ke konten</a>
+<noscript><div class="container"><p class="callout brand">Halaman ini butuh JavaScript untuk demo interaktif. Data mentah: <a href="./v1/catalog.json">v1/catalog.json</a>.</p></div></noscript>
+<header class="site-header"><div class="flag-line" aria-hidden="true"></div><div class="container header-in">
+  <a class="brand" href="./index.html"><span class="aksara" title="dibaca iki: ini (Bhs. Jawa)">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a>
+  <nav class="site-nav" aria-label="Navigasi utama"><a href="./index.html" data-nav="index">Beranda</a><a href="./sekolah.html" data-nav="sekolah">Sekolah</a><a href="./wilayah.html" data-nav="wilayah">Wilayah</a><a href="./kampus.html" data-nav="kampus">Kampus</a><a href="./peta.html" data-nav="peta">Peta</a><a href="./analitik.html" data-nav="analitik">Analitik</a><a href="./kualitas.html" data-nav="kualitas">Kualitas</a><a href="./unduh.html" data-nav="unduh">Unduh</a><a href="./sumber.html" data-nav="sumber">Sumber</a></nav>
+  <div class="header-meta"><span class="lbl">v1</span><a class="gh-link" id="gh-widget" href="https://github.com/rizuku-v2/iki-api-id" target="_blank" rel="noopener" title="Buka di GitHub"><span class="star" aria-hidden="true">★</span><b id="gh-stars" data-repo="rizuku-v2/iki-api-id">…</b><span class="fork-part" aria-hidden="true">⑂ <span id="gh-forks">…</span></span><span class="gh-word">GitHub</span></a></div>
+</div></header>
+<main class="container" id="main">
+<div class="pagehead"><p class="crumb">Modul 1 · Sekolah</p><h1>Cari Sekolah</h1><p>561 ribu sekolah per kabupaten. Filter jenjang, status, akreditasi. NPSN 8 karakter bisa dicari langsung tanpa pilih wilayah.</p></div><section class="card"><h2>Filter pencarian</h2><div class="form-row"><div class="field"><label for="f-reg">Kabupaten/Kota</label><select id="f-reg"><option value="">Pilih dulu</option></select></div><div class="field"><label for="f-stage">Jenjang</label><select id="f-stage"><option value="">Semua</option></select></div><div class="field"><label for="f-status">Status</label><select id="f-status"><option value="">Semua</option><option value="N">Negeri</option><option value="S">Swasta</option></select></div><div class="field"><label for="f-acc">Akreditasi</label><select id="f-acc"><option value="">Semua</option><option>A</option><option>B</option><option>C</option><option>TT</option><option>TERAKREDITASI</option></select></div></div><div class="form-row" style="margin-top:10px"><div class="field" style="flex:2 1 220px"><label for="f-q">Nama / NPSN</label><input id="f-q" placeholder="mis. sman 1 depok atau 20223819" /></div><button class="btn btn-primary" id="btn-search">Cari Sekolah</button><button class="btn" id="btn-prev">← Prev</button><button class="btn" id="btn-next">Next →</button></div><p class="meta-line" id="search-meta">Memuat indeks pencarian…</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>NPSN</th><th>Nama &amp; Alamat</th><th>Jenjang</th><th>Status</th><th>Akred</th><th>GPS</th></tr></thead><tbody id="search-results"><tr><td colspan="6">Belum ada hasil.</td></tr></tbody></table></div><div class="form-row" style="margin-top:10px"><button class="btn" id="btn-export-csv">Export CSV (100 baris)</button><button class="btn" id="btn-export-geo">Export GeoJSON</button></div></section>
+</main>
+<footer class="site-footer"><div class="container"><div class="f-top"><div class="f-brand"><a class="brand" href="./index.html"><span class="aksara">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a><p>File JSON statis: sekolah, wilayah, desa, kampus, peta, analitik. Gratis, tanpa API key.</p></div><p class="f-fresh"><span id="ft-date">Data …</span><br/>Sinkronisasi bulanan.</p></div><div class="f-rows"><div class="f-row"><span class="fk">Jelajahi</span><nav aria-label="Jelajahi"><a href="./sekolah.html">Sekolah</a><a href="./wilayah.html">Wilayah</a><a href="./kampus.html">Kampus</a><a href="./peta.html">Peta</a><a href="./analitik.html">Analitik</a></nav></div><div class="f-row"><span class="fk">Data</span><nav aria-label="Data"><a href="./kualitas.html">Kualitas</a><a href="./unduh.html">Unduh</a><a href="./openapi.json">OpenAPI</a><a href="./v1/catalog.json">Katalog</a><a href="./v1/changelog.json">Changelog</a></nav></div><div class="f-row"><span class="fk">Kode</span><nav aria-label="Kode"><a href="./sdk/iki-api.mjs">SDK JS</a><a href="./sdk/iki_api.py">SDK Python</a><a href="./sdk/IkiApiClient.php">SDK PHP</a><a href="./widgets/iki-api-widgets.mjs">Widget</a><a href="./sumber.html">Sumber</a></nav></div></div><div class="f-bottom"><span>ꦲꦶꦏꦶ IkiApi · <a href="https://www.rizuku.my.id/" target="_blank" rel="noopener">RizukiDesz</a> · <a href="https://github.com/rizuku-v2/iki-api-id/blob/main/LICENSE.md" target="_blank" rel="noopener">MIT</a></span><span>Data: Kemendikdasmen · Kemdiktisaintek · seed desa cahyadsn</span><span class="right">Base URL: <code>https://rizuku-v2.github.io/iki-api-id</code></span></div></div></footer>
+<!-- Tanpa defer: script halaman di bawah bergantung pada window.Iki (file 3 KB, block diabaikan). -->
+<script src="./assets/site.js"></script>
+<script type="module">
+import { createIkiApiClient } from "./sdk/iki-api.mjs";
+var client = createIkiApiClient({ baseUrl: '.' });
+var fmt = Iki.fmt, esc = Iki.esc, $ = Iki.$;
+var currentPage = 1;
+function filters() {
+  return { q: $('f-q').value, regencyCode: $('f-reg').value, stage: $('f-stage').value, status: $('f-status').value, accreditation: $('f-acc').value };
+}
+function schoolRows(rows) {
+  return rows.map(function (s) {
+    var st = s.status === 'N' ? 'Negeri' : s.status === 'S' ? 'Swasta' : '-';
+    var gps = s.coordinates ? s.coordinates.lat + ', ' + s.coordinates.lng : '-';
+    var addr = [s.address, s.district_name, s.regency_name, s.province_name].filter(Boolean).join(', ');
+    var stat = (s.stats && s.stats.students !== null) ? ' · Siswa ' + fmt(s.stats.students) : '';
+    return '<tr><td><code>' + esc(s.npsn) + '</code></td><td><strong>' + esc(s.name) + '</strong><br/><span style="color:var(--muted)">' + esc(addr + stat) + '</span></td><td>' + esc(s.stage || '-') + '</td><td>' + esc(st) + '</td><td>' + esc(s.accreditation || '-') + '</td><td>' + esc(gps) + '</td></tr>';
+  }).join('');
+}
+function runSearch(page) {
+  currentPage = page || 1;
+  var metaEl = $('search-meta'), listEl = $('search-results');
+  var pre = filters();
+  var qRaw = String(pre.q || '').trim();
+  var isNpsn = /^(\d{8}|[A-Z]\d{7})$/i.test(qRaw);
+  if (!pre.regencyCode && !isNpsn) {
+    metaEl.textContent = 'Pilih kabupaten/kota dulu sebelum mencari. Isi NPSN 8 karakter kalau mau langsung tanpa pilih wilayah.';
+    listEl.innerHTML = '<tr><td colspan="6">Belum ada hasil.</td></tr>';
+    return;
+  }
+  metaEl.textContent = 'Mencari di shard statis...';
+  client.searchSchools({ q: pre.q, regencyCode: pre.regencyCode, stage: pre.stage, status: pre.status, accreditation: pre.accreditation, page: currentPage, limit: 12 }).then(function (res) {
+    metaEl.textContent = 'Ditemukan ' + fmt(res.meta.total) + ' sekolah | Halaman ' + res.meta.page + '/' + Math.max(1, res.meta.total_pages) + ' (' + res.meta.shards_scanned + ' shard dipindai)';
+    $('btn-prev').disabled = res.meta.page <= 1;
+    $('btn-next').disabled = res.meta.page >= res.meta.total_pages;
+    listEl.innerHTML = res.data.length === 0 ? '<tr><td colspan="6">Tidak ada sekolah yang cocok dengan filter ini.</td></tr>' : schoolRows(res.data);
+  }).catch(function (err) { metaEl.textContent = 'Gagal mencari: ' + err.message; });
+}
+function downloadBlob(filename, mimeType, text) {
+  var blob = new Blob([text], { type: mimeType });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+function exportFiltered(format) {
+  var f = filters();
+  client.searchSchools({ q: f.q, regencyCode: f.regencyCode, stage: f.stage, status: f.status, accreditation: f.accreditation, page: 1, limit: 100 }).then(function (res) {
+    var rows = res.data || [];
+    if (rows.length === 0) { alert('Tidak ada data sekolah untuk diekspor dengan filter saat ini.'); return; }
+    if (format === 'csv') {
+      var csvEsc = function (v) { var s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+      var header = 'npsn,name,stage,status,accreditation,address,postal_code,lat,lng,district_name,regency_name,province_name';
+      var lines = rows.map(function (s) {
+        return [s.npsn, s.name, s.stage, s.status, s.accreditation, s.address, s.postal_code, s.coordinates ? s.coordinates.lat : '', s.coordinates ? s.coordinates.lng : '', s.district_name, s.regency_name, s.province_name].map(csvEsc).join(',');
+      });
+      downloadBlob('iki-api-filtered-schools.csv', 'text/csv;charset=utf-8', header + '\n' + lines.join('\n') + '\n');
+      return;
+    }
+    var geo = { type: 'FeatureCollection', features: rows.filter(function (s) { return s.coordinates && typeof s.coordinates.lat === 'number' && typeof s.coordinates.lng === 'number'; }).map(function (s) {
+      return { type: 'Feature', properties: { npsn: s.npsn, name: s.name, stage: s.stage, status: s.status, accreditation: s.accreditation, address: s.address, district_name: s.district_name }, geometry: { type: 'Point', coordinates: [s.coordinates.lng, s.coordinates.lat] } };
+    }) };
+    downloadBlob('iki-api-filtered-schools.geojson', 'application/geo+json;charset=utf-8', JSON.stringify(geo, null, 2));
+  });
+}
+$('btn-search').addEventListener('click', function () { runSearch(1); });
+$('f-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') runSearch(1); });
+$('btn-prev').addEventListener('click', function () { runSearch(Math.max(1, currentPage - 1)); });
+$('btn-next').addEventListener('click', function () { runSearch(currentPage + 1); });
+$('btn-export-csv').addEventListener('click', function () { exportFiltered('csv'); });
+$('btn-export-geo').addEventListener('click', function () { exportFiltered('geojson'); });
+client.fetchJson('/v1/search/manifest.json').then(function (m) {
+  var regSel = $('f-reg');
+  (m.regencies || []).forEach(function (r) {
+    var opt = document.createElement('option'); opt.value = r.code;
+    opt.textContent = (r.name || r.code) + ' (' + fmt(r.total) + ')'; regSel.appendChild(opt);
+  });
+  var stageSel = $('f-stage');
+  ((m.facets || {}).stages || []).forEach(function (st) {
+    var opt = document.createElement('option'); opt.value = st; opt.textContent = st; stageSel.appendChild(opt);
+  });
+  $('search-meta').textContent = 'Pilih kabupaten/kota dulu, lalu tekan Cari. NPSN 8 karakter bisa langsung.';
+}).catch(function (err) { $('search-meta').textContent = 'Mode preview offline (' + err.message + ')'; });
+</script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); }</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "module": "database-exports",
+  "version": "v1",
+  "generated_at": "2026-12-18T06:42:29.776Z",
+  "totals": {
+    "schools": 561512
+  },
+  "artifacts": [
+    "releases/iki-api-seed.sql.gz",
+    "releases/iki-api.sqlite.gz"
+  ],
+  "sqlite_fts5_enabled": true,
+  "checksums": {
+    "releases/iki-api-seed.sql.gz": "5616027f3e9e5604fa6aba26db64bcb5228fde6de3450200d4d9c6adb10d3140",
+    "releases/iki-api.sqlite.gz": "4abae3ccc54332735d9438ba033f2b4a27430daf9c2c9d8332483248da93d63c"
+  },
+  "endpoints": {
+    "sql_seed": "/releases/iki-api-seed.sql.gz",
+    "sqlite_fts5": "/releases/iki-api.sqlite.gz"
+  }
+}

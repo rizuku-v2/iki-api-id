@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="description" content="Direktori perguruan tinggi Indonesia PDDikti: cari nama kampus, filter provinsi, akreditasi." />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://tile.openstreetmap.org" />
+  <link rel="preconnect" href="https://github.com" />
+  <link rel="preconnect" href="https://api.github.com" />
+  <link rel="canonical" href="https://rizuku-v2.github.io/iki-api-id/kampus.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IkiApi" />
+  <meta property="og:title" content="Direktori Kampus · IkiApi" />
+  <meta property="og:description" content="Direktori perguruan tinggi Indonesia PDDikti: cari nama kampus, filter provinsi, akreditasi." />
+  <meta property="og:url" content="https://rizuku-v2.github.io/iki-api-id/kampus.html" />
+  <meta property="og:image" content="https://rizuku-v2.github.io/iki-api-id/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./assets/site.css" />
+  <title>Direktori Kampus · IkiApi</title>
+</head>
+<body data-page="kampus">
+  <a class="skip" href="#main">Lewati ke konten</a>
+<noscript><div class="container"><p class="callout brand">Halaman ini butuh JavaScript untuk demo interaktif. Data mentah: <a href="./v1/catalog.json">v1/catalog.json</a>.</p></div></noscript>
+<header class="site-header"><div class="flag-line" aria-hidden="true"></div><div class="container header-in">
+  <a class="brand" href="./index.html"><span class="aksara" title="dibaca iki: ini (Bhs. Jawa)">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a>
+  <nav class="site-nav" aria-label="Navigasi utama"><a href="./index.html" data-nav="index">Beranda</a><a href="./sekolah.html" data-nav="sekolah">Sekolah</a><a href="./wilayah.html" data-nav="wilayah">Wilayah</a><a href="./kampus.html" data-nav="kampus">Kampus</a><a href="./peta.html" data-nav="peta">Peta</a><a href="./analitik.html" data-nav="analitik">Analitik</a><a href="./kualitas.html" data-nav="kualitas">Kualitas</a><a href="./unduh.html" data-nav="unduh">Unduh</a><a href="./sumber.html" data-nav="sumber">Sumber</a></nav>
+  <div class="header-meta"><span class="lbl">v1</span><a class="gh-link" id="gh-widget" href="https://github.com/rizuku-v2/iki-api-id" target="_blank" rel="noopener" title="Buka di GitHub"><span class="star" aria-hidden="true">★</span><b id="gh-stars" data-repo="rizuku-v2/iki-api-id">…</b><span class="fork-part" aria-hidden="true">⑂ <span id="gh-forks">…</span></span><span class="gh-word">GitHub</span></a></div>
+</div></header>
+<main class="container" id="main">
+<div class="pagehead"><p class="crumb">Modul 3 · Kampus</p><h1>Direktori Kampus</h1><p>4.303 perguruan tinggi Kemdiktisaintek: cari nama, filter provinsi, lihat bentuk dan status.</p></div><section class="card"><h2>Cari kampus</h2><div class="form-row"><div class="field" style="flex:2 1 220px"><label for="u-q">Nama kampus</label><input id="u-q" placeholder="mis. universitas indonesia" /></div><div class="field"><label for="u-prov">Provinsi</label><select id="u-prov"><option value="">Semua provinsi</option></select></div><button class="btn btn-primary" id="btn-u-search">Cari Kampus</button></div><p class="meta-line" id="u-meta">Memuat indeks kampus…</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Kode PT</th><th>Nama &amp; Alamat</th><th>Bentuk</th><th>Akred</th></tr></thead><tbody id="u-results"><tr><td colspan="4">Belum ada hasil.</td></tr></tbody></table></div></section>
+</main>
+<footer class="site-footer"><div class="container"><div class="f-top"><div class="f-brand"><a class="brand" href="./index.html"><span class="aksara">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a><p>File JSON statis: sekolah, wilayah, desa, kampus, peta, analitik. Gratis, tanpa API key.</p></div><p class="f-fresh"><span id="ft-date">Data …</span><br/>Sinkronisasi bulanan.</p></div><div class="f-rows"><div class="f-row"><span class="fk">Jelajahi</span><nav aria-label="Jelajahi"><a href="./sekolah.html">Sekolah</a><a href="./wilayah.html">Wilayah</a><a href="./kampus.html">Kampus</a><a href="./peta.html">Peta</a><a href="./analitik.html">Analitik</a></nav></div><div class="f-row"><span class="fk">Data</span><nav aria-label="Data"><a href="./kualitas.html">Kualitas</a><a href="./unduh.html">Unduh</a><a href="./openapi.json">OpenAPI</a><a href="./v1/catalog.json">Katalog</a><a href="./v1/changelog.json">Changelog</a></nav></div><div class="f-row"><span class="fk">Kode</span><nav aria-label="Kode"><a href="./sdk/iki-api.mjs">SDK JS</a><a href="./sdk/iki_api.py">SDK Python</a><a href="./sdk/IkiApiClient.php">SDK PHP</a><a href="./widgets/iki-api-widgets.mjs">Widget</a><a href="./sumber.html">Sumber</a></nav></div></div><div class="f-bottom"><span>ꦲꦶꦏꦶ IkiApi · <a href="https://www.rizuku.my.id/" target="_blank" rel="noopener">RizukiDesz</a> · <a href="https://github.com/rizuku-v2/iki-api-id/blob/main/LICENSE.md" target="_blank" rel="noopener">MIT</a></span><span>Data: Kemendikdasmen · Kemdiktisaintek · seed desa cahyadsn</span><span class="right">Base URL: <code>https://rizuku-v2.github.io/iki-api-id</code></span></div></div></footer>
+<!-- Tanpa defer: script halaman di bawah bergantung pada window.Iki (file 3 KB, block diabaikan). -->
+<script src="./assets/site.js"></script>
+<script type="module">
+import { createIkiApiClient } from "./sdk/iki-api.mjs";
+var client = createIkiApiClient({ baseUrl: '.' });
+var fmt = Iki.fmt, esc = Iki.esc, $ = Iki.$;
+function runUniversitySearch() {
+  var metaEl = $('u-meta'), listEl = $('u-results');
+  metaEl.textContent = 'Mencari kampus...';
+  client.searchUniversities($('u-q').value, { province: $('u-prov').value, limit: 20 }).then(function (res) {
+    metaEl.textContent = 'Ditemukan ' + fmt(res.meta.total) + ' kampus.';
+    if (res.data.length === 0) { listEl.innerHTML = '<tr><td colspan="4">Belum ada kampus yang cocok.</td></tr>'; return; }
+    listEl.innerHTML = res.data.map(function (u) {
+      var addr = [u.address, u.regency_name, u.province_name].filter(Boolean).join(', ') || 'Alamat belum tersedia';
+      return '<tr><td><code>' + esc(u.code) + '</code></td><td><strong>' + esc(u.name) + '</strong><br/><span style="color:var(--muted)">' + esc(addr) + '</span></td><td>' + esc(u.type || '-') + '</td><td>' + esc(u.accreditation || '-') + '</td></tr>';
+    }).join('');
+  }).catch(function (err) { metaEl.textContent = 'Modul kampus belum tersedia: ' + err.message; });
+}
+$('btn-u-search').addEventListener('click', runUniversitySearch);
+$('u-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') runUniversitySearch(); });
+client.getUniversityProvinces().then(function (provs) {
+  var sel = $('u-prov');
+  (provs || []).forEach(function (pr) {
+    var opt = document.createElement('option');
+    opt.value = pr.province_name || pr.slug || ''; opt.textContent = (pr.province_name || pr.slug || '-') + ' (' + fmt(pr.total) + ')';
+    sel.appendChild(opt);
+  });
+  $('u-meta').textContent = 'Indeks kampus siap. Ketik nama lalu tekan Cari.';
+}).catch(function () { $('u-meta').textContent = 'Data kampus dalam pengisian. Pipeline: scrape universities lalu build.'; });
+</script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); }</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-12-18T06:43:18.222Z",
+  "is_initial_snapshot": false,
+  "totals": {
+    "current_schools": 561512,
+    "previous_schools": 561512,
+    "added": 0,
+    "removed": 0,
+    "accreditation_changed": 0,
+    "net_delta": 0
+  },
+  "samples": {
+    "added": [],
+    "removed": [],
+    "accreditation_changed": []
+  },
+  "diff_endpoint": "/v1/diff-latest.json",
+  "changelog_endpoint": "/v1/changelog.json"
+}

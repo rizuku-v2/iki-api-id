@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="description" content="Atribusi data IkiApi: Kemendikdasmen, cahyadsn, emsifa, dan API wilayah publik lain yang bisa dicoba live." />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://tile.openstreetmap.org" />
+  <link rel="preconnect" href="https://github.com" />
+  <link rel="preconnect" href="https://api.github.com" />
+  <link rel="canonical" href="https://rizuku-v2.github.io/iki-api-id/sumber.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IkiApi" />
+  <meta property="og:title" content="Sumber & API Eksternal · IkiApi" />
+  <meta property="og:description" content="Atribusi data IkiApi: Kemendikdasmen, cahyadsn, emsifa, dan API wilayah publik lain yang bisa dicoba live." />
+  <meta property="og:url" content="https://rizuku-v2.github.io/iki-api-id/sumber.html" />
+  <meta property="og:image" content="https://rizuku-v2.github.io/iki-api-id/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./assets/site.css" />
+  <title>Sumber & API Eksternal · IkiApi</title>
+</head>
+<body data-page="sumber">
+  <a class="skip" href="#main">Lewati ke konten</a>
+<noscript><div class="container"><p class="callout brand">Halaman ini butuh JavaScript untuk demo interaktif. Data mentah: <a href="./v1/catalog.json">v1/catalog.json</a>.</p></div></noscript>
+<header class="site-header"><div class="flag-line" aria-hidden="true"></div><div class="container header-in">
+  <a class="brand" href="./index.html"><span class="aksara" title="dibaca iki: ini (Bhs. Jawa)">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a>
+  <nav class="site-nav" aria-label="Navigasi utama"><a href="./index.html" data-nav="index">Beranda</a><a href="./sekolah.html" data-nav="sekolah">Sekolah</a><a href="./wilayah.html" data-nav="wilayah">Wilayah</a><a href="./kampus.html" data-nav="kampus">Kampus</a><a href="./peta.html" data-nav="peta">Peta</a><a href="./analitik.html" data-nav="analitik">Analitik</a><a href="./kualitas.html" data-nav="kualitas">Kualitas</a><a href="./unduh.html" data-nav="unduh">Unduh</a><a href="./sumber.html" data-nav="sumber">Sumber</a></nav>
+  <div class="header-meta"><span class="lbl">v1</span><a class="gh-link" id="gh-widget" href="https://github.com/rizuku-v2/iki-api-id" target="_blank" rel="noopener" title="Buka di GitHub"><span class="star" aria-hidden="true">★</span><b id="gh-stars" data-repo="rizuku-v2/iki-api-id">…</b><span class="fork-part" aria-hidden="true">⑂ <span id="gh-forks">…</span></span><span class="gh-word">GitHub</span></a></div>
+</div></header>
+<main class="container" id="main">
+<div class="pagehead"><p class="crumb">Atribusi · Ekosistem</p><h1>Sumber Data & Atribusi</h1><p>IkiApi berdiri di atas data pemerintah dan kerja komunitas. Sumber primer dipakai langsung di pipeline; sisanya dirujuk sebagai endpoint pelengkap.</p></div><section class="card"><h2>Atribusi</h2><div class="src-grid"><div class="src-card primary"><div class="src-head"><span class="src-name">Kemendikdasmen 2027</span><span class="src-flags"><span class="lbl lbl-brand">primer</span></span></div><p class="src-desc">Sekolah Kita + Portal Data: 561rb sekolah, wilayah Dapodik/Kemendagri/BPS, GeoJSON nasional.</p><div class="src-links"><a href="https://sekolah.data.kemendikdasmen.go.id/" target="_blank" rel="noopener">Sekolah Kita</a><a href="https://api.data.belajar.id/data-portal-backend" target="_blank" rel="noopener">Portal Data</a></div></div><div class="src-card"><div class="src-head"><span class="src-name">edwardsamuel/Wilayah-Administratif-Indonesia</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl">fallback</span></span></div><p class="src-desc">Seed CSV 80.534 desa oleh Edward Samuel Pasaribu; dipakai bila sumber primer gagal (<code>--source edwardsamuel</code>).</p><div class="src-links"><a href="https://github.com/edwardsamuel/Wilayah-Administratif-Indonesia" target="_blank" rel="noopener">GitHub</a></div></div><div class="src-card primary"><div class="src-head"><span class="src-name">Kemdiktisaintek via data.go.id</span><span class="src-flags"><span class="lbl lbl-brand">primer</span></span></div><p class="src-desc">"Data Perguruan Tinggi Tahun 2025" (Satu Data Indonesia): 4.303 kampus dengan kode, nama, bentuk, status, alamat, dan website. Tanpa akreditasi.</p><div class="src-links"><a href="https://data.go.id/dataset/dataset/data-perguruan-tinggi-tahun-2025" target="_blank" rel="noopener">data.go.id</a><a href="https://data.kemdiktisaintek.go.id/" target="_blank" rel="noopener">Open Data Kemdiktisaintek</a></div></div><div class="src-card primary"><div class="src-head"><span class="src-name">cahyadsn/wilayah</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl lbl-warn">★ 1369</span><span class="lbl lbl-brand">primer</span></span></div><p class="src-desc">Seed desa 83.762 (Kepmendagri 300.2.2-2430/2025): 83.548 terpetakan ke kecamatan Dapodik (99,6%). Plus arsip Permendagri 137/2017, 72/2019, 58/2021.</p><div class="src-links"><a href="https://github.com/cahyadsn/wilayah" target="_blank" rel="noopener">GitHub</a><a href="https://wilayah.cahyadsn.com/" target="_blank" rel="noopener">Demo</a><a href="https://github.com/cahyadsn/wilayah_kodepos" target="_blank" rel="noopener">kodepos</a><a href="https://github.com/cahyadsn/wilayah_boundaries" target="_blank" rel="noopener">boundaries</a><a href="https://github.com/cahyadsn/wilayah_api" target="_blank" rel="noopener">API self-host</a></div></div><div class="src-card"><div class="src-head"><span class="src-name">emsifa/api-wilayah-indonesia</span><span class="src-flags"><span class="lbl lbl-warn">★ 782</span><span class="lbl lbl-ok">coba live</span></span></div><p class="src-desc">API statis v2 (Muhammad Syifa): 38 prov, 514 kab/kota, 7.285 kec, 83.762 desa + kodepos, lat/lng, polygon. Agregator cahyadsn.</p><div class="src-links"><a href="https://github.com/emsifa/api-wilayah-indonesia" target="_blank" rel="noopener">GitHub</a><a href="https://www.emsifa.com/api-wilayah-indonesia/" target="_blank" rel="noopener">Docs</a></div></div><div class="src-card"><div class="src-head"><span class="src-name">guzfirdaus/Wilayah-Administrasi-Indonesia</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl lbl-warn">★ 247</span></span></div><p class="src-desc">CSV + SQL (MySQL/PostgreSQL) wilayah 4 level berbasis Permendagri 72/2019. Alternatif unduhan massal.</p><div class="src-links"><a href="https://github.com/guzfirdaus/Wilayah-Administrasi-Indonesia" target="_blank" rel="noopener">GitHub</a></div></div><div class="src-card"><div class="src-head"><span class="src-name">wilayah.id</span><span class="src-flags"><span class="lbl">link saja</span></span></div><p class="src-desc">API JSON statis per level (sumber: cahyadsn), Kepmendagri 300.2.2-2138/2025. Tanpa header CORS jadi dibuka sebagai tautan.</p><div class="src-links"><a href="https://wilayah.id/" target="_blank" rel="noopener">Docs</a><a href="https://wilayah.id/api/provinces.json" target="_blank" rel="noopener">provinces.json</a></div></div><div class="src-card"><div class="src-head"><span class="src-name">kodewilayah.web.id</span><span class="src-flags"><span class="lbl lbl-ok">coba live</span></span></div><p class="src-desc">REST live oleh Galih (gratis, tanpa key): 4 endpoint + pencarian ?q=. Kode numerik gaya BPS.</p><div class="src-links"><a href="https://kodewilayah.web.id/" target="_blank" rel="noopener">Docs</a><a href="https://api.kodewilayah.web.id/provinces" target="_blank" rel="noopener">provinces</a></div></div><div class="src-card"><div class="src-head"><span class="src-name">carikodepos.id</span><span class="src-flags"><span class="lbl">link saja</span></span></div><p class="src-desc">API 83rb+ kodepos: search, nearby GPS, trending, bulk (gratis, tanpa auth, 500 req/dtk). Tanpa CORS jadi dibuka sebagai tautan.</p><div class="src-links"><a href="https://carikodepos.id/api/docs" target="_blank" rel="noopener">API Docs</a><a href="https://carikodepos.id/" target="_blank" rel="noopener">Situs</a></div></div><div class="src-card"><div class="src-head"><span class="src-name">kodepos.api.hizb.or.id</span><span class="src-flags"><span class="lbl lbl-ok">coba live</span></span></div><p class="src-desc">API kodepos + wilayah v1 gratis dengan CORS terbuka. Skema ID internal + lookup langsung per kodepos.</p><div class="src-links"><a href="https://kodepos.api.hizb.or.id/docs" target="_blank" rel="noopener">Docs</a></div></div><div class="src-card"><div class="src-head"><span class="src-name">bahrye/api-wilayah-indonesia</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl">link saja</span></span></div><p class="src-desc">API wilayah + kodepos di Cloudflare (Pages + D1), respons Bahasa Indonesia. Tanpa CORS jadi dibuka sebagai tautan.</p><div class="src-links"><a href="https://github.com/bahrye/api-wilayah-indonesia" target="_blank" rel="noopener">GitHub</a><a href="https://api-wilayah-indo.pages.dev/" target="_blank" rel="noopener">Live</a></div></div></div></section><div class="grid-2"><section class="card"><h2>Coba API eksternal langsung</h2><p class="sub">Hanya API bendera <span class="lbl lbl-ok">coba live</span> yang bisa dicoba (CORS terbuka, tanpa key).</p><div class="field"><label for="x-api">Penyedia API</label><select id="x-api"></select></div><div class="field"><label for="x-ep">Endpoint</label><select id="x-ep"></select></div><div class="form-row"><div class="field" style="flex:2 1 160px"><label for="x-param">Parameter</label><input id="x-param" placeholder="mis. 32.76.01" /></div><button class="btn btn-primary" id="btn-x-try">Coba</button><button class="btn" id="btn-x-copy">Salin URL</button></div><pre id="out-x">Pilih penyedia dan endpoint, lalu tekan Coba.</pre></section><section class="card"><h2>Endpoint link saja</h2><p class="sub">Tanpa CORS atau butuh API key: buka langsung di tab baru.</p><ul class="ext-list"><li><code>wilayah.id/api/provinces.json</code><a class="lnk" href="https://wilayah.id/api/provinces.json" target="_blank" rel="noopener">buka</a></li><li><code>wilayah.id/api/regencies/32.json</code><a class="lnk" href="https://wilayah.id/api/regencies/32.json" target="_blank" rel="noopener">buka</a></li><li><code>wilayah.id/api/districts/32.76.json</code><a class="lnk" href="https://wilayah.id/api/districts/32.76.json" target="_blank" rel="noopener">buka</a></li><li><code>wilayah.id/api/villages/32.76.01.json</code><a class="lnk" href="https://wilayah.id/api/villages/32.76.01.json" target="_blank" rel="noopener">buka</a></li><li><code>carikodepos.id/api/postal-codes?search=depok</code><a class="lnk" href="https://carikodepos.id/api/docs" target="_blank" rel="noopener">docs</a></li><li><code>carikodepos.id/api/postal-codes/nearby?lat=&amp;lng=</code><a class="lnk" href="https://carikodepos.id/api/docs" target="_blank" rel="noopener">docs</a></li><li><code>api-wilayah-indo.pages.dev/api/provinsi</code><a class="lnk" href="https://api-wilayah-indo.pages.dev/api/provinsi" target="_blank" rel="noopener">buka</a></li><li><code>use.apiindonesia.id/api/v1/wilayah/provinsi</code><span class="lbl">butuh key</span><a class="lnk" href="https://docs.apiindonesia.id/" target="_blank" rel="noopener">docs</a></li><li><code>api.apipedia.id/v1/kodepos</code><span class="lbl">butuh token</span><a class="lnk" href="https://apipedia.id/docs/kode-pos" target="_blank" rel="noopener">docs</a></li></ul></section></div><section class="card"><h2>Referensi resmi &amp; bacaan</h2><ul class="ext-list"><li><span>Permendagri 58/2021: Kode &amp; Data Wilayah Administrasi Pemerintahan + Pulau (JDIH BPK, PDF)</span><a class="lnk" href="https://peraturan.bpk.go.id/Details/196233/permendagri-no-58-tahun-2021" target="_blank" rel="noopener">buka</a></li><li><span>Kepmendagri 300.2.2-2430/2025: pemutakhiran kode wilayah 2025 (via arsip cahyadsn)</span><a class="lnk" href="https://github.com/cahyadsn/wilayah" target="_blank" rel="noopener">buka</a></li><li><span>BIG TanahAir: unduhan resmi Data Batas Wilayah (butuh akun)</span><a class="lnk" href="https://tanahair.indonesia.go.id/portal-web/unduh" target="_blank" rel="noopener">buka</a></li><li><span>Wikipedia: Daftar kecamatan &amp; kelurahan di Indonesia (bacaan)</span><a class="lnk" href="https://id.wikipedia.org/wiki/Daftar_kecamatan_dan_kelurahan_di_Indonesia" target="_blank" rel="noopener">buka</a></li></ul></section>
+</main>
+<footer class="site-footer"><div class="container"><div class="f-top"><div class="f-brand"><a class="brand" href="./index.html"><span class="aksara">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a><p>File JSON statis: sekolah, wilayah, desa, kampus, peta, analitik. Gratis, tanpa API key.</p></div><p class="f-fresh"><span id="ft-date">Data …</span><br/>Sinkronisasi bulanan.</p></div><div class="f-rows"><div class="f-row"><span class="fk">Jelajahi</span><nav aria-label="Jelajahi"><a href="./sekolah.html">Sekolah</a><a href="./wilayah.html">Wilayah</a><a href="./kampus.html">Kampus</a><a href="./peta.html">Peta</a><a href="./analitik.html">Analitik</a></nav></div><div class="f-row"><span class="fk">Data</span><nav aria-label="Data"><a href="./kualitas.html">Kualitas</a><a href="./unduh.html">Unduh</a><a href="./openapi.json">OpenAPI</a><a href="./v1/catalog.json">Katalog</a><a href="./v1/changelog.json">Changelog</a></nav></div><div class="f-row"><span class="fk">Kode</span><nav aria-label="Kode"><a href="./sdk/iki-api.mjs">SDK JS</a><a href="./sdk/iki_api.py">SDK Python</a><a href="./sdk/IkiApiClient.php">SDK PHP</a><a href="./widgets/iki-api-widgets.mjs">Widget</a><a href="./sumber.html">Sumber</a></nav></div></div><div class="f-bottom"><span>ꦲꦶꦏꦶ IkiApi · <a href="https://www.rizuku.my.id/" target="_blank" rel="noopener">RizukiDesz</a> · <a href="https://github.com/rizuku-v2/iki-api-id/blob/main/LICENSE.md" target="_blank" rel="noopener">MIT</a></span><span>Data: Kemendikdasmen · Kemdiktisaintek · seed desa cahyadsn</span><span class="right">Base URL: <code>https://rizuku-v2.github.io/iki-api-id</code></span></div></div></footer>
+<!-- Tanpa defer: script halaman di bawah bergantung pada window.Iki (file 3 KB, block diabaikan). -->
+<script src="./assets/site.js"></script>
+<script>
+(function () {
+  var EXT_APIS = {
+    emsifa: { label: 'emsifa v2 (JSON statis)', base: 'https://www.emsifa.com/api-wilayah-indonesia/v2', endpoints: [
+      { label: 'Statistik nasional', path: '/stats.json' },
+      { label: 'Detail provinsi', path: '/provinces/{p}.json', hint: '32', def: '32' },
+      { label: 'Kab/kota per provinsi', path: '/regencies/{p}.json', hint: '32', def: '32' },
+      { label: 'Detail kab/kota', path: '/regencies/{p}.json', hint: '32.76', def: '32.76' },
+      { label: 'Kecamatan per kab/kota', path: '/districts/{p}.json', hint: '32.76', def: '32.76' },
+      { label: 'Detail kecamatan', path: '/districts/{p}.json', hint: '32.76.01', def: '32.76.01' },
+      { label: 'Desa per kecamatan (+kodepos, lat/lng)', path: '/villages/{p}.json', hint: '32.76.01', def: '32.76.01' },
+      { label: 'Detail desa', path: '/villages/{p}.json', hint: '32.76.01.1007', def: '32.76.01.1007' },
+      { label: 'Desa by kodepos', path: '/postal-codes/{p}.json', hint: '16432', def: '16432' },
+      { label: 'Data belum lengkap', path: '/missings.json' } ] },
+    kodewilayah: { label: 'kodewilayah.web.id (REST + ?q=)', base: 'https://api.kodewilayah.web.id', endpoints: [
+      { label: 'Semua provinsi', path: '/provinces' },
+      { label: 'Cari provinsi', path: '/provinces?q={p}', hint: 'jawa', def: 'jawa' },
+      { label: 'Kab/kota per provinsi', path: '/regencies/{p}', hint: '32', def: '32' },
+      { label: 'Kecamatan per kab/kota', path: '/districts/{p}', hint: '3276', def: '3276' },
+      { label: 'Desa per kecamatan', path: '/villages/{p}', hint: '327601', def: '327601' } ] },
+    hizb: { label: 'hizb kodepos API v1', base: 'https://kodepos.api.hizb.or.id', endpoints: [
+      { label: 'Semua provinsi', path: '/api/v1/provinces' },
+      { label: 'Kab/kota (province_id)', path: '/api/v1/regencies?province_id={p}', hint: '3 = Jabar', def: '3' },
+      { label: 'Lookup kodepos', path: '/api/v1/postal-codes/{p}', hint: '16432', def: '16432' } ] },
+  };
+  function cur() {
+    var api = EXT_APIS[document.getElementById('x-api').value] || EXT_APIS.emsifa;
+    var ep = api.endpoints[Number(document.getElementById('x-ep').value)] || api.endpoints[0];
+    return { api: api, ep: ep };
+  }
+  function buildUrl() {
+    var c = cur();
+    var raw = document.getElementById('x-param').value.trim() || c.ep.def || '';
+    return c.api.base + c.ep.path.replace('{p}', encodeURIComponent(raw));
+  }
+  function renderParam() {
+    var c = cur(), inp = document.getElementById('x-param');
+    if (c.ep.path.indexOf('{p}') === -1) { inp.value = ''; inp.placeholder = 'Endpoint ini tanpa parameter'; inp.disabled = true; }
+    else { inp.disabled = false; inp.placeholder = 'Parameter, mis. ' + (c.ep.hint || ''); if (!inp.value) inp.value = c.ep.def || ''; }
+  }
+  function renderEps() {
+    var sel = document.getElementById('x-ep'); sel.innerHTML = '';
+    cur().api.endpoints.forEach(function (ep, idx) {
+      var opt = document.createElement('option'); opt.value = String(idx); opt.textContent = ep.label; sel.appendChild(opt);
+    });
+    renderParam();
+  }
+  document.getElementById('x-api').innerHTML = Object.keys(EXT_APIS).map(function (k) {
+    return '<option value="' + k + '">' + Iki.esc(EXT_APIS[k].label) + '</option>';
+  }).join('');
+  document.getElementById('x-api').addEventListener('change', renderEps);
+  document.getElementById('x-ep').addEventListener('change', renderParam);
+  renderEps();
+  document.getElementById('btn-x-try').addEventListener('click', function () {
+    var out = document.getElementById('out-x');
+    var url = buildUrl();
+    out.textContent = 'GET ' + url + '\n\nMemuat...';
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 15000);
+    fetch(url, { signal: ctrl.signal }).then(function (res) {
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (json) {
+      var text = JSON.stringify(json, null, 2);
+      if (text.length > 4000) text = text.slice(0, 4000) + '\n... (dipotong, buka URL penuh di tab baru)';
+      out.textContent = 'GET ' + url + '\n\n' + text;
+    }).catch(function (err) { out.textContent = 'GET ' + url + '\n\nGagal: ' + err.message + ' (API eksternal bisa lambat/mati; coba lagi atau buka URL langsung)'; });
+  });
+  document.getElementById('btn-x-copy').addEventListener('click', function () {
+    var out = document.getElementById('out-x');
+    var url = buildUrl();
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { out.textContent = 'URL tersalin:\n' + url; }, function () { out.textContent = 'Salin manual:\n' + url; });
+    else out.textContent = 'Salin manual:\n' + url;
+  });
+})();
+</script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); }</script>
+</body>
+</html>

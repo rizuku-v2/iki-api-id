@@ -1,0 +1,34 @@
+{
+  "module": "wilayah-geojson",
+  "version": "v1",
+  "generated_at": "2026-12-18T06:42:16.050Z",
+  "source": "Portal Data Kemendikdasmen v2 (Dapodik + Kemendagri + BPS)",
+  "totals": {
+    "provinces": 38,
+    "regencies": 514,
+    "regencies_with_kemendagri": 514,
+    "geojson_provinces": 38,
+    "geojson_regencies": 514
+  },
+  "endpoints": {
+    "provinces_national": "/v1/wilayah/national/provinces.json",
+    "regencies_all": "/v1/wilayah/national/regencies-all.json",
+    "regencies_by_dapodik": "/v1/wilayah/national/regencies/{province_dapodik_code}.json",
+    "regencies_by_kemendagri": "/v1/wilayah/by-dagri/regencies/{province_kemendagri_code}.json",
+    "crosswalk": "/v1/wilayah/crosswalk.json",
+    "geojson_provinces_all": "/v1/geojson/provinces.geojson",
+    "geojson_province_by_dagri": "/v1/geojson/provinsi/{province_kemendagri_code}.geojson",
+    "geojson_regencies_by_province": "/v1/geojson/kabupaten/{province_kemendagri_code}.geojson",
+    "bentuk_pendidikan": "/v1/referensi/bentuk-pendidikan.json"
+  },
+  "shards": {
+    "province_geojson_files": 38,
+    "regency_geojson_files": 38
+  },
+  "releases": [
+    "releases/wilayah-indonesia.json.gz",
+    "releases/wilayah-indonesia.csv.gz",
+    "releases/provinces-indonesia.geojson.gz",
+    "releases/regencies-indonesia.geojson.gz"
+  ]
+}

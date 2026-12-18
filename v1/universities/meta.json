@@ -1,0 +1,17 @@
+{
+  "module": "universities-pddikti",
+  "version": "v1",
+  "generated_at": "2026-12-18T06:42:16.078Z",
+  "source": "PDDikti Kemdiktisaintek (gateway API atau seed CSV)",
+  "origin": "seed-csv-default",
+  "totals": {
+    "universities": 4303,
+    "provinces": 34
+  },
+  "endpoints": {
+    "all": "/v1/universities/all.json",
+    "by_province": "/v1/universities/by-province/{province_slug}.json",
+    "by_code": "/v1/universities/by-code.json",
+    "provinces": "/v1/universities/provinces.json"
+  }
+}

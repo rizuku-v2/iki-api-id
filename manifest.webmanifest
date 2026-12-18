@@ -1,0 +1,35 @@
+{
+  "name": "IkiApi: Pangkalan Data Indonesia (Sekolah, Wilayah, Desa, Peta, Analitik)",
+  "short_name": "IkiApi",
+  "description": "Pangkalan data terbuka Indonesia: 561rb sekolah, 38 provinsi, 83rb desa, 4.303 kampus, kode pos, 552 GeoJSON, analitik. File JSON statis, offline-ready.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "name": "IkiApi Validated Open API",
+  "version": "v1",
+  "engine_version": "1.2.0",
+  "generated_at": "2026-12-18T06:43:23.738Z",
+  "maintainer": "RizukiDesz (https://www.rizuku.my.id/)",
+  "repository": "https://github.com/rizuku-v2/iki-api-id",
+  "modules": {
+    "schools": {
+      "name": "IkiApi Static API",
+      "version": "v1",
+      "generated_at": "2026-12-18T06:42:15.761Z",
+      "source": "Sekolah Kita & Portal Data Kemendikdasmen 2027",
+      "totals": {
+        "schools": 561512,
+        "enriched_schools": 560911,
+        "provinces": 38,
+        "regencies": 514,
+        "districts": 7260,
+        "duplicates_skipped": 0,
+        "invalid_skipped": 0
+      },
+      "endpoints": {
+        "provinces": "/v1/wilayah/provinces.json",
+        "regencies": "/v1/wilayah/regencies/{province_code}.json",
+        "districts": "/v1/wilayah/districts/{regency_code}.json",
+        "schools_by_district": "/v1/schools/district/{province_code}/{district_code}.json",
+        "school_by_npsn": "/v1/schools/npsn/{npsn[0..1]}/{npsn[0..4]}.json",
+        "summary": "/v1/summary.json"
+      },
+      "npsn_index_format": "pointer-v2: {npsn: [province_code, district_code]}",
+      "shards": {
+        "district_files": 7260,
+        "npsn_files": 4510
+      },
+      "releases": [
+        "releases/schools-full.ndjson.gz",
+        "releases/schools-full.csv.gz"
+      ]
+    },
+    "wilayah_geojson": {
+      "module": "wilayah-geojson",
+      "version": "v1",
+      "generated_at": "2026-12-18T06:42:16.050Z",
+      "source": "Portal Data Kemendikdasmen v2 (Dapodik + Kemendagri + BPS)",
+      "totals": {
+        "provinces": 38,
+        "regencies": 514,
+        "regencies_with_kemendagri": 514,
+        "geojson_provinces": 38,
+        "geojson_regencies": 514
+      },
+      "endpoints": {
+        "provinces_national": "/v1/wilayah/national/provinces.json",
+        "regencies_all": "/v1/wilayah/national/regencies-all.json",
+        "regencies_by_dapodik": "/v1/wilayah/national/regencies/{province_dapodik_code}.json",
+        "regencies_by_kemendagri": "/v1/wilayah/by-dagri/regencies/{province_kemendagri_code}.json",
+        "crosswalk": "/v1/wilayah/crosswalk.json",
+        "geojson_provinces_all": "/v1/geojson/provinces.geojson",
+        "geojson_province_by_dagri": "/v1/geojson/provinsi/{province_kemendagri_code}.geojson",
+        "geojson_regencies_by_province": "/v1/geojson/kabupaten/{province_kemendagri_code}.geojson",
+        "bentuk_pendidikan": "/v1/referensi/bentuk-pendidikan.json"
+      },
+      "shards": {
+        "province_geojson_files": 38,
+        "regency_geojson_files": 38
+      },
+      "releases": [
+        "releases/wilayah-indonesia.json.gz",
+        "releases/wilayah-indonesia.csv.gz",
+        "releases/provinces-indonesia.geojson.gz",
+        "releases/regencies-indonesia.geojson.gz"
+      ]
+    },
+    "search": {
+      "totals": {
+        "indexed_schools": 561512,
+        "regency_shards": 514,
+        "token_shards": 601,
+        "unique_tokens": 94077,
+        "wilayah_provinces": 38,
+        "wilayah_regencies": 514,
+        "wilayah_districts": 7260
+      },
+      "endpoints": {
+        "sdk_esm": "/sdk/iki-api.mjs",
+        "sdk_types": "/sdk/iki-api.d.ts",
+        "sdk_python": "/sdk/iki_api.py",
+        "sdk_python_legacy": "/sdk/iki-api.py",
+        "sdk_php": "/sdk/IkiApiClient.php",
+        "widgets_esm": "/widgets/iki-api-widgets.mjs",
+        "manifest": "/v1/search/manifest.json",
+        "wilayah_index": "/v1/search/wilayah.json",
+        "regency_shard": "/v1/search/regency/{regency_code}.json",
+        "token_shard": "/v1/search/tokens/{prefix2}.json"
+      }
+    },
+    "geo_spatial": {
+      "totals": {
+        "indexed_schools": 471452,
+        "tiles": 3893,
+        "skipped_no_coordinates": 90060
+      },
+      "endpoints": {
+        "manifest": "/v1/geo-index/manifest.json",
+        "tile": "/v1/geo-index/tiles/{latIdx}_{lngIdx}.json"
+      }
+    },
+    "postal": {
+      "totals": {
+        "unique_postal_codes": 14755,
+        "prefix_shards": 766
+      },
+      "endpoints": {
+        "index": "/v1/postal/index.json",
+        "shard": "/v1/postal/{prefix3}.json"
+      }
+    },
+    "analytics": {
+      "totals": {
+        "schools": 561512,
+        "enriched": 0,
+        "with_coordinates": 471452,
+        "with_postal": 426643,
+        "students": 53185991,
+        "teachers": 3411976,
+        "study_groups": 2575589
+      },
+      "rates_pct": {
+        "negeri_pct": 31.84,
+        "swasta_pct": 68.16,
+        "accreditation_a_pct": 15.4,
+        "accredited_abc_pct": 92.44,
+        "coordinates_pct": 83.96,
+        "enriched_pct": 0,
+        "pln_pct": 0,
+        "internet_pct": 0
+      },
+      "endpoints": {
+        "national": "/v1/analytics/national.json",
+        "rankings": "/v1/analytics/rankings.json",
+        "by_province": "/v1/analytics/province/{province_code}.json"
+      }
+    },
+    "databases": {
+      "module": "database-exports",
+      "version": "v1",
+      "generated_at": "2026-12-18T06:42:29.776Z",
+      "totals": {
+        "schools": 561512
+      },
+      "artifacts": [
+        "releases/iki-api-seed.sql.gz",
+        "releases/iki-api.sqlite.gz"
+      ],
+      "sqlite_fts5_enabled": true,
+      "checksums": {
+        "releases/iki-api-seed.sql.gz": "5616027f3e9e5604fa6aba26db64bcb5228fde6de3450200d4d9c6adb10d3140",
+        "releases/iki-api.sqlite.gz": "4abae3ccc54332735d9438ba033f2b4a27430daf9c2c9d8332483248da93d63c"
+      },
+      "endpoints": {
+        "sql_seed": "/releases/iki-api-seed.sql.gz",
+        "sqlite_fts5": "/releases/iki-api.sqlite.gz"
+      }
+    },
+    "universities": {
+      "module": "universities-pddikti",
+      "version": "v1",
+      "generated_at": "2026-12-18T06:42:16.078Z",
+      "source": "PDDikti Kemdiktisaintek (gateway API atau seed CSV)",
+      "origin": "seed-csv-default",
+      "totals": {
+        "universities": 4303,
+        "provinces": 34
+      },
+      "endpoints": {
+        "all": "/v1/universities/all.json",
+        "by_province": "/v1/universities/by-province/{province_slug}.json",
+        "by_code": "/v1/universities/by-code.json",
+        "provinces": "/v1/universities/provinces.json"
+      }
+    },
+    "villages": {
+      "module": "wilayah-villages",
+      "version": "v1",
+      "generated_at": "2026-12-18T06:42:16.314Z",
+      "source": "cahyadsn/wilayah db/wilayah.sql (MIT, Kepmendagri 300.2.2-2430/2025)",
+      "coverage_note": "Seed Kemendagri 38 provinsi, 514 kab/kota. Shard dikunci ke kode Kemendagri Dapodik agar konsisten dengan modul wilayah.",
+      "join_strategy": "Override manual (data/seed/district-overrides.json) > exact dalam kab/kota > exact seprovinsi > fuzzy Levenshtein unik (<=2) > sufiks unik dalam kab/kota. Normalisasi: kupas alias kurung, prefiks Kec./Kecamatan/Distrik/Kapanewon/Kemantren/Kota (rekursif), singkatan Sei/Gn/Kep, romawi akhir -> kata. Kab/kota tanpa distrik Dapodik diterbitkan langsung dari sisi Kemendagri.",
+      "totals": {
+        "villages": 83548,
+        "districts": 7285,
+        "regencies": 514,
+        "provinces_covered": 38,
+        "matched_districts": 7258,
+        "ambiguous_districts": 0,
+        "fuzzy_matches": 124,
+        "override_matches": 25,
+        "overrides_applied": [
+          "022100-kec-kotabaru->321525",
+          "052200-kec-ijen->351119",
+          "056300-kec-kota-kediri->357102",
+          "070100-kec-stm-hilir->120708",
+          "071000-kec-tantom-angkola->120330",
+          "076000-kec-medan-kota-belawan->127108",
+          "080200-kec-ii-koto->130812",
+          "080500-kec-v-koto-kampung-dalam->130506",
+          "080500-kec-vi-lingkung->130517",
+          "080500-kec-vii-koto-sungai-sarik->130505",
+          "110600-kec-bulan-tengah-suku-ulu->160514",
+          "110900-kec-bpr-ranau-tengah->160912",
+          "210400-kec-yaru->810306",
+          "210800-kec-mdona-hiera->810803",
+          "210800-kec-moa-lakor->810801",
+          "210800-kec-pulau-pulau-babar->810804",
+          "210800-kec-pulau-pulau-terselatan->810807",
+          "210800-kec-wetar->810806",
+          "241000-kec-riung-selatan-wolomeze->530916",
+          "252800-kec-mamberamo-ilir-hilir->912005",
+          "252800-kec-mamberamo-ulu-hulu->912002",
+          "260600-kec-pelabai->170709",
+          "330300-kec-alu->760415",
+          "330300-kec-tubbitaramanu->760405",
+          "340200-kec-pulau-bunyu->650110"
+        ],
+        "overrides_skipped": [],
+        "match_rate_pct": 99.63
+      },
+      "endpoints": {
+        "index": "/v1/wilayah/villages/index.json",
+        "by_regency": "/v1/wilayah/villages/regency/{regency_kemendagri_code}.json"
+      }
+    },
+    "diff": {
+      "is_initial_snapshot": false,
+      "totals": {
+        "current_schools": 561512,
+        "previous_schools": 561512,
+        "added": 0,
+        "removed": 0,
+        "accreditation_changed": 0,
+        "net_delta": 0
+      },
+      "diff_endpoint": "/v1/diff-latest.json",
+      "changelog_endpoint": "/v1/changelog.json"
+    },
+    "quality": {
+      "overall_status": "passed",
+      "validity_rate_pct": 100,
+      "report_endpoint": "/v1/quality-report.json",
+      "anomalies_endpoint": "/v1/anomalies-sample.json",
+      "badges": {
+        "schools": "/v1/badges/schools.json",
+        "wilayah": "/v1/badges/wilayah.json",
+        "quality": "/v1/badges/quality.json"
+      }
+    }
+  }
+}

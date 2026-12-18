@@ -1,0 +1,51 @@
+{
+  "module": "wilayah-villages",
+  "version": "v1",
+  "generated_at": "2026-12-18T06:42:16.314Z",
+  "source": "cahyadsn/wilayah db/wilayah.sql (MIT, Kepmendagri 300.2.2-2430/2025)",
+  "coverage_note": "Seed Kemendagri 38 provinsi, 514 kab/kota. Shard dikunci ke kode Kemendagri Dapodik agar konsisten dengan modul wilayah.",
+  "join_strategy": "Override manual (data/seed/district-overrides.json) > exact dalam kab/kota > exact seprovinsi > fuzzy Levenshtein unik (<=2) > sufiks unik dalam kab/kota. Normalisasi: kupas alias kurung, prefiks Kec./Kecamatan/Distrik/Kapanewon/Kemantren/Kota (rekursif), singkatan Sei/Gn/Kep, romawi akhir -> kata. Kab/kota tanpa distrik Dapodik diterbitkan langsung dari sisi Kemendagri.",
+  "totals": {
+    "villages": 83548,
+    "districts": 7285,
+    "regencies": 514,
+    "provinces_covered": 38,
+    "matched_districts": 7258,
+    "ambiguous_districts": 0,
+    "fuzzy_matches": 124,
+    "override_matches": 25,
+    "overrides_applied": [
+      "022100-kec-kotabaru->321525",
+      "052200-kec-ijen->351119",
+      "056300-kec-kota-kediri->357102",
+      "070100-kec-stm-hilir->120708",
+      "071000-kec-tantom-angkola->120330",
+      "076000-kec-medan-kota-belawan->127108",
+      "080200-kec-ii-koto->130812",
+      "080500-kec-v-koto-kampung-dalam->130506",
+      "080500-kec-vi-lingkung->130517",
+      "080500-kec-vii-koto-sungai-sarik->130505",
+      "110600-kec-bulan-tengah-suku-ulu->160514",
+      "110900-kec-bpr-ranau-tengah->160912",
+      "210400-kec-yaru->810306",
+      "210800-kec-mdona-hiera->810803",
+      "210800-kec-moa-lakor->810801",
+      "210800-kec-pulau-pulau-babar->810804",
+      "210800-kec-pulau-pulau-terselatan->810807",
+      "210800-kec-wetar->810806",
+      "241000-kec-riung-selatan-wolomeze->530916",
+      "252800-kec-mamberamo-ilir-hilir->912005",
+      "252800-kec-mamberamo-ulu-hulu->912002",
+      "260600-kec-pelabai->170709",
+      "330300-kec-alu->760415",
+      "330300-kec-tubbitaramanu->760405",
+      "340200-kec-pulau-bunyu->650110"
+    ],
+    "overrides_skipped": [],
+    "match_rate_pct": 99.63
+  },
+  "endpoints": {
+    "index": "/v1/wilayah/villages/index.json",
+    "by_regency": "/v1/wilayah/villages/regency/{regency_kemendagri_code}.json"
+  }
+}

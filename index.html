@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="description" content="IkiApi: pangkalan data terbuka Indonesia. Sekolah, wilayah, desa, kampus, kode pos, GeoJSON, analitik. File JSON statis, tanpa API key." />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://tile.openstreetmap.org" />
+  <link rel="preconnect" href="https://github.com" />
+  <link rel="preconnect" href="https://api.github.com" />
+  <link rel="canonical" href="https://rizuku-v2.github.io/iki-api-id/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IkiApi" />
+  <meta property="og:title" content="IkiApi: Pangkalan Data Indonesia (Sekolah, Wilayah, Desa, Kampus, Peta)" />
+  <meta property="og:description" content="IkiApi: pangkalan data terbuka Indonesia. Sekolah, wilayah, desa, kampus, kode pos, GeoJSON, analitik. File JSON statis, tanpa API key." />
+  <meta property="og:url" content="https://rizuku-v2.github.io/iki-api-id/" />
+  <meta property="og:image" content="https://rizuku-v2.github.io/iki-api-id/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./assets/site.css" />
+  <title>IkiApi: Pangkalan Data Indonesia (Sekolah, Wilayah, Desa, Kampus, Peta)</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"IkiApi: Pangkalan Data Indonesia","description":"Data terbuka Indonesia: 561rb sekolah (NPSN), 38 provinsi, 514 kab/kota, 83rb desa, 4.303 kampus, kode pos, 552 poligon GeoJSON, analitik. JSON statis + SQLite.","url":"https://rizuku-v2.github.io/iki-api-id/","inLanguage":"id","keywords":"sekolah indonesia, NPSN, wilayah administratif, desa, kampus, kode pos, GeoJSON, open data","license":"https://github.com/rizuku-v2/iki-api-id/blob/main/LICENSE.md","creator":{"@type":"Person","name":"RizukiDesz","url":"https://www.rizuku.my.id/"},"distribution":[{"@type":"DataDownload","name":"schools-full.ndjson.gz","contentUrl":"https://github.com/rizuku-v2/iki-api-id/releases/download/latest/schools-full.ndjson.gz","encodingFormat":"application/gzip"},{"@type":"DataDownload","name":"iki-api.sqlite.gz","contentUrl":"https://github.com/rizuku-v2/iki-api-id/releases/download/latest/iki-api.sqlite.gz","encodingFormat":"application/gzip"},{"@type":"DataDownload","name":"regencies-indonesia.geojson.gz","contentUrl":"https://github.com/rizuku-v2/iki-api-id/releases/download/latest/regencies-indonesia.geojson.gz","encodingFormat":"application/gzip"}]}</script></head>
+<body data-page="index">
+  <a class="skip" href="#main">Lewati ke konten</a>
+<noscript><div class="container"><p class="callout brand">Halaman ini butuh JavaScript untuk demo interaktif. Data mentah: <a href="./v1/catalog.json">v1/catalog.json</a>.</p></div></noscript>
+<header class="site-header"><div class="flag-line" aria-hidden="true"></div><div class="container header-in">
+  <a class="brand" href="./index.html"><span class="aksara" title="dibaca iki: ini (Bhs. Jawa)">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a>
+  <nav class="site-nav" aria-label="Navigasi utama"><a href="./index.html" data-nav="index">Beranda</a><a href="./sekolah.html" data-nav="sekolah">Sekolah</a><a href="./wilayah.html" data-nav="wilayah">Wilayah</a><a href="./kampus.html" data-nav="kampus">Kampus</a><a href="./peta.html" data-nav="peta">Peta</a><a href="./analitik.html" data-nav="analitik">Analitik</a><a href="./kualitas.html" data-nav="kualitas">Kualitas</a><a href="./unduh.html" data-nav="unduh">Unduh</a><a href="./sumber.html" data-nav="sumber">Sumber</a></nav>
+  <div class="header-meta"><span class="lbl">v1</span><a class="gh-link" id="gh-widget" href="https://github.com/rizuku-v2/iki-api-id" target="_blank" rel="noopener" title="Buka di GitHub"><span class="star" aria-hidden="true">★</span><b id="gh-stars" data-repo="rizuku-v2/iki-api-id">…</b><span class="fork-part" aria-hidden="true">⑂ <span id="gh-forks">…</span></span><span class="gh-word">GitHub</span></a></div>
+</div></header>
+<main class="container" id="main">
+<section class="bleed hero-dark"><div class="bleed-in hero-grid"><div><p class="dateline" id="hero-date">Memuat tanggal data…</p><h1 class="display">Data Indonesia, <span class="grad-word">siap query.</span></h1><p class="hero-sub"><strong>Iki</strong> berarti <em>ini</em> dalam bahasa Jawa (ꦲꦶꦏꦶ). IkiApi menghimpun sekolah, wilayah, desa, kampus, dan peta Indonesia jadi file JSON statis. Ambil lewat SDK, widget, atau curl langsung. Tanpa server, kunci API, atau biaya.</p><div class="hero-cta"><a class="btn btn-light btn-lg" href="./sekolah.html">Cari sekolah</a><a class="btn btn-ghost btn-lg" href="#konsol">Coba konsol</a></div></div><aside class="ledger" aria-label="Petikan data langsung"><h2>Petikan langsung</h2><div class="ledger-row"><span class="k">Sekolah</span><div class="v" id="lg-sekolah">Memuat…</div></div><div class="ledger-row"><span class="k">Desa</span><div class="v" id="lg-desa">Memuat…</div></div><div class="ledger-row"><span class="k">Kampus</span><div class="v" id="lg-kampus">Memuat…</div></div><p class="ledger-foot">Diambil live dari file statis saat halaman dibuka.</p></aside></div></section><section class="bleed"><div class="bleed-in section"><h2 class="sec-title">Isi pangkalan data</h2><p class="sec-sub">Enam modul, satu pola: file JSON per kode, dibaca langsung tanpa server.</p><nav class="index-list" aria-label="Daftar modul"><a class="index-row featured" href="./sekolah.html"><span class="no">01</span><h3>Sekolah</h3><span class="count" id="inv-sekolah">…</span><p>Cari per kabupaten. Filter jenjang, status, akreditasi. Ekspor CSV dan GeoJSON.</p></a><a class="index-row" href="./wilayah.html"><span class="no">02</span><h3>Wilayah dan desa</h3><span class="count" id="inv-wilayah">…</span><p>38 provinsi, 514 kab/kota, 83 ribu desa terpetakan, 14 ribu kode pos.</p></a><a class="index-row" href="./kampus.html"><span class="no">03</span><h3>Kampus</h3><span class="count" id="inv-kampus">…</span><p>Direktori Kemdiktisaintek 2025. Cari nama, saring provinsi.</p></a><a class="index-row" href="./peta.html"><span class="no">04</span><h3>Peta dan GPS</h3><span class="count" id="inv-peta">…</span><p>552 poligon GeoJSON. Cari sekolah dalam radius kilometer.</p></a><a class="index-row" href="./analitik.html"><span class="no">05</span><h3>Analitik</h3><span class="count" id="inv-analitik">…</span><p>Akreditasi, rasio guru siswa, listrik PLN, internet.</p></a><a class="index-row" href="./kualitas.html"><span class="no">06</span><h3>Kualitas</h3><span class="count" id="inv-kualitas">…</span><p>Skor validitas, kelengkapan field, diff antar snapshot.</p></a></nav></div></section><section class="bleed" id="konsol"><div class="bleed-in section"><h2 class="sec-title">Konsol</h2><p class="sec-sub">Pilih endpoint, lihat JSON aslinya. Sama persis dengan yang diterima aplikasimu.</p><div class="console"><div class="console-bar"><span class="curlabel">GET</span><button class="console-btn" data-kx="/v1/catalog.json" aria-pressed="true">/v1/catalog.json</button><button class="console-btn" data-kx="/v1/analytics/national.json" aria-pressed="false">/v1/analytics/national.json</button><button class="console-btn" data-kx="/v1/wilayah/national/provinces.json" aria-pressed="false">/v1/wilayah/national/provinces.json</button><button class="console-btn" data-kx="/v1/postal/164.json" aria-pressed="false">/v1/postal/164.json</button><button class="console-btn" data-kx="/v1/universities/provinces.json" aria-pressed="false">/v1/universities/provinces.json</button><button class="console-btn" data-kx="/v1/quality-report.json" aria-pressed="false">/v1/quality-report.json</button></div><div class="console-bar"><span class="console-url" id="kx-url"></span><span class="console-meta"><a id="kx-open" href="#" target="_blank" rel="noopener">Buka URL</a><button class="console-btn" id="kx-copy">Salin</button></span></div><pre id="kx-out">Memuat…</pre></div></div></section><section class="bleed"><div class="bleed-in section"><h2 class="sec-title">Tiga SDK, masing-masing satu file</h2><p class="sec-sub">Nol dependensi. Salin perintahnya, jalan.</p><div class="sdk-rows"><div class="sdk-row"><code>iki-api.mjs</code><span class="cmd">import { createIkiApiClient } from "…/sdk/iki-api.mjs"</span><button class="btn" data-sdk="js">Salin</button><a class="btn" href="./sdk/iki-api.mjs" download>Unduh</a></div><div class="sdk-row"><code>iki_api.py</code><span class="cmd">curl -O …/sdk/iki_api.py</span><button class="btn" data-sdk="py">Salin</button><a class="btn" href="./sdk/iki_api.py" download>Unduh</a></div><div class="sdk-row"><code>IkiApiClient.php</code><span class="cmd">curl -O …/sdk/IkiApiClient.php</span><button class="btn" data-sdk="php">Salin</button><a class="btn" href="./sdk/IkiApiClient.php" download>Unduh</a></div></div></div></section><section class="bleed"><div class="bleed-in section"><p class="src-line">Sumber: Kemendikdasmen, Kemdiktisaintek, dan cahyadsn. <a href="./sumber.html">Daftar lengkap dan API pembanding</a>.</p></div></section><section class="bleed"><div class="bleed-in" style="padding-bottom:56px"><div class="cta-band"><h2>Ambil dataset penuh, atau mulai dari satu endpoint.</h2><p>Dump SQLite, CSV, dan GeoJSON di GitHub Releases. MIT untuk kode, atribusi untuk data.</p><div class="row"><a class="btn btn-light btn-lg" href="./unduh.html">Unduh dataset</a><a class="btn btn-ghost btn-lg" href="./peta.html">Lihat peta</a></div></div></div></section>
+</main>
+<footer class="site-footer"><div class="container"><div class="f-top"><div class="f-brand"><a class="brand" href="./index.html"><span class="aksara">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a><p>File JSON statis: sekolah, wilayah, desa, kampus, peta, analitik. Gratis, tanpa API key.</p></div><p class="f-fresh"><span id="ft-date">Data …</span><br/>Sinkronisasi bulanan.</p></div><div class="f-rows"><div class="f-row"><span class="fk">Jelajahi</span><nav aria-label="Jelajahi"><a href="./sekolah.html">Sekolah</a><a href="./wilayah.html">Wilayah</a><a href="./kampus.html">Kampus</a><a href="./peta.html">Peta</a><a href="./analitik.html">Analitik</a></nav></div><div class="f-row"><span class="fk">Data</span><nav aria-label="Data"><a href="./kualitas.html">Kualitas</a><a href="./unduh.html">Unduh</a><a href="./openapi.json">OpenAPI</a><a href="./v1/catalog.json">Katalog</a><a href="./v1/changelog.json">Changelog</a></nav></div><div class="f-row"><span class="fk">Kode</span><nav aria-label="Kode"><a href="./sdk/iki-api.mjs">SDK JS</a><a href="./sdk/iki_api.py">SDK Python</a><a href="./sdk/IkiApiClient.php">SDK PHP</a><a href="./widgets/iki-api-widgets.mjs">Widget</a><a href="./sumber.html">Sumber</a></nav></div></div><div class="f-bottom"><span>ꦲꦶꦏꦶ IkiApi · <a href="https://www.rizuku.my.id/" target="_blank" rel="noopener">RizukiDesz</a> · <a href="https://github.com/rizuku-v2/iki-api-id/blob/main/LICENSE.md" target="_blank" rel="noopener">MIT</a></span><span>Data: Kemendikdasmen · Kemdiktisaintek · seed desa cahyadsn</span><span class="right">Base URL: <code>https://rizuku-v2.github.io/iki-api-id</code></span></div></div></footer>
+<!-- Tanpa defer: script halaman di bawah bergantung pada window.Iki (file 3 KB, block diabaikan). -->
+<script src="./assets/site.js"></script>
+<script type="module">
+import { createIkiApiClient } from "./sdk/iki-api.mjs";
+var client = createIkiApiClient({ baseUrl: '.' });
+var fmt = Iki.fmt, esc = Iki.esc, $ = Iki.$;
+client.getSchoolByNpsn('20223819').then(function (s) {
+  $('lg-sekolah').innerHTML = s ? '<strong>' + esc(s.name) + '</strong><span>' + esc(s.npsn + ' · ' + (s.stage || '-') + ' · ' + (s.regency_name || '')) + '</span>' : 'Tidak ketemu.';
+}).catch(function (e) { $('lg-sekolah').textContent = 'Gagal: ' + e.message; });
+client.fetchJson('/v1/wilayah/villages/regency/3276.json').then(function (r) {
+  var d = (r.districts || [])[0] || {};
+  $('lg-desa').innerHTML = '<strong>' + esc(d.name || '-') + '</strong><span>' + esc((d.village_count || 0) + ' desa · ' + (r.regency_name || '')) + '</span>';
+}).catch(function (e) { $('lg-desa').textContent = 'Gagal: ' + e.message; });
+client.fetchJson('/v1/universities/provinces.json').then(function (list) {
+  var n = Array.isArray(list) ? list.length : 0;
+  var tot = Array.isArray(list) ? list.reduce(function (a, p) { return a + (p.total || 0); }, 0) : 0;
+  $('lg-kampus').innerHTML = '<strong>' + esc(fmt(tot) + ' kampus') + '</strong><span>' + esc(n + ' provinsi terdaftar') + '</span>';
+}).catch(function (e) { $('lg-kampus').textContent = 'Gagal: ' + e.message; });
+Iki.catalog().then(function (c) {
+  var m = c.modules || {};
+  var t = function (k) { return (((m[k] || {}).totals) || {}); };
+  var nSch = t('schools').schools || 0;
+  $('hero-date').textContent = 'Data ' + String(c.generated_at || '').slice(0, 10) + ' · ' + fmt(nSch) + ' sekolah';
+  Iki.countUp($('inv-sekolah'), nSch, '');
+  Iki.countUp($('inv-wilayah'), t('villages').villages || 0, '');
+  Iki.countUp($('inv-kampus'), t('universities').universities || 0, '');
+  Iki.countUp($('inv-peta'), t('geo_spatial').indexed_schools || 0, '');
+  Iki.countUp($('inv-analitik'), t('analytics').schools || 0, '');
+  return client.getQualityReport().catch(function () { return null; });
+}).then(function (q) {
+  if (q) $('inv-kualitas').textContent = q.schools.validity_rate_pct + '% · ' + q.overall_status;
+}).catch(function () { $('hero-date').textContent = 'Data offline'; });
+var KX = {};
+var KXSEQ = 0;
+function kxShow(path, btn) {
+  var mySeq = ++KXSEQ;
+  var out = $('kx-out');
+  document.querySelectorAll('[data-kx]').forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+  $('kx-url').textContent = path;
+  $('kx-open').href = '.' + path;
+  out.textContent = 'Memuat ' + path + '…';
+  client.fetchJson(path, { useCache: false }).then(function (j) {
+    if (mySeq !== KXSEQ) return;
+    var text = JSON.stringify(j, null, 2);
+    KX.text = text;
+    out.textContent = text.length > 3000 ? text.slice(0, 3000) + '\n… (dipotong, buka URL untuk penuh)' : text;
+  }).catch(function (e) { if (mySeq === KXSEQ) out.textContent = 'Gagal: ' + e.message; });
+}
+document.querySelectorAll('[data-kx]').forEach(function (btn) {
+  btn.addEventListener('click', function () { kxShow(btn.getAttribute('data-kx'), btn); });
+});
+kxShow('/v1/catalog.json', document.querySelector('[data-kx]'));
+$('kx-copy').addEventListener('click', function () {
+  var btn = $('kx-copy');
+  var reset = function () { setTimeout(function () { btn.textContent = 'Salin'; }, 1400); };
+  if (!navigator.clipboard || !KX.text) { btn.textContent = 'Gagal'; reset(); return; }
+  navigator.clipboard.writeText(KX.text).then(function () {
+    btn.textContent = 'Tersalin!'; reset();
+  }, function () { btn.textContent = 'Gagal'; reset(); });
+});
+var SDK_COPY = {
+  js: 'import { createIkiApiClient } from "https://rizuku-v2.github.io/iki-api-id/sdk/iki-api.mjs";',
+  py: 'curl -O https://rizuku-v2.github.io/iki-api-id/sdk/iki_api.py',
+  php: 'curl -O https://rizuku-v2.github.io/iki-api-id/sdk/IkiApiClient.php'
+};
+document.querySelectorAll('[data-sdk]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var reset = function () { setTimeout(function () { btn.textContent = 'Salin'; }, 1400); };
+    if (!navigator.clipboard) { btn.textContent = 'Gagal'; reset(); return; }
+    navigator.clipboard.writeText(SDK_COPY[btn.getAttribute('data-sdk')] || '').then(function () {
+      btn.textContent = 'Tersalin!'; reset();
+    }, function () { btn.textContent = 'Gagal'; reset(); });
+  });
+});
+</script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); }</script>
+</body>
+</html>

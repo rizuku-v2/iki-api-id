@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="description" content="Peta interaktif Indonesia: 552 poligon GeoJSON provinsi dan kab/kota, cari sekolah terdekat dalam radius GPS." />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://tile.openstreetmap.org" />
+  <link rel="preconnect" href="https://github.com" />
+  <link rel="preconnect" href="https://api.github.com" />
+  <link rel="canonical" href="https://rizuku-v2.github.io/iki-api-id/peta.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IkiApi" />
+  <meta property="og:title" content="Peta & GPS · IkiApi" />
+  <meta property="og:description" content="Peta interaktif Indonesia: 552 poligon GeoJSON provinsi dan kab/kota, cari sekolah terdekat dalam radius GPS." />
+  <meta property="og:url" content="https://rizuku-v2.github.io/iki-api-id/peta.html" />
+  <meta property="og:image" content="https://rizuku-v2.github.io/iki-api-id/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./assets/site.css" />
+  <title>Peta & GPS · IkiApi</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
+</head>
+<body data-page="peta">
+  <a class="skip" href="#main">Lewati ke konten</a>
+<noscript><div class="container"><p class="callout brand">Halaman ini butuh JavaScript untuk demo interaktif. Data mentah: <a href="./v1/catalog.json">v1/catalog.json</a>.</p></div></noscript>
+<header class="site-header"><div class="flag-line" aria-hidden="true"></div><div class="container header-in">
+  <a class="brand" href="./index.html"><span class="aksara" title="dibaca iki: ini (Bhs. Jawa)">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a>
+  <nav class="site-nav" aria-label="Navigasi utama"><a href="./index.html" data-nav="index">Beranda</a><a href="./sekolah.html" data-nav="sekolah">Sekolah</a><a href="./wilayah.html" data-nav="wilayah">Wilayah</a><a href="./kampus.html" data-nav="kampus">Kampus</a><a href="./peta.html" data-nav="peta">Peta</a><a href="./analitik.html" data-nav="analitik">Analitik</a><a href="./kualitas.html" data-nav="kualitas">Kualitas</a><a href="./unduh.html" data-nav="unduh">Unduh</a><a href="./sumber.html" data-nav="sumber">Sumber</a></nav>
+  <div class="header-meta"><span class="lbl">v1</span><a class="gh-link" id="gh-widget" href="https://github.com/rizuku-v2/iki-api-id" target="_blank" rel="noopener" title="Buka di GitHub"><span class="star" aria-hidden="true">★</span><b id="gh-stars" data-repo="rizuku-v2/iki-api-id">…</b><span class="fork-part" aria-hidden="true">⑂ <span id="gh-forks">…</span></span><span class="gh-word">GitHub</span></a></div>
+</div></header>
+<main class="container" id="main">
+<div class="pagehead"><p class="crumb">Spasial · GPS</p><h1>Peta Interaktif & Cari Sekolah Terdekat</h1><p>552 poligon GeoJSON provinsi dan kab/kota. Klik poligon untuk zoom, klik kanan di mana saja untuk cari sekolah dalam radius GPS.</p></div><section class="card"><h2 class="mt-0">Jelajahi peta</h2><div class="form-row" style="margin-bottom:10px"><div class="field"><label for="map-prov">Fokus provinsi</label><select id="map-prov"><option value="">38 Provinsi (Nasional)</option></select></div><div class="field"><label for="map-radius">Radius GPS</label><select id="map-radius"><option value="1">Radius 1 km</option><option value="3">Radius 3 km</option><option value="5" selected>Radius 5 km</option><option value="10">Radius 10 km</option></select></div><button class="btn btn-primary" id="btn-map-jakarta">Demo Radius Jakarta (Monas)</button><button class="btn" id="btn-map-reset">Reset</button></div><div id="map" role="application" aria-label="Peta Indonesia"></div><p class="meta-line" id="map-info">Memuat peta…</p></section>
+</main>
+<footer class="site-footer"><div class="container"><div class="f-top"><div class="f-brand"><a class="brand" href="./index.html"><span class="aksara">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a><p>File JSON statis: sekolah, wilayah, desa, kampus, peta, analitik. Gratis, tanpa API key.</p></div><p class="f-fresh"><span id="ft-date">Data …</span><br/>Sinkronisasi bulanan.</p></div><div class="f-rows"><div class="f-row"><span class="fk">Jelajahi</span><nav aria-label="Jelajahi"><a href="./sekolah.html">Sekolah</a><a href="./wilayah.html">Wilayah</a><a href="./kampus.html">Kampus</a><a href="./peta.html">Peta</a><a href="./analitik.html">Analitik</a></nav></div><div class="f-row"><span class="fk">Data</span><nav aria-label="Data"><a href="./kualitas.html">Kualitas</a><a href="./unduh.html">Unduh</a><a href="./openapi.json">OpenAPI</a><a href="./v1/catalog.json">Katalog</a><a href="./v1/changelog.json">Changelog</a></nav></div><div class="f-row"><span class="fk">Kode</span><nav aria-label="Kode"><a href="./sdk/iki-api.mjs">SDK JS</a><a href="./sdk/iki_api.py">SDK Python</a><a href="./sdk/IkiApiClient.php">SDK PHP</a><a href="./widgets/iki-api-widgets.mjs">Widget</a><a href="./sumber.html">Sumber</a></nav></div></div><div class="f-bottom"><span>ꦲꦶꦏꦶ IkiApi · <a href="https://www.rizuku.my.id/" target="_blank" rel="noopener">RizukiDesz</a> · <a href="https://github.com/rizuku-v2/iki-api-id/blob/main/LICENSE.md" target="_blank" rel="noopener">MIT</a></span><span>Data: Kemendikdasmen · Kemdiktisaintek · seed desa cahyadsn</span><span class="right">Base URL: <code>https://rizuku-v2.github.io/iki-api-id</code></span></div></div></footer>
+<!-- Tanpa defer: script halaman di bawah bergantung pada window.Iki (file 3 KB, block diabaikan). -->
+<script src="./assets/site.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script type="module">
+import { createIkiApiClient } from "./sdk/iki-api.mjs";
+var client = createIkiApiClient({ baseUrl: '.' });
+var fmt = Iki.fmt, esc = Iki.esc, $ = Iki.$;
+var mapInstance = null, geoLayer = null, nearbyLayer = null;
+function loadProvincePolygons() {
+  return client.getProvinceGeoJson().then(function (fc) {
+    if (geoLayer) geoLayer.remove();
+    if (nearbyLayer) nearbyLayer.remove();
+    geoLayer = window.L.geoJSON(fc, { style: { color: '#B91C1C', weight: 1.2, fillColor: '#B91C1C', fillOpacity: 0.1 },
+      onEachFeature: function (feat, layer) {
+        var p = feat.properties || {};
+        layer.bindTooltip(esc(p.name || '-') + ' (Dagri: ' + esc(p.kemendagri_code || '-') + ')');
+        layer.on('click', function () { if (p.kemendagri_code) loadKabupatenPolygons(p.kemendagri_code, p.name); });
+      } }).addTo(mapInstance);
+    mapInstance.fitBounds(geoLayer.getBounds(), { padding: [16, 16] });
+    $('map-info').textContent = 'Menampilkan ' + ((fc.features || []).length) + ' poligon provinsi. Klik poligon untuk zoom kab/kota.';
+  });
+}
+function loadKabupatenPolygons(dagriCode, labelName) {
+  var infoEl = $('map-info');
+  infoEl.textContent = 'Memuat batas kab/kota kode Kemendagri ' + dagriCode + '...';
+  client.getRegencyGeoJson(dagriCode).then(function (fc) {
+    if (geoLayer) geoLayer.remove();
+    geoLayer = window.L.geoJSON(fc, { style: { color: '#991B1B', weight: 1.3, fillColor: '#1D4ED8', fillOpacity: 0.14 },
+      onEachFeature: function (feat, layer) {
+        var p = feat.properties || {};
+        layer.bindPopup('<strong>' + esc(p.name || '-') + '</strong><br/>Dapodik: ' + esc(p.dapodik_code || '-') + '<br/>Kemendagri: ' + esc(p.kemendagri_code || '-') + '<br/>BPS: ' + esc(p.bps_code || '-'));
+      } }).addTo(mapInstance);
+    mapInstance.fitBounds(geoLayer.getBounds(), { padding: [18, 18] });
+    infoEl.textContent = 'Menampilkan ' + ((fc.features || []).length) + ' poligon kab/kota di ' + (labelName || dagriCode) + '.';
+  }).catch(function (err) { infoEl.textContent = 'Gagal memuat GeoJSON kab/kota: ' + err.message; });
+}
+function plotNearbyAt(lat, lng) {
+  var radiusKm = Number($('map-radius').value || 5);
+  var infoEl = $('map-info');
+  infoEl.textContent = 'Mencari sekolah dalam radius ' + radiusKm + ' km...';
+  client.findNearbySchools({ lat: lat, lng: lng, radiusKm: radiusKm, limit: 60 }).then(function (res) {
+    if (nearbyLayer) nearbyLayer.remove();
+    nearbyLayer = window.L.layerGroup().addTo(mapInstance);
+    window.L.circle([lat, lng], { radius: radiusKm * 1000, color: '#B91C1C', weight: 1.5, fillColor: '#B91C1C', fillOpacity: 0.08 }).addTo(nearbyLayer);
+    (res.data || []).forEach(function (s) {
+      window.L.circleMarker([s.coordinates.lat, s.coordinates.lng], { radius: 5, color: '#991B1B', fillColor: '#DC2626', fillOpacity: 0.9 })
+        .bindPopup('<strong>' + esc(s.name) + '</strong><br/>NPSN: ' + esc(s.npsn) + ' (' + esc(s.stage || '-') + ')<br/>Jarak: ' + esc(s.distance_km) + ' km')
+        .addTo(nearbyLayer);
+    });
+    mapInstance.setView([lat, lng], radiusKm <= 5 ? 13 : 11);
+    infoEl.textContent = 'Ditemukan ' + fmt(res.meta.total_within_radius) + ' sekolah dalam radius ' + radiusKm + ' km (' + res.meta.tiles_scanned + ' tile).';
+  }).catch(function (err) { infoEl.textContent = 'Gagal mencari radius GPS: ' + err.message; });
+}
+function reloadProvinces() { loadProvincePolygons().catch(function (err) { $('map-info').textContent = 'Gagal memuat poligon provinsi: ' + err.message; }); }
+$('map-prov').addEventListener('change', function (e) {
+  if (!e.target.value) reloadProvinces();
+  else loadKabupatenPolygons(e.target.value, e.target.options[e.target.selectedIndex].text);
+});
+$('btn-map-reset').addEventListener('click', function () { $('map-prov').value = ''; reloadProvinces(); });
+$('btn-map-jakarta').addEventListener('click', function () { plotNearbyAt(-6.1754, 106.8272); });
+if (typeof window.L === 'undefined') {
+  $('map-info').textContent = 'Leaflet CDN tidak termuat (mode offline). File GeoJSON tetap tersedia di /v1/geojson/provinces.geojson.';
+} else {
+  mapInstance = window.L.map('map').setView([-2.5, 118.0], 5);
+  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href=https://www.openstreetmap.org/copyright target=_blank>OpenStreetMap</a>', maxZoom: 18 }).addTo(mapInstance);
+  mapInstance.on('contextmenu', function (ev) { plotNearbyAt(ev.latlng.lat, ev.latlng.lng); });
+  reloadProvinces();
+  client.getProvinces({ national: true }).then(function (provs) {
+    var sel = $('map-prov');
+    (provs || []).forEach(function (p) {
+      if (!p.kemendagri_code) return;
+      var opt = document.createElement('option'); opt.value = p.kemendagri_code;
+      opt.textContent = p.name + ' (' + p.kemendagri_code + ')'; sel.appendChild(opt);
+    });
+  }).catch(function () {});
+}
+</script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); }</script>
+</body>
+</html>

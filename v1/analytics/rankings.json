@@ -1,0 +1,1063 @@
+{
+  "generated_at": "2026-12-18T06:42:25.565Z",
+  "top_provinces_by_schools": [
+    {
+      "code": "050000",
+      "name": "Prov. Jawa Timur",
+      "schools": 92359,
+      "accreditation_a_pct": 15.84,
+      "negeri_pct": 21.78,
+      "coordinates_pct": 90.05
+    },
+    {
+      "code": "020000",
+      "name": "Prov. Jawa Barat",
+      "schools": 86456,
+      "accreditation_a_pct": 17.58,
+      "negeri_pct": 23.66,
+      "coordinates_pct": 87.6
+    },
+    {
+      "code": "030000",
+      "name": "Prov. Jawa Tengah",
+      "schools": 67798,
+      "accreditation_a_pct": 22.87,
+      "negeri_pct": 29.75,
+      "coordinates_pct": 93.27
+    },
+    {
+      "code": "070000",
+      "name": "Prov. Sumatera Utara",
+      "schools": 31026,
+      "accreditation_a_pct": 10.31,
+      "negeri_pct": 34.35,
+      "coordinates_pct": 75.83
+    },
+    {
+      "code": "280000",
+      "name": "Prov. Banten",
+      "schools": 20894,
+      "accreditation_a_pct": 16.16,
+      "negeri_pct": 23.55,
+      "coordinates_pct": 80.54
+    },
+    {
+      "code": "190000",
+      "name": "Prov. Sulawesi Selatan",
+      "schools": 20146,
+      "accreditation_a_pct": 12.63,
+      "negeri_pct": 42.37,
+      "coordinates_pct": 81.85
+    },
+    {
+      "code": "120000",
+      "name": "Prov. Lampung",
+      "schools": 16728,
+      "accreditation_a_pct": 6.52,
+      "negeri_pct": 33.58,
+      "coordinates_pct": 83.97
+    },
+    {
+      "code": "110000",
+      "name": "Prov. Sumatera Selatan",
+      "schools": 16000,
+      "accreditation_a_pct": 9.61,
+      "negeri_pct": 36.97,
+      "coordinates_pct": 79.32
+    },
+    {
+      "code": "240000",
+      "name": "Prov. Nusa Tenggara Timur",
+      "schools": 15457,
+      "accreditation_a_pct": 7.39,
+      "negeri_pct": 39.08,
+      "coordinates_pct": 72.18
+    },
+    {
+      "code": "230000",
+      "name": "Prov. Nusa Tenggara Barat",
+      "schools": 15057,
+      "accreditation_a_pct": 7.8,
+      "negeri_pct": 29.17,
+      "coordinates_pct": 77.21
+    },
+    {
+      "code": "060000",
+      "name": "Prov. Aceh",
+      "schools": 14054,
+      "accreditation_a_pct": 7.17,
+      "negeri_pct": 45.33,
+      "coordinates_pct": 79.91
+    },
+    {
+      "code": "090000",
+      "name": "Prov. Riau",
+      "schools": 14019,
+      "accreditation_a_pct": 17.71,
+      "negeri_pct": 35.3,
+      "coordinates_pct": 78.23
+    },
+    {
+      "code": "080000",
+      "name": "Prov. Sumatera Barat",
+      "schools": 12652,
+      "accreditation_a_pct": 18.12,
+      "negeri_pct": 42.93,
+      "coordinates_pct": 79.66
+    },
+    {
+      "code": "130000",
+      "name": "Prov. Kalimantan Barat",
+      "schools": 11818,
+      "accreditation_a_pct": 8.74,
+      "negeri_pct": 49.93,
+      "coordinates_pct": 79.01
+    },
+    {
+      "code": "010000",
+      "name": "Prov. DKI Jakarta",
+      "schools": 11710,
+      "accreditation_a_pct": 37.93,
+      "negeri_pct": 18.09,
+      "coordinates_pct": 83.76
+    },
+    {
+      "code": "150000",
+      "name": "Prov. Kalimantan Selatan",
+      "schools": 10405,
+      "accreditation_a_pct": 10.44,
+      "negeri_pct": 40.55,
+      "coordinates_pct": 82.8
+    },
+    {
+      "code": "100000",
+      "name": "Prov. Jambi",
+      "schools": 9371,
+      "accreditation_a_pct": 8.74,
+      "negeri_pct": 37.51,
+      "coordinates_pct": 74.86
+    },
+    {
+      "code": "180000",
+      "name": "Prov. Sulawesi Tengah",
+      "schools": 9120,
+      "accreditation_a_pct": 7.87,
+      "negeri_pct": 45.72,
+      "coordinates_pct": 78.26
+    },
+    {
+      "code": "040000",
+      "name": "Prov. DI Yogyakarta",
+      "schools": 8763,
+      "accreditation_a_pct": 32.69,
+      "negeri_pct": 21.7,
+      "coordinates_pct": 88.6
+    },
+    {
+      "code": "140000",
+      "name": "Prov. Kalimantan Tengah",
+      "schools": 8173,
+      "accreditation_a_pct": 7.12,
+      "negeri_pct": 46.09,
+      "coordinates_pct": 81.56
+    },
+    {
+      "code": "200000",
+      "name": "Prov. Sulawesi Tenggara",
+      "schools": 7829,
+      "accreditation_a_pct": 11.51,
+      "negeri_pct": 49.9,
+      "coordinates_pct": 85.02
+    },
+    {
+      "code": "160000",
+      "name": "Prov. Kalimantan Timur",
+      "schools": 7091,
+      "accreditation_a_pct": 19.05,
+      "negeri_pct": 36.69,
+      "coordinates_pct": 79.24
+    },
+    {
+      "code": "170000",
+      "name": "Prov. Sulawesi Utara",
+      "schools": 6835,
+      "accreditation_a_pct": 12.67,
+      "negeri_pct": 33.9,
+      "coordinates_pct": 75.84
+    },
+    {
+      "code": "220000",
+      "name": "Prov. Bali",
+      "schools": 6167,
+      "accreditation_a_pct": 37.31,
+      "negeri_pct": 47.01,
+      "coordinates_pct": 86.93
+    },
+    {
+      "code": "210000",
+      "name": "Prov. Maluku",
+      "schools": 5831,
+      "accreditation_a_pct": 7.36,
+      "negeri_pct": 43.94,
+      "coordinates_pct": 73.88
+    },
+    {
+      "code": "260000",
+      "name": "Prov. Bengkulu",
+      "schools": 5061,
+      "accreditation_a_pct": 12.13,
+      "negeri_pct": 42.01,
+      "coordinates_pct": 75.54
+    },
+    {
+      "code": "270000",
+      "name": "Prov. Maluku Utara",
+      "schools": 4682,
+      "accreditation_a_pct": 8.14,
+      "negeri_pct": 43.78,
+      "coordinates_pct": 72.64
+    },
+    {
+      "code": "330000",
+      "name": "Prov. Sulawesi Barat",
+      "schools": 4493,
+      "accreditation_a_pct": 4.16,
+      "negeri_pct": 43.8,
+      "coordinates_pct": 74.47
+    },
+    {
+      "code": "310000",
+      "name": "Prov. Kepulauan Riau",
+      "schools": 3754,
+      "accreditation_a_pct": 16.97,
+      "negeri_pct": 32.69,
+      "coordinates_pct": 79.44
+    },
+    {
+      "code": "300000",
+      "name": "Prov. Gorontalo",
+      "schools": 3375,
+      "accreditation_a_pct": 13.16,
+      "negeri_pct": 51.91,
+      "coordinates_pct": 76
+    },
+    {
+      "code": "290000",
+      "name": "Prov. Kepulauan Bangka Belitung",
+      "schools": 2464,
+      "accreditation_a_pct": 22.69,
+      "negeri_pct": 46.31,
+      "coordinates_pct": 85.51
+    },
+    {
+      "code": "250000",
+      "name": "Prov. Papua",
+      "schools": 2377,
+      "accreditation_a_pct": 14.22,
+      "negeri_pct": 37.36,
+      "coordinates_pct": 77.28
+    },
+    {
+      "code": "380000",
+      "name": "Prov. Papua Pegunungan",
+      "schools": 1785,
+      "accreditation_a_pct": 2.8,
+      "negeri_pct": 47.51,
+      "coordinates_pct": 67.62
+    },
+    {
+      "code": "340000",
+      "name": "Prov. Kalimantan Utara",
+      "schools": 1707,
+      "accreditation_a_pct": 10.6,
+      "negeri_pct": 42.53,
+      "coordinates_pct": 76.33
+    },
+    {
+      "code": "360000",
+      "name": "Prov. Papua Tengah",
+      "schools": 1681,
+      "accreditation_a_pct": 9.58,
+      "negeri_pct": 34.56,
+      "coordinates_pct": 72.1
+    },
+    {
+      "code": "320000",
+      "name": "Prov. Papua Barat",
+      "schools": 1608,
+      "accreditation_a_pct": 6.65,
+      "negeri_pct": 46.46,
+      "coordinates_pct": 72.08
+    },
+    {
+      "code": "390000",
+      "name": "Prov. Papua Barat Daya",
+      "schools": 1443,
+      "accreditation_a_pct": 9.08,
+      "negeri_pct": 42.62,
+      "coordinates_pct": 83.09
+    },
+    {
+      "code": "370000",
+      "name": "Prov. Papua Selatan",
+      "schools": 1323,
+      "accreditation_a_pct": 8.01,
+      "negeri_pct": 52.08,
+      "coordinates_pct": 80.12
+    }
+  ],
+  "top_regencies_by_schools": [
+    {
+      "code": "020500",
+      "name": "Kab. Bogor",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 9248,
+      "accreditation_a_pct": 16.83,
+      "students": 1258351
+    },
+    {
+      "code": "021100",
+      "name": "Kab. Garut",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 6965,
+      "accreditation_a_pct": 9.85,
+      "students": 617711
+    },
+    {
+      "code": "020800",
+      "name": "Kab. Bandung",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 6057,
+      "accreditation_a_pct": 15.77,
+      "students": 732762
+    },
+    {
+      "code": "020600",
+      "name": "Kab. Sukabumi",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 5956,
+      "accreditation_a_pct": 12.21,
+      "students": 506498
+    },
+    {
+      "code": "280300",
+      "name": "Kab. Tangerang",
+      "province_name": "Prov. Banten",
+      "schools": 5241,
+      "accreditation_a_pct": 15.25,
+      "students": 714839
+    },
+    {
+      "code": "020700",
+      "name": "Kab. Cianjur",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 5237,
+      "accreditation_a_pct": 11.76,
+      "students": 571937
+    },
+    {
+      "code": "022200",
+      "name": "Kab. Bekasi",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 4921,
+      "accreditation_a_pct": 17.88,
+      "students": 730369
+    },
+    {
+      "code": "052400",
+      "name": "Kab. Jember",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 4893,
+      "accreditation_a_pct": 12.22,
+      "students": 381500
+    },
+    {
+      "code": "051800",
+      "name": "Kab. Malang",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 4810,
+      "accreditation_a_pct": 18.61,
+      "students": 421818
+    },
+    {
+      "code": "056000",
+      "name": "Kota Surabaya",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 4746,
+      "accreditation_a_pct": 28.85,
+      "students": 524044
+    },
+    {
+      "code": "021200",
+      "name": "Kab. Tasikmalaya",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 4527,
+      "accreditation_a_pct": 11.27,
+      "students": 338469
+    },
+    {
+      "code": "050700",
+      "name": "Kab. Lamongan",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 4475,
+      "accreditation_a_pct": 20.8,
+      "students": 181269
+    },
+    {
+      "code": "070100",
+      "name": "Kab. Deli Serdang",
+      "province_name": "Prov. Sumatera Utara",
+      "schools": 3811,
+      "accreditation_a_pct": 11.49,
+      "students": 400087
+    },
+    {
+      "code": "022100",
+      "name": "Kab. Karawang",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 3738,
+      "accreditation_a_pct": 14.55,
+      "students": 525351
+    },
+    {
+      "code": "052800",
+      "name": "Kab. Sumenep",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 3727,
+      "accreditation_a_pct": 5.53,
+      "students": 123428
+    },
+    {
+      "code": "050500",
+      "name": "Kab. Bojonegoro",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 3688,
+      "accreditation_a_pct": 12.74,
+      "students": 189042
+    },
+    {
+      "code": "230300",
+      "name": "Kab. Lombok Timur",
+      "province_name": "Prov. Nusa Tenggara Barat",
+      "schools": 3540,
+      "accreditation_a_pct": 6.24,
+      "students": 288306
+    },
+    {
+      "code": "051900",
+      "name": "Kab. Pasuruan",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 3525,
+      "accreditation_a_pct": 12,
+      "students": 259768
+    },
+    {
+      "code": "026500",
+      "name": "Kota Bekasi",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 3479,
+      "accreditation_a_pct": 33.83,
+      "students": 491530
+    },
+    {
+      "code": "050200",
+      "name": "Kab. Sidoarjo",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 3451,
+      "accreditation_a_pct": 38.22,
+      "students": 362742
+    },
+    {
+      "code": "230200",
+      "name": "Kab. Lombok Tengah",
+      "province_name": "Prov. Nusa Tenggara Barat",
+      "schools": 3415,
+      "accreditation_a_pct": 5.04,
+      "students": 215150
+    },
+    {
+      "code": "016400",
+      "name": "Kota Adm. Jakarta Timur",
+      "province_name": "Prov. DKI Jakarta",
+      "schools": 3411,
+      "accreditation_a_pct": 36.85,
+      "students": 515788
+    },
+    {
+      "code": "051300",
+      "name": "Kab. Kediri",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 3396,
+      "accreditation_a_pct": 12.57,
+      "students": 242116
+    },
+    {
+      "code": "076000",
+      "name": "Kota Medan",
+      "province_name": "Prov. Sumatera Utara",
+      "schools": 3365,
+      "accreditation_a_pct": 24.34,
+      "students": 453928
+    },
+    {
+      "code": "052000",
+      "name": "Kab. Probolinggo",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 3358,
+      "accreditation_a_pct": 6.61,
+      "students": 162082
+    },
+    {
+      "code": "052700",
+      "name": "Kab. Sampang",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 3318,
+      "accreditation_a_pct": 2.8,
+      "students": 167134
+    },
+    {
+      "code": "022300",
+      "name": "Kab. Bandung Barat",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 3264,
+      "accreditation_a_pct": 14.25,
+      "students": 338934
+    },
+    {
+      "code": "021700",
+      "name": "Kab. Cirebon",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 3172,
+      "accreditation_a_pct": 18.92,
+      "students": 420681
+    },
+    {
+      "code": "050100",
+      "name": "Kab. Gresik",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 3138,
+      "accreditation_a_pct": 32.35,
+      "students": 214626
+    },
+    {
+      "code": "052500",
+      "name": "Kab. Banyuwangi",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 3127,
+      "accreditation_a_pct": 22.29,
+      "students": 275578
+    },
+    {
+      "code": "280400",
+      "name": "Kab. Serang",
+      "province_name": "Prov. Banten",
+      "schools": 3126,
+      "accreditation_a_pct": 7.36,
+      "students": 349253
+    },
+    {
+      "code": "280200",
+      "name": "Kab. Lebak",
+      "province_name": "Prov. Banten",
+      "schools": 3082,
+      "accreditation_a_pct": 5.39,
+      "students": 284671
+    },
+    {
+      "code": "052600",
+      "name": "Kab. Pamekasan",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 3080,
+      "accreditation_a_pct": 6.17,
+      "students": 140361
+    },
+    {
+      "code": "026000",
+      "name": "Kota Bandung",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 3057,
+      "accreditation_a_pct": 35.98,
+      "students": 491849
+    },
+    {
+      "code": "030100",
+      "name": "Kab. Cilacap",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 2998,
+      "accreditation_a_pct": 22.35,
+      "students": 317952
+    },
+    {
+      "code": "280100",
+      "name": "Kab. Pandeglang",
+      "province_name": "Prov. Banten",
+      "schools": 2949,
+      "accreditation_a_pct": 4.68,
+      "students": 267380
+    },
+    {
+      "code": "032900",
+      "name": "Kab. Brebes",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 2936,
+      "accreditation_a_pct": 13.62,
+      "students": 325936
+    },
+    {
+      "code": "026600",
+      "name": "Kota Depok",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 2917,
+      "accreditation_a_pct": 29.41,
+      "students": 371704
+    },
+    {
+      "code": "030200",
+      "name": "Kab. Banyumas",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 2917,
+      "accreditation_a_pct": 28.04,
+      "students": 304140
+    },
+    {
+      "code": "021900",
+      "name": "Kab. Subang",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 2906,
+      "accreditation_a_pct": 15.45,
+      "students": 313881
+    },
+    {
+      "code": "021800",
+      "name": "Kab. Indramayu",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 2891,
+      "accreditation_a_pct": 14.63,
+      "students": 347446
+    },
+    {
+      "code": "031500",
+      "name": "Kab. Grobogan",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 2837,
+      "accreditation_a_pct": 10.72,
+      "students": 239843
+    },
+    {
+      "code": "021400",
+      "name": "Kab. Ciamis",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 2831,
+      "accreditation_a_pct": 16.6,
+      "students": 201711
+    },
+    {
+      "code": "050400",
+      "name": "Kab. Jombang",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 2820,
+      "accreditation_a_pct": 17.77,
+      "students": 202250
+    },
+    {
+      "code": "050600",
+      "name": "Kab. Tuban",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 2730,
+      "accreditation_a_pct": 11.1,
+      "students": 174491
+    },
+    {
+      "code": "036300",
+      "name": "Kota Semarang",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 2689,
+      "accreditation_a_pct": 35.81,
+      "students": 308058
+    },
+    {
+      "code": "031800",
+      "name": "Kab. Pati",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 2682,
+      "accreditation_a_pct": 32.21,
+      "students": 194252
+    },
+    {
+      "code": "016200",
+      "name": "Kota Adm. Jakarta Barat",
+      "province_name": "Prov. DKI Jakarta",
+      "schools": 2652,
+      "accreditation_a_pct": 38.01,
+      "students": 371329
+    },
+    {
+      "code": "052900",
+      "name": "Kab. Bangkalan",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 2637,
+      "accreditation_a_pct": 4.89,
+      "students": 204965
+    },
+    {
+      "code": "070200",
+      "name": "Kab. Langkat",
+      "province_name": "Prov. Sumatera Utara",
+      "schools": 2631,
+      "accreditation_a_pct": 5.89,
+      "students": 180794
+    }
+  ],
+  "top_regencies_by_accreditation_a": [
+    {
+      "code": "226000",
+      "name": "Kota Denpasar",
+      "province_name": "Prov. Bali",
+      "schools": 1003,
+      "accreditation_a_pct": 54.24
+    },
+    {
+      "code": "220400",
+      "name": "Kab. Badung",
+      "province_name": "Prov. Bali",
+      "schools": 880,
+      "accreditation_a_pct": 49.89
+    },
+    {
+      "code": "086200",
+      "name": "Kota Padang Panjang",
+      "province_name": "Prov. Sumatera Barat",
+      "schools": 159,
+      "accreditation_a_pct": 48.43
+    },
+    {
+      "code": "031900",
+      "name": "Kab. Kudus",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 1485,
+      "accreditation_a_pct": 48.42
+    },
+    {
+      "code": "046000",
+      "name": "Kota Yogyakarta",
+      "province_name": "Prov. DI Yogyakarta",
+      "schools": 879,
+      "accreditation_a_pct": 42.78
+    },
+    {
+      "code": "016300",
+      "name": "Kota Adm. Jakarta Selatan",
+      "province_name": "Prov. DKI Jakarta",
+      "schools": 2577,
+      "accreditation_a_pct": 42.18
+    },
+    {
+      "code": "056400",
+      "name": "Kota Mojokerto",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 286,
+      "accreditation_a_pct": 41.61
+    },
+    {
+      "code": "036100",
+      "name": "Kota Surakarta",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 1001,
+      "accreditation_a_pct": 40.86
+    },
+    {
+      "code": "220500",
+      "name": "Kab. Gianyar",
+      "province_name": "Prov. Bali",
+      "schools": 669,
+      "accreditation_a_pct": 40.36
+    },
+    {
+      "code": "256000",
+      "name": "Kota Jayapura",
+      "province_name": "Prov. Papua",
+      "schools": 407,
+      "accreditation_a_pct": 40.05
+    },
+    {
+      "code": "016000",
+      "name": "Kota Adm. Jakarta Pusat",
+      "province_name": "Prov. DKI Jakarta",
+      "schools": 1159,
+      "accreditation_a_pct": 39.26
+    },
+    {
+      "code": "286300",
+      "name": "Kota Tangerang Selatan",
+      "province_name": "Prov. Banten",
+      "schools": 2059,
+      "accreditation_a_pct": 39.15
+    },
+    {
+      "code": "086000",
+      "name": "Kota Bukittinggi",
+      "province_name": "Prov. Sumatera Barat",
+      "schools": 291,
+      "accreditation_a_pct": 38.49
+    },
+    {
+      "code": "050200",
+      "name": "Kab. Sidoarjo",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 3451,
+      "accreditation_a_pct": 38.22
+    },
+    {
+      "code": "016200",
+      "name": "Kota Adm. Jakarta Barat",
+      "province_name": "Prov. DKI Jakarta",
+      "schools": 2652,
+      "accreditation_a_pct": 38.01
+    },
+    {
+      "code": "040200",
+      "name": "Kab. Sleman",
+      "province_name": "Prov. DI Yogyakarta",
+      "schools": 2197,
+      "accreditation_a_pct": 37.82
+    },
+    {
+      "code": "026300",
+      "name": "Kota Cirebon",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 676,
+      "accreditation_a_pct": 37.72
+    },
+    {
+      "code": "086500",
+      "name": "Kota Payakumbuh",
+      "province_name": "Prov. Sumatera Barat",
+      "schools": 337,
+      "accreditation_a_pct": 37.39
+    },
+    {
+      "code": "016400",
+      "name": "Kota Adm. Jakarta Timur",
+      "province_name": "Prov. DKI Jakarta",
+      "schools": 3411,
+      "accreditation_a_pct": 36.85
+    },
+    {
+      "code": "096000",
+      "name": "Kota Pekanbaru",
+      "province_name": "Prov. Riau",
+      "schools": 1626,
+      "accreditation_a_pct": 36.29
+    },
+    {
+      "code": "286100",
+      "name": "Kota Tangerang",
+      "province_name": "Prov. Banten",
+      "schools": 2325,
+      "accreditation_a_pct": 36.13
+    },
+    {
+      "code": "026000",
+      "name": "Kota Bandung",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 3057,
+      "accreditation_a_pct": 35.98
+    },
+    {
+      "code": "036300",
+      "name": "Kota Semarang",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 2689,
+      "accreditation_a_pct": 35.81
+    },
+    {
+      "code": "026100",
+      "name": "Kota Bogor",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 1426,
+      "accreditation_a_pct": 35.06
+    },
+    {
+      "code": "056500",
+      "name": "Kota Blitar",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 355,
+      "accreditation_a_pct": 34.93
+    },
+    {
+      "code": "032200",
+      "name": "Kab. Semarang",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 2057,
+      "accreditation_a_pct": 34.47
+    },
+    {
+      "code": "220600",
+      "name": "Kab. Klungkung",
+      "province_name": "Prov. Bali",
+      "schools": 322,
+      "accreditation_a_pct": 34.47
+    },
+    {
+      "code": "036400",
+      "name": "Kota Pekalongan",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 567,
+      "accreditation_a_pct": 34.39
+    },
+    {
+      "code": "026500",
+      "name": "Kota Bekasi",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 3479,
+      "accreditation_a_pct": 33.83
+    },
+    {
+      "code": "166100",
+      "name": "Kota Balikpapan",
+      "province_name": "Prov. Kalimantan Timur",
+      "schools": 938,
+      "accreditation_a_pct": 33.69
+    },
+    {
+      "code": "056100",
+      "name": "Kota Malang",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 1641,
+      "accreditation_a_pct": 33.64
+    },
+    {
+      "code": "016100",
+      "name": "Kota Adm. Jakarta Utara",
+      "province_name": "Prov. DKI Jakarta",
+      "schools": 1847,
+      "accreditation_a_pct": 33.57
+    },
+    {
+      "code": "040100",
+      "name": "Kab. Bantul",
+      "province_name": "Prov. DI Yogyakarta",
+      "schools": 2151,
+      "accreditation_a_pct": 33.1
+    },
+    {
+      "code": "176300",
+      "name": "Kota Kotamobagu",
+      "province_name": "Prov. Sulawesi Utara",
+      "schools": 218,
+      "accreditation_a_pct": 32.57
+    },
+    {
+      "code": "290100",
+      "name": "Kab. Bangka",
+      "province_name": "Prov. Kepulauan Bangka Belitung",
+      "schools": 522,
+      "accreditation_a_pct": 32.38
+    },
+    {
+      "code": "050100",
+      "name": "Kab. Gresik",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 3138,
+      "accreditation_a_pct": 32.35
+    },
+    {
+      "code": "031800",
+      "name": "Kab. Pati",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 2682,
+      "accreditation_a_pct": 32.21
+    },
+    {
+      "code": "296000",
+      "name": "Kota Pangkal Pinang",
+      "province_name": "Prov. Kepulauan Bangka Belitung",
+      "schools": 331,
+      "accreditation_a_pct": 31.42
+    },
+    {
+      "code": "036000",
+      "name": "Kota Magelang",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 316,
+      "accreditation_a_pct": 31.33
+    },
+    {
+      "code": "176200",
+      "name": "Kota Tomohon",
+      "province_name": "Prov. Sulawesi Utara",
+      "schools": 199,
+      "accreditation_a_pct": 31.16
+    },
+    {
+      "code": "036200",
+      "name": "Kota Salatiga",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 446,
+      "accreditation_a_pct": 30.94
+    },
+    {
+      "code": "026200",
+      "name": "Kota Sukabumi",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 659,
+      "accreditation_a_pct": 30.8
+    },
+    {
+      "code": "220200",
+      "name": "Kab. Jembrana",
+      "province_name": "Prov. Bali",
+      "schools": 504,
+      "accreditation_a_pct": 30.75
+    },
+    {
+      "code": "220800",
+      "name": "Kab. Karangasem",
+      "province_name": "Prov. Bali",
+      "schools": 705,
+      "accreditation_a_pct": 30.64
+    },
+    {
+      "code": "032000",
+      "name": "Kab. Jepara",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 2468,
+      "accreditation_a_pct": 30.19
+    },
+    {
+      "code": "166300",
+      "name": "Kota Bontang",
+      "province_name": "Prov. Kalimantan Timur",
+      "schools": 344,
+      "accreditation_a_pct": 29.94
+    },
+    {
+      "code": "136000",
+      "name": "Kota Pontianak",
+      "province_name": "Prov. Kalimantan Barat",
+      "schools": 820,
+      "accreditation_a_pct": 29.63
+    },
+    {
+      "code": "036500",
+      "name": "Kota Tegal",
+      "province_name": "Prov. Jawa Tengah",
+      "schools": 484,
+      "accreditation_a_pct": 29.55
+    },
+    {
+      "code": "026600",
+      "name": "Kota Depok",
+      "province_name": "Prov. Jawa Barat",
+      "schools": 2917,
+      "accreditation_a_pct": 29.41
+    },
+    {
+      "code": "056200",
+      "name": "Kota Madiun",
+      "province_name": "Prov. Jawa Timur",
+      "schools": 397,
+      "accreditation_a_pct": 28.97
+    }
+  ]
+}

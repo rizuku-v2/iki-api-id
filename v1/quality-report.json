@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-12-18T06:43:23.726Z",
+  "overall_status": "passed",
+  "schools": {
+    "total": 561512,
+    "valid": 561512,
+    "invalid": 0,
+    "validity_rate_pct": 100,
+    "tiers": {
+      "verified": 381462,
+      "indexed": 155582,
+      "flagged": 24468,
+      "invalid": 0
+    },
+    "tiers_desc": {
+      "verified": "GPS + akreditasi + (enrich/stats): siap analitik spasial",
+      "indexed": "punya GPS atau stats, belum lengkap",
+      "flagged": "valid NPSN/nama, belum diperkaya (tanpa GPS/stats)",
+      "invalid": "NPSN/nama kosong atau tak dikenal, lihat anomalies-sample"
+    },
+    "completeness_pct": {
+      "address_pct": 99.92,
+      "postal_pct": 75.98,
+      "coordinates_pct": 83.96,
+      "accreditation_pct": 93.52,
+      "stats_pct": 80.59,
+      "contact_pct": 74.23,
+      "curriculum_pct": 78.46,
+      "photo_pct": 58.77
+    },
+    "warning_counts": {
+      "missing_coords": 90060,
+      "missing_postal": 134869,
+      "missing_stats": 108974,
+      "unaccredited": 36403,
+      "missing_contact": 144696
+    }
+  },
+  "wilayah_geojson": {
+    "valid": true,
+    "totals": {
+      "provinces": 38,
+      "regencies": 514,
+      "geojson_provinces": 38,
+      "geojson_regencies": 514
+    }
+  },
+  "modules": {
+    "valid": true,
+    "totals": {
+      "universities": 4303,
+      "villages": 83548,
+      "postal_codes": 14755,
+      "geo_indexed_schools": 471452,
+      "geo_tiles": 3893
+    },
+    "floors": {
+      "universities": 1000,
+      "villages": 80000,
+      "postal_codes": 1,
+      "geo_indexed_schools": 1
+    }
+  },
+  "release_checksums": {
+    "releases/iki-api-seed.sql.gz": "5616027f3e9e5604fa6aba26db64bcb5228fde6de3450200d4d9c6adb10d3140",
+    "releases/iki-api.sqlite.gz": "4abae3ccc54332735d9438ba033f2b4a27430daf9c2c9d8332483248da93d63c",
+    "releases/provinces-indonesia.geojson.gz": "96802b33e993da31de655fb00f9744e6387ada0cfe1e326e847455647568e9b2",
+    "releases/regencies-indonesia.geojson.gz": "59ddd76905c913774ed30812e000571b33edf8d09314e694961551201d4c2058",
+    "releases/schools-full.csv.gz": "f5cd114056d75ee595a8cc5174da528e185dc1cd25e799494116a29ab90a643e",
+    "releases/schools-full.ndjson.gz": "b06468b672c56dd9039c8cf7811b6908316ef275860b23a98655c66ed4f00415",
+    "releases/wilayah-indonesia.csv.gz": "eaa6f1933ab3d70de84d93bc91f9bae09f71fff852868db44fae5f86dca4b69e",
+    "releases/wilayah-indonesia.json.gz": "dfe59123e09d94fe87a6a78bf944fb2c72cd9d2179ce3dd9b33ed338fa4e8b1e"
+  },
+  "thresholds": {
+    "pass_pct": 98,
+    "warning_pct": 90
+  }
+}

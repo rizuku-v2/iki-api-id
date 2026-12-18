@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rizuku-v2.github.io/iki-api-id/sitemap.xml

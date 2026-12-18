@@ -1,0 +1,603 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "IkiApi Validated Open API",
+    "version": "1.2.0",
+    "description": "Platform open data GitHub-Native (Rp 0) untuk data satuan pendidikan Indonesia (Kemendikdasmen 2027), wilayah administratif (Dapodik/Kemendagri/BPS), kode pos, 552 poligon GeoJSON, pencarian radius GPS, analitik pendidikan, embeddable Web Components, multi-language SDK (JS/TS/Python/PHP), dan dump SQLite FTS5/SQL.",
+    "contact": {
+      "name": "RizukiDesz",
+      "url": "https://www.rizuku.my.id/"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/rizuku-v2/iki-api-id/blob/main/LICENSE.md"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://rizuku-v2.github.io/iki-api-id",
+      "description": "GitHub Pages Static API"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/rizuku-v2/iki-api-id@gh-pages",
+      "description": "jsDelivr Global CDN Mirror (branch gh-pages)"
+    },
+    {
+      "url": "http://127.0.0.1:8787",
+      "description": "Self-Hosted Local/VPS REST API (npm run serve)"
+    }
+  ],
+  "paths": {
+    "/v1/catalog.json": {
+      "get": {
+        "summary": "Manifest gabungan seluruh modul & status validasi",
+        "responses": {
+          "200": {
+            "description": "JSON catalog"
+          }
+        }
+      }
+    },
+    "/v1/quality-report.json": {
+      "get": {
+        "summary": "Laporan validasi & skor kelengkapan data nasional",
+        "responses": {
+          "200": {
+            "description": "JSON quality report"
+          }
+        }
+      }
+    },
+    "/v1/analytics/national.json": {
+      "get": {
+        "summary": "Agregasi analitik pendidikan nasional (akreditasi, rasio guru-siswa, infrastruktur)",
+        "responses": {
+          "200": {
+            "description": "National analytics"
+          }
+        }
+      }
+    },
+    "/v1/analytics/rankings.json": {
+      "get": {
+        "summary": "Peringkat provinsi & kab/kota berdasarkan jumlah sekolah & akreditasi A",
+        "responses": {
+          "200": {
+            "description": "Rankings JSON"
+          }
+        }
+      }
+    },
+    "/v1/analytics/province/{province_code}.json": {
+      "get": {
+        "summary": "Analitik lengkap per provinsi & breakdown kab/kota",
+        "parameters": [
+          {
+            "name": "province_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "020000"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Province analytics"
+          }
+        }
+      }
+    },
+    "/v1/diff-latest.json": {
+      "get": {
+        "summary": "Perubahan data terbaru sejak snapshot sebelumnya",
+        "responses": {
+          "200": {
+            "description": "JSON diff"
+          }
+        }
+      }
+    },
+    "/v1/changelog.json": {
+      "get": {
+        "summary": "Riwayat 20 snapshot terakhir",
+        "responses": {
+          "200": {
+            "description": "JSON changelog"
+          }
+        }
+      }
+    },
+    "/v1/summary.json": {
+      "get": {
+        "summary": "Statistik ringkas sekolah per jenjang & status",
+        "responses": {
+          "200": {
+            "description": "JSON summary"
+          }
+        }
+      }
+    },
+    "/v1/search/manifest.json": {
+      "get": {
+        "summary": "Manifest shard pencarian zero-backend",
+        "responses": {
+          "200": {
+            "description": "Search manifest"
+          }
+        }
+      }
+    },
+    "/v1/search/wilayah.json": {
+      "get": {
+        "summary": "Indeks autocomplete wilayah nasional",
+        "responses": {
+          "200": {
+            "description": "Wilayah search index"
+          }
+        }
+      }
+    },
+    "/v1/search/regency/{regency_code}.json": {
+      "get": {
+        "summary": "Shard pencarian sekolah per kab/kota",
+        "parameters": [
+          {
+            "name": "regency_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "026600"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Compact searchable school list"
+          }
+        }
+      }
+    },
+    "/v1/geo-index/manifest.json": {
+      "get": {
+        "summary": "Manifest tile spasial 0.25 derajat untuk radius GPS",
+        "responses": {
+          "200": {
+            "description": "Geo spatial manifest"
+          }
+        }
+      }
+    },
+    "/v1/geo-index/tiles/{tile_key}.json": {
+      "get": {
+        "summary": "Tile koordinat sekolah untuk query radius Haversine tanpa backend",
+        "parameters": [
+          {
+            "name": "tile_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "-26_427"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tile JSON"
+          }
+        }
+      }
+    },
+    "/v1/postal/index.json": {
+      "get": {
+        "summary": "Indeks seluruh kode pos terpetakan",
+        "responses": {
+          "200": {
+            "description": "Postal index"
+          }
+        }
+      }
+    },
+    "/v1/wilayah/villages/index.json": {
+      "get": {
+        "summary": "Indeks desa per provinsi (total 72rb+ terpetakan)",
+        "responses": {
+          "200": {
+            "description": "Village index"
+          }
+        }
+      }
+    },
+    "/v1/wilayah/villages/regency/{regency_kemendagri_code}.json": {
+      "get": {
+        "summary": "Daftar kecamatan dan desa per kabupaten (kode Kemendagri 4 digit)",
+        "parameters": [
+          {
+            "name": "regency_kemendagri_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "3276"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Villages by regency"
+          }
+        }
+      }
+    },
+    "/v1/postal/{prefix3}.json": {
+      "get": {
+        "summary": "Lookup kode pos 5 digit & daftar sekolah di dalamnya",
+        "parameters": [
+          {
+            "name": "prefix3",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "164"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Key-value map kode pos"
+          }
+        }
+      }
+    },
+    "/v1/wilayah/national/provinces.json": {
+      "get": {
+        "summary": "Daftar 38 provinsi nasional",
+        "responses": {
+          "200": {
+            "description": "Array provinsi"
+          }
+        }
+      }
+    },
+    "/v1/wilayah/by-dagri/regencies/{province_kemendagri_code}.json": {
+      "get": {
+        "summary": "Daftar kab/kota berdasarkan kode Kemendagri 2 digit",
+        "parameters": [
+          {
+            "name": "province_kemendagri_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array kabupaten/kota"
+          }
+        }
+      }
+    },
+    "/v1/wilayah/crosswalk.json": {
+      "get": {
+        "summary": "Kamus konversi silang kode Dapodik <-> Kemendagri <-> BPS",
+        "responses": {
+          "200": {
+            "description": "Crosswalk object"
+          }
+        }
+      }
+    },
+    "/v1/schools/district/{province_code}/{district_code}.json": {
+      "get": {
+        "summary": "Daftar sekolah lengkap dalam satu kecamatan",
+        "parameters": [
+          {
+            "name": "province_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "020000"
+            }
+          },
+          {
+            "name": "district_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "026600-kec-pancoran-mas"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Objek kecamatan beserta array sekolah"
+          }
+        }
+      }
+    },
+    "/v1/schools/npsn/{prefix2}/{prefix5}.json": {
+      "get": {
+        "summary": "Indeks pointer NPSN -> [province_code, district_code] (slim; resolve via schools_by_district)",
+        "parameters": [
+          {
+            "name": "prefix2",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "20"
+            }
+          },
+          {
+            "name": "prefix5",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "20223"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Key-value map NPSN -> pointer [province_code, district_code]"
+          }
+        }
+      }
+    },
+    "/v1/geojson/provinces.geojson": {
+      "get": {
+        "summary": "FeatureCollection GeoJSON 38 provinsi Indonesia",
+        "responses": {
+          "200": {
+            "description": "GeoJSON FeatureCollection"
+          }
+        }
+      }
+    },
+    "/v1/geojson/provinsi/{province_kemendagri_code}.geojson": {
+      "get": {
+        "summary": "Poligon GeoJSON 1 provinsi berdasarkan kode Kemendagri",
+        "parameters": [
+          {
+            "name": "province_kemendagri_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GeoJSON Feature"
+          }
+        }
+      }
+    },
+    "/v1/universities/all.json": {
+      "get": {
+        "summary": "Daftar perguruan tinggi nasional (PDDikti)",
+        "responses": {
+          "200": {
+            "description": "Array kampus"
+          }
+        }
+      }
+    },
+    "/v1/universities/by-code.json": {
+      "get": {
+        "summary": "Lookup kampus per kode PT",
+        "responses": {
+          "200": {
+            "description": "Key-value map kode kampus"
+          }
+        }
+      }
+    },
+    "/v1/universities": {
+      "get": {
+        "summary": "REST: cari kampus (q, province, limit) via Self-Host/Edge",
+        "responses": {
+          "200": {
+            "description": "Search result"
+          }
+        }
+      }
+    },
+    "/v1/geojson/kabupaten/{province_kemendagri_code}.geojson": {
+      "get": {
+        "summary": "Poligon GeoJSON seluruh kab/kota dalam 1 provinsi",
+        "parameters": [
+          {
+            "name": "province_kemendagri_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GeoJSON FeatureCollection kab/kota"
+          }
+        }
+      }
+    },
+    "/sdk/iki-api.mjs": {
+      "get": {
+        "summary": "Official Zero-Dependency ESM SDK (JS/TS)",
+        "responses": {
+          "200": {
+            "description": "ES Module"
+          }
+        }
+      }
+    },
+    "/sdk/iki_api.py": {
+      "get": {
+        "summary": "Official Zero-Dependency Python 3 SDK (importable)",
+        "responses": {
+          "200": {
+            "description": "Python Module"
+          }
+        }
+      }
+    },
+    "/sdk/iki-api.py": {
+      "get": {
+        "summary": "Python 3 SDK, alias legacy (nama file berstrip)",
+        "responses": {
+          "200": {
+            "description": "Python Module"
+          }
+        }
+      }
+    },
+    "/sdk/IkiApiClient.php": {
+      "get": {
+        "summary": "Official Zero-Dependency PHP 8+ SDK",
+        "responses": {
+          "200": {
+            "description": "PHP Class"
+          }
+        }
+      }
+    },
+    "/widgets/iki-api-widgets.mjs": {
+      "get": {
+        "summary": "Drop-in Web Components (<iki-api-region-picker>, <iki-api-school-picker>)",
+        "responses": {
+          "200": {
+            "description": "Web Components ES Module"
+          }
+        }
+      }
+    },
+    "/v1/schools": {
+      "get": {
+        "summary": "REST: cari sekolah (q, province_code, regency_code, stage, status, page, limit) via Self-Host/Edge",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8787",
+            "description": "Self-Hosted Local/VPS REST API (npm run serve)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search result"
+          }
+        }
+      }
+    },
+    "/v1/schools/nearby": {
+      "get": {
+        "summary": "REST: sekolah terdekat radius GPS (lat, lng, radius) via Self-Host/Edge",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8787",
+            "description": "Self-Hosted Local/VPS REST API (npm run serve)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nearby result"
+          }
+        }
+      }
+    },
+    "/v1/wilayah/districts": {
+      "get": {
+        "summary": "REST: daftar kecamatan per kab/kota (?regency_code=) via Self-Host/Edge",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8787",
+            "description": "Self-Hosted Local/VPS REST API (npm run serve)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array kecamatan"
+          }
+        }
+      }
+    },
+    "/v1/postal": {
+      "get": {
+        "summary": "REST: cari kode pos (?q=, limit=) via Self-Host/Edge",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8787",
+            "description": "Self-Hosted Local/VPS REST API (npm run serve)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Postal search"
+          }
+        }
+      }
+    },
+    "/v1/quality": {
+      "get": {
+        "summary": "REST: laporan quality-report via Self-Host/Edge",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8787",
+            "description": "Self-Hosted Local/VPS REST API (npm run serve)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Quality report"
+          }
+        }
+      }
+    },
+    "/v1/changelog": {
+      "get": {
+        "summary": "REST: changelog snapshot via Self-Host/Edge",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8787",
+            "description": "Self-Hosted Local/VPS REST API (npm run serve)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Changelog"
+          }
+        }
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "summary": "REST: status server Self-Host/Edge",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8787",
+            "description": "Self-Hosted Local/VPS REST API (npm run serve)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Health status"
+          }
+        }
+      }
+    }
+  },
+  "x-generated-at": "2026-12-18T06:43:20.962Z"
+}

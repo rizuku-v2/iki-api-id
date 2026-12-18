@@ -1,0 +1,32 @@
+{
+  "name": "IkiApi Static API",
+  "version": "v1",
+  "generated_at": "2026-12-18T06:42:15.761Z",
+  "source": "Sekolah Kita & Portal Data Kemendikdasmen 2027",
+  "totals": {
+    "schools": 561512,
+    "enriched_schools": 560911,
+    "provinces": 38,
+    "regencies": 514,
+    "districts": 7260,
+    "duplicates_skipped": 0,
+    "invalid_skipped": 0
+  },
+  "endpoints": {
+    "provinces": "/v1/wilayah/provinces.json",
+    "regencies": "/v1/wilayah/regencies/{province_code}.json",
+    "districts": "/v1/wilayah/districts/{regency_code}.json",
+    "schools_by_district": "/v1/schools/district/{province_code}/{district_code}.json",
+    "school_by_npsn": "/v1/schools/npsn/{npsn[0..1]}/{npsn[0..4]}.json",
+    "summary": "/v1/summary.json"
+  },
+  "npsn_index_format": "pointer-v2: {npsn: [province_code, district_code]}",
+  "shards": {
+    "district_files": 7260,
+    "npsn_files": 4510
+  },
+  "releases": [
+    "releases/schools-full.ndjson.gz",
+    "releases/schools-full.csv.gz"
+  ]
+}

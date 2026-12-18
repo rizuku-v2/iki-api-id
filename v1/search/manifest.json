@@ -1,0 +1,3687 @@
+{
+  "module": "zero-backend-search",
+  "version": "v1",
+  "generated_at": "2026-12-18T06:42:20.423Z",
+  "totals": {
+    "indexed_schools": 561512,
+    "regency_shards": 514,
+    "token_shards": 601,
+    "unique_tokens": 94077,
+    "wilayah_provinces": 38,
+    "wilayah_regencies": 514,
+    "wilayah_districts": 7260
+  },
+  "facets": {
+    "stages": [
+      "ADI WIDYALAYA",
+      "KB",
+      "KURSUS",
+      "MA",
+      "MADYAMA WIDYALAYA",
+      "MAK",
+      "MI",
+      "MTS",
+      "MULA DHAMMASEKHA",
+      "NAVA DHAMMASEKHA",
+      "PAUDQ",
+      "PDF ULA",
+      "PDF ULYA",
+      "PDF WUSTHA",
+      "PKBM",
+      "PONDOK PESANTREN",
+      "PRATAMA WIDYALAYA",
+      "RA",
+      "SD",
+      "SDTK",
+      "SEKOLAH NASIONAL TERINTEGRASI",
+      "SEKOLAH RAKYAT",
+      "SKB",
+      "SLB",
+      "SMA",
+      "SMAG.K",
+      "SMAK",
+      "SMK",
+      "SMP",
+      "SMPTK",
+      "SMTK",
+      "SPK KB",
+      "SPK SD",
+      "SPK SMA",
+      "SPK SMP",
+      "SPK TK",
+      "SPM ULA",
+      "SPM ULYA",
+      "SPM WUSTHA",
+      "SPS",
+      "TAMAN SEMINARI",
+      "TK",
+      "TPA",
+      "UTAMA WIDYALAYA",
+      "UTAMA WIDYALAYA KEJURUAN",
+      "UTTAMA DHAMMASEKHA"
+    ],
+    "statuses": [
+      "N",
+      "S"
+    ],
+    "accreditations": [
+      "A",
+      "B",
+      "C",
+      "TERAKREDITASI",
+      "TT"
+    ]
+  },
+  "endpoints": {
+    "sdk_esm": "/sdk/iki-api.mjs",
+    "sdk_types": "/sdk/iki-api.d.ts",
+    "sdk_python": "/sdk/iki_api.py",
+    "sdk_python_legacy": "/sdk/iki-api.py",
+    "sdk_php": "/sdk/IkiApiClient.php",
+    "widgets_esm": "/widgets/iki-api-widgets.mjs",
+    "manifest": "/v1/search/manifest.json",
+    "wilayah_index": "/v1/search/wilayah.json",
+    "regency_shard": "/v1/search/regency/{regency_code}.json",
+    "token_shard": "/v1/search/tokens/{prefix2}.json"
+  },
+  "regencies": [
+    {
+      "code": "010100",
+      "name": "Kab. Adm. Kep. Seribu",
+      "province_code": "010000",
+      "province_name": "Prov. DKI Jakarta",
+      "total": 64
+    },
+    {
+      "code": "016000",
+      "name": "Kota Adm. Jakarta Pusat",
+      "province_code": "010000",
+      "province_name": "Prov. DKI Jakarta",
+      "total": 1159
+    },
+    {
+      "code": "016100",
+      "name": "Kota Adm. Jakarta Utara",
+      "province_code": "010000",
+      "province_name": "Prov. DKI Jakarta",
+      "total": 1847
+    },
+    {
+      "code": "016200",
+      "name": "Kota Adm. Jakarta Barat",
+      "province_code": "010000",
+      "province_name": "Prov. DKI Jakarta",
+      "total": 2652
+    },
+    {
+      "code": "016300",
+      "name": "Kota Adm. Jakarta Selatan",
+      "province_code": "010000",
+      "province_name": "Prov. DKI Jakarta",
+      "total": 2577
+    },
+    {
+      "code": "016400",
+      "name": "Kota Adm. Jakarta Timur",
+      "province_code": "010000",
+      "province_name": "Prov. DKI Jakarta",
+      "total": 3411
+    },
+    {
+      "code": "020500",
+      "name": "Kab. Bogor",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 9248
+    },
+    {
+      "code": "020600",
+      "name": "Kab. Sukabumi",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 5956
+    },
+    {
+      "code": "020700",
+      "name": "Kab. Cianjur",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 5237
+    },
+    {
+      "code": "020800",
+      "name": "Kab. Bandung",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 6057
+    },
+    {
+      "code": "021000",
+      "name": "Kab. Sumedang",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 2525
+    },
+    {
+      "code": "021100",
+      "name": "Kab. Garut",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 6965
+    },
+    {
+      "code": "021200",
+      "name": "Kab. Tasikmalaya",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 4527
+    },
+    {
+      "code": "021400",
+      "name": "Kab. Ciamis",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 2831
+    },
+    {
+      "code": "021500",
+      "name": "Kab. Kuningan",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 2488
+    },
+    {
+      "code": "021600",
+      "name": "Kab. Majalengka",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 2376
+    },
+    {
+      "code": "021700",
+      "name": "Kab. Cirebon",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 3172
+    },
+    {
+      "code": "021800",
+      "name": "Kab. Indramayu",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 2891
+    },
+    {
+      "code": "021900",
+      "name": "Kab. Subang",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 2906
+    },
+    {
+      "code": "022000",
+      "name": "Kab. Purwakarta",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 1639
+    },
+    {
+      "code": "022100",
+      "name": "Kab. Karawang",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 3738
+    },
+    {
+      "code": "022200",
+      "name": "Kab. Bekasi",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 4921
+    },
+    {
+      "code": "022300",
+      "name": "Kab. Bandung Barat",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 3264
+    },
+    {
+      "code": "022500",
+      "name": "Kab. Pangandaran",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 987
+    },
+    {
+      "code": "026000",
+      "name": "Kota Bandung",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 3057
+    },
+    {
+      "code": "026100",
+      "name": "Kota Bogor",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 1426
+    },
+    {
+      "code": "026200",
+      "name": "Kota Sukabumi",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 659
+    },
+    {
+      "code": "026300",
+      "name": "Kota Cirebon",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 676
+    },
+    {
+      "code": "026500",
+      "name": "Kota Bekasi",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 3479
+    },
+    {
+      "code": "026600",
+      "name": "Kota Depok",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 2917
+    },
+    {
+      "code": "026700",
+      "name": "Kota Cimahi",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 738
+    },
+    {
+      "code": "026800",
+      "name": "Kota Tasikmalaya",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 1292
+    },
+    {
+      "code": "026900",
+      "name": "Kota Banjar",
+      "province_code": "020000",
+      "province_name": "Prov. Jawa Barat",
+      "total": 484
+    },
+    {
+      "code": "030100",
+      "name": "Kab. Cilacap",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2998
+    },
+    {
+      "code": "030200",
+      "name": "Kab. Banyumas",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2917
+    },
+    {
+      "code": "030300",
+      "name": "Kab. Purbalingga",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1789
+    },
+    {
+      "code": "030400",
+      "name": "Kab. Banjarnegara",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2054
+    },
+    {
+      "code": "030500",
+      "name": "Kab. Kebumen",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2562
+    },
+    {
+      "code": "030600",
+      "name": "Kab. Purworejo",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1628
+    },
+    {
+      "code": "030700",
+      "name": "Kab. Wonosobo",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1682
+    },
+    {
+      "code": "030800",
+      "name": "Kab. Magelang",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2588
+    },
+    {
+      "code": "030900",
+      "name": "Kab. Boyolali",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2132
+    },
+    {
+      "code": "031000",
+      "name": "Kab. Klaten",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2603
+    },
+    {
+      "code": "031100",
+      "name": "Kab. Sukoharjo",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1704
+    },
+    {
+      "code": "031200",
+      "name": "Kab. Wonogiri",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2107
+    },
+    {
+      "code": "031300",
+      "name": "Kab. Karanganyar",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1890
+    },
+    {
+      "code": "031400",
+      "name": "Kab. Sragen",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1910
+    },
+    {
+      "code": "031500",
+      "name": "Kab. Grobogan",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2837
+    },
+    {
+      "code": "031600",
+      "name": "Kab. Blora",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2001
+    },
+    {
+      "code": "031700",
+      "name": "Kab. Rembang",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1565
+    },
+    {
+      "code": "031800",
+      "name": "Kab. Pati",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2682
+    },
+    {
+      "code": "031900",
+      "name": "Kab. Kudus",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1485
+    },
+    {
+      "code": "032000",
+      "name": "Kab. Jepara",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2468
+    },
+    {
+      "code": "032100",
+      "name": "Kab. Demak",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2231
+    },
+    {
+      "code": "032200",
+      "name": "Kab. Semarang",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2057
+    },
+    {
+      "code": "032300",
+      "name": "Kab. Temanggung",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1699
+    },
+    {
+      "code": "032400",
+      "name": "Kab. Kendal",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1920
+    },
+    {
+      "code": "032500",
+      "name": "Kab. Batang",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1571
+    },
+    {
+      "code": "032600",
+      "name": "Kab. Pekalongan",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1918
+    },
+    {
+      "code": "032700",
+      "name": "Kab. Pemalang",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2066
+    },
+    {
+      "code": "032800",
+      "name": "Kab. Tegal",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2295
+    },
+    {
+      "code": "032900",
+      "name": "Kab. Brebes",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2936
+    },
+    {
+      "code": "036000",
+      "name": "Kota Magelang",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 316
+    },
+    {
+      "code": "036100",
+      "name": "Kota Surakarta",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 1001
+    },
+    {
+      "code": "036200",
+      "name": "Kota Salatiga",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 446
+    },
+    {
+      "code": "036300",
+      "name": "Kota Semarang",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 2689
+    },
+    {
+      "code": "036400",
+      "name": "Kota Pekalongan",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 567
+    },
+    {
+      "code": "036500",
+      "name": "Kota Tegal",
+      "province_code": "030000",
+      "province_name": "Prov. Jawa Tengah",
+      "total": 484
+    },
+    {
+      "code": "040100",
+      "name": "Kab. Bantul",
+      "province_code": "040000",
+      "province_name": "Prov. DI Yogyakarta",
+      "total": 2151
+    },
+    {
+      "code": "040200",
+      "name": "Kab. Sleman",
+      "province_code": "040000",
+      "province_name": "Prov. DI Yogyakarta",
+      "total": 2197
+    },
+    {
+      "code": "040300",
+      "name": "Kab. Gunungkidul",
+      "province_code": "040000",
+      "province_name": "Prov. DI Yogyakarta",
+      "total": 2116
+    },
+    {
+      "code": "040400",
+      "name": "Kab. Kulon Progo",
+      "province_code": "040000",
+      "province_name": "Prov. DI Yogyakarta",
+      "total": 1420
+    },
+    {
+      "code": "046000",
+      "name": "Kota Yogyakarta",
+      "province_code": "040000",
+      "province_name": "Prov. DI Yogyakarta",
+      "total": 879
+    },
+    {
+      "code": "050100",
+      "name": "Kab. Gresik",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 3138
+    },
+    {
+      "code": "050200",
+      "name": "Kab. Sidoarjo",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 3451
+    },
+    {
+      "code": "050300",
+      "name": "Kab. Mojokerto",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 2468
+    },
+    {
+      "code": "050400",
+      "name": "Kab. Jombang",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 2820
+    },
+    {
+      "code": "050500",
+      "name": "Kab. Bojonegoro",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 3688
+    },
+    {
+      "code": "050600",
+      "name": "Kab. Tuban",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 2730
+    },
+    {
+      "code": "050700",
+      "name": "Kab. Lamongan",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 4475
+    },
+    {
+      "code": "050800",
+      "name": "Kab. Madiun",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 1521
+    },
+    {
+      "code": "050900",
+      "name": "Kab. Ngawi",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 1950
+    },
+    {
+      "code": "051000",
+      "name": "Kab. Magetan",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 1534
+    },
+    {
+      "code": "051100",
+      "name": "Kab. Ponorogo",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 2157
+    },
+    {
+      "code": "051200",
+      "name": "Kab. Pacitan",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 1684
+    },
+    {
+      "code": "051300",
+      "name": "Kab. Kediri",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 3396
+    },
+    {
+      "code": "051400",
+      "name": "Kab. Nganjuk",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 2466
+    },
+    {
+      "code": "051500",
+      "name": "Kab. Blitar",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 2483
+    },
+    {
+      "code": "051600",
+      "name": "Kab. Tulungagung",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 2239
+    },
+    {
+      "code": "051700",
+      "name": "Kab. Trenggalek",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 1525
+    },
+    {
+      "code": "051800",
+      "name": "Kab. Malang",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 4810
+    },
+    {
+      "code": "051900",
+      "name": "Kab. Pasuruan",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 3525
+    },
+    {
+      "code": "052000",
+      "name": "Kab. Probolinggo",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 3358
+    },
+    {
+      "code": "052100",
+      "name": "Kab. Lumajang",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 2464
+    },
+    {
+      "code": "052200",
+      "name": "Kab. Bondowoso",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 2440
+    },
+    {
+      "code": "052300",
+      "name": "Kab. Situbondo",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 1862
+    },
+    {
+      "code": "052400",
+      "name": "Kab. Jember",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 4893
+    },
+    {
+      "code": "052500",
+      "name": "Kab. Banyuwangi",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 3127
+    },
+    {
+      "code": "052600",
+      "name": "Kab. Pamekasan",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 3080
+    },
+    {
+      "code": "052700",
+      "name": "Kab. Sampang",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 3318
+    },
+    {
+      "code": "052800",
+      "name": "Kab. Sumenep",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 3727
+    },
+    {
+      "code": "052900",
+      "name": "Kab. Bangkalan",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 2637
+    },
+    {
+      "code": "056000",
+      "name": "Kota Surabaya",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 4746
+    },
+    {
+      "code": "056100",
+      "name": "Kota Malang",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 1641
+    },
+    {
+      "code": "056200",
+      "name": "Kota Madiun",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 397
+    },
+    {
+      "code": "056300",
+      "name": "Kota Kediri",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 614
+    },
+    {
+      "code": "056400",
+      "name": "Kota Mojokerto",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 286
+    },
+    {
+      "code": "056500",
+      "name": "Kota Blitar",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 355
+    },
+    {
+      "code": "056600",
+      "name": "Kota Pasuruan",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 454
+    },
+    {
+      "code": "056700",
+      "name": "Kota Probolinggo",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 503
+    },
+    {
+      "code": "056800",
+      "name": "Kota Batu",
+      "province_code": "050000",
+      "province_name": "Prov. Jawa Timur",
+      "total": 397
+    },
+    {
+      "code": "060100",
+      "name": "Kab. Aceh Besar",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 877
+    },
+    {
+      "code": "060200",
+      "name": "Kab. Pidie",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 944
+    },
+    {
+      "code": "060300",
+      "name": "Kab. Aceh Utara",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 1438
+    },
+    {
+      "code": "060400",
+      "name": "Kab. Aceh Timur",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 1042
+    },
+    {
+      "code": "060500",
+      "name": "Kab. Aceh Tengah",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 664
+    },
+    {
+      "code": "060600",
+      "name": "Kab. Aceh Barat",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 574
+    },
+    {
+      "code": "060700",
+      "name": "Kab. Aceh Selatan",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 826
+    },
+    {
+      "code": "060800",
+      "name": "Kab. Aceh Tenggara",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 810
+    },
+    {
+      "code": "061100",
+      "name": "Kab. Simeulue",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 394
+    },
+    {
+      "code": "061200",
+      "name": "Kab. Bireuen",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 1086
+    },
+    {
+      "code": "061300",
+      "name": "Kab. Aceh Singkil",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 410
+    },
+    {
+      "code": "061400",
+      "name": "Kab. Aceh Tamiang",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 637
+    },
+    {
+      "code": "061500",
+      "name": "Kab. Nagan Raya",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 461
+    },
+    {
+      "code": "061600",
+      "name": "Kab. Aceh Jaya",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 462
+    },
+    {
+      "code": "061700",
+      "name": "Kab. Aceh Barat Daya",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 411
+    },
+    {
+      "code": "061800",
+      "name": "Kab. Gayo Lues",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 307
+    },
+    {
+      "code": "061900",
+      "name": "Kab. Bener Meriah",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 570
+    },
+    {
+      "code": "062000",
+      "name": "Kab. Pidie Jaya",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 435
+    },
+    {
+      "code": "066000",
+      "name": "Kota Sabang",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 108
+    },
+    {
+      "code": "066100",
+      "name": "Kota Banda Aceh",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 501
+    },
+    {
+      "code": "066200",
+      "name": "Kota Lhokseumawe",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 387
+    },
+    {
+      "code": "066300",
+      "name": "Kota Langsa",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 339
+    },
+    {
+      "code": "066400",
+      "name": "Kota Subulussalam",
+      "province_code": "060000",
+      "province_name": "Prov. Aceh",
+      "total": 371
+    },
+    {
+      "code": "070100",
+      "name": "Kab. Deli Serdang",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 3811
+    },
+    {
+      "code": "070200",
+      "name": "Kab. Langkat",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 2631
+    },
+    {
+      "code": "070300",
+      "name": "Kab. Karo",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 664
+    },
+    {
+      "code": "070400",
+      "name": "Kab. Simalungun",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 1905
+    },
+    {
+      "code": "070500",
+      "name": "Kab. Dairi",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 581
+    },
+    {
+      "code": "070600",
+      "name": "Kab. Asahan",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 1525
+    },
+    {
+      "code": "070700",
+      "name": "Kab. Labuhanbatu",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 1081
+    },
+    {
+      "code": "070800",
+      "name": "Kab. Tapanuli Utara",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 789
+    },
+    {
+      "code": "070900",
+      "name": "Kab. Tapanuli Tengah",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 821
+    },
+    {
+      "code": "071000",
+      "name": "Kab. Tapanuli Selatan",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 701
+    },
+    {
+      "code": "071100",
+      "name": "Kab. Nias",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 426
+    },
+    {
+      "code": "071500",
+      "name": "Kab. Mandailing Natal",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 988
+    },
+    {
+      "code": "071600",
+      "name": "Kab. Toba",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 556
+    },
+    {
+      "code": "071700",
+      "name": "Kab. Nias Selatan",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 1085
+    },
+    {
+      "code": "071800",
+      "name": "Kab. Pakpak Bharat",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 207
+    },
+    {
+      "code": "071900",
+      "name": "Kab. Humbang Hasundutan",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 537
+    },
+    {
+      "code": "072000",
+      "name": "Kab. Samosir",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 400
+    },
+    {
+      "code": "072100",
+      "name": "Kab. Serdang Bedagai",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 1427
+    },
+    {
+      "code": "072200",
+      "name": "Kab. Batu Bara",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 963
+    },
+    {
+      "code": "072300",
+      "name": "Kab. Padang Lawas Utara",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 660
+    },
+    {
+      "code": "072400",
+      "name": "Kab. Padang Lawas",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 701
+    },
+    {
+      "code": "072500",
+      "name": "Kab. Labuhanbatu Utara",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 810
+    },
+    {
+      "code": "072600",
+      "name": "Kab. Labuhanbatu Selatan",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 711
+    },
+    {
+      "code": "072700",
+      "name": "Kab. Nias Barat",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 355
+    },
+    {
+      "code": "072800",
+      "name": "Kab. Nias Utara",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 521
+    },
+    {
+      "code": "076000",
+      "name": "Kota Medan",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 3365
+    },
+    {
+      "code": "076100",
+      "name": "Kota Binjai",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 609
+    },
+    {
+      "code": "076200",
+      "name": "Kota Tebing Tinggi",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 363
+    },
+    {
+      "code": "076300",
+      "name": "Kota Pematangsiantar",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 574
+    },
+    {
+      "code": "076400",
+      "name": "Kota Tanjung Balai",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 348
+    },
+    {
+      "code": "076500",
+      "name": "Kota Sibolga",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 167
+    },
+    {
+      "code": "076600",
+      "name": "Kota Padang Sidempuan",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 406
+    },
+    {
+      "code": "076700",
+      "name": "Kota Gunungsitoli",
+      "province_code": "070000",
+      "province_name": "Prov. Sumatera Utara",
+      "total": 338
+    },
+    {
+      "code": "080100",
+      "name": "Kab. Agam",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 1131
+    },
+    {
+      "code": "080200",
+      "name": "Kab. Pasaman",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 755
+    },
+    {
+      "code": "080300",
+      "name": "Kab. Lima Puluh Kota",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 906
+    },
+    {
+      "code": "080400",
+      "name": "Kab. Solok",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 1002
+    },
+    {
+      "code": "080500",
+      "name": "Kab. Padang Pariaman",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 962
+    },
+    {
+      "code": "080600",
+      "name": "Kab. Pesisir Selatan",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 1126
+    },
+    {
+      "code": "080700",
+      "name": "Kab. Tanah Datar",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 888
+    },
+    {
+      "code": "080800",
+      "name": "Kab. Sijunjung",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 736
+    },
+    {
+      "code": "081000",
+      "name": "Kab. Kepulauan Mentawai",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 366
+    },
+    {
+      "code": "081100",
+      "name": "Kab. Solok Selatan",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 458
+    },
+    {
+      "code": "081200",
+      "name": "Kab. Dharmasraya",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 616
+    },
+    {
+      "code": "081300",
+      "name": "Kab. Pasaman Barat",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 914
+    },
+    {
+      "code": "086000",
+      "name": "Kota Bukittinggi",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 291
+    },
+    {
+      "code": "086100",
+      "name": "Kota Padang",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 1314
+    },
+    {
+      "code": "086200",
+      "name": "Kota Padang Panjang",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 159
+    },
+    {
+      "code": "086300",
+      "name": "Kota Sawahlunto",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 228
+    },
+    {
+      "code": "086400",
+      "name": "Kota Solok",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 179
+    },
+    {
+      "code": "086500",
+      "name": "Kota Payakumbuh",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 337
+    },
+    {
+      "code": "086600",
+      "name": "Kota Pariaman",
+      "province_code": "080000",
+      "province_name": "Prov. Sumatera Barat",
+      "total": 284
+    },
+    {
+      "code": "090100",
+      "name": "Kab. Kampar",
+      "province_code": "090000",
+      "province_name": "Prov. Riau",
+      "total": 1971
+    },
+    {
+      "code": "090200",
+      "name": "Kab. Bengkalis",
+      "province_code": "090000",
+      "province_name": "Prov. Riau",
+      "total": 1229
+    },
+    {
+      "code": "090400",
+      "name": "Kab. Indragiri Hulu",
+      "province_code": "090000",
+      "province_name": "Prov. Riau",
+      "total": 871
+    },
+    {
+      "code": "090500",
+      "name": "Kab. Indragiri Hilir",
+      "province_code": "090000",
+      "province_name": "Prov. Riau",
+      "total": 1681
+    },
+    {
+      "code": "090800",
+      "name": "Kab. Pelalawan",
+      "province_code": "090000",
+      "province_name": "Prov. Riau",
+      "total": 709
+    },
+    {
+      "code": "090900",
+      "name": "Kab. Rokan Hulu",
+      "province_code": "090000",
+      "province_name": "Prov. Riau",
+      "total": 1357
+    },
+    {
+      "code": "091000",
+      "name": "Kab. Rokan Hilir",
+      "province_code": "090000",
+      "province_name": "Prov. Riau",
+      "total": 1492
+    },
+    {
+      "code": "091100",
+      "name": "Kab. Siak",
+      "province_code": "090000",
+      "province_name": "Prov. Riau",
+      "total": 1079
+    },
+    {
+      "code": "091400",
+      "name": "Kab. Kuantan Singingi",
+      "province_code": "090000",
+      "province_name": "Prov. Riau",
+      "total": 966
+    },
+    {
+      "code": "091500",
+      "name": "Kab. Kepulauan Meranti",
+      "province_code": "090000",
+      "province_name": "Prov. Riau",
+      "total": 597
+    },
+    {
+      "code": "096000",
+      "name": "Kota Pekanbaru",
+      "province_code": "090000",
+      "province_name": "Prov. Riau",
+      "total": 1626
+    },
+    {
+      "code": "096200",
+      "name": "Kota Dumai",
+      "province_code": "090000",
+      "province_name": "Prov. Riau",
+      "total": 441
+    },
+    {
+      "code": "100100",
+      "name": "Kab. Batanghari",
+      "province_code": "100000",
+      "province_name": "Prov. Jambi",
+      "total": 823
+    },
+    {
+      "code": "100200",
+      "name": "Kab. Bungo",
+      "province_code": "100000",
+      "province_name": "Prov. Jambi",
+      "total": 925
+    },
+    {
+      "code": "100300",
+      "name": "Kab. Sarolangun",
+      "province_code": "100000",
+      "province_name": "Prov. Jambi",
+      "total": 1034
+    },
+    {
+      "code": "100400",
+      "name": "Kab. Tanjung Jabung Barat",
+      "province_code": "100000",
+      "province_name": "Prov. Jambi",
+      "total": 762
+    },
+    {
+      "code": "100500",
+      "name": "Kab. Kerinci",
+      "province_code": "100000",
+      "province_name": "Prov. Jambi",
+      "total": 874
+    },
+    {
+      "code": "100600",
+      "name": "Kab. Tebo",
+      "province_code": "100000",
+      "province_name": "Prov. Jambi",
+      "total": 899
+    },
+    {
+      "code": "100700",
+      "name": "Kab. Muaro Jambi",
+      "province_code": "100000",
+      "province_name": "Prov. Jambi",
+      "total": 905
+    },
+    {
+      "code": "100800",
+      "name": "Kab. Tanjung Jabung Timur",
+      "province_code": "100000",
+      "province_name": "Prov. Jambi",
+      "total": 710
+    },
+    {
+      "code": "100900",
+      "name": "Kab. Merangin",
+      "province_code": "100000",
+      "province_name": "Prov. Jambi",
+      "total": 1124
+    },
+    {
+      "code": "106000",
+      "name": "Kota Jambi",
+      "province_code": "100000",
+      "province_name": "Prov. Jambi",
+      "total": 1003
+    },
+    {
+      "code": "106100",
+      "name": "Kota Sungai Penuh",
+      "province_code": "100000",
+      "province_name": "Prov. Jambi",
+      "total": 312
+    },
+    {
+      "code": "110100",
+      "name": "Kab. Musi Banyuasin",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 1429
+    },
+    {
+      "code": "110200",
+      "name": "Kab. Ogan Komering Ilir",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 1555
+    },
+    {
+      "code": "110300",
+      "name": "Kab. Ogan Komering Ulu",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 728
+    },
+    {
+      "code": "110400",
+      "name": "Kab. Muara Enim",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 1090
+    },
+    {
+      "code": "110500",
+      "name": "Kab. Lahat",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 932
+    },
+    {
+      "code": "110600",
+      "name": "Kab. Musi Rawas",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 886
+    },
+    {
+      "code": "110700",
+      "name": "Kab. Banyuasin",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 1713
+    },
+    {
+      "code": "110800",
+      "name": "Kab. Ogan Komering Ulu Timur",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 1402
+    },
+    {
+      "code": "110900",
+      "name": "Kab. Ogan Komering Ulu Selatan",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 818
+    },
+    {
+      "code": "111000",
+      "name": "Kab. Ogan Ilir",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 979
+    },
+    {
+      "code": "111100",
+      "name": "Kab. Empat Lawang",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 474
+    },
+    {
+      "code": "111200",
+      "name": "Kab. Penukal Abab Lematang Ilir",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 407
+    },
+    {
+      "code": "111300",
+      "name": "Kab. Musi Rawas Utara",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 442
+    },
+    {
+      "code": "116000",
+      "name": "Kota Palembang",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 2095
+    },
+    {
+      "code": "116100",
+      "name": "Kota Prabumulih",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 355
+    },
+    {
+      "code": "116200",
+      "name": "Kota Lubuk Linggau",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 392
+    },
+    {
+      "code": "116300",
+      "name": "Kota Pagar Alam",
+      "province_code": "110000",
+      "province_name": "Prov. Sumatera Selatan",
+      "total": 303
+    },
+    {
+      "code": "120100",
+      "name": "Kab. Lampung Selatan",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 2019
+    },
+    {
+      "code": "120200",
+      "name": "Kab. Lampung Tengah",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 2382
+    },
+    {
+      "code": "120300",
+      "name": "Kab. Lampung Utara",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 1325
+    },
+    {
+      "code": "120400",
+      "name": "Kab. Lampung Barat",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 631
+    },
+    {
+      "code": "120500",
+      "name": "Kab. Tulang Bawang",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 826
+    },
+    {
+      "code": "120600",
+      "name": "Kab. Tanggamus",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 1285
+    },
+    {
+      "code": "120700",
+      "name": "Kab. Lampung Timur",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 2230
+    },
+    {
+      "code": "120800",
+      "name": "Kab. Way Kanan",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 1013
+    },
+    {
+      "code": "120900",
+      "name": "Kab. Pesawaran",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 1058
+    },
+    {
+      "code": "121000",
+      "name": "Kab. Pringsewu",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 811
+    },
+    {
+      "code": "121100",
+      "name": "Kab. Mesuji",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 480
+    },
+    {
+      "code": "121200",
+      "name": "Kab. Tulang Bawang Barat",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 576
+    },
+    {
+      "code": "121300",
+      "name": "Kab. Pesisir Barat",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 364
+    },
+    {
+      "code": "126000",
+      "name": "Kota Bandar Lampung",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 1363
+    },
+    {
+      "code": "126100",
+      "name": "Kota Metro",
+      "province_code": "120000",
+      "province_name": "Prov. Lampung",
+      "total": 365
+    },
+    {
+      "code": "130100",
+      "name": "Kab. Sambas",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 1169
+    },
+    {
+      "code": "130200",
+      "name": "Kab. Mempawah",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 675
+    },
+    {
+      "code": "130300",
+      "name": "Kab. Sanggau",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 1028
+    },
+    {
+      "code": "130400",
+      "name": "Kab. Sintang",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 1095
+    },
+    {
+      "code": "130500",
+      "name": "Kab. Kapuas Hulu",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 841
+    },
+    {
+      "code": "130600",
+      "name": "Kab. Ketapang",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 1286
+    },
+    {
+      "code": "130800",
+      "name": "Kab. Bengkayang",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 661
+    },
+    {
+      "code": "130900",
+      "name": "Kab. Landak",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 990
+    },
+    {
+      "code": "131000",
+      "name": "Kab. Sekadau",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 541
+    },
+    {
+      "code": "131100",
+      "name": "Kab. Melawi",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 655
+    },
+    {
+      "code": "131200",
+      "name": "Kab. Kayong Utara",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 288
+    },
+    {
+      "code": "131300",
+      "name": "Kab. Kubu Raya",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 1396
+    },
+    {
+      "code": "136000",
+      "name": "Kota Pontianak",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 820
+    },
+    {
+      "code": "136100",
+      "name": "Kota Singkawang",
+      "province_code": "130000",
+      "province_name": "Prov. Kalimantan Barat",
+      "total": 373
+    },
+    {
+      "code": "140100",
+      "name": "Kab. Kapuas",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 1365
+    },
+    {
+      "code": "140200",
+      "name": "Kab. Barito Selatan",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 482
+    },
+    {
+      "code": "140300",
+      "name": "Kab. Barito Utara",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 501
+    },
+    {
+      "code": "140400",
+      "name": "Kab. Kotawaringin Timur",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 1007
+    },
+    {
+      "code": "140500",
+      "name": "Kab. Kotawaringin Barat",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 636
+    },
+    {
+      "code": "140600",
+      "name": "Kab. Katingan",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 599
+    },
+    {
+      "code": "140700",
+      "name": "Kab. Seruyan",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 474
+    },
+    {
+      "code": "140800",
+      "name": "Kab. Sukamara",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 187
+    },
+    {
+      "code": "140900",
+      "name": "Kab. Lamandau",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 365
+    },
+    {
+      "code": "141000",
+      "name": "Kab. Gunung Mas",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 448
+    },
+    {
+      "code": "141100",
+      "name": "Kab. Pulang Pisau",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 508
+    },
+    {
+      "code": "141200",
+      "name": "Kab. Murung Raya",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 546
+    },
+    {
+      "code": "141300",
+      "name": "Kab. Barito Timur",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 452
+    },
+    {
+      "code": "146000",
+      "name": "Kota Palangka Raya",
+      "province_code": "140000",
+      "province_name": "Prov. Kalimantan Tengah",
+      "total": 603
+    },
+    {
+      "code": "150100",
+      "name": "Kab. Banjar",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 1290
+    },
+    {
+      "code": "150200",
+      "name": "Kab. Tanah Laut",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 805
+    },
+    {
+      "code": "150300",
+      "name": "Kab. Barito Kuala",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 973
+    },
+    {
+      "code": "150400",
+      "name": "Kab. Tapin",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 508
+    },
+    {
+      "code": "150500",
+      "name": "Kab. Hulu Sungai Selatan",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 729
+    },
+    {
+      "code": "150600",
+      "name": "Kab. Hulu Sungai Tengah",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 757
+    },
+    {
+      "code": "150700",
+      "name": "Kab. Hulu Sungai Utara",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 769
+    },
+    {
+      "code": "150800",
+      "name": "Kab. Tabalong",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 766
+    },
+    {
+      "code": "150900",
+      "name": "Kab. Kotabaru",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 778
+    },
+    {
+      "code": "151000",
+      "name": "Kab. Balangan",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 605
+    },
+    {
+      "code": "151100",
+      "name": "Kab. Tanah Bumbu",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 759
+    },
+    {
+      "code": "156000",
+      "name": "Kota Banjarmasin",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 1101
+    },
+    {
+      "code": "156100",
+      "name": "Kota Banjarbaru",
+      "province_code": "150000",
+      "province_name": "Prov. Kalimantan Selatan",
+      "total": 565
+    },
+    {
+      "code": "160100",
+      "name": "Kab. Paser",
+      "province_code": "160000",
+      "province_name": "Prov. Kalimantan Timur",
+      "total": 669
+    },
+    {
+      "code": "160200",
+      "name": "Kab. Kutai Kartanegara",
+      "province_code": "160000",
+      "province_name": "Prov. Kalimantan Timur",
+      "total": 1559
+    },
+    {
+      "code": "160300",
+      "name": "Kab. Berau",
+      "province_code": "160000",
+      "province_name": "Prov. Kalimantan Timur",
+      "total": 556
+    },
+    {
+      "code": "160900",
+      "name": "Kab. Kutai Barat",
+      "province_code": "160000",
+      "province_name": "Prov. Kalimantan Timur",
+      "total": 563
+    },
+    {
+      "code": "161000",
+      "name": "Kab. Kutai Timur",
+      "province_code": "160000",
+      "province_name": "Prov. Kalimantan Timur",
+      "total": 848
+    },
+    {
+      "code": "161100",
+      "name": "Kab. Penajam Paser Utara",
+      "province_code": "160000",
+      "province_name": "Prov. Kalimantan Timur",
+      "total": 371
+    },
+    {
+      "code": "161200",
+      "name": "Kab. Mahakam Ulu",
+      "province_code": "160000",
+      "province_name": "Prov. Kalimantan Timur",
+      "total": 147
+    },
+    {
+      "code": "166000",
+      "name": "Kota Samarinda",
+      "province_code": "160000",
+      "province_name": "Prov. Kalimantan Timur",
+      "total": 1096
+    },
+    {
+      "code": "166100",
+      "name": "Kota Balikpapan",
+      "province_code": "160000",
+      "province_name": "Prov. Kalimantan Timur",
+      "total": 938
+    },
+    {
+      "code": "166300",
+      "name": "Kota Bontang",
+      "province_code": "160000",
+      "province_name": "Prov. Kalimantan Timur",
+      "total": 344
+    },
+    {
+      "code": "170100",
+      "name": "Kab. Bolaang Mongondow",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 678
+    },
+    {
+      "code": "170200",
+      "name": "Kab. Minahasa",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 866
+    },
+    {
+      "code": "170300",
+      "name": "Kab. Kepulauan Sangihe",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 580
+    },
+    {
+      "code": "170400",
+      "name": "Kab. Kepulauan Talaud",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 398
+    },
+    {
+      "code": "170500",
+      "name": "Kab. Minahasa Selatan",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 607
+    },
+    {
+      "code": "170600",
+      "name": "Kab. Minahasa Utara",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 607
+    },
+    {
+      "code": "170800",
+      "name": "Kab. Bolaang Mongondow Utara",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 333
+    },
+    {
+      "code": "170900",
+      "name": "Kab. Kep. Siau Tagulandang Biaro",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 283
+    },
+    {
+      "code": "171000",
+      "name": "Kab. Minahasa Tenggara",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 374
+    },
+    {
+      "code": "171100",
+      "name": "Kab. Bolaang Mongondow Timur",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 249
+    },
+    {
+      "code": "171200",
+      "name": "Kab. Bolaang Mongondow Selatan",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 252
+    },
+    {
+      "code": "176000",
+      "name": "Kota Manado",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 831
+    },
+    {
+      "code": "176100",
+      "name": "Kota Bitung",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 360
+    },
+    {
+      "code": "176200",
+      "name": "Kota Tomohon",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 199
+    },
+    {
+      "code": "176300",
+      "name": "Kota Kotamobagu",
+      "province_code": "170000",
+      "province_name": "Prov. Sulawesi Utara",
+      "total": 218
+    },
+    {
+      "code": "180100",
+      "name": "Kab. Banggai Kepulauan",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 488
+    },
+    {
+      "code": "180200",
+      "name": "Kab. Donggala",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 927
+    },
+    {
+      "code": "180300",
+      "name": "Kab. Poso",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 716
+    },
+    {
+      "code": "180400",
+      "name": "Kab. Banggai",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 1164
+    },
+    {
+      "code": "180500",
+      "name": "Kab. Buol",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 435
+    },
+    {
+      "code": "180600",
+      "name": "Kab. Tolitoli",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 590
+    },
+    {
+      "code": "180700",
+      "name": "Kab. Morowali",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 521
+    },
+    {
+      "code": "180800",
+      "name": "Kab. Parigi Moutong",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 1321
+    },
+    {
+      "code": "180900",
+      "name": "Kab. Tojo Una Una",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 595
+    },
+    {
+      "code": "181000",
+      "name": "Kab. Sigi",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 844
+    },
+    {
+      "code": "181100",
+      "name": "Kab. Banggai Laut",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 270
+    },
+    {
+      "code": "181200",
+      "name": "Kab. Morowali Utara",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 485
+    },
+    {
+      "code": "186000",
+      "name": "Kota Palu",
+      "province_code": "180000",
+      "province_name": "Prov. Sulawesi Tengah",
+      "total": 764
+    },
+    {
+      "code": "190100",
+      "name": "Kab. Maros",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 858
+    },
+    {
+      "code": "190200",
+      "name": "Kab. Pangkajene dan Kepulauan",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 838
+    },
+    {
+      "code": "190300",
+      "name": "Kab. Gowa",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 1472
+    },
+    {
+      "code": "190400",
+      "name": "Kab. Takalar",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 751
+    },
+    {
+      "code": "190500",
+      "name": "Kab. Jeneponto",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 887
+    },
+    {
+      "code": "190600",
+      "name": "Kab. Barru",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 613
+    },
+    {
+      "code": "190700",
+      "name": "Kab. Bone",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 1822
+    },
+    {
+      "code": "190800",
+      "name": "Kab. Wajo",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 1058
+    },
+    {
+      "code": "190900",
+      "name": "Kab. Soppeng",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 623
+    },
+    {
+      "code": "191000",
+      "name": "Kab. Bantaeng",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 537
+    },
+    {
+      "code": "191100",
+      "name": "Kab. Bulukumba",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 1106
+    },
+    {
+      "code": "191200",
+      "name": "Kab. Sinjai",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 830
+    },
+    {
+      "code": "191300",
+      "name": "Kab. Kepulauan Selayar",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 442
+    },
+    {
+      "code": "191400",
+      "name": "Kab. Pinrang",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 825
+    },
+    {
+      "code": "191500",
+      "name": "Kab. Sidenreng Rappang",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 721
+    },
+    {
+      "code": "191600",
+      "name": "Kab. Enrekang",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 660
+    },
+    {
+      "code": "191700",
+      "name": "Kab. Luwu",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 851
+    },
+    {
+      "code": "191800",
+      "name": "Kab. Tana Toraja",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 692
+    },
+    {
+      "code": "192400",
+      "name": "Kab. Luwu Utara",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 723
+    },
+    {
+      "code": "192600",
+      "name": "Kab. Luwu Timur",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 562
+    },
+    {
+      "code": "192700",
+      "name": "Kab. Toraja Utara",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 531
+    },
+    {
+      "code": "196000",
+      "name": "Kota Makassar",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 2112
+    },
+    {
+      "code": "196100",
+      "name": "Kota Parepare",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 331
+    },
+    {
+      "code": "196200",
+      "name": "Kota Palopo",
+      "province_code": "190000",
+      "province_name": "Prov. Sulawesi Selatan",
+      "total": 301
+    },
+    {
+      "code": "200100",
+      "name": "Kab. Konawe",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 773
+    },
+    {
+      "code": "200200",
+      "name": "Kab. Muna",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 834
+    },
+    {
+      "code": "200300",
+      "name": "Kab. Buton",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 400
+    },
+    {
+      "code": "200400",
+      "name": "Kab. Kolaka",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 582
+    },
+    {
+      "code": "200500",
+      "name": "Kab. Konawe Selatan",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 879
+    },
+    {
+      "code": "200600",
+      "name": "Kab. Wakatobi",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 376
+    },
+    {
+      "code": "200700",
+      "name": "Kab. Bombana",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 567
+    },
+    {
+      "code": "200800",
+      "name": "Kab. Kolaka Utara",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 383
+    },
+    {
+      "code": "200900",
+      "name": "Kab. Konawe Utara",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 318
+    },
+    {
+      "code": "201000",
+      "name": "Kab. Buton Utara",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 288
+    },
+    {
+      "code": "201100",
+      "name": "Kab. Kolaka Timur",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 385
+    },
+    {
+      "code": "201200",
+      "name": "Kab. Konawe Kepulauan",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 159
+    },
+    {
+      "code": "201300",
+      "name": "Kab. Muna Barat",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 353
+    },
+    {
+      "code": "201400",
+      "name": "Kab. Buton Selatan",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 256
+    },
+    {
+      "code": "201600",
+      "name": "Kab. Buton Tengah",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 335
+    },
+    {
+      "code": "206000",
+      "name": "Kota Kendari",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 631
+    },
+    {
+      "code": "206100",
+      "name": "Kota Bau Bau",
+      "province_code": "200000",
+      "province_name": "Prov. Sulawesi Tenggara",
+      "total": 310
+    },
+    {
+      "code": "210100",
+      "name": "Kab. Maluku Tengah",
+      "province_code": "210000",
+      "province_name": "Prov. Maluku",
+      "total": 1199
+    },
+    {
+      "code": "210200",
+      "name": "Kab. Maluku Tenggara",
+      "province_code": "210000",
+      "province_name": "Prov. Maluku",
+      "total": 486
+    },
+    {
+      "code": "210300",
+      "name": "Kab. Buru",
+      "province_code": "210000",
+      "province_name": "Prov. Maluku",
+      "total": 481
+    },
+    {
+      "code": "210400",
+      "name": "Kab. Kepulauan Tanimbar",
+      "province_code": "210000",
+      "province_name": "Prov. Maluku",
+      "total": 380
+    },
+    {
+      "code": "210500",
+      "name": "Kab. Seram Bagian Barat",
+      "province_code": "210000",
+      "province_name": "Prov. Maluku",
+      "total": 722
+    },
+    {
+      "code": "210600",
+      "name": "Kab. Seram Bagian Timur",
+      "province_code": "210000",
+      "province_name": "Prov. Maluku",
+      "total": 503
+    },
+    {
+      "code": "210700",
+      "name": "Kab. Kepulauan Aru",
+      "province_code": "210000",
+      "province_name": "Prov. Maluku",
+      "total": 423
+    },
+    {
+      "code": "210800",
+      "name": "Kab. Maluku Barat Daya",
+      "province_code": "210000",
+      "province_name": "Prov. Maluku",
+      "total": 434
+    },
+    {
+      "code": "210900",
+      "name": "Kab. Buru Selatan",
+      "province_code": "210000",
+      "province_name": "Prov. Maluku",
+      "total": 385
+    },
+    {
+      "code": "216000",
+      "name": "Kota Ambon",
+      "province_code": "210000",
+      "province_name": "Prov. Maluku",
+      "total": 592
+    },
+    {
+      "code": "216100",
+      "name": "Kota Tual",
+      "province_code": "210000",
+      "province_name": "Prov. Maluku",
+      "total": 226
+    },
+    {
+      "code": "220100",
+      "name": "Kab. Buleleng",
+      "province_code": "220000",
+      "province_name": "Prov. Bali",
+      "total": 994
+    },
+    {
+      "code": "220200",
+      "name": "Kab. Jembrana",
+      "province_code": "220000",
+      "province_name": "Prov. Bali",
+      "total": 504
+    },
+    {
+      "code": "220300",
+      "name": "Kab. Tabanan",
+      "province_code": "220000",
+      "province_name": "Prov. Bali",
+      "total": 733
+    },
+    {
+      "code": "220400",
+      "name": "Kab. Badung",
+      "province_code": "220000",
+      "province_name": "Prov. Bali",
+      "total": 880
+    },
+    {
+      "code": "220500",
+      "name": "Kab. Gianyar",
+      "province_code": "220000",
+      "province_name": "Prov. Bali",
+      "total": 669
+    },
+    {
+      "code": "220600",
+      "name": "Kab. Klungkung",
+      "province_code": "220000",
+      "province_name": "Prov. Bali",
+      "total": 322
+    },
+    {
+      "code": "220700",
+      "name": "Kab. Bangli",
+      "province_code": "220000",
+      "province_name": "Prov. Bali",
+      "total": 357
+    },
+    {
+      "code": "220800",
+      "name": "Kab. Karangasem",
+      "province_code": "220000",
+      "province_name": "Prov. Bali",
+      "total": 705
+    },
+    {
+      "code": "226000",
+      "name": "Kota Denpasar",
+      "province_code": "220000",
+      "province_name": "Prov. Bali",
+      "total": 1003
+    },
+    {
+      "code": "230100",
+      "name": "Kab. Lombok Barat",
+      "province_code": "230000",
+      "province_name": "Prov. Nusa Tenggara Barat",
+      "total": 1739
+    },
+    {
+      "code": "230200",
+      "name": "Kab. Lombok Tengah",
+      "province_code": "230000",
+      "province_name": "Prov. Nusa Tenggara Barat",
+      "total": 3415
+    },
+    {
+      "code": "230300",
+      "name": "Kab. Lombok Timur",
+      "province_code": "230000",
+      "province_name": "Prov. Nusa Tenggara Barat",
+      "total": 3540
+    },
+    {
+      "code": "230400",
+      "name": "Kab. Sumbawa",
+      "province_code": "230000",
+      "province_name": "Prov. Nusa Tenggara Barat",
+      "total": 1363
+    },
+    {
+      "code": "230500",
+      "name": "Kab. Dompu",
+      "province_code": "230000",
+      "province_name": "Prov. Nusa Tenggara Barat",
+      "total": 948
+    },
+    {
+      "code": "230600",
+      "name": "Kab. Bima",
+      "province_code": "230000",
+      "province_name": "Prov. Nusa Tenggara Barat",
+      "total": 1819
+    },
+    {
+      "code": "230700",
+      "name": "Kab. Sumbawa Barat",
+      "province_code": "230000",
+      "province_name": "Prov. Nusa Tenggara Barat",
+      "total": 401
+    },
+    {
+      "code": "230800",
+      "name": "Kab. Lombok Utara",
+      "province_code": "230000",
+      "province_name": "Prov. Nusa Tenggara Barat",
+      "total": 650
+    },
+    {
+      "code": "236000",
+      "name": "Kota Mataram",
+      "province_code": "230000",
+      "province_name": "Prov. Nusa Tenggara Barat",
+      "total": 757
+    },
+    {
+      "code": "236100",
+      "name": "Kota Bima",
+      "province_code": "230000",
+      "province_name": "Prov. Nusa Tenggara Barat",
+      "total": 425
+    },
+    {
+      "code": "240100",
+      "name": "Kab. Kupang",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 1234
+    },
+    {
+      "code": "240300",
+      "name": "Kab. Timor Tengah Selatan",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 1640
+    },
+    {
+      "code": "240400",
+      "name": "Kab. Timor Tengah Utara",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 772
+    },
+    {
+      "code": "240500",
+      "name": "Kab. Belu",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 530
+    },
+    {
+      "code": "240600",
+      "name": "Kab. Alor",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 895
+    },
+    {
+      "code": "240700",
+      "name": "Kab. Flores Timur",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 808
+    },
+    {
+      "code": "240800",
+      "name": "Kab. Sikka",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 861
+    },
+    {
+      "code": "240900",
+      "name": "Kab. Ende",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 802
+    },
+    {
+      "code": "241000",
+      "name": "Kab. Ngada",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 461
+    },
+    {
+      "code": "241100",
+      "name": "Kab. Manggarai",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 765
+    },
+    {
+      "code": "241200",
+      "name": "Kab. Sumba Timur",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 726
+    },
+    {
+      "code": "241300",
+      "name": "Kab. Sumba Barat",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 364
+    },
+    {
+      "code": "241400",
+      "name": "Kab. Lembata",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 471
+    },
+    {
+      "code": "241500",
+      "name": "Kab. Rote Ndao",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 425
+    },
+    {
+      "code": "241600",
+      "name": "Kab. Manggarai Barat",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 713
+    },
+    {
+      "code": "241700",
+      "name": "Kab. Nagekeo",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 440
+    },
+    {
+      "code": "241800",
+      "name": "Kab. Sumba Tengah",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 302
+    },
+    {
+      "code": "241900",
+      "name": "Kab. Sumba Barat Daya",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 867
+    },
+    {
+      "code": "242000",
+      "name": "Kab. Manggarai Timur",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 841
+    },
+    {
+      "code": "242100",
+      "name": "Kab. Sabu Raijua",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 307
+    },
+    {
+      "code": "242200",
+      "name": "Kab. Malaka",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 583
+    },
+    {
+      "code": "246000",
+      "name": "Kota Kupang",
+      "province_code": "240000",
+      "province_name": "Prov. Nusa Tenggara Timur",
+      "total": 650
+    },
+    {
+      "code": "250100",
+      "name": "Kab. Jayapura",
+      "province_code": "250000",
+      "province_name": "Prov. Papua",
+      "total": 463
+    },
+    {
+      "code": "250200",
+      "name": "Kab. Biak Numfor",
+      "province_code": "250000",
+      "province_name": "Prov. Papua",
+      "total": 396
+    },
+    {
+      "code": "250300",
+      "name": "Kab. Kepulauan Yapen",
+      "province_code": "250000",
+      "province_name": "Prov. Papua",
+      "total": 279
+    },
+    {
+      "code": "251900",
+      "name": "Kab. Sarmi",
+      "province_code": "250000",
+      "province_name": "Prov. Papua",
+      "total": 187
+    },
+    {
+      "code": "252000",
+      "name": "Kab. Keerom",
+      "province_code": "250000",
+      "province_name": "Prov. Papua",
+      "total": 225
+    },
+    {
+      "code": "252600",
+      "name": "Kab. Waropen",
+      "province_code": "250000",
+      "province_name": "Prov. Papua",
+      "total": 132
+    },
+    {
+      "code": "252700",
+      "name": "Kab. Supiori",
+      "province_code": "250000",
+      "province_name": "Prov. Papua",
+      "total": 120
+    },
+    {
+      "code": "252800",
+      "name": "Kab. Mamberamo Raya",
+      "province_code": "250000",
+      "province_name": "Prov. Papua",
+      "total": 168
+    },
+    {
+      "code": "256000",
+      "name": "Kota Jayapura",
+      "province_code": "250000",
+      "province_name": "Prov. Papua",
+      "total": 407
+    },
+    {
+      "code": "260100",
+      "name": "Kab. Bengkulu Utara",
+      "province_code": "260000",
+      "province_name": "Prov. Bengkulu",
+      "total": 720
+    },
+    {
+      "code": "260200",
+      "name": "Kab. Rejang Lebong",
+      "province_code": "260000",
+      "province_name": "Prov. Bengkulu",
+      "total": 502
+    },
+    {
+      "code": "260300",
+      "name": "Kab. Bengkulu Selatan",
+      "province_code": "260000",
+      "province_name": "Prov. Bengkulu",
+      "total": 479
+    },
+    {
+      "code": "260400",
+      "name": "Kab. Mukomuko",
+      "province_code": "260000",
+      "province_name": "Prov. Bengkulu",
+      "total": 509
+    },
+    {
+      "code": "260500",
+      "name": "Kab. Kepahiang",
+      "province_code": "260000",
+      "province_name": "Prov. Bengkulu",
+      "total": 359
+    },
+    {
+      "code": "260600",
+      "name": "Kab. Lebong",
+      "province_code": "260000",
+      "province_name": "Prov. Bengkulu",
+      "total": 288
+    },
+    {
+      "code": "260700",
+      "name": "Kab. Kaur",
+      "province_code": "260000",
+      "province_name": "Prov. Bengkulu",
+      "total": 502
+    },
+    {
+      "code": "260800",
+      "name": "Kab. Seluma",
+      "province_code": "260000",
+      "province_name": "Prov. Bengkulu",
+      "total": 547
+    },
+    {
+      "code": "260900",
+      "name": "Kab. Bengkulu Tengah",
+      "province_code": "260000",
+      "province_name": "Prov. Bengkulu",
+      "total": 361
+    },
+    {
+      "code": "266000",
+      "name": "Kota Bengkulu",
+      "province_code": "260000",
+      "province_name": "Prov. Bengkulu",
+      "total": 794
+    },
+    {
+      "code": "270100",
+      "name": "Kab. Pulau Taliabu",
+      "province_code": "270000",
+      "province_name": "Prov. Maluku Utara",
+      "total": 334
+    },
+    {
+      "code": "270200",
+      "name": "Kab. Halmahera Tengah",
+      "province_code": "270000",
+      "province_name": "Prov. Maluku Utara",
+      "total": 230
+    },
+    {
+      "code": "270300",
+      "name": "Kab. Halmahera Barat",
+      "province_code": "270000",
+      "province_name": "Prov. Maluku Utara",
+      "total": 487
+    },
+    {
+      "code": "270400",
+      "name": "Kab. Halmahera Utara",
+      "province_code": "270000",
+      "province_name": "Prov. Maluku Utara",
+      "total": 830
+    },
+    {
+      "code": "270500",
+      "name": "Kab. Halmahera Selatan",
+      "province_code": "270000",
+      "province_name": "Prov. Maluku Utara",
+      "total": 980
+    },
+    {
+      "code": "270600",
+      "name": "Kab. Halmahera Timur",
+      "province_code": "270000",
+      "province_name": "Prov. Maluku Utara",
+      "total": 325
+    },
+    {
+      "code": "270700",
+      "name": "Kab. Kepulauan Sula",
+      "province_code": "270000",
+      "province_name": "Prov. Maluku Utara",
+      "total": 443
+    },
+    {
+      "code": "270800",
+      "name": "Kab. Pulau Morotai",
+      "province_code": "270000",
+      "province_name": "Prov. Maluku Utara",
+      "total": 316
+    },
+    {
+      "code": "276000",
+      "name": "Kota Ternate",
+      "province_code": "270000",
+      "province_name": "Prov. Maluku Utara",
+      "total": 341
+    },
+    {
+      "code": "276100",
+      "name": "Kota Tidore Kepulauan",
+      "province_code": "270000",
+      "province_name": "Prov. Maluku Utara",
+      "total": 396
+    },
+    {
+      "code": "280100",
+      "name": "Kab. Pandeglang",
+      "province_code": "280000",
+      "province_name": "Prov. Banten",
+      "total": 2949
+    },
+    {
+      "code": "280200",
+      "name": "Kab. Lebak",
+      "province_code": "280000",
+      "province_name": "Prov. Banten",
+      "total": 3082
+    },
+    {
+      "code": "280300",
+      "name": "Kab. Tangerang",
+      "province_code": "280000",
+      "province_name": "Prov. Banten",
+      "total": 5241
+    },
+    {
+      "code": "280400",
+      "name": "Kab. Serang",
+      "province_code": "280000",
+      "province_name": "Prov. Banten",
+      "total": 3126
+    },
+    {
+      "code": "286000",
+      "name": "Kota Cilegon",
+      "province_code": "280000",
+      "province_name": "Prov. Banten",
+      "total": 857
+    },
+    {
+      "code": "286100",
+      "name": "Kota Tangerang",
+      "province_code": "280000",
+      "province_name": "Prov. Banten",
+      "total": 2325
+    },
+    {
+      "code": "286200",
+      "name": "Kota Serang",
+      "province_code": "280000",
+      "province_name": "Prov. Banten",
+      "total": 1255
+    },
+    {
+      "code": "286300",
+      "name": "Kota Tangerang Selatan",
+      "province_code": "280000",
+      "province_name": "Prov. Banten",
+      "total": 2059
+    },
+    {
+      "code": "290100",
+      "name": "Kab. Bangka",
+      "province_code": "290000",
+      "province_name": "Prov. Kepulauan Bangka Belitung",
+      "total": 522
+    },
+    {
+      "code": "290200",
+      "name": "Kab. Belitung",
+      "province_code": "290000",
+      "province_name": "Prov. Kepulauan Bangka Belitung",
+      "total": 297
+    },
+    {
+      "code": "290300",
+      "name": "Kab. Bangka Tengah",
+      "province_code": "290000",
+      "province_name": "Prov. Kepulauan Bangka Belitung",
+      "total": 372
+    },
+    {
+      "code": "290400",
+      "name": "Kab. Bangka Barat",
+      "province_code": "290000",
+      "province_name": "Prov. Kepulauan Bangka Belitung",
+      "total": 398
+    },
+    {
+      "code": "290500",
+      "name": "Kab. Bangka Selatan",
+      "province_code": "290000",
+      "province_name": "Prov. Kepulauan Bangka Belitung",
+      "total": 287
+    },
+    {
+      "code": "290600",
+      "name": "Kab. Belitung Timur",
+      "province_code": "290000",
+      "province_name": "Prov. Kepulauan Bangka Belitung",
+      "total": 257
+    },
+    {
+      "code": "296000",
+      "name": "Kota Pangkal Pinang",
+      "province_code": "290000",
+      "province_name": "Prov. Kepulauan Bangka Belitung",
+      "total": 331
+    },
+    {
+      "code": "300100",
+      "name": "Kab. Boalemo",
+      "province_code": "300000",
+      "province_name": "Prov. Gorontalo",
+      "total": 509
+    },
+    {
+      "code": "300200",
+      "name": "Kab. Gorontalo",
+      "province_code": "300000",
+      "province_name": "Prov. Gorontalo",
+      "total": 1007
+    },
+    {
+      "code": "300300",
+      "name": "Kab. Pohuwato",
+      "province_code": "300000",
+      "province_name": "Prov. Gorontalo",
+      "total": 509
+    },
+    {
+      "code": "300400",
+      "name": "Kab. Bone Bolango",
+      "province_code": "300000",
+      "province_name": "Prov. Gorontalo",
+      "total": 544
+    },
+    {
+      "code": "300500",
+      "name": "Kab. Gorontalo Utara",
+      "province_code": "300000",
+      "province_name": "Prov. Gorontalo",
+      "total": 429
+    },
+    {
+      "code": "306000",
+      "name": "Kota Gorontalo",
+      "province_code": "300000",
+      "province_name": "Prov. Gorontalo",
+      "total": 377
+    },
+    {
+      "code": "310100",
+      "name": "Kab. Bintan",
+      "province_code": "310000",
+      "province_name": "Prov. Kepulauan Riau",
+      "total": 398
+    },
+    {
+      "code": "310200",
+      "name": "Kab. Karimun",
+      "province_code": "310000",
+      "province_name": "Prov. Kepulauan Riau",
+      "total": 490
+    },
+    {
+      "code": "310300",
+      "name": "Kab. Natuna",
+      "province_code": "310000",
+      "province_name": "Prov. Kepulauan Riau",
+      "total": 301
+    },
+    {
+      "code": "310400",
+      "name": "Kab. Lingga",
+      "province_code": "310000",
+      "province_name": "Prov. Kepulauan Riau",
+      "total": 338
+    },
+    {
+      "code": "310500",
+      "name": "Kab. Kepulauan Anambas",
+      "province_code": "310000",
+      "province_name": "Prov. Kepulauan Riau",
+      "total": 198
+    },
+    {
+      "code": "316000",
+      "name": "Kota Batam",
+      "province_code": "310000",
+      "province_name": "Prov. Kepulauan Riau",
+      "total": 1714
+    },
+    {
+      "code": "316100",
+      "name": "Kota Tanjung Pinang",
+      "province_code": "310000",
+      "province_name": "Prov. Kepulauan Riau",
+      "total": 315
+    },
+    {
+      "code": "320100",
+      "name": "Kab. Fak Fak",
+      "province_code": "320000",
+      "province_name": "Prov. Papua Barat",
+      "total": 292
+    },
+    {
+      "code": "320200",
+      "name": "Kab. Kaimana",
+      "province_code": "320000",
+      "province_name": "Prov. Papua Barat",
+      "total": 191
+    },
+    {
+      "code": "320300",
+      "name": "Kab. Teluk Wondama",
+      "province_code": "320000",
+      "province_name": "Prov. Papua Barat",
+      "total": 151
+    },
+    {
+      "code": "320400",
+      "name": "Kab. Teluk Bintuni",
+      "province_code": "320000",
+      "province_name": "Prov. Papua Barat",
+      "total": 308
+    },
+    {
+      "code": "320500",
+      "name": "Kab. Manokwari",
+      "province_code": "320000",
+      "province_name": "Prov. Papua Barat",
+      "total": 409
+    },
+    {
+      "code": "321100",
+      "name": "Kab. Pegunungan Arfak",
+      "province_code": "320000",
+      "province_name": "Prov. Papua Barat",
+      "total": 141
+    },
+    {
+      "code": "321200",
+      "name": "Kab. Manokwari Selatan",
+      "province_code": "320000",
+      "province_name": "Prov. Papua Barat",
+      "total": 116
+    },
+    {
+      "code": "330100",
+      "name": "Kab. Mamuju",
+      "province_code": "330000",
+      "province_name": "Prov. Sulawesi Barat",
+      "total": 793
+    },
+    {
+      "code": "330200",
+      "name": "Kab. Pasangkayu",
+      "province_code": "330000",
+      "province_name": "Prov. Sulawesi Barat",
+      "total": 450
+    },
+    {
+      "code": "330300",
+      "name": "Kab. Polewali Mandar",
+      "province_code": "330000",
+      "province_name": "Prov. Sulawesi Barat",
+      "total": 1380
+    },
+    {
+      "code": "330400",
+      "name": "Kab. Mamasa",
+      "province_code": "330000",
+      "province_name": "Prov. Sulawesi Barat",
+      "total": 886
+    },
+    {
+      "code": "330500",
+      "name": "Kab. Majene",
+      "province_code": "330000",
+      "province_name": "Prov. Sulawesi Barat",
+      "total": 574
+    },
+    {
+      "code": "330600",
+      "name": "Kab. Mamuju Tengah",
+      "province_code": "330000",
+      "province_name": "Prov. Sulawesi Barat",
+      "total": 410
+    },
+    {
+      "code": "340100",
+      "name": "Kab. Malinau",
+      "province_code": "340000",
+      "province_name": "Prov. Kalimantan Utara",
+      "total": 323
+    },
+    {
+      "code": "340200",
+      "name": "Kab. Bulungan",
+      "province_code": "340000",
+      "province_name": "Prov. Kalimantan Utara",
+      "total": 480
+    },
+    {
+      "code": "340300",
+      "name": "Kab. Tana Tidung",
+      "province_code": "340000",
+      "province_name": "Prov. Kalimantan Utara",
+      "total": 100
+    },
+    {
+      "code": "340500",
+      "name": "Kab. Nunukan",
+      "province_code": "340000",
+      "province_name": "Prov. Kalimantan Utara",
+      "total": 496
+    },
+    {
+      "code": "346000",
+      "name": "Kota Tarakan",
+      "province_code": "340000",
+      "province_name": "Prov. Kalimantan Utara",
+      "total": 308
+    },
+    {
+      "code": "360100",
+      "name": "Kab. Nabire",
+      "province_code": "360000",
+      "province_name": "Prov. Papua Tengah",
+      "total": 566
+    },
+    {
+      "code": "360200",
+      "name": "Kab. Puncak Jaya",
+      "province_code": "360000",
+      "province_name": "Prov. Papua Tengah",
+      "total": 67
+    },
+    {
+      "code": "360300",
+      "name": "Kab. Paniai",
+      "province_code": "360000",
+      "province_name": "Prov. Papua Tengah",
+      "total": 243
+    },
+    {
+      "code": "360400",
+      "name": "Kab. Mimika",
+      "province_code": "360000",
+      "province_name": "Prov. Papua Tengah",
+      "total": 429
+    },
+    {
+      "code": "360500",
+      "name": "Kab. Puncak",
+      "province_code": "360000",
+      "province_name": "Prov. Papua Tengah",
+      "total": 85
+    },
+    {
+      "code": "360600",
+      "name": "Kab. Dogiyai",
+      "province_code": "360000",
+      "province_name": "Prov. Papua Tengah",
+      "total": 109
+    },
+    {
+      "code": "360700",
+      "name": "Kab. Intan Jaya",
+      "province_code": "360000",
+      "province_name": "Prov. Papua Tengah",
+      "total": 66
+    },
+    {
+      "code": "360800",
+      "name": "Kab. Deiyai",
+      "province_code": "360000",
+      "province_name": "Prov. Papua Tengah",
+      "total": 116
+    },
+    {
+      "code": "370100",
+      "name": "Kab. Merauke",
+      "province_code": "370000",
+      "province_name": "Prov. Papua Selatan",
+      "total": 547
+    },
+    {
+      "code": "370200",
+      "name": "Kab. Boven Digoel",
+      "province_code": "370000",
+      "province_name": "Prov. Papua Selatan",
+      "total": 206
+    },
+    {
+      "code": "370300",
+      "name": "Kab. Mappi",
+      "province_code": "370000",
+      "province_name": "Prov. Papua Selatan",
+      "total": 301
+    },
+    {
+      "code": "370400",
+      "name": "Kab. Asmat",
+      "province_code": "370000",
+      "province_name": "Prov. Papua Selatan",
+      "total": 269
+    },
+    {
+      "code": "380100",
+      "name": "Kab. Jayawijaya",
+      "province_code": "380000",
+      "province_name": "Prov. Papua Pegunungan",
+      "total": 625
+    },
+    {
+      "code": "380200",
+      "name": "Kab. Pegunungan Bintang",
+      "province_code": "380000",
+      "province_name": "Prov. Papua Pegunungan",
+      "total": 206
+    },
+    {
+      "code": "380300",
+      "name": "Kab. Yahukimo",
+      "province_code": "380000",
+      "province_name": "Prov. Papua Pegunungan",
+      "total": 328
+    },
+    {
+      "code": "380400",
+      "name": "Kab. Tolikara",
+      "province_code": "380000",
+      "province_name": "Prov. Papua Pegunungan",
+      "total": 160
+    },
+    {
+      "code": "380500",
+      "name": "Kab. Mamberamo Tengah",
+      "province_code": "380000",
+      "province_name": "Prov. Papua Pegunungan",
+      "total": 66
+    },
+    {
+      "code": "380600",
+      "name": "Kab. Yalimo",
+      "province_code": "380000",
+      "province_name": "Prov. Papua Pegunungan",
+      "total": 111
+    },
+    {
+      "code": "380700",
+      "name": "Kab. Lanny Jaya",
+      "province_code": "380000",
+      "province_name": "Prov. Papua Pegunungan",
+      "total": 240
+    },
+    {
+      "code": "380800",
+      "name": "Kab. Nduga",
+      "province_code": "380000",
+      "province_name": "Prov. Papua Pegunungan",
+      "total": 49
+    },
+    {
+      "code": "390100",
+      "name": "Kab. Maybrat",
+      "province_code": "390000",
+      "province_name": "Prov. Papua Barat Daya",
+      "total": 117
+    },
+    {
+      "code": "390200",
+      "name": "Kab. Raja Ampat",
+      "province_code": "390000",
+      "province_name": "Prov. Papua Barat Daya",
+      "total": 250
+    },
+    {
+      "code": "390300",
+      "name": "Kab. Sorong Selatan",
+      "province_code": "390000",
+      "province_name": "Prov. Papua Barat Daya",
+      "total": 240
+    },
+    {
+      "code": "390400",
+      "name": "Kab. Sorong",
+      "province_code": "390000",
+      "province_name": "Prov. Papua Barat Daya",
+      "total": 380
+    },
+    {
+      "code": "390500",
+      "name": "Kab. Tambrauw",
+      "province_code": "390000",
+      "province_name": "Prov. Papua Barat Daya",
+      "total": 138
+    },
+    {
+      "code": "390600",
+      "name": "Kota Sorong",
+      "province_code": "390000",
+      "province_name": "Prov. Papua Barat Daya",
+      "total": 318
+    }
+  ]
+}
