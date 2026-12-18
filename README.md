@@ -123,7 +123,7 @@ npx wrangler deploy -c workers/wrangler.toml  # Edge Cloudflare (gratis)
 ```bash
 npm ci                               # sekali saja (devDependencies build)
 npm run doctor                       # cek environment
-npm test                             # 238 test
+npm test                             # 308 test
 npm run scrape:wilayah               # wilayah + crosswalk + GeoJSON
 npm run scrape:schools:sample        # sampel Depok (offline-friendly)
 # npm run scrape:schools:national    # 514 kab/kota
