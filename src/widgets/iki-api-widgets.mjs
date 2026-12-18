@@ -121,7 +121,10 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
   }
 
   connectedCallback() {
-    if (!this.shadowRoot) return;
+    // Render sekali: shadow DOM ikut pindah saat host dipindah, jadi render
+    // ulang saat connect ke-2 hanya menghapus pilihan pengguna dan fetch lagi.
+    if (!this.shadowRoot || this._rendered) return;
+    this._rendered = true;
     this.render();
     this.loadProvinces();
   }
@@ -310,7 +313,9 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
   }
 
   connectedCallback() {
-    if (!this.shadowRoot) return;
+    // Render sekali: connect ulang (host dipindah) tidak boleh menghapus query.
+    if (!this.shadowRoot || this._rendered) return;
+    this._rendered = true;
     const placeholder =
       this.getAttribute("placeholder") || "Ketik nama sekolah atau NPSN (mis. SMAN 1 Depok)...";
     const safePlaceholder = String(placeholder).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

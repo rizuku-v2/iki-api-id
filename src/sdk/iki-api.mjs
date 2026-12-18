@@ -22,6 +22,39 @@ const NORMALIZE_EXTRA = {
   "ŋ": "n",
 };
 
+// Regex hot-loop di-hoist ke konstanta modul agar tiap panggil tidak membuat
+// objek RegExp baru (pemindaian 561rb baris memanggil normalize tiap item).
+// Pola /g aman dipakai ulang di sini karena String.replace selalu mulai dari 0.
+const EXTRA_CHAR_RE = /[ßæœøłđðþıŋ]/g;
+const COMBINING_MARK_RE = /[\u0300-\u036f]/g;
+const NON_ALNUM_RE = /[^a-z0-9]+/g;
+const STRICT_DECIMAL_RE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+
+// Memo haystack ternormalisasi per item: hay hanya bergantung pada field item
+// (bukan query), jadi query ke-2 dan seterusnya atas shard yang sama tidak
+// menormalisasi ulang. WeakMap mengikuti umur shard di cache LRU; begitu shard
+// dievikt, entrinya terkoleksi GC. Satu cache per komposisi hay agar tidak tabrakan.
+const searchHayCache = new WeakMap();
+const univHayCache = new WeakMap();
+const univProvCache = new WeakMap();
+const wilayahHayCache = new WeakMap();
+const postalHayCache = new WeakMap();
+const villageHayCache = new WeakMap();
+
+function memoHay(cache, item, raw) {
+  // Kunci non-objek (item korup null/string) tidak bisa masuk WeakMap:
+  // hitung langsung tanpa cache, perilaku sama seperti tanpa memo.
+  if (item === null || (typeof item !== "object" && typeof item !== "function")) {
+    return normalizeQuery(raw);
+  }
+  let h = cache.get(item);
+  if (h === undefined) {
+    h = normalizeQuery(raw);
+    cache.set(item, h);
+  }
+  return h;
+}
+
 function normalizeQuery(str) {
   // Urutan NFKD dulu lalu lowercase: dekomposisi kompatibilitas yang
   // menghasilkan kapital (ᴬ menjadi A, ᵑ menjadi ŋ, Ǣ menjadi Æ) harus
@@ -29,9 +62,9 @@ function normalizeQuery(str) {
   return String(str ?? "")
     .normalize("NFKD")
     .toLowerCase()
-    .replace(/[ßæœøłđðþıŋ]/g, (ch) => NORMALIZE_EXTRA[ch])
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(EXTRA_CHAR_RE, (ch) => NORMALIZE_EXTRA[ch])
+    .replace(COMBINING_MARK_RE, "")
+    .replace(NON_ALNUM_RE, " ")
     .trim();
 }
 
@@ -44,11 +77,12 @@ function safeInt(value, fallback) {
 
 // Desimal ketat untuk lat/lng/radius: heksadesimal ("0x10"), underscore ("1_0")
 // dan string kosong ditolak agar selaras Python (float strict) dan PHP (is_numeric).
-function strictDecimal(value) {
+// Diekspor agar server dan edge memakai satu implementasi (anti drift salinan).
+export function strictDecimal(value) {
   if (typeof value === "number") return value;
   if (typeof value === "boolean" || value == null) return NaN;
   const s = String(value).trim();
-  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)) return NaN;
+  if (!STRICT_DECIMAL_RE.test(s)) return NaN;
   return Number(s);
 }
 
@@ -312,7 +346,9 @@ export class IkiApiClient {
     const maxItems = Math.max(1, Math.min(200, safeInt(limit, 20)));
     const results = [];
     for (const item of idx.items || []) {
-      const hay = normalizeQuery(
+      const hay = memoHay(
+        postalHayCache,
+        item,
         `${item.code} ${item.regency_name || ""} ${item.province_name || ""} ${(item.districts || []).join(" ")}`
       );
       if (!q || hay.includes(q)) {
@@ -407,21 +443,38 @@ export class IkiApiClient {
       }
     }
     const matched = [];
-    for (const rc of regs) {
-      const shard = await this.fetchJson(`/v1/wilayah/villages/regency/${encodeURIComponent(rc)}.json`).catch(() => null);
-      if (!shard || !Array.isArray(shard.districts)) continue;
-      for (const d of shard.districts) {
-        for (const v of d.villages || []) {
-          if (qTerms.length > 0) {
-            const hay = normalizeQuery(`${v.name} ${d.name} ${shard.regency_name || ""}`);
-            if (!qTerms.every((term) => hay.includes(term))) continue;
+    // Shard diambil paralel per batch 4 (12 shard = 3xRTT, bukan 12xRTT);
+    // pindaian tetap berurutan di dalam batch agar urutan hasil dan early-exit
+    // stabil. Batch terakhir bisa mengambil sedikit shard ekstra, wajar demi latensi.
+    const VILLAGE_BATCH = 4;
+    let done = false;
+    for (let i = 0; i < regs.length && !done; i += VILLAGE_BATCH) {
+      const batchCodes = regs.slice(i, i + VILLAGE_BATCH);
+      const batchShards = await Promise.all(
+        batchCodes.map((rc) =>
+          this.fetchJson(`/v1/wilayah/villages/regency/${encodeURIComponent(rc)}.json`).catch(() => null)
+        )
+      );
+      for (let b = 0; b < batchCodes.length; b += 1) {
+        const rc = batchCodes[b];
+        const shard = batchShards[b];
+        if (!shard || !Array.isArray(shard.districts)) continue;
+        for (const d of shard.districts) {
+          for (const v of d.villages || []) {
+            if (qTerms.length > 0) {
+              const hay = memoHay(villageHayCache, v, `${v.name} ${d.name} ${shard.regency_name || ""}`);
+              if (!qTerms.every((term) => hay.includes(term))) continue;
+            }
+            matched.push({ ...v, district_name: d.name, district_code: d.kemendagri_code, regency_name: shard.regency_name, regency_code: rc });
+            if (matched.length >= maxItems) {
+              done = true;
+              break;
+            }
           }
-          matched.push({ ...v, district_name: d.name, district_code: d.kemendagri_code, regency_name: shard.regency_name, regency_code: rc });
-          if (matched.length >= maxItems) break;
+          if (done) break;
         }
-        if (matched.length >= maxItems) break;
+        if (done) break;
       }
-      if (matched.length >= maxItems) break;
     }
     return { ok: true, meta: { total: matched.length, limit: maxItems, shards_scanned: regs.length }, data: matched };
   }
@@ -434,9 +487,9 @@ export class IkiApiClient {
     const provNorm = normalizeQuery(String(province ?? "").slice(0, 200));
     const items = Array.isArray(all?.data) ? all.data : [];
     const matched = items.filter((u) => {
-      if (provNorm && normalizeQuery(u.province_name || "") !== provNorm) return false;
+      if (provNorm && memoHay(univProvCache, u, u.province_name || "") !== provNorm) return false;
       if (qTerms.length === 0) return true;
-      const hay = normalizeQuery(`${u.name} ${u.code} ${u.province_name || ""} ${u.regency_name || ""}`);
+      const hay = memoHay(univHayCache, u, `${u.name} ${u.code} ${u.province_name || ""} ${u.regency_name || ""}`);
       return qTerms.every((term) => hay.includes(term));
     });
     return { ok: true, meta: { total: matched.length, limit: maxItems }, data: matched.slice(0, maxItems) };
@@ -557,7 +610,7 @@ export class IkiApiClient {
 
     const checkList = (arr, typeName) => {
       for (const item of arr || []) {
-        const haystack = normalizeQuery(`${item.n} ${item.ns || ""} ${item.c} ${item.d || ""} ${item.b || ""}`);
+        const haystack = memoHay(wilayahHayCache, item, `${item.n} ${item.ns || ""} ${item.c} ${item.d || ""} ${item.b || ""}`);
         if (!q || haystack.includes(q)) {
           matches.push({
             level: typeName,
@@ -588,7 +641,7 @@ export class IkiApiClient {
     return matches;
   }
 
-  async resolveCandidateRegencyCodes({ q, regencyCode, provinceCode, districtCode = "" }) {
+  async resolveCandidateRegencyCodes({ q, regencyCode, provinceCode, districtCode = "" } = {}) {
     if (regencyCode) return [String(regencyCode).trim()];
 
     // Kode kecamatan selalu diawali kode kab/kota 6 digit (7260/7260 shard).
@@ -619,19 +672,21 @@ export class IkiApiClient {
 
     if (tokens.length > 0) {
       const counts = new Map();
-      const prefixCache = new Map();
+      // Prefix unik diambil paralel: 3 prefix berbeda = 1xRTT, bukan 3xRTT.
+      // Skor tetap dihitung dalam urutan token agar peringkat identik serial.
+      const wanted = [];
+      for (const tok of tokens.slice(0, 3)) {
+        const p2 = tok.slice(0, 2);
+        if (!wanted.includes(p2)) wanted.push(p2);
+      }
+      const fetched = await Promise.all(
+        wanted.map((p2) => this.fetchJson(`/v1/search/tokens/${p2}.json`).catch(() => null))
+      );
+      const prefixCache = new Map(wanted.map((p2, i) => [p2, fetched[i]]));
       for (const tok of tokens.slice(0, 3)) {
         const p2 = tok.slice(0, 2);
         // Token ke-2 dengan prefix sama (mis. "sma smk") tetap dicocokkan
         // ke shard yang sudah diambil; tanpa ini suaranya hilang diam-diam.
-        if (!prefixCache.has(p2)) {
-          try {
-            prefixCache.set(p2, await this.fetchJson(`/v1/search/tokens/${p2}.json`));
-          } catch {
-            // Prefix shard tidak ditemukan, lanjut ke token berikutnya
-            prefixCache.set(p2, null);
-          }
-        }
         const mapObj = prefixCache.get(p2);
         if (!mapObj) continue;
         for (const [k, regs] of Object.entries(mapObj)) {
@@ -746,7 +801,7 @@ export class IkiApiClient {
         if (hasCoordinates && (item.lt == null || item.lg == null)) continue;
 
         if (qTerms.length > 0) {
-          const hay = normalizeQuery(`${item.n} ${item.m} ${item.dn || ""} ${item.ad || ""}`);
+          const hay = memoHay(searchHayCache, item, `${item.n} ${item.m} ${item.dn || ""} ${item.ad || ""}`);
           let allHit = true;
           for (const term of qTerms) {
             if (!hay.includes(term)) {

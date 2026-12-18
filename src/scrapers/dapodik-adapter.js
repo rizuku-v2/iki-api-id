@@ -1,5 +1,6 @@
 import {
   cleanField,
+  isOverseasProvince,
   normalizeAccreditation,
   normalizeAddress,
   normalizeCoordinate,
@@ -18,15 +19,6 @@ export const DEFAULT_SEMESTER_CANDIDATES = Object.freeze([
   "20251",
   "20242",
 ]);
-
-function isOverseasProvince(provCode, provName) {
-  const code = String(provCode || "");
-  return (
-    code === "350000" ||
-    code === "990000" ||
-    /luar negeri/i.test(String(provName || ""))
-  );
-}
 
 export function mapWilayahRow(row, expectedLevel = null) {
   // Elemen null di larik upstream (JSON [null]/[42]) dulu meledak TypeError

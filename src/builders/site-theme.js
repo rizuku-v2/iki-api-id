@@ -315,7 +315,8 @@ export function siteJs() {
     "  }",
     "  let catalogPromise = null;",
     "  function catalog() {",
-    "    if (!catalogPromise) catalogPromise = getJSON('./v1/catalog.json');",
+    "    // Gagal sekali bukan vonis: janji rejected dibuang agar panggilan berikut mencoba lagi.",
+    "    if (!catalogPromise) catalogPromise = getJSON('./v1/catalog.json').catch(function (e) { catalogPromise = null; throw e; });",
     "    return catalogPromise;",
     "  }",
     "  function markNav() {",
@@ -423,8 +424,10 @@ export function shell({ page, title, desc, body, head = "", script = "", pagesBa
     '  <meta name="theme-color" content="#0d1117" />\n' +
     '  <meta name="description" content="' + escAttr(desc) + '" />\n' +
     (noindex ? '  <meta name="robots" content="noindex" />\n' : '') +
-    '  <link rel="preconnect" href="https://unpkg.com" crossorigin />\n' +
-    '  <link rel="preconnect" href="https://tile.openstreetmap.org" />\n' +
+    (page === "peta.html"
+      ? '  <link rel="preconnect" href="https://unpkg.com" crossorigin />\n' +
+        '  <link rel="preconnect" href="https://tile.openstreetmap.org" />\n'
+      : '') +
     '  <link rel="preconnect" href="https://github.com" />\n' +
     '  <link rel="preconnect" href="https://api.github.com" />\n' +
     '  <link rel="canonical" href="' + escAttr(pagesBaseUrl + (page === "index.html" ? "/" : "/" + page)) + '" />\n' +
@@ -434,6 +437,9 @@ export function shell({ page, title, desc, body, head = "", script = "", pagesBa
     '  <meta property="og:description" content="' + escAttr(desc) + '" />\n' +
     '  <meta property="og:url" content="' + escAttr(pagesBaseUrl + (page === "index.html" ? "/" : "/" + page)) + '" />\n' +
     '  <meta property="og:image" content="' + escAttr(pagesBaseUrl + (hasPng ? '/icon-512.png' : '/icon-512.svg')) + '" />\n' +
+    '  <meta property="og:image:width" content="512" />\n' +
+    '  <meta property="og:image:height" content="512" />\n' +
+    '  <meta property="og:image:alt" content="Logo IkiApi" />\n' +
     '  <meta name="twitter:card" content="summary" />\n' +
     '  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />\n' +
     (hasPng ? '  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />\n' : '') +
@@ -475,6 +481,6 @@ export function shell({ page, title, desc, body, head = "", script = "", pagesBa
     '<!-- Tanpa defer: script halaman di bawah bergantung pada window.Iki (file 3 KB, block diabaikan). -->\n' +
 '<script src="./assets/site.js"></script>\n' +
     script +
-    '<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); }</script>\n' +
+    '<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); var ikiHadCtl = !!navigator.serviceWorker.controller, ikiUpdShown = false; navigator.serviceWorker.addEventListener("controllerchange", function () { if (!ikiHadCtl || ikiUpdShown) return; ikiUpdShown = true; var b = document.createElement("div"); b.setAttribute("role", "status"); b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:300;background:#161b22;color:#e6edf3;border-top:1px solid #f85149;padding:10px 16px;font:14px system-ui,sans-serif;text-align:center"; var s = document.createElement("span"); s.textContent = "Versi baru IkiApi tersedia. "; var r = document.createElement("button"); r.textContent = "Muat ulang"; r.style.cssText = "margin-left:8px;cursor:pointer;font:inherit;font-weight:600;color:#fff;background:#da3633;border:1px solid #f85149;border-radius:6px;padding:4px 14px"; r.addEventListener("click", function () { location.reload(); }); b.appendChild(s); b.appendChild(r); document.body.appendChild(b); }); }</script>\n' +
     "</body>\n</html>\n";
 }

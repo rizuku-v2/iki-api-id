@@ -188,7 +188,7 @@ function pageSekolah() {
     '<button class="btn" id="btn-prev">← Prev</button>' +
     '<button class="btn" id="btn-next">Next →</button>' +
     "</div>" +
-    '<p class="meta-line" id="search-meta">Memuat indeks pencarian…</p>' +
+    '<p class="meta-line" id="search-meta" role="status">Memuat indeks pencarian…</p>' +
     '<div class="tbl-wrap"><table class="tbl"><caption>Hasil pencarian sekolah</caption><thead><tr><th scope="col">NPSN</th><th scope="col">Nama &amp; Alamat</th><th scope="col">Jenjang</th><th scope="col">Status</th><th scope="col">Akred</th><th scope="col">GPS</th></tr></thead><tbody id="search-results"><tr><td colspan="6">Belum ada hasil.</td></tr></tbody></table></div>' +
     '<div class="form-row" style="margin-top:10px"><button class="btn" id="btn-export-csv">Export CSV (100 baris)</button><button class="btn" id="btn-export-geo">Export GeoJSON</button></div>' +
     "</section>";
@@ -282,14 +282,18 @@ function pageSekolah() {
     "$('btn-export-geo').addEventListener('click', function () { exportFiltered('geojson'); });\n" +
     "client.fetchJson('/v1/search/manifest.json').then(function (m) {\n" +
     "  var regSel = $('f-reg');\n" +
+    "  var regFrag = document.createDocumentFragment();\n" +
     "  (m.regencies || []).forEach(function (r) {\n" +
     "    var opt = document.createElement('option'); opt.value = r.code;\n" +
-    "    opt.textContent = (r.name || r.code) + ' (' + fmt(r.total) + ')'; regSel.appendChild(opt);\n" +
+    "    opt.textContent = (r.name || r.code) + ' (' + fmt(r.total) + ')'; regFrag.appendChild(opt);\n" +
     "  });\n" +
+    "  regSel.appendChild(regFrag);\n" +
     "  var stageSel = $('f-stage');\n" +
+    "  var stageFrag = document.createDocumentFragment();\n" +
     "  ((m.facets || {}).stages || []).forEach(function (st) {\n" +
-    "    var opt = document.createElement('option'); opt.value = st; opt.textContent = st; stageSel.appendChild(opt);\n" +
+    "    var opt = document.createElement('option'); opt.value = st; opt.textContent = st; stageFrag.appendChild(opt);\n" +
     "  });\n" +
+    "  stageSel.appendChild(stageFrag);\n" +
     "  $('search-meta').textContent = 'Pilih kabupaten/kota dulu, lalu tekan Cari. NPSN 8 karakter bisa langsung.';\n" +
     "}).catch(function (err) { $('search-meta').textContent = 'Mode preview offline (' + err.message + ')'; });\n" +
     "</script>";
@@ -391,7 +395,7 @@ function pageKampus() {
     '<div class="field"><label for="u-prov">Provinsi</label><select id="u-prov"><option value="">Semua provinsi</option></select></div>' +
     '<button class="btn btn-primary" id="btn-u-search">Cari Kampus</button>' +
     "</div>" +
-    '<p class="meta-line" id="u-meta">Memuat indeks kampus…</p>' +
+    '<p class="meta-line" id="u-meta" role="status">Memuat indeks kampus…</p>' +
     '<div class="tbl-wrap"><table class="tbl"><caption>Hasil pencarian kampus</caption><thead><tr><th scope="col">Kode PT</th><th scope="col">Nama &amp; Alamat</th><th scope="col">Bentuk</th><th scope="col">Akred</th></tr></thead><tbody id="u-results"><tr><td colspan="4">Belum ada hasil.</td></tr></tbody></table></div>' +
     "</section>";
 
@@ -418,11 +422,13 @@ function pageKampus() {
     "$('u-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') runUniversitySearch(); });\n" +
     "client.getUniversityProvinces().then(function (provs) {\n" +
     "  var sel = $('u-prov');\n" +
+    "  var selFrag = document.createDocumentFragment();\n" +
     "  (provs || []).forEach(function (pr) {\n" +
     "    var opt = document.createElement('option');\n" +
     "    opt.value = pr.province_name || pr.slug || ''; opt.textContent = (pr.province_name || pr.slug || '-') + ' (' + fmt(pr.total) + ')';\n" +
-    "    sel.appendChild(opt);\n" +
+    "    selFrag.appendChild(opt);\n" +
     "  });\n" +
+    "  sel.appendChild(selFrag);\n" +
     "  $('u-meta').textContent = 'Indeks kampus siap. Ketik nama lalu tekan Cari.';\n" +
     "}).catch(function () { $('u-meta').textContent = 'Data kampus dalam pengisian. Pipeline: scrape universities lalu build.'; });\n" +
     "</script>";
@@ -451,7 +457,7 @@ function pagePeta() {
     '<button class="btn" id="btn-map-reset">Reset</button>' +
     "</div>" +
     '<div id="map" role="application" aria-label="Peta Indonesia"></div>' +
-    '<p class="meta-line" id="map-info">Memuat peta…</p>' +
+    '<p class="meta-line" id="map-info" role="status">Memuat peta…</p>' +
     "</section>";
 
   const head =
@@ -541,11 +547,13 @@ function pagePeta() {
     "}\n" +
     "client.getProvinces({ national: true }).then(function (provs) {\n" +
     "  var sel = $('map-prov');\n" +
+    "  var selFrag = document.createDocumentFragment();\n" +
     "  (provs || []).forEach(function (p) {\n" +
     "    if (!p.kemendagri_code) return;\n" +
     "    var opt = document.createElement('option'); opt.value = p.kemendagri_code;\n" +
-    "    opt.textContent = p.name + ' (' + p.kemendagri_code + ')'; sel.appendChild(opt);\n" +
+    "    opt.textContent = p.name + ' (' + p.kemendagri_code + ')'; selFrag.appendChild(opt);\n" +
     "  });\n" +
+    "  sel.appendChild(selFrag);\n" +
     "}).catch(function () {});\n" +
     "</script>";
 
@@ -580,6 +588,9 @@ function pageAnalitik() {
     "    return '<div class=\"bar-row\"><span>' + esc(e[0]) + '</span><div class=\"bar-track\"><div class=\"bar-fill\" style=\"width:' + Math.min(100, Math.max(0, Number(v) || 0)) + '%\"></div></div><span>' + esc(v) + '%</span></div>';\n" +
     "  }).join('');\n" +
     "  $('out-analytics').textContent = JSON.stringify({ totals: analytics.totals, ratios: analytics.ratios, by_accreditation: analytics.by_accreditation, top_regencies: ((rankings || {}).top_regencies_by_schools || []).slice(0, 8) }, null, 2);\n" +
+    "}).catch(function (err) {\n" +
+    "  $('analytics-bars').textContent = 'Gagal merender analitik: ' + err.message;\n" +
+    "  $('out-analytics').textContent = 'Gagal merender analitik: ' + err.message;\n" +
     "});\n" +
     "</script>";
 
@@ -624,6 +635,10 @@ function pageKualitas() {
     "  }).join('');\n" +
     "  if (tiers) $('quality-bars').innerHTML += '<h3>Tier data</h3>' + tiers;\n" +
     "  $('out-quality').textContent = JSON.stringify({ overall_status: quality.overall_status, schools_tiers: schools.tiers, warning_counts: schools.warning_counts, wilayah_geojson: (quality.wilayah_geojson || {}).totals, latest_diff: (diff || {}).totals || null }, null, 2);\n" +
+    "}).catch(function (err) {\n" +
+    "  $('quality-bars').textContent = 'Gagal merender laporan kualitas: ' + err.message;\n" +
+    "  $('out-quality').textContent = 'Gagal merender laporan kualitas: ' + err.message;\n" +
+    "  var bE = $('badge-status'); bE.textContent = 'RENDER GAGAL'; bE.className = 'lbl lbl-warn';\n" +
     "});\n" +
     "</script>";
 
@@ -998,10 +1013,12 @@ export function extraPages() {
         "</section></div>",
       head: "",
       script:
+        "<script>\n" +
         "window.addEventListener('online', function () { location.reload(); });\n" +
     "window.addEventListener('offline', function () { document.getElementById('net-state').textContent = 'Masih luring. Periksa koneksi lalu tekan Coba lagi.'; });\n" +
     "document.getElementById('btn-retry').addEventListener('click', function () { location.reload(); });\n" +
-    "if (navigator.onLine) { document.getElementById('net-state').textContent = 'Perangkat lapor daring. Tekan Coba lagi untuk memuat ulang.'; }\n",
+    "if (navigator.onLine) { document.getElementById('net-state').textContent = 'Perangkat lapor daring. Tekan Coba lagi untuk memuat ulang.'; }\n" +
+    "</script>",
     },
   ];
 }

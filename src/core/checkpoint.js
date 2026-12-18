@@ -28,7 +28,7 @@ function sanitizeJobName(jobName) {
     .toLowerCase()
     .replace(/[^a-z0-9_-]+/g, "-");
   if (!cleaned) {
-    throw new Error("Nama job checkpoint tidak valid.");
+    throw new Error(`Nama job checkpoint tidak valid: ${JSON.stringify(String(jobName ?? ""))}.`);
   }
   return cleaned;
 }

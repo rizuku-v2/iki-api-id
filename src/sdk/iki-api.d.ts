@@ -156,6 +156,9 @@ export class IkiApiError extends Error {
 
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number;
 
+/** Desimal ketat bersama (dipakai server dan edge agar tidak drift salinan). */
+export function strictDecimal(value: unknown): number;
+
 export interface IkiApiClientOptions {
   baseUrl?: string;
   fetchImpl?: typeof fetch;
@@ -168,9 +171,12 @@ export class IkiApiClient {
   baseUrl: string;
   timeoutMs: number;
   maxCacheEntries: number;
+  fetchImpl: typeof fetch;
+  cache: Map<string, any>;
+  inflight: Map<string, Promise<any>>;
   fetchJson<T = any>(relativePath: string, options?: { useCache?: boolean }): Promise<T>;
   fetchRemote<T = any>(url: string, cleanRel: string, useCache?: boolean): Promise<T>;
-  resolveCandidateRegencyCodes(options: { q?: string; regencyCode?: string; provinceCode?: string; districtCode?: string }): Promise<string[]>;
+  resolveCandidateRegencyCodes(options?: { q?: string; regencyCode?: string; provinceCode?: string; districtCode?: string }): Promise<string[]>;
   constructor(options?: string | IkiApiClientOptions);
   clearCache(): void;
   getCatalog(): Promise<Record<string, unknown>>;
@@ -180,24 +186,24 @@ export class IkiApiClient {
   getChangelog(): Promise<Array<Record<string, unknown>>>;
   getNationalAnalytics(): Promise<Record<string, unknown>>;
   getRankings(): Promise<Record<string, unknown>>;
-  getProvinceAnalytics(provinceCode: string): Promise<Record<string, unknown>>;
+  getProvinceAnalytics(provinceCode: string | number): Promise<Record<string, unknown>>;
   getCrosswalk(): Promise<Record<string, unknown>>;
   getProvinces(options?: { national?: boolean }): Promise<Array<Record<string, unknown>>>;
-  getRegencies(provinceCode?: string, options?: { by?: "dapodik" | "kemendagri" | "dagri" }): Promise<Array<Record<string, unknown>>>;
-  getDistricts(regencyCode: string): Promise<Array<Record<string, unknown>>>;
-  getProvinceGeoJson(kemendagriCode?: string | null): Promise<Record<string, unknown>>;
-  getRegencyGeoJson(provinceKemendagriCode: string): Promise<Record<string, unknown>>;
+  getRegencies(provinceCode?: string | number, options?: { by?: "dapodik" | "kemendagri" | "dagri" }): Promise<Array<Record<string, unknown>>>;
+  getDistricts(regencyCode: string | number): Promise<Array<Record<string, unknown>>>;
+  getProvinceGeoJson(kemendagriCode?: string | number | null): Promise<Record<string, unknown>>;
+  getRegencyGeoJson(provinceKemendagriCode: string | number): Promise<Record<string, unknown>>;
   getPostalCode(rawPostalCode: string | number): Promise<PostalCodeRecord | null>;
   searchPostalCodes(query: string, options?: { limit?: number }): Promise<Array<Record<string, unknown>>>;
   getSchoolByNpsn(rawNpsn: string | number): Promise<SchoolSummary | null>;
-  getSchoolsByDistrict(provinceCode: string, districtCode: string): Promise<Record<string, unknown>>;
+  getSchoolsByDistrict(provinceCode: string | number, districtCode: string | number): Promise<Record<string, unknown>>;
   getUniversities(): Promise<UniversitiesResponse>;
   getUniversityProvinces(): Promise<Array<UniversityProvinceEntry>>;
-  getUniversitiesByProvince(provinceSlug: string): Promise<Record<string, unknown>>;
-  getUniversityByCode(rawCode: string): Promise<UniversityRecord | null>;
+  getUniversitiesByProvince(provinceSlug: string | number): Promise<Record<string, unknown>>;
+  getUniversityByCode(rawCode: string | number): Promise<UniversityRecord | null>;
   searchUniversities(query?: string, options?: { province?: string; limit?: number }): Promise<SearchUniversitiesResponse>;
   getVillageIndex(): Promise<Record<string, unknown>>;
-  getVillagesByRegency(regencyKemendagriCode: string): Promise<Record<string, unknown>>;
+  getVillagesByRegency(regencyKemendagriCode: string | number): Promise<Record<string, unknown>>;
   searchVillages(query?: string, options?: { regencyCode?: string; limit?: number }): Promise<SearchVillagesResponse>;
   findNearbySchools(options: NearbySchoolsOptions): Promise<NearbySchoolsResponse>;
   searchWilayah(query: string, options?: { level?: "all" | "province" | "regency" | "district"; limit?: number }): Promise<Array<Record<string, unknown>>>;

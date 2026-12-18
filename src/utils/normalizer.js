@@ -150,6 +150,18 @@ export function normalizeNpsn(rawNpsn) {
   return null;
 }
 
+// Provinsi SLN (Sekolah Luar Negeri): kode 350000/990000 atau nama mengandung
+// "luar negeri". Satu definisi untuk dapodik-adapter + kemendikdasmen-adapter
+// agar batas allowGlobal koordinat tak bisa drift antar-adapter.
+export function isOverseasProvince(provCode, provName) {
+  const code = String(provCode || "");
+  return (
+    code === "350000" ||
+    code === "990000" ||
+    /luar negeri/i.test(String(provName || ""))
+  );
+}
+
 export function normalizeWilayahCode(rawCode) {
   const digits = String(rawCode ?? "").normalize("NFKC").replace(/\D+/g, "");
   if (!digits) return null;

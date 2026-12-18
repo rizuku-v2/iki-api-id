@@ -50,7 +50,9 @@ jobs:
           path: |
             data/raw/schools
             checkpoints
-          key: iki-api-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-${{ github.run_id }}
+          # run_attempt: re-run memakai run_id sama; tanpa ini save menabrak kunci
+          # existing ("unable to reserve cache") dan menggagalkan re-run sehat.
+          key: iki-api-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             iki-api-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-
 
@@ -145,10 +147,14 @@ jobs:
           console.log('OK: '+exp.length+' kab/kota hadir & valid.');
           "
 
-      - name: Build validated province bundle & SQLite FTS5
+      - name: Build validated province bundle & SQLite FTS5 (non-strict parsial)
         run: |
           npm run build:all
-          npm run validate:strict
+          # Non-strict seperti deploy-preview: lantai nasional quality gate
+          # (PT>=1000, desa>=80000) mustahil dipenuhi bundle 1 provinsi tanpa
+          # modul kampus/desa; strict selalu gagal dan prov-* tak pernah terbit.
+          # Kelengkapan kab/kota sudah dijamin step verifikasi shard di atas.
+          npm run validate
 
       - name: Pack enriched raw regencies for national overlay
         env:

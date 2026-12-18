@@ -1,4 +1,5 @@
-import { createIkiApiClient, IkiApiError } from "../src/sdk/iki-api.mjs";
+// strictDecimal dipakai bersama dari SDK agar validasi angka tidak drift antar salinan.
+import { createIkiApiClient, IkiApiError, strictDecimal } from "../src/sdk/iki-api.mjs";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -18,15 +19,6 @@ function jsonResponse(payload, status = 200, ttlSec = 1800, extraHeaders = {}) {
       ...extraHeaders,
     },
   });
-}
-
-// Desimal ketat selaras SDK agar "0x10" ditolak 400 seperti server.
-function strictDecimalEdge(value) {
-  if (typeof value === "number") return value;
-  if (typeof value === "boolean" || value == null) return NaN;
-  const s = String(value).trim();
-  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)) return NaN;
-  return Number(s);
 }
 
 function createEdgeCachedFetch(ttlSec = 3600) {
@@ -65,7 +57,7 @@ function safeKeyEqualEdge(provided, expected) {
 export default {
   async fetch(request, env = {}) {
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: CORS_HEADERS });
+      return new Response(null, { status: 204, headers: { ...CORS_HEADERS, "Access-Control-Max-Age": "86400" } });
     }
     if (request.method !== "GET") {
       return jsonResponse({ ok: false, error: "Hanya metode GET yang didukung." }, 405, 0, { Allow: "GET, OPTIONS" });
@@ -110,10 +102,10 @@ export default {
       }
 
       if (pathname === "/v1/schools/nearby") {
-        const lat = strictDecimalEdge(params.get("lat"));
-        const lng = strictDecimalEdge(params.get("lng"));
+        const lat = strictDecimal(params.get("lat"));
+        const lng = strictDecimal(params.get("lng"));
         if (!params.has("lat") || !params.has("lng") || !Number.isFinite(lat) || !Number.isFinite(lng)) {
-          return jsonResponse({ ok: false, error: "Parameter 'lat' dan 'lng' wajib numerik." }, 400, 0);
+          return jsonResponse({ ok: false, error: "Parameter 'lat' dan 'lng' wajib numerik. Contoh: ?lat=-6.3951&lng=106.8146&radius=5" }, 400, 0);
         }
         if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
           return jsonResponse({ ok: false, error: "Parameter 'lat' harus -90..90 dan 'lng' -180..180." }, 400, 0);
@@ -150,7 +142,7 @@ export default {
       const schoolMatch = pathname.match(/^\/v1\/schools\/([A-Za-z0-9]{8})$/);
       if (schoolMatch) {
         const school = await client.getSchoolByNpsn(schoolMatch[1]);
-        if (!school) return jsonResponse({ ok: false, error: "Sekolah tidak ditemukan." }, 404, 0);
+        if (!school) return jsonResponse({ ok: false, error: `Sekolah dengan NPSN ${schoolMatch[1]} tidak ditemukan.` }, 404, 0);
         return jsonResponse({ ok: true, data: school }, 200, ttlSec);
       }
 
@@ -244,7 +236,7 @@ export default {
       const postalMatch = pathname.match(/^\/v1\/postal\/(\d{5})$/);
       if (postalMatch) {
         const data = await client.getPostalCode(postalMatch[1]);
-        if (!data) return jsonResponse({ ok: false, error: "Kode pos tidak ditemukan." }, 404, 0);
+        if (!data) return jsonResponse({ ok: false, error: `Kode pos ${postalMatch[1]} tidak ditemukan.` }, 404, 0);
         return jsonResponse({ ok: true, data }, 200, ttlSec);
       }
 

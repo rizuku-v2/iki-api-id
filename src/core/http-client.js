@@ -74,19 +74,23 @@ async function readBodyBounded(response, maxBytes) {
   const body = response?.body;
   if (!body || typeof body.getReader !== "function") return null;
   const reader = body.getReader();
-  const chunks = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value?.byteLength ?? 0;
-    if (total > maxBytes) {
-      await reader.cancel().catch(() => {});
-      return { limited: true };
+  try {
+    const chunks = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value?.byteLength ?? 0;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return { limited: true };
+      }
+      if (value) chunks.push(value);
     }
-    if (value) chunks.push(value);
+    return { bytes: Buffer.concat(chunks) };
+  } finally {
+    reader.releaseLock?.();
   }
-  return { bytes: Buffer.concat(chunks) };
 }
 
 function parseRetryAfterMs(headerValue) {

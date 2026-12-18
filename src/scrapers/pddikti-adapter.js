@@ -70,7 +70,7 @@ export class PddiktiAdapter {
       throw err;
     }
     try {
-      return JSON.parse(text);
+      return JSON.parse(String(text).replace(/^\uFEFF/, ""));
     } catch {
       const err = new Error(`Respons non-JSON dari PDDikti (${path}).`);
       err.code = "PDDIKTI_BAD_RESPONSE";
@@ -90,11 +90,14 @@ export class PddiktiAdapter {
     const payload = await this.rawGet("/api/list_provinsi");
     const list = Array.isArray(payload) ? payload : toArray(payload?.data);
     return list
-      .map((r) => ({
-        code: rawText(r.kode ?? r.id ?? "").trim(),
-        name: rawText(r.nama ?? r.label ?? "").trim(),
-      }))
-      .filter((r) => r.code && r.name);
+      .map((r) => {
+        if (!r || typeof r !== "object") return null;
+        return {
+          code: rawText(r.kode ?? r.id ?? "").trim(),
+          name: rawText(r.nama ?? r.label ?? "").trim(),
+        };
+      })
+      .filter((r) => r && r.code && r.name);
   }
 
   async probe() {

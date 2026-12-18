@@ -1,6 +1,7 @@
 import {
   cleanField,
   cleanWhitespace,
+  isOverseasProvince,
   normalizeAccreditation,
   normalizeAddress,
   normalizeCoordinate,
@@ -12,15 +13,6 @@ import {
   normalizeWilayahName,
   slugify,
 } from "../utils/normalizer.js";
-
-function isOverseasProvince(provCode, provName) {
-  const code = String(provCode || "");
-  return (
-    code === "350000" ||
-    code === "990000" ||
-    /luar negeri/i.test(String(provName || ""))
-  );
-}
 
 function toBoundedInt(value, min, max, fallback) {
   const num = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
@@ -260,7 +252,11 @@ export function mergeFullDetailIntoSchool(baseSchool, fullDetailPayload) {
   );
 
   const toNumberOrNull = (v) => {
-    if (v === null || v === undefined || v === "") return null;
+    if (v === null || v === undefined) return null;
+    // Number("   ") === 0 dan Number(true) === 1: tanpa pagar ini rasio kosong
+    // upstream (" ") tersimpan sebagai 0 (korup sunyi: 0% vs tak-diketahui).
+    if (typeof v === "boolean") return null;
+    if (typeof v === "string" && v.trim() === "") return null;
     const n = Number(v);
     return Number.isFinite(n) ? n : null;
   };

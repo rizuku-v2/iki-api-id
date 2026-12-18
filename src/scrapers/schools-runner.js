@@ -42,10 +42,10 @@ export function sliceItemsByShard(sortedItems, shardSpec) {
 function formatEta(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return "-";
   const s = Math.round(seconds);
-  if (s < 60) return `${s}d`;
+  if (s < 60) return `${s}dtk`;
   const m = Math.floor(s / 60);
   const remS = s % 60;
-  if (m < 60) return `${m}m ${remS}d`;
+  if (m < 60) return `${m}m ${remS}dtk`;
   const h = Math.floor(m / 60);
   return `${h}j ${m % 60}m`;
 }

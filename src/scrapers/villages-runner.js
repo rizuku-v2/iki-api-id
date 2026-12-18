@@ -1,6 +1,7 @@
 import path from "node:path";
 import { ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
 import { cleanWhitespace, normalizeWilayahName, squishName, stripDistrictPrefix } from "../utils/normalizer.js";
+import { parseCsvRows } from "../utils/csv.js";
 
 const SOURCE_BASE = "https://raw.githubusercontent.com/edwardsamuel/Wilayah-Administratif-Indonesia/master/csv";
 const FILES = ["provinces.csv", "regencies.csv", "districts.csv", "villages.csv"];
@@ -10,36 +11,11 @@ const CAHYADSN_SQL_URL = "https://raw.githubusercontent.com/cahyadsn/wilayah/mas
 const CAHYADSN_SOURCE = "cahyadsn/wilayah db/wilayah.sql (MIT, Kepmendagri 300.2.2-2430/2025)";
 const CAHYADSN_ATTRIBUTION = "cahyadsn/wilayah (MIT) + Kepmendagri 300.2.2-2430/2025";
 
+// Wrapper tipis di atas parser kanonis: newline dalam kutip kini didukung
+// (dulu split-per-baris memecah baris dan menggeser kolom sunyi).
+// Post-processing trim+strip dipertahankan agar perilaku sel tak berubah.
 function parseCsv(text) {
-  const rows = [];
-  const clean = String(text || "").replace(/^\uFEFF/, "");
-  for (const line of clean.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    const cols = [];
-    // Akumulasi larik: `cur += ch` per karakter itu O(n^2) sehingga satu baris
-    // hostile 10MB menggantung parser; push+join tetap linear.
-    const cur = [];
-    let quoted = false;
-    for (let i = 0; i < line.length; i += 1) {
-      const ch = line[i];
-      if (ch === '"') {
-        if (quoted && line[i + 1] === '"') {
-          cur.push('"');
-          i += 1;
-        } else {
-          quoted = !quoted;
-        }
-      } else if (ch === "," && !quoted) {
-        cols.push(cur.join(""));
-        cur.length = 0;
-      } else {
-        cur.push(ch);
-      }
-    }
-    cols.push(cur.join(""));
-    rows.push(cols.map((c) => cleanWhitespace(c).replace(/^"|"$/g, "")));
-  }
-  return rows;
+  return parseCsvRows(text).map((cols) => cols.map((c) => cleanWhitespace(c).replace(/^"|"$/g, "")));
 }
 
 export function shortKecamatanName(name) {

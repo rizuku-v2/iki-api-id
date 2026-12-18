@@ -2,7 +2,8 @@ import http from "node:http";
 import crypto from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { createIkiApiClient, IkiApiError } from "../sdk/iki-api.mjs";
+// strictDecimal dipakai bersama dari SDK agar validasi angka tidak drift antar salinan.
+import { createIkiApiClient, IkiApiError, strictDecimal } from "../sdk/iki-api.mjs";
 
 function createLocalFsFetch(distDir) {
   const rootResolved = path.resolve(distDir);
@@ -65,11 +66,16 @@ export class SlidingWindowLimiter {
   // hanya bila semua aktif; tanpa ini penyerang aktif justru di-reset kuotanya.
   evictStaleBucket(now = Date.now()) {
     const cutoff = now - this.windowMs;
+    // Pindaian dibatasi 64 entri: saat peta penuh tiap request memicu evict
+    // sehingga pindaian penuh O(5000) menjadi pajak CPU per-request di serangan.
+    let scanned = 0;
     for (const [key, stamps] of this.buckets) {
       if (!Array.isArray(stamps) || stamps.length === 0 || stamps[stamps.length - 1] <= cutoff) {
         this.buckets.delete(key);
         return;
       }
+      scanned += 1;
+      if (scanned >= 64) break;
     }
     const oldestKey = this.buckets.keys().next().value;
     if (oldestKey !== undefined) this.buckets.delete(oldestKey);
@@ -93,14 +99,14 @@ function isPrivateOrLoopbackIp(ip) {
   return v.startsWith("fc") || v.startsWith("fd") || v === "::1";
 }
 
-// Desimal ketat selaras SDK: heksadesimal dan string kosong ditolak agar
-// validasi lat/lng server tidak longgar dibanding pemanggil SDK langsung.
-function strictDecimalLocal(value) {
-  if (typeof value === "number") return value;
-  if (typeof value === "boolean" || value == null) return NaN;
-  const s = String(value).trim();
-  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)) return NaN;
-  return Number(s);
+// Logger parsial ({error} saja) tidak boleh crash server: method yang hilang
+// menjadi no-op. Tanpa ini logger?.warn/info melempar TypeError tepat saat
+// error perlu dicatat (bahkan saat boot di startIkiApiServer).
+function normalizeLogger(logger) {
+  const noop = () => {};
+  const pick = (name) =>
+    logger && typeof logger[name] === "function" ? logger[name].bind(logger) : noop;
+  return { info: pick("info"), warn: pick("warn"), error: pick("error") };
 }
 
 export function resolveClientIp(req) {
@@ -170,6 +176,7 @@ export function createIkiApiServer({
     throw new Error("distDir wajib diisi untuk createIkiApiServer.");
   }
 
+  const log = normalizeLogger(logger);
   const startedAt = Date.now();
   const client = createIkiApiClient({
     baseUrl: "http://local.dist",
@@ -308,8 +315,8 @@ export function createIkiApiServer({
       }
 
       if (pathname === "/v1/schools/nearby") {
-        const lat = strictDecimalLocal(params.get("lat"));
-        const lng = strictDecimalLocal(params.get("lng"));
+        const lat = strictDecimal(params.get("lat"));
+        const lng = strictDecimal(params.get("lng"));
         if (!params.has("lat") || !params.has("lng") || !Number.isFinite(lat) || !Number.isFinite(lng)) {
           sendJson(req, res, 400, {
             ok: false,
@@ -549,7 +556,7 @@ export function createIkiApiServer({
         return;
       }
       const logPath = pathname.length > 200 ? `${pathname.slice(0, 200)}…` : pathname;
-      logger?.error(`API error pada ${logPath}: ${err.message}`);
+      log.error(`API error pada ${logPath}: ${err.message}`);
       sendJson(req, res, 500, { ok: false, error: "Internal server error." });
     }
   });
@@ -570,14 +577,15 @@ export async function startIkiApiServer({
   rateLimitPerMinute = 120,
   logger = null,
 } = {}) {
-  const { server } = createIkiApiServer({ distDir, apiKey, rateLimitPerMinute, logger });
+  const log = normalizeLogger(logger);
+  const { server } = createIkiApiServer({ distDir, apiKey, rateLimitPerMinute, logger: log });
   // Handler persisten: error socket runtime (ECONNRESET dsb.) tidak boleh crash server.
-  server.on("error", (err) => logger?.error(`Server error: ${err.message}`));
+  server.on("error", (err) => log.error(`Server error: ${err.message}`));
   server.on("clientError", (err, socket) => {
     try {
       socket.end("HTTP/1.1 400 Bad Request\r\n\r\n");
     } catch { /* abaikan */ }
-    logger?.warn(`Client error: ${err.message}`);
+    log.warn(`Client error: ${err.message}`);
   });
   await new Promise((resolve, reject) => {
     server.once("error", reject);
@@ -585,6 +593,6 @@ export async function startIkiApiServer({
   });
   const addr = server.address();
   const actualPort = typeof addr === "object" && addr ? addr.port : port;
-  logger?.info(`IkiApi REST API aktif di http://${host}:${actualPort} (dist=${distDir})`);
+  log.info(`IkiApi REST API aktif di http://${host}:${actualPort} (dist=${distDir})`);
   return { server, host, port: actualPort };
 }
