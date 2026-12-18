@@ -219,6 +219,8 @@ test("paritas: geo, kampus, desa, wilayah selaras", async () => {
 });
 
 test("token routing: 2 token prefix sama tetap dihitung (1 fetch)", async () => {
+  // Token sma/smk/sman TIDAK PERNAH diindeks (stopword builder): pakai token
+  // realistis berprefix sama agar fixture mencerminkan shard produksi.
   const seen = [];
   const client = mockClient(
     [
@@ -226,17 +228,37 @@ test("token routing: 2 token prefix sama tetap dihitung (1 fetch)", async () => 
         "/v1/search/manifest.json",
         { regencies: Array.from({ length: 10 }, (_, i) => ({ code: `0${i + 1}0000`, province_code: `0${i + 1}0000` })) },
       ],
-      ["/v1/search/tokens/sm.json", { sma: ["010000"], smk: ["020000"], sman: ["010000"] }],
+      ["/v1/search/tokens/be.json", { bekasi: ["010000"], beji: ["020000"], bekasiraya: ["010000"] }],
     ],
     (url) => seen.push(url)
   );
-  const codes = await client.resolveCandidateRegencyCodes({ q: "sma smk" });
+  const codes = await client.resolveCandidateRegencyCodes({ q: "bekasi beji" });
   assert.deepEqual(codes, ["010000", "020000"]);
   assert.equal(
     seen.filter((u) => u.includes("/v1/search/tokens/")).length,
     1,
-    "shard sm.json hanya diambil sekali"
+    "shard be.json hanya diambil sekali"
   );
+});
+
+test("paritas: hasCoordinates + item korup dilewati + npsn eksplisit", async () => {
+  const c = VECTORS.coords;
+  const client = mockClient([["/v1/search/regency/026600.json", c.shard]]);
+  const all = await client.searchSchools({ regencyCode: "026600" });
+  assert.equal(all.meta.total, c.expect_all);
+  const gps = await client.searchSchools({ regencyCode: "026600", hasCoordinates: true });
+  assert.equal(gps.meta.total, c.expect_coords);
+  assert.equal(gps.data[0]?.npsn, c.expect_coords_npsn);
+
+  const n = VECTORS.npsn;
+  const nclient = mockClient([
+    ["/v1/schools/npsn/20/20223.json", n.pointer_shard],
+    ["/v1/schools/district/020000/026600-kec-beji.json", n.district_shard],
+  ]);
+  const exact = await nclient.searchSchools({ npsn: n.input });
+  assert.equal(exact.meta.total, 1);
+  assert.equal(exact.data[0]?.npsn, n.input);
+  assert.equal(exact.meta.truncated, false);
 });
 
 test("paritas: nearby wiring + jarak sama", async () => {

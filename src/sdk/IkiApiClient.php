@@ -481,12 +481,17 @@ class IkiApiClient
         return ['ok' => true, 'meta' => ['total' => count($matched), 'limit' => $maxItems], 'data' => array_slice($matched, 0, $maxItems)];
     }
 
-    public function searchSchools(string $q = '', string $regencyCode = '', string $provinceCode = '', string $stage = '', int|string $page = 1, int|string $limit = 20, string $status = '', string $accreditation = '', string $districtCode = ''): array
+    public function searchSchools(string $q = '', string $regencyCode = '', string $provinceCode = '', string $stage = '', int|string $page = 1, int|string $limit = 20, string $status = '', string $accreditation = '', string $districtCode = '', string $npsn = '', bool $hasCoordinates = false): array
     {
         $safePage = max(1, self::toInt($page, 1));
         $safeLimit = max(1, min(100, self::toInt($limit, 20)));
-        if (preg_match('/^(\d{8}|[A-Z]\d{7})$/i', trim($q))) {
-            $one = $this->getSchoolByNpsn(trim($q));
+        // Selaras JS: param eksplisit menang bila 8 karakter, else sniff dari q.
+        $cleanNpsn = strtoupper((string) preg_replace('/[^A-Z0-9]+/i', '', $npsn));
+        $qTrim = trim($q);
+        $qAsNpsn = ($cleanNpsn === '' && preg_match('/^(\d{8}|[A-Z]\d{7})$/i', $qTrim)) ? strtoupper($qTrim) : '';
+        $exactNpsn = strlen($cleanNpsn) === 8 ? $cleanNpsn : $qAsNpsn;
+        if ($exactNpsn !== '') {
+            $one = $this->getSchoolByNpsn($exactNpsn);
             $list = $one ? [$one] : [];
             return ['ok' => true, 'meta' => ['total' => count($list), 'page' => 1, 'limit' => $safeLimit, 'total_pages' => count($list) ? 1 : 0], 'data' => $list];
         }
@@ -523,6 +528,7 @@ class IkiApiClient
                 if ($statusU !== '' && strtoupper((string)($it['s'] ?? '')) !== $statusU) continue;
                 if ($accU !== '' && strtoupper((string)($it['a'] ?? '')) !== $accU) continue;
                 if ($distFilter !== '' && ($it['dc'] ?? null) !== $distFilter) continue;
+                if ($hasCoordinates && (($it['lt'] ?? null) === null || ($it['lg'] ?? null) === null)) continue;
                 if ($terms !== []) {
                     $hay = self::normQuery(($it['n'] ?? '') . ' ' . ($it['m'] ?? '') . ' ' . ($it['dn'] ?? '') . ' ' . ($it['ad'] ?? ''));
                     if (!self::allTermsHit($hay, $terms)) continue;

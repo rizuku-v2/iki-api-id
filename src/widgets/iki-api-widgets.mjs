@@ -291,11 +291,12 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
   connectedCallback() {
     const placeholder =
       this.getAttribute("placeholder") || "Ketik nama sekolah atau NPSN (mis. SMAN 1 Depok)...";
+    const safePlaceholder = String(placeholder).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     this.shadowRoot.innerHTML = `
       <style>${WIDGET_STYLES}</style>
       <div class="box">
         <label>Cari Satuan Pendidikan</label>
-        <input id="q" type="search" placeholder="${placeholder.replace(/"/g, "&quot;")}" />
+        <input id="q" type="search" placeholder="${safePlaceholder}" />
         <div class="status" id="st">Ketik minimal 2 karakter atau NPSN 8 karakter</div>
         <div class="list" id="list"></div>
       </div>

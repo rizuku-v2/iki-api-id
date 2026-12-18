@@ -607,6 +607,9 @@ export class IkiApiClient {
           limit: safeLimit,
           total_pages: list.length ? 1 : 0,
           shards_scanned: 1,
+          shards_requested: 1,
+          shards_capped: false,
+          truncated: false,
         },
         data: list,
       };
@@ -651,6 +654,8 @@ export class IkiApiClient {
     for (const shard of shards) {
       if (!shard || !Array.isArray(shard.items)) continue;
       for (const item of shard.items) {
+        // Guard bentuk di awal: item korup (null/string) membuat item.g melempar.
+        if (!item || typeof item !== "object" || item.n == null || item.m == null) continue;
         if (stageUpper && String(item.g || "").toUpperCase() !== stageUpper) continue;
         if (statusUpper && String(item.s || "").toUpperCase() !== statusUpper) continue;
         if (accUpper && String(item.a || "").toUpperCase() !== accUpper) continue;

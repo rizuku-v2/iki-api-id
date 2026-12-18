@@ -162,6 +162,22 @@ def main():
     wok = bool(wres) and all(wres[0].get(k) == val for k, val in w["expect"].items())
     check("wilayah shape", wok, f"got {wres[0] if wres else None}")
 
+    c = VECTORS["coords"]
+    cclient = MockClient({"/v1/search/regency/026600.json": c["shard"]})
+    cres = cclient.search_schools(regency_code="026600")
+    check("coords skip-rusak", cres["meta"]["total"] == c["expect_all"], f"got {cres['meta']}")
+    gres = cclient.search_schools(regency_code="026600", has_coordinates=True)
+    check("coords filter", gres["meta"]["total"] == c["expect_coords"]
+          and (gres["data"][0].get("npsn") if gres["data"] else None) == c["expect_coords_npsn"],
+          f"got {gres['meta']}")
+    nres = MockClient({
+        "/v1/schools/npsn/20/20223.json": n["pointer_shard"],
+        "/v1/schools/district/020000/026600-kec-beji.json": n["district_shard"],
+    }).search_schools(npsn=n["input"])
+    check("npsn eksplisit", nres["meta"]["total"] == 1
+          and (nres["data"][0].get("npsn") if nres["data"] else None) == n["input"],
+          f"got {nres['meta']}")
+
     print(f"\n{len(FAILURES)} gagal" if FAILURES else "\nSemua paritas Python lolos.")
     return 1 if FAILURES else 0
 

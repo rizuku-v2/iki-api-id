@@ -186,5 +186,19 @@ foreach ($w['expect'] as $k => $val) {
 }
 check('wilayah shape', $wok);
 
+$c = $vectors['coords'];
+$cclient = new ParityMockClient(['/v1/search/regency/026600.json' => $c['shard']]);
+$cres = $cclient->searchSchools('', '026600');
+check('coords skip-rusak', ($cres['meta']['total'] ?? null) === $c['expect_all']);
+$gres = $cclient->searchSchools('', '026600', '', '', 1, 20, '', '', '', '', true);
+check('coords filter', ($gres['meta']['total'] ?? null) === $c['expect_coords']
+    && ($gres['data'][0]['npsn'] ?? null) === $c['expect_coords_npsn']);
+$nres = (new ParityMockClient([
+    '/v1/schools/npsn/20/20223.json' => $n['pointer_shard'],
+    '/v1/schools/district/020000/026600-kec-beji.json' => $n['district_shard'],
+]))->searchSchools('', '', '', '', 1, 20, '', '', '', $n['input']);
+check('npsn eksplisit', ($nres['meta']['total'] ?? null) === 1
+    && ($nres['data'][0]['npsn'] ?? null) === $n['input']);
+
 echo $fail > 0 ? "\n$fail gagal\n" : "\nSemua paritas PHP lolos.\n";
 exit($fail > 0 ? 1 : 0);

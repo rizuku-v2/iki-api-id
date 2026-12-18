@@ -289,13 +289,19 @@ class IkiApiClient:
         page: int = 1,
         limit: int = 20,
         district_code: str = "",
+        npsn: str = "",
+        has_coordinates: bool = False,
     ) -> Dict[str, Any]:
         safe_page = max(1, _safe_int(page, 1))
         safe_limit = max(1, min(100, _safe_int(limit, 20)))
 
+        # Selaras JS: param eksplisit menang bila 8 karakter, else sniff dari q.
+        clean_npsn = re.sub(r"[^A-Z0-9]+", "", str(npsn or "").upper())
         q_clean = str(q or "").strip()
-        if re.match(r"^(\d{8}|[A-Z]\d{7})$", q_clean, re.I):
-            one = self.get_school_by_npsn(q_clean)
+        q_as_npsn = q_clean.upper() if (not clean_npsn and re.match(r"^(\d{8}|[A-Z]\d{7})$", q_clean, re.I)) else ""
+        exact_npsn = clean_npsn if len(clean_npsn) == 8 else q_as_npsn
+        if exact_npsn:
+            one = self.get_school_by_npsn(exact_npsn)
             items = [one] if one else []
             return {
                 "ok": True,
@@ -332,6 +338,9 @@ class IkiApiClient:
             except IkiApiError:
                 continue
             for item in shard.get("items") or []:
+                # Guard bentuk di awal: item korup membuat item.get melempar.
+                if not isinstance(item, dict) or "n" not in item or "m" not in item:
+                    continue
                 if stage_u and str(item.get("g") or "").upper() != stage_u:
                     continue
                 if status_u and str(item.get("s") or "").upper() != status_u:
@@ -340,12 +349,12 @@ class IkiApiClient:
                     continue
                 if dist_f and item.get("dc") != dist_f:
                     continue
+                if has_coordinates and (item.get("lt") is None or item.get("lg") is None):
+                    continue
                 if q_terms:
                     hay = _normalize_query(f"{item.get('n','')} {item.get('m','')} {item.get('dn','')} {item.get('ad','')}")
                     if not all(t in hay for t in q_terms):
                         continue
-                if not isinstance(item, dict) or "n" not in item or "m" not in item:
-                    continue
                 matched.append(
                     {
                         "npsn": item["n"],

@@ -335,5 +335,51 @@
    "name": "Jawa Barat",
    "school_count": 100
   }
+ },
+ "coords": {
+  "shard": {
+   "regency_code": "026600",
+   "regency_name": "Kota Depok",
+   "province_code": "020000",
+   "province_name": "Jawa Barat",
+   "total": 4,
+   "items": [
+    {
+     "n": "20223819",
+     "m": "SMAN 1 Kota Depok",
+     "g": "SMA",
+     "s": "N",
+     "a": "A",
+     "dc": "026600-kec-beji",
+     "dn": "Kec. Beji",
+     "ad": "Jl. Merdeka",
+     "pc": "16432",
+     "lt": -6.39,
+     "lg": 106.82,
+     "st": 1000,
+     "tc": 50
+    },
+    {
+     "n": "20223820",
+     "m": "SMAN 2 Tanpa GPS",
+     "g": "SMA",
+     "s": "N",
+     "a": "A",
+     "dc": "026600-kec-beji",
+     "dn": "Kec. Beji",
+     "ad": "Jl. Raya",
+     "pc": "16454",
+     "lt": null,
+     "lg": null,
+     "st": null,
+     "tc": null
+    },
+    "BARIS-RUSAK",
+    null
+   ]
+  },
+  "expect_all": 2,
+  "expect_coords": 1,
+  "expect_coords_npsn": "20223819"
  }
 }
