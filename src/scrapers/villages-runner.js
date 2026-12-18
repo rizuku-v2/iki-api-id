@@ -12,7 +12,8 @@ const CAHYADSN_ATTRIBUTION = "cahyadsn/wilayah (MIT) + Kepmendagri 300.2.2-2430/
 
 function parseCsv(text) {
   const rows = [];
-  for (const line of String(text || "").split(/\r?\n/)) {
+  const clean = String(text || "").replace(/^\uFEFF/, "");
+  for (const line of clean.split(/\r?\n/)) {
     if (!line.trim()) continue;
     const cols = [];
     let cur = "";
@@ -107,16 +108,22 @@ export class VillagesScraperRunner {
     if (!["cahyadsn", "edwardsamuel"].includes(useSource)) {
       throw new Error(`Sumber desa tidak dikenal: ${useSource} (pilih cahyadsn|edwardsamuel).`);
     }
+    // Validasi dulu sebelum menyentuh checkpoint: run yang pasti gagal tidak
+    // boleh menghapus progres lama (fresh) atau menandai started.
+    if (!this.httpClient) {
+      throw new Error("httpClient wajib diisi untuk unduh seed desa. Sediakan seed manual bila offline.");
+    }
+    const rawMin = typeof minVillages === "string" && minVillages.trim() !== "" ? Number(minVillages) : minVillages;
+    const safeMinVillages =
+      typeof rawMin === "number" && Number.isFinite(rawMin) && rawMin >= 0
+        ? Math.floor(rawMin)
+        : 80000;
     const outDir = this.getVillagesRawDir();
     await ensureDir(outDir);
     if (fresh) {
       await this.checkpoints.reset(this.jobName);
     }
     await this.checkpoints.markStarted(this.jobName, { provider: `villages-${useSource}` });
-
-    if (!this.httpClient) {
-      throw new Error("httpClient wajib diisi untuk unduh seed desa. Sediakan seed manual bila offline.");
-    }
 
     let provinces;
     let regencies;
@@ -127,8 +134,8 @@ export class VillagesScraperRunner {
     if (useSource === "cahyadsn") {
       const sql = await this.httpClient.getText(CAHYADSN_SQL_URL, {});
       const parsed = parseCahyadsnSql(sql);
-      if (parsed.villages.length < minVillages) {
-        throw new Error(`Seed cahyadsn tampak rusak: hanya ${parsed.villages.length} desa (batas minimal 80.000).`);
+      if (parsed.villages.length < safeMinVillages) {
+        throw new Error(`Seed cahyadsn tampak rusak: hanya ${parsed.villages.length} desa (batas minimal ${safeMinVillages.toLocaleString("id-ID")}).`);
       }
       if (parsed.skipped > 0) this.logger?.warn(`Seed cahyadsn: ${parsed.skipped} baris malformasi dilewati.`);
       provinces = parsed.provinces;
@@ -152,8 +159,8 @@ export class VillagesScraperRunner {
       regencies = tables["regencies.csv"].map(([code, provCode, name]) => ({ code, province_code: provCode, name: normalizeWilayahName(name) })).filter(isDataRow);
       districts = tables["districts.csv"].map(([code, regCode, name]) => ({ code, regency_code: regCode, name: normalizeWilayahName(name), name_short: shortKecamatanName(name) })).filter(isDataRow);
       villages = tables["villages.csv"].map(([code, distCode, name]) => ({ code, district_code: distCode, name: normalizeWilayahName(name) })).filter(isDataRow);
-      if (villages.length < minVillages) {
-        throw new Error(`Seed edwardsamuel tampak rusak: hanya ${villages.length} desa (batas minimal 80.000).`);
+      if (villages.length < safeMinVillages) {
+        throw new Error(`Seed edwardsamuel tampak rusak: hanya ${villages.length} desa (batas minimal ${safeMinVillages.toLocaleString("id-ID")}).`);
       }
       origin = "edwardsamuel/Wilayah-Administratif-Indonesia (MIT)";
       attribution = ATTRIBUTION;

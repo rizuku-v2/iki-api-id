@@ -1,5 +1,5 @@
 import {
-  cleanWhitespace,
+  cleanField,
   normalizeAccreditation,
   normalizeAddress,
   normalizeCoordinate,
@@ -33,7 +33,7 @@ export function mapWilayahRow(row, expectedLevel = null) {
   if (!code) return null;
 
   const parentCode = normalizeWilayahCode(row.mst_kode_wilayah ?? row.induk_kode_wilayah);
-  const nameRaw = cleanWhitespace(row.nama ?? row.nama_wilayah ?? "");
+  const nameRaw = cleanField(row.nama ?? row.nama_wilayah ?? "");
   const name = normalizeWilayahName(nameRaw);
   const level = Number.parseInt(String(row.id_level_wilayah ?? expectedLevel ?? 0), 10) || 0;
 
@@ -62,7 +62,7 @@ export function mapWilayahRow(row, expectedLevel = null) {
 
 export function mapSchoolRow(row, context = {}) {
   const npsn = normalizeNpsn(row.npsn);
-  const rawName = cleanWhitespace(row.nama ?? row.sekolah ?? "");
+  const rawName = cleanField(row.nama ?? row.sekolah ?? "");
   if (!npsn || !rawName) return null;
 
   const provinceCode =
@@ -75,15 +75,15 @@ export function mapSchoolRow(row, context = {}) {
     normalizeWilayahCode(row.kode_wilayah_induk_kecamatan ?? row.kode_kec ?? context.districtCode) ||
     null;
 
-  const provinceName = normalizeWilayahName(row.induk_provinsi ?? row.propinsi ?? context.provinceName ?? "");
-  const regencyName = normalizeWilayahName(row.induk_kabupaten ?? row.kabupaten_kota ?? context.regencyName ?? "");
-  const districtName = normalizeWilayahName(row.induk_kecamatan ?? row.kecamatan ?? context.districtName ?? "");
+  const provinceName = normalizeWilayahName(cleanField(row.induk_provinsi ?? row.propinsi ?? context.provinceName ?? ""));
+  const regencyName = normalizeWilayahName(cleanField(row.induk_kabupaten ?? row.kabupaten_kota ?? context.regencyName ?? ""));
+  const districtName = normalizeWilayahName(cleanField(row.induk_kecamatan ?? row.kecamatan ?? context.districtName ?? ""));
   const overseas = isOverseasProvince(provinceCode, provinceName);
 
-  const stage = cleanWhitespace(row.bentuk_pendidikan ?? row.bentuk ?? "").toUpperCase() || null;
-  const status = normalizeStatus(row.status_sekolah ?? row.status);
-  const accreditation = normalizeAccreditation(row.akreditasi);
-  const address = normalizeAddress(row.alamat_jalan ?? row.alamat);
+  const stage = cleanField(row.bentuk_pendidikan ?? row.bentuk ?? "").toUpperCase() || null;
+  const status = normalizeStatus(cleanField(row.status_sekolah ?? row.status ?? ""));
+  const accreditation = normalizeAccreditation(cleanField(row.akreditasi ?? ""));
+  const address = normalizeAddress(cleanField(row.alamat_jalan ?? row.alamat ?? ""));
   const lat = normalizeCoordinate(row.lintang, "lat", { allowGlobal: overseas });
   const lng = normalizeCoordinate(row.bujur, "lng", { allowGlobal: overseas });
 
@@ -118,9 +118,9 @@ export function mapSchoolRow(row, context = {}) {
     source: {
       provider: "dapodik-kemendikdasmen",
       semester_id: context.semesterId || null,
-      school_id: cleanWhitespace(row.sekolah_id || "") || null,
-      school_id_encrypted: cleanWhitespace(row.sekolah_id_enkrip || "") || null,
-      last_sync: cleanWhitespace(row.sinkron_terakhir || "") || null,
+      school_id: cleanField(row.sekolah_id || "") || null,
+      school_id_encrypted: cleanField(row.sekolah_id_enkrip || "") || null,
+      last_sync: cleanField(row.sinkron_terakhir || "") || null,
     },
   };
 }

@@ -58,6 +58,7 @@ function readZipEntries(buf) {
   let off = buf.readUInt32LE(eocd + 16);
   const files = new Map();
   for (let n = 0; n < count; n += 1) {
+    if (off < 0 || off + 46 > buf.length) throw new Error("Central directory ZIP rusak (offset di luar berkas).");
     if (buf.readUInt32LE(off) !== 0x02014b50) throw new Error("Central directory ZIP rusak.");
     const method = buf.readUInt16LE(off + 10);
     const compSize = buf.readUInt32LE(off + 20);
@@ -65,6 +66,7 @@ function readZipEntries(buf) {
     const extraLen = buf.readUInt16LE(off + 30);
     const commentLen = buf.readUInt16LE(off + 32);
     const localOff = buf.readUInt32LE(off + 42);
+    if (localOff < 0 || localOff + 30 > buf.length) throw new Error("Local header ZIP rusak (offset di luar berkas).");
     const name = buf.toString("utf8", off + 46, off + 46 + nameLen);
     if (buf.readUInt32LE(localOff) !== 0x04034b50) throw new Error(`Local header ${name} rusak.`);
     const lhNameLen = buf.readUInt16LE(localOff + 26);

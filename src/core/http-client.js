@@ -1,7 +1,33 @@
 const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
 
+// Batas setTimeout Node (2^31-1): nilai lebih besar meluap jadi 1ms.
+const MAX_TIMEOUT_MS = 2147483647;
+// Tunggu rate-limit wajar maksimal: klaim lebih besar dari ini berarti jam
+// mundur / nextAllowedTime basi, bukan antrean nyata.
+const MAX_RATE_WAIT_MS = 30000;
+// Pagar OOM: tolak body raksasa sebelum di-buffer. Payload wajar terbesar
+// (geojson kabupaten) orde 1MB, jadi 256MB murni menjegal anomali.
+const MAX_BODY_BYTES = 256 * 1024 * 1024;
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function coerceFinite(value) {
+  if (typeof value === "number") return value;
+  if (typeof value === "string" && value.trim() !== "") return Number(value);
+  return NaN;
+}
+
+function toNonNegativeInt(value, fallback) {
+  const num = coerceFinite(value);
+  return Number.isFinite(num) && num >= 0 ? Math.floor(num) : fallback;
+}
+
+function toTimeoutMs(value, fallback) {
+  const num = coerceFinite(value);
+  if (!Number.isFinite(num) || num <= 0) return fallback;
+  return Math.min(Math.floor(num), MAX_TIMEOUT_MS);
 }
 
 function parseRetryAfterMs(headerValue) {
@@ -54,13 +80,16 @@ export class HttpClientError extends Error {
 
 export class HttpClient {
   constructor(options = {}) {
-    this.concurrency = options.concurrency ?? 4;
-    this.baseMinDelayMs = Math.max(0, options.minDelayMs ?? 180);
+    // Nilai liar (negatif/NaN/string sampah) disanitasi: maxRetries -1 dulu
+    // membuat loop retry nihil lalu `throw null`.
+    this.concurrency = toNonNegativeInt(options.concurrency, 4) || 4;
+    this.baseMinDelayMs = toNonNegativeInt(options.minDelayMs, 180);
     this.minDelayMs = this.baseMinDelayMs;
-    this.maxAdaptiveDelayMs = Math.max(this.baseMinDelayMs, options.maxAdaptiveDelayMs ?? 1500);
-    this.maxRetries = options.maxRetries ?? 4;
-    this.timeoutMs = options.timeoutMs ?? 20000;
-    this.baseBackoffMs = options.baseBackoffMs ?? 600;
+    const adaptive = toNonNegativeInt(options.maxAdaptiveDelayMs, 1500);
+    this.maxAdaptiveDelayMs = Math.max(this.baseMinDelayMs, adaptive);
+    this.maxRetries = toNonNegativeInt(options.maxRetries, 4);
+    this.timeoutMs = toTimeoutMs(options.timeoutMs, 20000);
+    this.baseBackoffMs = toNonNegativeInt(options.baseBackoffMs, 600);
     this.userAgent =
       options.userAgent || "IkiApiBot/1.2 (+https://github.com/rizuku-v2/iki-api-id)";
     this.defaultHeaders = options.defaultHeaders || {};
@@ -103,9 +132,17 @@ export class HttpClient {
   }
 
   async waitRateLimitSlot() {
-    if (this.minDelayMs <= 0) return;
+    if (!(this.minDelayMs > 0)) return;
     const now = Date.now();
-    const waitMs = Math.max(0, this.nextAllowedTime - now);
+    let waitMs = this.nextAllowedTime - now;
+    if (waitMs < 0 || Number.isNaN(waitMs)) {
+      waitMs = 0;
+    } else if (waitMs > MAX_RATE_WAIT_MS) {
+      // Jam sistem mundur (NTP/step): nextAllowedTime jauh di masa depan.
+      // Tidur berjam-jam lebih buruk daripada melonggarkan rate sesaat.
+      this.nextAllowedTime = now;
+      waitMs = 0;
+    }
     this.nextAllowedTime = Math.max(now, this.nextAllowedTime) + this.minDelayMs;
     if (waitMs > 0) {
       await sleep(waitMs);
@@ -123,8 +160,8 @@ export class HttpClient {
 
   async request(url, options = {}) {
     const responseType = options.responseType || "json";
-    const maxRetries = options.maxRetries ?? this.maxRetries;
-    const timeoutMs = options.timeoutMs ?? this.timeoutMs;
+    const maxRetries = toNonNegativeInt(options.maxRetries ?? this.maxRetries, this.maxRetries);
+    const timeoutMs = toTimeoutMs(options.timeoutMs ?? this.timeoutMs, this.timeoutMs);
     const headers = {
       "User-Agent": this.userAgent,
       Accept: responseType === "json" ? "application/json, text/plain, */*" : "*/*",
@@ -155,6 +192,14 @@ export class HttpClient {
 
           if (response.ok) {
             this.onSuccessHit();
+            const declaredLen = Number(response.headers?.get?.("content-length"));
+            if (Number.isFinite(declaredLen) && declaredLen > MAX_BODY_BYTES) {
+              await response.body?.cancel?.().catch(() => {});
+              throw new HttpClientError(
+                `Body ${declaredLen} byte melebihi batas ${MAX_BODY_BYTES} pada ${url}`,
+                { status: response.status, url, attempt }
+              );
+            }
             if (responseType === "text") return await response.text();
             if (responseType === "buffer") return Buffer.from(await response.arrayBuffer());
             if (responseType === "raw") return response;

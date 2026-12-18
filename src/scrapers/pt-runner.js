@@ -16,7 +16,9 @@ const DEFAULT_SEED_CSV = path.join(
 );
 
 function parseCsvRows(content) {
-  const text = String(content || "");
+  // CSV simpanan Excel diawali BOM: tanpa dikupas, header pertama
+  // ("\uFEFFkode_pt") tak cocok sehingga SEMUA baris terbuang sunyi.
+  const text = String(content || "").replace(/^\uFEFF/, "");
   const rows = [];
   let cur = [];
   let field = "";
@@ -132,6 +134,9 @@ export class UniversitiesScraperRunner {
         throw err;
       }
       const parsed = seedFromCsv(content);
+      if (parsed.length === 0) {
+        throw new Error(`Seed CSV kosong/tidak terbaca: ${csvPath} (${label}).`);
+      }
       this.logger?.info(`Seed CSV: ${parsed.length} kampus dari ${csvPath} (${label}).`);
       return parsed;
     };
@@ -148,7 +153,14 @@ export class UniversitiesScraperRunner {
         // Gateway hanya pencarian keyword (bukan sensus): hasilnya sampel yang
         // tak boleh memusnahkan snapshot nasional bila ternyata lebih kecil.
         const snapPath = path.join(outDir, "universities-national.json");
-        const existing = await readJsonSafe(snapPath, null);
+        // Snapshot lama korup bukan alasan membuang hasil gateway segar.
+        let existing = null;
+        try {
+          existing = await readJsonSafe(snapPath, null);
+        } catch {
+          this.logger?.warn(`Snapshot lama korup, diabaikan: ${snapPath}.`);
+          existing = null;
+        }
         const existingCount = Array.isArray(existing?.data) ? existing.data.length : 0;
         let seedRows = null;
         if (existsSync(DEFAULT_SEED_CSV)) {

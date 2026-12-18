@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { readdir, readFile, rm, stat } from "node:fs/promises";
+import { readdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { createGunzip } from "node:zlib";
 import readline from "node:readline";
@@ -39,7 +39,9 @@ async function iterateNdjsonFallback(distDir, onSchool) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
-        onSchool(JSON.parse(trimmed));
+        const obj = JSON.parse(trimmed);
+        if (obj && typeof obj === "object") onSchool(obj);
+        // baris korup atau JSON valid bukan objek (null/angka/string) dilewati
       } catch {
         // skip baris korup
       }
@@ -49,8 +51,10 @@ async function iterateNdjsonFallback(distDir, onSchool) {
   }
 }
 
-async function collectSchools(distDir, logger = null) {
-  const out = [];
+// Callback, bukan array: menampung 561rb sekolah sekaligus menghabiskan
+// ratusan MB RAM. Shard segar diutamakan; NDJSON hanya fallback bila shard
+// belum ada (dist berisi releases saja tidak lagi dilaporkan total 0).
+async function forEachSchool(distDir, onSchool, logger = null) {
   const root = path.join(distDir, "v1", "schools", "district");
   let provDirs = [];
   try {
@@ -58,12 +62,9 @@ async function collectSchools(distDir, logger = null) {
   } catch {
     provDirs = [];
   }
-  // Shard segar diutamakan; NDJSON hanya fallback bila shard belum ada
-  // (komentar lama menjanjikan fallback ini tapi tak pernah diimplementasi:
-  // dist berisi releases saja membuat quality melaporkan total 0).
   if (provDirs.length === 0) {
-    await iterateNdjsonFallback(distDir, (s) => out.push(s));
-    return out;
+    await iterateNdjsonFallback(distDir, onSchool);
+    return;
   }
   for (const prov of provDirs) {
     let files = [];
@@ -74,15 +75,16 @@ async function collectSchools(distDir, logger = null) {
     }
     for (const f of files) {
       const shard = await readJsonLenient(path.join(root, prov, f), null, logger);
-      if (shard && Array.isArray(shard.data)) out.push(...shard.data);
+      if (!shard || !Array.isArray(shard.data)) continue;
+      for (const s of shard.data) onSchool(s);
     }
   }
-  return out;
 }
 
 async function sha256File(filePath) {
-  const buf = await readFile(filePath);
-  return createHash("sha256").update(buf).digest("hex");
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(filePath)) hash.update(chunk);
+  return hash.digest("hex");
 }
 
 function shieldBadge(label, message, color) {
@@ -99,9 +101,7 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
   const badgesDir = path.join(v1Dir, "badges");
   await ensureDir(badgesDir);
 
-  const schools = await collectSchools(distDir, logger);
-  const total = schools.length;
-
+  let total = 0;
   let valid = 0;
   let verified = 0;
   let indexed = 0;
@@ -111,7 +111,8 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
   const comp = { address: 0, postal: 0, coords: 0, accreditation: 0, stats: 0, contact: 0, curriculum: 0, photo: 0 };
   const warnings = { missing_coords: 0, missing_postal: 0, missing_stats: 0, unaccredited: 0, missing_contact: 0 };
 
-  for (const s of schools) {
+  await forEachSchool(distDir, (s) => {
+    total += 1;
     const reasons = [];
     if (!isValidNpsn(s?.npsn)) reasons.push("npsn_invalid");
     if (!s?.name) reasons.push("name_missing");
@@ -158,7 +159,7 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
         anomalies.push({ npsn: s?.npsn || null, name: s?.name || null, reasons });
       }
     }
-  }
+  }, logger);
 
   const validityRate = total ? Number(((valid / total) * 100).toFixed(2)) : 0;
 

@@ -2,8 +2,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readdir, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
-import { createGzip } from "node:zlib";
-import { ensureDir, writeJsonAtomic, writeGzipLinesAtomic, atomicWriteFile } from "../core/fs-utils.js";
+import { ensureDir, writeJsonAtomic, writeGzipLinesAtomic } from "../core/fs-utils.js";
 import { readJsonLenient } from "./read-lenient.js";
 
 function escapeSqlString(val) {
@@ -13,9 +12,13 @@ function escapeSqlString(val) {
 
 function toSqlValue(v) {
   if (v === null || v === undefined) return "NULL";
-  if (typeof v === "number" && Number.isFinite(v)) return String(v);
+  if (typeof v === "number") return Number.isFinite(v) ? String(v) : "NULL";
   if (typeof v === "boolean") return v ? "1" : "0";
   return escapeSqlString(v);
+}
+
+async function* fileChunkGenerator(filePath) {
+  yield* createReadStream(filePath);
 }
 
 function* sqlSeedGenerator(schools) {
@@ -30,6 +33,7 @@ function* sqlSeedGenerator(schools) {
   yield `  phone TEXT,\n  email TEXT,\n  curriculum TEXT,\n  students INTEGER,\n  teachers INTEGER\n`;
   yield `);\n`;
   for (const s of schools) {
+    if (!s || typeof s !== "object") continue;
     const dap = s.region?.dapodik || {};
     const row = [
       toSqlValue(s.npsn),
@@ -75,7 +79,9 @@ async function collectNdjson(distDir, out) {
       const t = line.trim();
       if (!t) continue;
       try {
-        out.push(JSON.parse(t));
+        const obj = JSON.parse(t);
+        if (obj && typeof obj === "object") out.push(obj);
+        // baris korup atau JSON valid bukan objek (null/angka/string) dilewati
       } catch {
         // skip baris korup
       }
@@ -107,7 +113,10 @@ async function collectSchools(distDir, logger = null) {
     }
     for (const f of files) {
       const shard = await readJsonLenient(path.join(root, prov, f), null, logger);
-      if (shard && Array.isArray(shard.data)) out.push(...shard.data);
+      if (!shard || !Array.isArray(shard.data)) continue;
+      for (const s of shard.data) {
+        if (s && typeof s === "object") out.push(s);
+      }
     }
   }
   if (out.length === 0) {
@@ -191,11 +200,9 @@ export async function buildDatabaseExports({ distDir, includeSqlite = true, logg
           // abaikan
         }
       }
-      // gzip db file
-      const rawDb = await readFile(tmpDbPath);
-      const { gzipSync } = await import("node:zlib");
-      const gz = gzipSync(rawDb, { level: 9 });
-      await atomicWriteFile(path.join(releasesDir, "iki-api.sqlite.gz"), gz);
+      // gzip db file via streaming: DB 561rb baris ratusan MB, readFile +
+      // gzipSync menahan 3x ukuran di RAM (raw + gzip + output) hingga OOM.
+      await writeGzipLinesAtomic(path.join(releasesDir, "iki-api.sqlite.gz"), fileChunkGenerator(tmpDbPath));
       const { rm: rmFile } = await import("node:fs/promises");
       await rmFile(tmpDbPath, { force: true }).catch(() => {});
       artifacts.push("releases/iki-api.sqlite.gz");

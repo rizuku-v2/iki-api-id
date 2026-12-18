@@ -5,7 +5,9 @@ import { cleanWhitespace } from "../utils/normalizer.js";
 
 function safeCode(val, fallback = "00") {
   const cleaned = String(val ?? "").replace(/[^A-Za-z0-9_-]+/g, "");
-  return cleaned || fallback;
+  if (!cleaned) return fallback;
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(cleaned)) return `${cleaned}_`;
+  return cleaned;
 }
 
 export async function buildUniversitiesStaticApi({ rawDir, distDir, clean = true, logger = null } = {}) {
@@ -13,8 +15,8 @@ export async function buildUniversitiesStaticApi({ rawDir, distDir, clean = true
     throw new Error("rawDir dan distDir wajib diisi untuk buildUniversitiesStaticApi.");
   }
   const payload = await readJsonSafe(path.join(rawDir, "universities", "universities-national.json"), null);
-  if (!payload?.data) {
-    throw new Error(`Data PT belum ada. Jalankan 'npm run scrape:universities' atau sediakan seed CSV dulu.`);
+  if (!Array.isArray(payload?.data)) {
+    throw new Error(`Data PT belum ada atau bentuk salah (data harus array). Jalankan 'npm run scrape:universities' atau sediakan seed CSV dulu.`);
   }
 
   const v1Dir = path.join(distDir, "v1");
@@ -26,10 +28,25 @@ export async function buildUniversitiesStaticApi({ rawDir, distDir, clean = true
 
   const byProv = new Map();
   const items = [];
+  const seenCodes = new Set();
+  let invalidSkipped = 0;
+  let duplicateSkipped = 0;
   for (const raw of payload.data) {
+    if (!raw || typeof raw !== "object") {
+      invalidSkipped += 1;
+      continue;
+    }
     const code = cleanWhitespace(raw.code);
     const name = cleanWhitespace(raw.name);
-    if (!code || !name) continue;
+    if (!code || !name) {
+      invalidSkipped += 1;
+      continue;
+    }
+    if (seenCodes.has(code)) {
+      duplicateSkipped += 1;
+      continue;
+    }
+    seenCodes.add(code);
     const prov = cleanWhitespace(raw.province_name) || "Tidak Diketahui";
     const item = {
       code,
@@ -51,7 +68,7 @@ export async function buildUniversitiesStaticApi({ rawDir, distDir, clean = true
   // Snapshot kosong (gateway mati + tanpa seed) tidak boleh terbit sebagai
   // all.json total 0; lempar agar build-all mencatat "dilewati" dan gate modul gagal.
   if (items.length === 0) {
-    throw new Error(`Data PT kosong: 0 kampus valid dari ${payload.data.length} baris mentah. Sediakan seed CSV atau periksa gateway.`);
+    throw new Error(`Data PT kosong: 0 kampus valid dari ${payload.data.length} baris mentah (invalid=${invalidSkipped}, duplikat=${duplicateSkipped}). Sediakan seed CSV atau periksa gateway.`);
   }
 
   await writeJsonAtomic(path.join(outDir, "all.json"), {
@@ -92,7 +109,12 @@ export async function buildUniversitiesStaticApi({ rawDir, distDir, clean = true
     generated_at: new Date().toISOString(),
     source: "PDDikti Kemdiktisaintek (gateway API atau seed CSV)",
     origin: payload.origin || "unknown",
-    totals: { universities: items.length, provinces: provinces.length },
+    totals: {
+      universities: items.length,
+      provinces: provinces.length,
+      invalid_skipped: invalidSkipped,
+      duplicates_skipped: duplicateSkipped,
+    },
     endpoints: {
       all: "/v1/universities/all.json",
       by_province: "/v1/universities/by-province/{province_slug}.json",

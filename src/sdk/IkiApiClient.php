@@ -24,19 +24,21 @@ class IkiApiException extends RuntimeException
 class IkiApiClient
 {
     private string $baseUrl;
-    private int $timeoutSec;
+    private float $timeoutSec;
     private int $maxCacheEntries;
     /** @var array<string, mixed> */
     private array $cache = [];
 
     public function __construct(
         string $baseUrl = 'https://rizuku-v2.github.io/iki-api-id',
-        int $timeoutSec = 15,
-        int $maxCacheEntries = 120
+        int|float $timeoutSec = 15,
+        int|string $maxCacheEntries = 120
     ) {
         $this->baseUrl = rtrim($baseUrl, '/');
-        $this->timeoutSec = max(1, $timeoutSec);
-        $this->maxCacheEntries = max(10, $maxCacheEntries);
+        // 0/negatif = tanpa batas eksplisit (default_socket_timeout), selaras
+        // timeoutMs 0 JS dan timeout None Python. Properti float agar 2.5 valid.
+        $this->timeoutSec = $timeoutSec <= 0 ? 0.0 : max(1, $timeoutSec);
+        $this->maxCacheEntries = max(10, self::toInt($maxCacheEntries, 120));
     }
 
     public function clearCache(): void
@@ -44,19 +46,44 @@ class IkiApiClient
         $this->cache = [];
     }
 
-    // Koersi defensif: nilai $_GET selalu string, SDK JS/Python fallback ke
-    // default saat sampah. Tanpa ini strict_types melempar TypeError.
+    // Koersi defensif selaras parseInt JS dan _safe_int Python: awalan digit
+    // dipakai ("10abc" -> 10, "0x10" -> 0), bool/null/Inf jatuh ke default.
+    // is_numeric mentah menolak spasi akhir ("42 ") yang diterima JS/Python.
     private static function toInt(mixed $value, int $default): int
     {
-        return is_numeric($value) ? (int) $value : $default;
+        if (is_int($value)) {
+            return $value;
+        }
+        if (is_float($value)) {
+            return is_finite($value) ? (int) $value : $default;
+        }
+        if (is_bool($value) || $value === null) {
+            return $default;
+        }
+        $s = trim((string) $value);
+        if (preg_match('/^[+-]?\d+/', $s, $m)) {
+            return (int) $m[0];
+        }
+        return $default;
     }
 
     private static function toFloat(mixed $value, float $default): float
     {
-        if (!is_numeric($value)) {
+        if (is_bool($value) || $value === null) {
             return $default;
         }
-        $out = (float) $value;
+        if (is_int($value) || is_float($value)) {
+            $out = (float) $value;
+            return is_finite($out) ? $out : $default;
+        }
+        $s = trim((string) $value);
+        if ($s === '' || str_contains($s, '_')) {
+            return $default;
+        }
+        if (!preg_match('/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/', $s)) {
+            return $default;
+        }
+        $out = (float) $s;
         return is_finite($out) ? $out : $default;
     }
 
@@ -68,17 +95,25 @@ class IkiApiClient
      */
     protected function fetchRaw(string $url): array
     {
-        $context = stream_context_create([
-            'http' => [
-                'method' => 'GET',
-                'timeout' => $this->timeoutSec,
-                'ignore_errors' => true,
-                'header' => "Accept: application/json\r\nUser-Agent: IkiApiPHPSDK/1.2\r\n",
-            ],
-        ]);
+        $httpOpts = [
+            'method' => 'GET',
+            'ignore_errors' => true,
+            'header' => "Accept: application/json\r\nUser-Agent: IkiApiPHPSDK/1.2\r\n",
+        ];
+        if ($this->timeoutSec > 0) {
+            $httpOpts['timeout'] = $this->timeoutSec;
+        }
+        $context = stream_context_create(['http' => $httpOpts]);
 
         $raw = @file_get_contents($url, false, $context);
         if ($raw === false) {
+            // Selaras JS/Python: timeout ditandai agar pemanggil bisa membedakan
+            // dari putus jaringan biasa.
+            $last = error_get_last();
+            $lastMsg = is_array($last) ? (string) ($last['message'] ?? '') : '';
+            if ($lastMsg !== '' && stripos($lastMsg, 'timed out') !== false) {
+                throw new IkiApiException("Timeout ({$this->timeoutSec}s) pada {$url}", null, $url);
+            }
             throw new IkiApiException("Gagal mengambil URL: {$url}", null, $url);
         }
 
@@ -146,12 +181,12 @@ class IkiApiClient
         return $this->fetchJson($path) ?? [];
     }
 
-    public function getRegencies(?string $provinceCode = null, string $by = 'dapodik'): array
+    public function getRegencies(string|int|null $provinceCode = null, string $by = 'dapodik'): array
     {
-        if ($provinceCode === null || trim($provinceCode) === '') {
+        if ($provinceCode === null || trim((string) $provinceCode) === '') {
             return $this->fetchJson('/v1/wilayah/national/regencies-all.json') ?? [];
         }
-        $clean = rawurlencode(trim($provinceCode));
+        $clean = rawurlencode(trim((string) $provinceCode));
         $path = ($by === 'kemendagri' || $by === 'dagri')
             ? "/v1/wilayah/by-dagri/regencies/{$clean}.json"
             : "/v1/wilayah/national/regencies/{$clean}.json";
@@ -212,19 +247,22 @@ class IkiApiClient
     }
 
     public function findNearbySchools(
-        float|string $lat,
-        float|string $lng,
-        float|string $radiusKm = 5.0,
+        float|string|int $lat,
+        float|string|int $lng,
+        float|string|int $radiusKm = 5.0,
         string $stage = '',
         int|string $limit = 30,
         string $status = '',
         string $accreditation = ''
     ): array {
-        if (!is_numeric($lat) || !is_numeric($lng) || !is_finite((float) $lat) || !is_finite((float) $lng)) {
+        // is_numeric menolak spasi akhir ("-6.39 ") yang diterima JS/Python.
+        $latT = is_string($lat) ? trim($lat) : $lat;
+        $lngT = is_string($lng) ? trim($lng) : $lng;
+        if (!is_numeric($latT) || !is_numeric($lngT) || !is_finite((float) $latT) || !is_finite((float) $lngT)) {
             throw new InvalidArgumentException('Parameter lat dan lng numerik wajib diisi.');
         }
-        $lat = (float) $lat;
-        $lng = (float) $lng;
+        $lat = (float) $latT;
+        $lng = (float) $lngT;
         $radius = max(0.1, min(100.0, self::toFloat($radiusKm, 5.0)));
         $maxItems = max(1, min(200, self::toInt($limit, 30)));
         $manifest = $this->fetchJson('/v1/geo-index/manifest.json') ?? [];
@@ -275,10 +313,14 @@ class IkiApiClient
                     // Satu tile gagal tidak menggugurkan query, selaras JS/Python.
                     continue;
                 }
-                if (!is_array($tile) || empty($tile['items'])) {
+                if (!is_array($tile)) {
                     continue;
                 }
+                // Dihitung saat fetch sukses walau items kosong, selaras JS/Python.
                 $tilesScanned++;
+                if (empty($tile['items'])) {
+                    continue;
+                }
                 foreach ($tile['items'] as $item) {
                     if (!is_array($item) || !isset($item['n'], $item['m'])) {
                         continue;
@@ -307,7 +349,10 @@ class IkiApiClient
                             'postal_code' => $item['zp'] ?? null,
                             'coordinates' => ['lat' => $item['lt'], 'lng' => $item['lg']],
                             'province_code' => $item['pc'] ?? null,
+                            'province_name' => $item['pn'] ?? null,
                             'regency_code' => $item['rc'] ?? null,
+                            'regency_name' => $item['rn'] ?? null,
+                            'district_code' => $item['dc'] ?? null,
                             'district_name' => $item['dn'] ?? null,
                             'distance_km' => round($dist, 3),
                         ];
@@ -358,18 +403,34 @@ class IkiApiClient
         return $this->fetchJson('/v1/wilayah/crosswalk.json');
     }
 
-    public function getDistricts(string $regencyCode): array
+    public function getDistricts(string|int $regencyCode): array
     {
-        $clean = rawurlencode(trim($regencyCode));
+        $clean = rawurlencode(trim((string) $regencyCode));
         return $this->fetchJson("/v1/wilayah/districts/{$clean}.json") ?? [];
     }
 
     private static function normQuery(mixed $s): string
     {
-        $t = strtolower((string) ($s ?? ''));
+        $t = (string) ($s ?? '');
+        // Huruf tanpa dekomposisi NFKD dipetakan eksplisit (cermin JS/Python)
+        // agar tidak bergantung versi iconv/libc. strtolower byte-based tidak
+        // menyentuh multibyte, jadi kedua kasus huruf dicakup di sini.
+        $t = strtr($t, [
+            'ß' => 'ss', 'ẞ' => 'SS', 'æ' => 'ae', 'Æ' => 'AE',
+            'œ' => 'oe', 'Œ' => 'OE', 'ø' => 'o', 'Ø' => 'O',
+            'ł' => 'l', 'Ł' => 'L', 'đ' => 'd', 'Đ' => 'D',
+            'ð' => 'd', 'Ð' => 'D', 'þ' => 'th', 'Þ' => 'TH',
+            'ı' => 'i', 'İ' => 'i', 'ŋ' => 'n', 'Ŋ' => 'N',
+        ]);
         if (function_exists('iconv')) {
             $t = (string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $t);
         }
+        // Lowercase SESUDAH iconv: transliterasi "É" menghasilkan "E" kapital
+        // yang sebelumnya ikut terbuang oleh saringan [^a-z0-9].
+        $t = strtolower($t);
+        // Sisa combining mark (input NFD) dibuang eksplisit, selaras JS/Python.
+        // Gagal regex (byte UTF-8 rusak) mempertahankan input, bukan query kosong.
+        $t = preg_replace('/[\x{0300}-\x{036F}]/u', '', $t) ?? $t;
         return trim(preg_replace('/[^a-z0-9]+/', ' ', $t) ?? '');
     }
 
@@ -381,26 +442,26 @@ class IkiApiClient
         return true;
     }
 
-    public function getProvinceGeojson(?string $kemendagriCode = null): ?array
+    public function getProvinceGeojson(string|int|null $kemendagriCode = null): ?array
     {
-        if ($kemendagriCode === null || trim($kemendagriCode) === '') {
+        if ($kemendagriCode === null || trim((string) $kemendagriCode) === '') {
             return $this->fetchJson('/v1/geojson/provinces.geojson');
         }
-        return $this->fetchJson('/v1/geojson/provinsi/' . rawurlencode(trim($kemendagriCode)) . '.geojson');
+        return $this->fetchJson('/v1/geojson/provinsi/' . rawurlencode(trim((string) $kemendagriCode)) . '.geojson');
     }
 
-    public function getRegencyGeojson(string $provinceKemendagriCode): ?array
+    public function getRegencyGeojson(string|int $provinceKemendagriCode): ?array
     {
-        if (trim($provinceKemendagriCode) === '') {
+        if (trim((string) $provinceKemendagriCode) === '') {
             throw new IkiApiException('provinceKemendagriCode wajib diisi.');
         }
-        return $this->fetchJson('/v1/geojson/kabupaten/' . rawurlencode(trim($provinceKemendagriCode)) . '.geojson');
+        return $this->fetchJson('/v1/geojson/kabupaten/' . rawurlencode(trim((string) $provinceKemendagriCode)) . '.geojson');
     }
 
-    public function getSchoolsByDistrict(string $provinceCode, string $districtCode): ?array
+    public function getSchoolsByDistrict(string|int $provinceCode, string|int $districtCode): ?array
     {
-        $pc = rawurlencode(trim($provinceCode));
-        $dc = rawurlencode(trim($districtCode));
+        $pc = rawurlencode(trim((string) $provinceCode));
+        $dc = rawurlencode(trim((string) $districtCode));
         return $this->fetchJson("/v1/schools/district/{$pc}/{$dc}.json");
     }
 
@@ -409,13 +470,13 @@ class IkiApiClient
         return $this->fetchJson('/v1/analytics/rankings.json');
     }
 
-    public function getProvinceAnalytics(string $provinceCode): ?array
+    public function getProvinceAnalytics(string|int $provinceCode): ?array
     {
-        $clean = rawurlencode(trim($provinceCode));
+        $clean = rawurlencode(trim((string) $provinceCode));
         return $this->fetchJson("/v1/analytics/province/{$clean}.json");
     }
 
-    public function searchWilayah(string $q = '', string $level = 'all', int|string $limit = 20): array
+    public function searchWilayah(string|int $q = '', string $level = 'all', int|string $limit = 20): array
     {
         $index = $this->fetchJson('/v1/search/wilayah.json') ?? [];
         $qn = self::normQuery($q);
@@ -458,15 +519,15 @@ class IkiApiClient
         return $this->fetchJson('/v1/wilayah/villages/index.json');
     }
 
-    public function getVillagesByRegency(string $regencyCode): ?array
+    public function getVillagesByRegency(string|int $regencyCode): ?array
     {
-        $code = preg_replace('/\D+/', '', $regencyCode);
+        $code = preg_replace('/\D+/', '', (string) $regencyCode);
         // Selaras JS/Python: kode kosong melempar, bukan null diam-diam.
         if ($code === null || $code === '') throw new IkiApiException('regencyCode wajib diisi.');
         return $this->fetchJson('/v1/wilayah/villages/regency/' . rawurlencode($code) . '.json');
     }
 
-    public function searchPostalCodes(string $q = '', int|string $limit = 20): array
+    public function searchPostalCodes(string|int $q = '', int|string $limit = 20): array
     {
         $maxItems = max(1, min(200, self::toInt($limit, 20)));
         $idx = $this->fetchJson('/v1/postal/index.json') ?? [];
@@ -494,21 +555,21 @@ class IkiApiClient
         return $this->fetchJson('/v1/universities/provinces.json');
     }
 
-    public function getUniversitiesByProvince(string $provinceSlug): ?array
+    public function getUniversitiesByProvince(string|int $provinceSlug): ?array
     {
-        return $this->fetchJson('/v1/universities/by-province/' . rawurlencode(trim($provinceSlug)) . '.json');
+        return $this->fetchJson('/v1/universities/by-province/' . rawurlencode(trim((string) $provinceSlug)) . '.json');
     }
 
-    public function getUniversityByCode(string $rawCode): ?array
+    public function getUniversityByCode(string|int $rawCode): ?array
     {
-        $code = trim($rawCode);
+        $code = trim((string) $rawCode);
         if ($code === '') return null;
         $map = $this->fetchJson('/v1/universities/by-code.json');
         if (!is_array($map)) return null;
         return $map[$code] ?? null;
     }
 
-    public function searchUniversities(string $q = '', string $province = '', int|string $limit = 50): array
+    public function searchUniversities(string|int $q = '', string|int $province = '', int|string $limit = 50): array
     {
         $maxItems = max(1, min(500, self::toInt($limit, 50)));
         $payload = $this->fetchJson('/v1/universities/all.json') ?? [];
@@ -532,12 +593,12 @@ class IkiApiClient
      * Cermin resolveCandidateRegencyCodes JS: token routing via shard prefix.
      * @return string[]
      */
-    public function resolveCandidateRegencyCodes(string $q = '', string $regencyCode = '', string $provinceCode = '', string $districtCode = ''): array
+    public function resolveCandidateRegencyCodes(string|int $q = '', string|int $regencyCode = '', string|int $provinceCode = '', string|int $districtCode = ''): array
     {
-        if (trim($regencyCode) !== '') {
-            return [trim($regencyCode)];
+        if (trim((string) $regencyCode) !== '') {
+            return [trim((string) $regencyCode)];
         }
-        $distF = trim($districtCode);
+        $distF = trim((string) $districtCode);
         if ($distF !== '' && preg_match('/^(\d{6})-/', $distF, $dm)) {
             // Kode kecamatan selalu diawali kode kab/kota 6 digit.
             return [$dm[1]];
@@ -548,11 +609,12 @@ class IkiApiClient
         foreach ($avail as $r) {
             $availSet[$r['code']] = true;
         }
-        if (trim($provinceCode) !== '') {
+        if (trim((string) $provinceCode) !== '') {
             // Tanpa cap: 1 provinsi terbatas alamiah, selaras JS.
+            $provClean = trim((string) $provinceCode);
             $out = [];
             foreach ($avail as $r) {
-                if (($r['province_code'] ?? '') === trim($provinceCode)) $out[] = $r['code'];
+                if (($r['province_code'] ?? '') === $provClean) $out[] = $r['code'];
             }
             return $out;
         }
@@ -590,13 +652,13 @@ class IkiApiClient
         return array_slice(array_column($avail, 'code'), 0, 12);
     }
 
-    public function searchSchools(string $q = '', string $regencyCode = '', string $provinceCode = '', string $stage = '', int|string $page = 1, int|string $limit = 20, string $status = '', string $accreditation = '', string $districtCode = '', string $npsn = '', bool $hasCoordinates = false): array
+    public function searchSchools(string|int $q = '', string|int $regencyCode = '', string|int $provinceCode = '', string $stage = '', int|string $page = 1, int|string $limit = 20, string $status = '', string $accreditation = '', string|int $districtCode = '', string|int $npsn = '', bool $hasCoordinates = false): array
     {
         $safePage = max(1, self::toInt($page, 1));
         $safeLimit = max(1, min(100, self::toInt($limit, 20)));
         // Selaras JS: param eksplisit menang bila 8 karakter, else sniff dari q.
-        $cleanNpsn = strtoupper((string) preg_replace('/[^A-Z0-9]+/i', '', $npsn));
-        $qTrim = trim($q);
+        $cleanNpsn = strtoupper((string) preg_replace('/[^A-Z0-9]+/i', '', (string) $npsn));
+        $qTrim = trim((string) $q);
         $qAsNpsn = ($cleanNpsn === '' && preg_match('/^(\d{8}|[A-Z]\d{7})$/i', $qTrim)) ? strtoupper($qTrim) : '';
         $exactNpsn = strlen($cleanNpsn) === 8 ? $cleanNpsn : $qAsNpsn;
         if ($exactNpsn !== '') {
@@ -604,10 +666,10 @@ class IkiApiClient
             $list = $one ? [$one] : [];
             return ['ok' => true, 'meta' => ['total' => count($list), 'page' => 1, 'limit' => $safeLimit, 'total_pages' => count($list) ? 1 : 0, 'shards_scanned' => 1, 'shards_requested' => 1, 'shards_capped' => false, 'truncated' => false], 'data' => $list];
         }
-        $distFilter = trim($districtCode);
+        $distFilter = trim((string) $districtCode);
         $candidateCodes = $this->resolveCandidateRegencyCodes($qTrim, $regencyCode, $provinceCode, $districtCode);
         // Cap 12 hanya nasional tanpa filter; 1 provinsi tidak di-cap, selaras JS.
-        if (trim($provinceCode) !== '' && trim($regencyCode) === '') {
+        if (trim((string) $provinceCode) !== '' && trim((string) $regencyCode) === '') {
             $cappedCodes = $candidateCodes;
         } else {
             $cappedCodes = array_slice($candidateCodes, 0, 12);
@@ -626,6 +688,11 @@ class IkiApiClient
                 $shard = $this->fetchJson('/v1/search/regency/' . rawurlencode((string) $rc) . '.json');
             } catch (IkiApiException $e) {
                 // Satu shard gagal tidak menggugurkan query, selaras JS/Python.
+                continue;
+            }
+            // fetchJson mengembalikan null pada 404; null tidak dihitung,
+            // selaras shards.filter(Boolean) JS dan skip-404 Python.
+            if ($shard === null) {
                 continue;
             }
             $shardsScanned++;
@@ -670,12 +737,12 @@ class IkiApiClient
         return ['ok' => true, 'meta' => ['total' => $total, 'page' => $safePage, 'limit' => $safeLimit, 'total_pages' => $total ? (int) ceil($total / $safeLimit) : 0, 'shards_scanned' => $shardsScanned, 'shards_requested' => count($candidateCodes), 'shards_capped' => $shardsCapped, 'truncated' => $truncated], 'data' => array_slice($matched, $offset, $safeLimit)];
     }
 
-    public function searchVillages(string $q = '', string $regencyCode = '', int|string $limit = 50): array
+    public function searchVillages(string|int $q = '', string|int $regencyCode = '', int|string $limit = 50): array
     {
         $maxItems = max(1, min(500, self::toInt($limit, 50)));
         $qn = self::normQuery($q);
         $terms = $qn === '' ? [] : explode(' ', $qn);
-        $regFilter = preg_replace('/\D+/', '', $regencyCode) ?? '';
+        $regFilter = preg_replace('/\D+/', '', (string) $regencyCode) ?? '';
         $regs = [];
         if ($regFilter !== '') {
             $regs[] = $regFilter;

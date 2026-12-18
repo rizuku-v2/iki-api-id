@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   check-health:
@@ -54,3 +55,18 @@ jobs:
             ]);
             if (failed) process.exit(1);
           '
+
+      - name: File tracking issue on failure (sekali per insiden)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Cron gagal tanpa notifikasi = monitor bisu. Catat satu issue per insiden;
+          # issue terbuka menahan duplikat harian sampai ditutup manual.
+          MARKER="Live health check gagal"
+          OPEN=$(gh issue list --state open --search "$MARKER in:title" --json number --jq 'length')
+          if [ "$OPEN" = "0" ]; then
+            gh issue create --title "$MARKER ($(date -u +%Y-%m-%d))" --body "Health monitor gagal: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Periksa log probe upstream dan endpoint Pages/live, lalu tutup issue ini setelah pulih."
+          else
+            echo "Issue health sudah terbuka ($OPEN), lewati agar tidak spam."
+          fi

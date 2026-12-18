@@ -70,11 +70,19 @@ export function overlayEnriched({ freshDir, enrichedDir, write = true } = {}) {
       continue;
     }
     stats.files += 1;
-    const byNpsn = new Map(enrichedDoc.schools.map((s) => [s?.npsn, s]));
+    const byNpsn = new Map();
+    for (const s of enrichedDoc.schools) {
+      if (!s || typeof s !== "object" || s.npsn == null) continue;
+      if (!byNpsn.has(s.npsn)) byNpsn.set(s.npsn, s);
+    }
     const freshNpsn = new Set();
     for (const s of freshDoc.schools) {
-      freshNpsn.add(s?.npsn);
-      const e = byNpsn.get(s?.npsn);
+      if (!s || typeof s !== "object" || s.npsn == null) {
+        stats.freshOnly += 1;
+        continue;
+      }
+      freshNpsn.add(s.npsn);
+      const e = byNpsn.get(s.npsn);
       if (!e) {
         stats.freshOnly += 1;
         continue;
@@ -86,7 +94,7 @@ export function overlayEnriched({ freshDir, enrichedDir, write = true } = {}) {
       // (penting untuk counter katalog + skip enrich ulang).
       if (filled > 0 && e?.source?.enriched) {
         s.source = {
-          ...s.source,
+          ...(s.source && typeof s.source === "object" ? s.source : {}),
           enriched: true,
           enriched_at: e.source.enriched_at || new Date().toISOString(),
         };

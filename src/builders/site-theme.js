@@ -285,6 +285,8 @@ export function siteCss() {
     ".muted { opacity: 0.75; }",
     "@media (max-width: 560px) { .fork-part, .gh-word { display: none; } }",
     "@media (max-width: 900px) { .site-nav { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); } }",
+    ".tbl-wrap table.tbl { min-width: 620px; }",
+    "@media print { .site-header, .site-footer, .skip, .console-meta, .copybtn, .form-row > .btn { display: none !important; } body { background: #fff; color: #000; } .bleed, .hero-dark { margin-inline: 0; } .card, .console, .ledger { break-inside: avoid; border-color: #999; } a { color: #000; text-decoration: underline; } pre { max-height: none; } }",
   ].join("\n");
 }
 

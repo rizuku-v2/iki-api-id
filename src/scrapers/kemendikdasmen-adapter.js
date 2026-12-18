@@ -1,4 +1,5 @@
 import {
+  cleanField,
   cleanWhitespace,
   normalizeAccreditation,
   normalizeAddress,
@@ -21,14 +22,20 @@ function isOverseasProvince(provCode, provName) {
   );
 }
 
+function toBoundedInt(value, min, max, fallback) {
+  const num = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  if (typeof num !== "number" || !Number.isFinite(num) || num < min) return fallback;
+  return Math.min(max, Math.floor(num));
+}
+
 function cleanNullableText(val) {
-  const s = cleanWhitespace(val);
+  const s = cleanField(val);
   if (!s || s === "-" || s === "0" || s.toLowerCase() === "tidak ada") return null;
   return s;
 }
 
 function cleanNullableCodeSegment(val) {
-  const s = cleanWhitespace(val);
+  const s = cleanField(val);
   if (!s || s === "-" || s === "0" || s === "00" || s === "000") return null;
   return s;
 }
@@ -105,29 +112,29 @@ export function mapPortalDistrict(row) {
   if (!code) return null;
   const level = Number.parseInt(String(row.levelWilayah ?? 0), 10) || 0;
   const parentCode = row.parentKodeWilayah ? normalizeWilayahCode(row.parentKodeWilayah) : null;
-  const nameRaw = cleanWhitespace(row.namaWilayah || "");
+  const nameRaw = cleanField(row.namaWilayah || "");
   const name = normalizeWilayahName(nameRaw);
 
   return {
     code,
     parent_code: parentCode,
-    bps_code: cleanWhitespace(row.kodeWilayahBps || "") || null,
+    bps_code: cleanField(row.kodeWilayahBps || "") || null,
     level,
     name,
     name_raw: nameRaw,
-    slug: cleanWhitespace(row.slugNamaWilayah || "") || slugify(name),
+    slug: cleanField(row.slugNamaWilayah || "") || slugify(name),
     is_overseas: level === 1 ? isOverseasProvince(code, name) : false,
   };
 }
 
 export function mapSekolahKitaRow(row, context = {}) {
   const npsn = normalizeNpsn(row.npsn);
-  const rawName = cleanWhitespace(row.nama ?? row.sekolah ?? "");
+  const rawName = cleanField(row.nama ?? row.sekolah ?? "");
   if (!npsn || !rawName) return null;
 
-  const provinceName = normalizeWilayahName(row.provinsi ?? context.provinceName ?? "");
-  const regencyName = normalizeWilayahName(row.kabupaten ?? context.regencyName ?? "");
-  const districtName = normalizeWilayahName(row.kecamatan ?? context.districtName ?? "");
+  const provinceName = normalizeWilayahName(cleanField(row.provinsi ?? context.provinceName ?? ""));
+  const regencyName = normalizeWilayahName(cleanField(row.kabupaten ?? context.regencyName ?? ""));
+  const districtName = normalizeWilayahName(cleanField(row.kecamatan ?? context.districtName ?? ""));
 
   const provinceCode = normalizeWilayahCode(row.kode_provinsi ?? context.provinceCode) || null;
   const regencyCode = normalizeWilayahCode(row.kode_kabupaten ?? context.regencyCode) || null;
@@ -139,17 +146,17 @@ export function mapSekolahKitaRow(row, context = {}) {
   const lat = normalizeCoordinate(row.lintang ?? row.lat, "lat", { allowGlobal: overseas });
   const lng = normalizeCoordinate(row.bujur ?? row.lng, "lng", { allowGlobal: overseas });
 
-  const postalCode = cleanWhitespace(row.kode_pos || "").replace(/\D+/g, "");
-  const primaryPhoto = cleanWhitespace(row.path_file || "") || null;
+  const postalCode = cleanField(row.kode_pos || "").replace(/\D+/g, "");
+  const primaryPhoto = cleanField(row.path_file || "") || null;
 
   return {
     npsn,
     name: normalizeSchoolName(rawName),
     name_raw: rawName,
-    stage: cleanWhitespace(row.bentuk_pendidikan ?? row.bentuk ?? "").toUpperCase() || null,
-    status: normalizeStatus(row.status_sekolah ?? row.status),
-    accreditation: normalizeAccreditation(row.akreditasi),
-    address: normalizeAddress(row.alamat_jalan ?? row.alamat),
+    stage: cleanField(row.bentuk_pendidikan ?? row.bentuk ?? "").toUpperCase() || null,
+    status: normalizeStatus(cleanField(row.status_sekolah ?? row.status ?? "")),
+    accreditation: normalizeAccreditation(cleanField(row.akreditasi ?? "")),
+    address: normalizeAddress(cleanField(row.alamat_jalan ?? row.alamat ?? "")),
     rt: cleanNullableCodeSegment(row.rt),
     rw: cleanNullableCodeSegment(row.rw),
     hamlet: cleanNullableText(row.nama_dusun),
@@ -205,7 +212,7 @@ export function mapSekolahKitaRow(row, context = {}) {
       provider: "sekolah-kita-kemendikdasmen-2027",
       semester_id: null,
       semester_label: null,
-      school_id: cleanWhitespace(row.sekolah_id || "") || null,
+      school_id: cleanField(row.sekolah_id || "") || null,
       enriched: false,
     },
   };
@@ -226,7 +233,7 @@ export function mergeFullDetailIntoSchool(baseSchool, fullDetailPayload) {
     : {};
   const kur = Array.isArray(data.kurikulum) ? data.kurikulum[0] || {} : {};
   const fotoList = Array.isArray(data.foto_sekolah)
-    ? data.foto_sekolah.map((f) => cleanWhitespace(f?.path_file || "")).filter(Boolean)
+    ? data.foto_sekolah.map((f) => cleanField(f?.path_file || "")).filter(Boolean)
     : [];
 
   const provCode = baseSchool.region?.dapodik?.province_code || null;
@@ -238,7 +245,7 @@ export function mergeFullDetailIntoSchool(baseSchool, fullDetailPayload) {
   const coordinates =
     lat !== null && lng !== null ? { lat, lng } : baseSchool.coordinates ?? null;
 
-  const postalRaw = cleanWhitespace(sp.kode_pos || "").replace(/\D+/g, "");
+  const postalRaw = cleanField(sp.kode_pos || "").replace(/\D+/g, "");
   const postalCode = postalRaw.length === 5 ? postalRaw : baseSchool.postal_code ?? null;
 
   const guruL = normalizeNonNegativeInt(ptk.ptk_guru_l);
@@ -274,7 +281,7 @@ export function mergeFullDetailIntoSchool(baseSchool, fullDetailPayload) {
     },
     foundation: {
       id: cleanNullableText(sp.yayasan_id),
-      name: sp.yayasan ? normalizeSchoolName(sp.yayasan) : null,
+      name: sp.yayasan ? normalizeSchoolName(cleanField(sp.yayasan)) : null,
     },
     curriculum: cleanNullableText(kur.kurikulum),
     schedule: cleanNullableText(sp.waktu_penyelenggaraan),
@@ -282,9 +289,9 @@ export function mergeFullDetailIntoSchool(baseSchool, fullDetailPayload) {
       land_owned_m2: normalizeNonNegativeInt(sp.luas_tanah_milik),
       land_unowned_m2: normalizeNonNegativeInt(sp.luas_tanah_bukan_milik),
       electricity_watt: normalizeNonNegativeInt(sp.daya_listrik),
-      electricity_source: cleanWhitespace(sp.sumber_listrik || "") || null,
-      internet_primary: cleanWhitespace(sp.akses_internet || "") || null,
-      internet_secondary: cleanWhitespace(sp.akses_internet_2 || "") || null,
+      electricity_source: cleanField(sp.sumber_listrik || "") || null,
+      internet_primary: cleanField(sp.akses_internet || "") || null,
+      internet_secondary: cleanField(sp.akses_internet_2 || "") || null,
       feasible_classrooms_pct: toNumberOrNull(pctRk.rasio),
     },
     stats: {
@@ -303,8 +310,8 @@ export function mergeFullDetailIntoSchool(baseSchool, fullDetailPayload) {
     },
     source: {
       ...baseSchool.source,
-      semester_id: cleanWhitespace(sp.semester_id || kur.semester_id || "") || null,
-      semester_label: cleanWhitespace(sp.semester_keterangan || "") || null,
+      semester_id: cleanField(sp.semester_id || kur.semester_id || "") || null,
+      semester_label: cleanField(sp.semester_keterangan || "") || null,
       enriched: true,
       enriched_at: new Date().toISOString(),
     },
@@ -325,7 +332,7 @@ export class KemendikdasmenAdapter {
     this.http = httpClient;
     this.sekolahKitaUrl = sekolahKitaUrl.replace(/\/+$/, "");
     this.portalDataUrl = portalDataUrl.replace(/\/+$/, "");
-    this.pageSize = Number.isFinite(pageSize) ? Math.max(1, Math.min(pageSize, 100)) : 100;
+    this.pageSize = toBoundedInt(pageSize, 1, 100, 100);
     this.logger = logger;
   }
 
@@ -393,9 +400,11 @@ export class KemendikdasmenAdapter {
     statusSekolah = "",
   } = {}) {
     const url = `${this.sekolahKitaUrl}/v1/sekolah-service/sekolah/cari-sekolah`;
+    // page/size liar (NaN/negatif/string sampah) dulu lolos mentah ke body
+    // (NaN -> null via JSON) sehingga upstream merespons tak terduga.
     const body = {
-      page,
-      size: Math.min(100, Math.max(1, size)),
+      page: toBoundedInt(page, 0, Number.MAX_SAFE_INTEGER, 0),
+      size: toBoundedInt(size, 1, 100, this.pageSize),
       keyword,
       kabupaten_kota: kabupatenKota,
       bentuk_pendidikan: bentukPendidikan,
@@ -465,7 +474,7 @@ export class KemendikdasmenAdapter {
           break;
         }
         for (const row of res.rows) {
-          const kab = cleanWhitespace(row.kabupaten);
+          const kab = cleanField(row.kabupaten);
           if (kab) kabFrequency.set(kab, (kabFrequency.get(kab) || 0) + 1);
         }
         if (res.rows.length < 100) break;

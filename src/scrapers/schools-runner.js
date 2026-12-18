@@ -11,6 +11,14 @@ import { normalizeWilayahCode } from "../utils/normalizer.js";
 const MAX_ES_WINDOW = 10000;
 const AUTO_SAVE_BATCH = 50;
 
+// Integer positif toleran: string numerik ("50") dikoersi, 0/negatif/NaN/
+// sampah jatuh ke fallback. Mencegah crash RangeError (pageSize 0) dan
+// kegagalan sunyi (NaN bikin paginasi 1 halaman / pool 0 worker).
+function toPositiveIntOr(value, fallback) {
+  const num = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  return typeof num === "number" && Number.isFinite(num) && num >= 1 ? Math.floor(num) : fallback;
+}
+
 export function parseShardSpec(rawSpec) {
   if (!rawSpec || typeof rawSpec !== "string") return null;
   const match = rawSpec.trim().match(/^(\d+)\/(\d+)$/);
@@ -43,7 +51,7 @@ function formatEta(seconds) {
 }
 
 async function runPool(items, concurrency, workerFn, shouldStopFn = () => false) {
-  const limit = Math.max(1, concurrency);
+  const limit = toPositiveIntOr(concurrency, 1);
   let cursor = 0;
 
   async function worker() {
@@ -76,9 +84,9 @@ export class SchoolsScraperRunner {
     this.adapter = adapter;
     this.checkpoints = checkpoints;
     this.rawDir = rawDir;
-    this.concurrency = Math.max(1, concurrency);
-    this.regencyConcurrency = Math.max(1, regencyConcurrency);
-    this.pageSize = Math.min(100, pageSize);
+    this.concurrency = toPositiveIntOr(concurrency, 4);
+    this.regencyConcurrency = toPositiveIntOr(regencyConcurrency, 1);
+    this.pageSize = Math.min(100, toPositiveIntOr(pageSize, 100));
     this.logger = logger;
     this.jobName = jobName;
     this.stopRequested = false;
@@ -247,11 +255,22 @@ export class SchoolsScraperRunner {
 
       const pageNumbers = Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => i + 1);
       const innerConcurrency = Math.max(1, Math.ceil(this.concurrency / this.regencyConcurrency));
+      // Batas jendela ES: upstream menolak from+size > 10000 (HTTP 400), yang
+      // menggagalkan SELURUH kab/kota. Bila pageSize tidak membagi 10000
+      // (mis. 30) dan total dekat batas (mis. 9999), halaman terakhir
+      // (from=9990, size=30 -> 10020) pasti ditolak. Ekornya dipecah menjadi
+      // permintaan size=1 (offset = nomor baris persis) yang selalu sah.
+      const lastFrom = (totalPages - 1) * this.pageSize;
+      const tailCount =
+        totalPages > 1 && lastFrom + this.pageSize > MAX_ES_WINDOW
+          ? Math.min(cappedTotal, MAX_ES_WINDOW) - lastFrom
+          : 0;
+      const fullPages = tailCount > 0 ? pageNumbers.slice(0, -1) : pageNumbers;
       let completedPages = 1;
       let lastLog = Date.now();
 
       await runPool(
-        pageNumbers,
+        fullPages,
         innerConcurrency,
         async (pageNum) => {
           const pageRes = await this.adapter.searchSchoolsPage({
@@ -275,6 +294,25 @@ export class SchoolsScraperRunner {
         },
         () => this.stopRequested
       );
+
+      if (tailCount > 0 && !this.stopRequested) {
+        const tailOffsets = Array.from({ length: tailCount }, (_, i) => lastFrom + i);
+        this.logger?.info(`[Index ${tag}] Ekor jendela ES: ${tailCount} baris via permintaan size=1.`);
+        await runPool(
+          tailOffsets,
+          innerConcurrency,
+          async (rowIdx) => {
+            const pageRes = await this.adapter.searchSchoolsPage({
+              page: rowIdx,
+              size: 1,
+              kabupatenKota: queryUsed,
+              ...extraFilters,
+            });
+            addRows(pageRes.rows);
+          },
+          () => this.stopRequested
+        );
+      }
     };
 
     if (first.total <= MAX_ES_WINDOW) {
@@ -314,14 +352,11 @@ export class SchoolsScraperRunner {
     const provinceFilter = options.province ? normalizeWilayahCode(options.province) : null;
     const regencyFilter = options.regency ? normalizeWilayahCode(options.regency) : null;
     const shardSpec = options.shard ? parseShardSpec(options.shard) : null;
-    const limitRegencies =
-      Number.isInteger(options.limitRegencies) && options.limitRegencies > 0
-        ? options.limitRegencies
-        : Number.isInteger(options.limit) && options.limit > 0
-          ? options.limit
-          : null;
-    const limitEnrich =
-      Number.isInteger(options.limitEnrich) && options.limitEnrich > 0 ? options.limitEnrich : null;
+    const limitRegencies = toPositiveIntOr(
+      options.limitRegencies,
+      toPositiveIntOr(options.limit, null)
+    );
+    const limitEnrich = toPositiveIntOr(options.limitEnrich, null);
     const enrich = Boolean(options.enrich);
     const retryFailedOnly = Boolean(options.retryFailedOnly);
     const fresh = Boolean(options.fresh);
@@ -549,9 +584,11 @@ export class SchoolsScraperRunner {
     if (shardSpec) {
       files = sliceItemsByShard(files, shardSpec);
     }
-    if (limitFiles && limitFiles > 0) {
-      files = files.slice(0, limitFiles);
+    const safeLimitFiles = toPositiveIntOr(limitFiles, null);
+    if (safeLimitFiles) {
+      files = files.slice(0, safeLimitFiles);
     }
+    const safeLimitEnrich = toPositiveIntOr(limitEnrich, null);
 
     let filesUpdated = 0;
     let schoolsEnriched = 0;
@@ -581,7 +618,7 @@ export class SchoolsScraperRunner {
 
       const enrichRes = await this.enrichSchoolsList(payload.schools, {
         label: payload.regency?.name || files[i],
-        limitEnrich,
+        limitEnrich: safeLimitEnrich,
         onCheckpointSave: savePayload,
       });
 

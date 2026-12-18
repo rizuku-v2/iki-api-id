@@ -77,7 +77,9 @@ export async function writeGzipLinesAtomic(filePath, chunkIterable) {
 export async function readJsonSafe(filePath, fallback = null) {
   try {
     const raw = await readFile(filePath, "utf8");
-    return JSON.parse(raw);
+    // JSON.parse menolak BOM (file simpanan Excel/editor Windows): kupas dulu
+    // agar cache valid ber-BOM tidak terbaca sebagai korup.
+    return JSON.parse(raw.replace(/^\uFEFF/, ""));
   } catch (err) {
     if (err && err.code === "ENOENT") return fallback;
     throw err;

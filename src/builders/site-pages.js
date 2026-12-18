@@ -95,7 +95,8 @@ function pageIndex() {
     "  Iki.countUp($('inv-analitik'), t('analytics').schools || 0, '');\n" +
     "  return client.getQualityReport().catch(function () { return null; });\n" +
     "}).then(function (q) {\n" +
-    "  if (q) $('inv-kualitas').textContent = q.schools.validity_rate_pct + '% · ' + q.overall_status;\n" +
+    "  var qs = (q && q.schools) || null;\n" +
+    "  if (qs && typeof qs.validity_rate_pct !== 'undefined') $('inv-kualitas').textContent = qs.validity_rate_pct + '% · ' + (q.overall_status || '-');\n" +
     "}).catch(function () { $('hero-date').textContent = 'Data offline'; });\n" +
     "var KX = {};\n" +
     "var KXSEQ = 0;\n" +
@@ -152,7 +153,7 @@ function pageIndex() {
       url: "__PAGES_BASE_URL__/",
       inLanguage: "id",
       keywords: "sekolah indonesia, NPSN, wilayah administratif, desa, kampus, kode pos, GeoJSON, open data",
-      license: "https://github.com/rizuku-v2/iki-api-id/blob/main/LICENSE.md",
+      license: "https://github.com/__REPO_SLUG__/blob/main/LICENSE.md",
       creator: { "@type": "Person", name: "RizukiDesz", url: "https://www.rizuku.my.id/" },
       distribution: [
         { "@type": "DataDownload", name: "schools-full.ndjson.gz", contentUrl: "__RELEASE_BASE__/schools-full.ndjson.gz", encodingFormat: "application/gzip" },
@@ -188,7 +189,7 @@ function pageSekolah() {
     '<button class="btn" id="btn-next">Next →</button>' +
     "</div>" +
     '<p class="meta-line" id="search-meta">Memuat indeks pencarian…</p>' +
-    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>NPSN</th><th>Nama &amp; Alamat</th><th>Jenjang</th><th>Status</th><th>Akred</th><th>GPS</th></tr></thead><tbody id="search-results"><tr><td colspan="6">Belum ada hasil.</td></tr></tbody></table></div>' +
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">NPSN</th><th scope="col">Nama &amp; Alamat</th><th scope="col">Jenjang</th><th scope="col">Status</th><th scope="col">Akred</th><th scope="col">GPS</th></tr></thead><tbody id="search-results"><tr><td colspan="6">Belum ada hasil.</td></tr></tbody></table></div>' +
     '<div class="form-row" style="margin-top:10px"><button class="btn" id="btn-export-csv">Export CSV (100 baris)</button><button class="btn" id="btn-export-geo">Export GeoJSON</button></div>' +
     "</section>";
 
@@ -198,6 +199,8 @@ function pageSekolah() {
     "var fmt = Iki.fmt, esc = Iki.esc, $ = Iki.$;\n" +
     "var currentPage = 1;\n" +
     "var searchSeq = 0;\n" +
+    "var searchBusy = false;\n" +
+    "var exportBusy = false;\n" +
     "function filters() {\n" +
     "  return { q: $('f-q').value, regencyCode: $('f-reg').value, stage: $('f-stage').value, status: $('f-status').value, accreditation: $('f-acc').value };\n" +
     "}\n" +
@@ -211,8 +214,8 @@ function pageSekolah() {
     "  }).join('');\n" +
     "}\n" +
     "function runSearch(page) {\n" +
-    "  currentPage = page || 1;\n" +
-    "  var mySeq = ++searchSeq;\n" +
+    "  if (searchBusy) return;\n" +
+    "  var wantPage = Math.max(1, page || 1);\n" +
     "  var metaEl = $('search-meta'), listEl = $('search-results');\n" +
     "  var pre = filters();\n" +
     "  var qRaw = String(pre.q || '').trim();\n" +
@@ -222,14 +225,21 @@ function pageSekolah() {
     "    listEl.innerHTML = '<tr><td colspan=\"6\">Belum ada hasil.</td></tr>';\n" +
     "    return;\n" +
     "  }\n" +
+    "  currentPage = wantPage;\n" +
+    "  var mySeq = ++searchSeq;\n" +
+    "  searchBusy = true;\n" +
+    "  $('btn-search').disabled = true; $('btn-prev').disabled = true; $('btn-next').disabled = true;\n" +
     "  metaEl.textContent = 'Mencari di shard statis...';\n" +
     "  client.searchSchools({ q: pre.q, regencyCode: pre.regencyCode, stage: pre.stage, status: pre.status, accreditation: pre.accreditation, page: currentPage, limit: 12 }).then(function (res) {\n" +
     "    if (mySeq !== searchSeq) return;\n" +
+    "    currentPage = res.meta.page || currentPage;\n" +
+    "    searchBusy = false;\n" +
     "    metaEl.textContent = 'Ditemukan ' + fmt(res.meta.total) + ' sekolah | Halaman ' + res.meta.page + '/' + Math.max(1, res.meta.total_pages) + ' (' + res.meta.shards_scanned + ' shard dipindai)';\n" +
+    "    $('btn-search').disabled = false;\n" +
     "    $('btn-prev').disabled = res.meta.page <= 1;\n" +
     "    $('btn-next').disabled = res.meta.page >= res.meta.total_pages;\n" +
     "    listEl.innerHTML = res.data.length === 0 ? '<tr><td colspan=\"6\">Tidak ada sekolah yang cocok dengan filter ini.</td></tr>' : schoolRows(res.data);\n" +
-    "  }).catch(function (err) { if (mySeq !== searchSeq) return; metaEl.textContent = 'Gagal mencari: ' + err.message; });\n" +
+    "  }).catch(function (err) { if (mySeq !== searchSeq) return; searchBusy = false; $('btn-search').disabled = false; $('btn-prev').disabled = currentPage <= 1; $('btn-next').disabled = false; metaEl.textContent = 'Gagal mencari: ' + err.message; });\n" +
     "}\n" +
     "function downloadBlob(filename, mimeType, text) {\n" +
     "  var blob = new Blob([text], { type: mimeType });\n" +
@@ -239,10 +249,13 @@ function pageSekolah() {
     "  URL.revokeObjectURL(url);\n" +
     "}\n" +
     "function exportFiltered(format) {\n" +
+    "  if (exportBusy) return;\n" +
+    "  exportBusy = true;\n" +
+    "  var done = function () { exportBusy = false; };\n" +
     "  var f = filters();\n" +
     "  client.searchSchools({ q: f.q, regencyCode: f.regencyCode, stage: f.stage, status: f.status, accreditation: f.accreditation, page: 1, limit: 100 }).then(function (res) {\n" +
     "    var rows = res.data || [];\n" +
-    "    if (rows.length === 0) { alert('Tidak ada data sekolah untuk diekspor dengan filter saat ini.'); return; }\n" +
+    "    if (rows.length === 0) { done(); $('search-meta').textContent = 'Tidak ada data sekolah untuk diekspor dengan filter saat ini.'; return; }\n" +
     "    if (format === 'csv') {\n" +
     "      var csvEsc = function (v) { var s = String(v ?? ''); if (/^[=+\\-@\\t\\r]/.test(s)) s = \"'\" + s; return /[\",\\r\\n]/.test(s) ? '\"' + s.replace(/\"/g, '\"\"') + '\"' : s; };\n" +
     "      var header = 'npsn,name,stage,status,accreditation,address,postal_code,lat,lng,district_name,regency_name,province_name';\n" +
@@ -250,13 +263,16 @@ function pageSekolah() {
     "        return [s.npsn, s.name, s.stage, s.status, s.accreditation, s.address, s.postal_code, s.coordinates ? s.coordinates.lat : '', s.coordinates ? s.coordinates.lng : '', s.district_name, s.regency_name, s.province_name].map(csvEsc).join(',');\n" +
     "      });\n" +
     "      downloadBlob('iki-api-filtered-schools.csv', 'text/csv;charset=utf-8', '\\uFEFF' + header + '\\n' + lines.join('\\n') + '\\n');\n" +
+    "      done();\n" +
     "      return;\n" +
     "    }\n" +
     "    var geo = { type: 'FeatureCollection', features: rows.filter(function (s) { return s.coordinates && typeof s.coordinates.lat === 'number' && typeof s.coordinates.lng === 'number'; }).map(function (s) {\n" +
     "      return { type: 'Feature', properties: { npsn: s.npsn, name: s.name, stage: s.stage, status: s.status, accreditation: s.accreditation, address: s.address, district_name: s.district_name }, geometry: { type: 'Point', coordinates: [s.coordinates.lng, s.coordinates.lat] } };\n" +
     "    }) };\n" +
+    "    if (geo.features.length === 0) { $('search-meta').textContent = 'Hasil filter ada ' + rows.length + ' sekolah, tapi tidak ada yang berkoordinat. Berkas GeoJSON kosong tetap diunduh.'; }\n" +
     "    downloadBlob('iki-api-filtered-schools.geojson', 'application/geo+json;charset=utf-8', JSON.stringify(geo, null, 2));\n" +
-    "  }).catch(function (err) { $('search-meta').textContent = 'Gagal mengekspor: ' + err.message; });\n" +
+    "    done();\n" +
+    "  }).catch(function (err) { done(); $('search-meta').textContent = 'Gagal mengekspor: ' + err.message; });\n" +
     "}\n" +
     "$('btn-search').addEventListener('click', function () { runSearch(1); });\n" +
     "$('f-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') runSearch(1); });\n" +
@@ -310,12 +326,12 @@ function pageWilayah() {
     'import { createIkiApiClient } from "./sdk/iki-api.mjs";\n' +
     "var client = createIkiApiClient({ baseUrl: '.' });\n" +
     "var $ = Iki.$;\n" +
-    "$('btn-w-search').addEventListener('click', function () {\n" +
+    "function runWilayahSearch() {\n" +
     "  var out = $('out-w-search'); out.textContent = 'Mencari...';\n" +
     "  client.searchWilayah($('w-q').value, { limit: 25 }).then(function (rows) { out.textContent = JSON.stringify(rows, null, 2); })\n" +
     "    .catch(function (err) { out.textContent = 'Error: ' + err.message; });\n" +
-    "});\n" +
-    "$('btn-v-search').addEventListener('click', function () {\n" +
+    "}\n" +
+    "function runDesaSearch() {\n" +
     "  var raw = $('v-kec').value.replace(/\\D+/g, '');\n" +
     "  var out = $('out-v-search');\n" +
     "  if (!/^\\d{6}$/.test(raw)) { out.textContent = 'Format harus 6 digit kode kecamatan Kemendagri, mis. 327606.'; return; }\n" +
@@ -327,8 +343,8 @@ function pageWilayah() {
     "    if (!dist) { out.textContent = 'Kecamatan ' + raw + ' tidak ketemu di shard ini.'; return; }\n" +
     "    out.textContent = JSON.stringify({ kecamatan: dist.name, total_desa: dist.village_count, desa: (dist.villages || []).map(function (v) { return v.code + ' ' + v.name; }) }, null, 2);\n" +
     "  }).catch(function (err) { out.textContent = 'Gagal memuat desa (' + err.message + '). Periksa koneksi lalu muat ulang.'; });\n" +
-    "});\n" +
-    "$('btn-p-search').addEventListener('click', function () {\n" +
+    "}\n" +
+    "function runPostalSearch() {\n" +
     "  var raw = $('p-q').value.trim();\n" +
     "  var out = $('out-p-search'); out.textContent = 'Mencari...';\n" +
     "  if (/^\\d{5}$/.test(raw)) {\n" +
@@ -338,7 +354,13 @@ function pageWilayah() {
     "    client.searchPostalCodes(raw, { limit: 20 }).then(function (list) { out.textContent = JSON.stringify(list, null, 2); })\n" +
     "      .catch(function (err) { out.textContent = 'Error: ' + err.message; });\n" +
     "  }\n" +
-    "});\n" +
+    "}\n" +
+    "$('btn-w-search').addEventListener('click', runWilayahSearch);\n" +
+    "$('w-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') runWilayahSearch(); });\n" +
+    "$('btn-v-search').addEventListener('click', runDesaSearch);\n" +
+    "$('v-kec').addEventListener('keydown', function (e) { if (e.key === 'Enter') runDesaSearch(); });\n" +
+    "$('btn-p-search').addEventListener('click', runPostalSearch);\n" +
+    "$('p-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') runPostalSearch(); });\n" +
     "client.getCrosswalk().then(function (cw) {\n" +
     "  $('out-crosswalk').textContent = JSON.stringify({ totals: cw.totals,\n" +
     "    sample_prov_dapodik_to_dagri: Object.fromEntries(Object.entries(cw.provinces_dapodik_to_kemendagri || {}).slice(0, 6)),\n" +
@@ -365,24 +387,27 @@ function pageKampus() {
     '<button class="btn btn-primary" id="btn-u-search">Cari Kampus</button>' +
     "</div>" +
     '<p class="meta-line" id="u-meta">Memuat indeks kampus…</p>' +
-    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Kode PT</th><th>Nama &amp; Alamat</th><th>Bentuk</th><th>Akred</th></tr></thead><tbody id="u-results"><tr><td colspan="4">Belum ada hasil.</td></tr></tbody></table></div>' +
+    '<div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Kode PT</th><th scope="col">Nama &amp; Alamat</th><th scope="col">Bentuk</th><th scope="col">Akred</th></tr></thead><tbody id="u-results"><tr><td colspan="4">Belum ada hasil.</td></tr></tbody></table></div>' +
     "</section>";
 
   const script = '<script type="module">\n' +
     'import { createIkiApiClient } from "./sdk/iki-api.mjs";\n' +
     "var client = createIkiApiClient({ baseUrl: '.' });\n" +
     "var fmt = Iki.fmt, esc = Iki.esc, $ = Iki.$;\n" +
+    "var uniSeq = 0;\n" +
     "function runUniversitySearch() {\n" +
     "  var metaEl = $('u-meta'), listEl = $('u-results');\n" +
+    "  var mySeq = ++uniSeq;\n" +
     "  metaEl.textContent = 'Mencari kampus...';\n" +
     "  client.searchUniversities($('u-q').value, { province: $('u-prov').value, limit: 20 }).then(function (res) {\n" +
+    "    if (mySeq !== uniSeq) return;\n" +
     "    metaEl.textContent = 'Ditemukan ' + fmt(res.meta.total) + ' kampus.';\n" +
     "    if (res.data.length === 0) { listEl.innerHTML = '<tr><td colspan=\"4\">Belum ada kampus yang cocok.</td></tr>'; return; }\n" +
     "    listEl.innerHTML = res.data.map(function (u) {\n" +
     "      var addr = [u.address, u.regency_name, u.province_name].filter(Boolean).join(', ') || 'Alamat belum tersedia';\n" +
     "      return '<tr><td><code>' + esc(u.code) + '</code></td><td><strong>' + esc(u.name) + '</strong><br/><span style=\"color:var(--muted)\">' + esc(addr) + '</span></td><td>' + esc(u.type || '-') + '</td><td>' + esc(u.accreditation || '-') + '</td></tr>';\n" +
     "    }).join('');\n" +
-    "  }).catch(function (err) { metaEl.textContent = 'Modul kampus belum tersedia: ' + err.message; });\n" +
+    "  }).catch(function (err) { if (mySeq !== uniSeq) return; metaEl.textContent = 'Modul kampus belum tersedia: ' + err.message; });\n" +
     "}\n" +
     "$('btn-u-search').addEventListener('click', runUniversitySearch);\n" +
     "$('u-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') runUniversitySearch(); });\n" +
@@ -411,12 +436,13 @@ export const LEAFLET_JS_SRI = "sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YH
 
 function pagePeta() {
   const body =
-    pagehead("Spasial · GPS", "Peta Interaktif & Cari Sekolah Terdekat", "552 poligon GeoJSON provinsi dan kab/kota. Klik poligon untuk zoom, klik kanan di mana saja untuk cari sekolah dalam radius GPS.") +
+    pagehead("Spasial · GPS", "Peta Interaktif & Cari Sekolah Terdekat", "552 poligon GeoJSON provinsi dan kab/kota. Klik poligon untuk zoom, klik kanan atau tombol tengah peta untuk cari sekolah dalam radius GPS.") +
     '<section class="card"><h2 class="mt-0">Jelajahi peta</h2>' +
     '<div class="form-row" style="margin-bottom:10px">' +
     '<div class="field"><label for="map-prov">Fokus provinsi</label><select id="map-prov"><option value="">38 Provinsi (Nasional)</option></select></div>' +
     '<div class="field"><label for="map-radius">Radius GPS</label><select id="map-radius"><option value="1">Radius 1 km</option><option value="3">Radius 3 km</option><option value="5" selected>Radius 5 km</option><option value="10">Radius 10 km</option></select></div>' +
     '<button class="btn btn-primary" id="btn-map-jakarta">Demo Radius Jakarta (Monas)</button>' +
+    '<button class="btn" id="btn-map-center">Cari di tengah peta</button>' +
     '<button class="btn" id="btn-map-reset">Reset</button>' +
     "</div>" +
     '<div id="map" role="application" aria-label="Peta Indonesia"></div>' +
@@ -433,8 +459,11 @@ function pagePeta() {
     "var client = createIkiApiClient({ baseUrl: '.' });\n" +
     "var fmt = Iki.fmt, esc = Iki.esc, $ = Iki.$;\n" +
     "var mapInstance = null, geoLayer = null, nearbyLayer = null;\n" +
+    "var polySeq = 0, nearSeq = 0;\n" +
     "function loadProvincePolygons() {\n" +
+    "  var mySeq = ++polySeq;\n" +
     "  return client.getProvinceGeoJson().then(function (fc) {\n" +
+    "    if (mySeq !== polySeq) return;\n" +
     "    if (geoLayer) geoLayer.remove();\n" +
     "    if (nearbyLayer) nearbyLayer.remove();\n" +
     "    geoLayer = window.L.geoJSON(fc, { style: { color: '#B91C1C', weight: 1.2, fillColor: '#B91C1C', fillOpacity: 0.1 },\n" +
@@ -443,49 +472,60 @@ function pagePeta() {
     "        layer.bindTooltip(esc(p.name || '-') + ' (Dagri: ' + esc(p.kemendagri_code || '-') + ')');\n" +
     "        layer.on('click', function () { if (p.kemendagri_code) loadKabupatenPolygons(p.kemendagri_code, p.name); });\n" +
     "      } }).addTo(mapInstance);\n" +
-    "    mapInstance.fitBounds(geoLayer.getBounds(), { padding: [16, 16] });\n" +
-    "    $('map-info').textContent = 'Menampilkan ' + ((fc.features || []).length) + ' poligon provinsi. Klik poligon untuk zoom kab/kota.';\n" +
+    "    var nFeat = (fc.features || []).length;\n" +
+    "    if (nFeat > 0) { try { mapInstance.fitBounds(geoLayer.getBounds(), { padding: [16, 16] }); } catch (e) {} }\n" +
+    "    $('map-info').textContent = nFeat > 0 ? 'Menampilkan ' + nFeat + ' poligon provinsi. Klik poligon untuk zoom kab/kota.' : 'GeoJSON provinsi kosong: tidak ada poligon untuk ditampilkan.';\n" +
     "  });\n" +
     "}\n" +
     "function loadKabupatenPolygons(dagriCode, labelName) {\n" +
     "  var infoEl = $('map-info');\n" +
+    "  var mySeq = ++polySeq;\n" +
     "  infoEl.textContent = 'Memuat batas kab/kota kode Kemendagri ' + dagriCode + '...';\n" +
     "  client.getRegencyGeoJson(dagriCode).then(function (fc) {\n" +
+    "    if (mySeq !== polySeq) return;\n" +
     "    if (geoLayer) geoLayer.remove();\n" +
     "    geoLayer = window.L.geoJSON(fc, { style: { color: '#991B1B', weight: 1.3, fillColor: '#1D4ED8', fillOpacity: 0.14 },\n" +
     "      onEachFeature: function (feat, layer) {\n" +
     "        var p = feat.properties || {};\n" +
     "        layer.bindPopup('<strong>' + esc(p.name || '-') + '</strong><br/>Dapodik: ' + esc(p.dapodik_code || '-') + '<br/>Kemendagri: ' + esc(p.kemendagri_code || '-') + '<br/>BPS: ' + esc(p.bps_code || '-'));\n" +
     "      } }).addTo(mapInstance);\n" +
-    "    mapInstance.fitBounds(geoLayer.getBounds(), { padding: [18, 18] });\n" +
-    "    infoEl.textContent = 'Menampilkan ' + ((fc.features || []).length) + ' poligon kab/kota di ' + (labelName || dagriCode) + '.';\n" +
-    "  }).catch(function (err) { infoEl.textContent = 'Gagal memuat GeoJSON kab/kota: ' + err.message; });\n" +
+    "    var nKab = (fc.features || []).length;\n" +
+    "    if (nKab > 0) { try { mapInstance.fitBounds(geoLayer.getBounds(), { padding: [18, 18] }); } catch (e) {} }\n" +
+    "    infoEl.textContent = nKab > 0 ? 'Menampilkan ' + nKab + ' poligon kab/kota di ' + (labelName || dagriCode) + '.' : 'GeoJSON ' + (labelName || dagriCode) + ' kosong: tidak ada poligon kab/kota.';\n" +
+    "  }).catch(function (err) { if (mySeq !== polySeq) return; infoEl.textContent = 'Gagal memuat GeoJSON kab/kota: ' + err.message; });\n" +
     "}\n" +
     "function plotNearbyAt(lat, lng) {\n" +
     "  var radiusKm = Number($('map-radius').value || 5);\n" +
     "  var infoEl = $('map-info');\n" +
     "  if (!mapInstance || typeof window.L === 'undefined') { infoEl.textContent = 'Peta Leaflet belum termuat (mode offline). File GeoJSON tetap tersedia di /v1/geojson/provinces.geojson.'; return; }\n" +
+    "  var mySeq = ++nearSeq;\n" +
     "  infoEl.textContent = 'Mencari sekolah dalam radius ' + radiusKm + ' km...';\n" +
     "  client.findNearbySchools({ lat: lat, lng: lng, radiusKm: radiusKm, limit: 60 }).then(function (res) {\n" +
+    "    if (mySeq !== nearSeq || !mapInstance || typeof window.L === 'undefined') return;\n" +
     "    if (nearbyLayer) nearbyLayer.remove();\n" +
     "    nearbyLayer = window.L.layerGroup().addTo(mapInstance);\n" +
     "    window.L.circle([lat, lng], { radius: radiusKm * 1000, color: '#B91C1C', weight: 1.5, fillColor: '#B91C1C', fillOpacity: 0.08 }).addTo(nearbyLayer);\n" +
-    "    (res.data || []).forEach(function (s) {\n" +
+    "    (res.data || []).filter(function (s) { return s.coordinates && typeof s.coordinates.lat === 'number' && typeof s.coordinates.lng === 'number'; }).forEach(function (s) {\n" +
     "      window.L.circleMarker([s.coordinates.lat, s.coordinates.lng], { radius: 5, color: '#991B1B', fillColor: '#DC2626', fillOpacity: 0.9 })\n" +
     "        .bindPopup('<strong>' + esc(s.name) + '</strong><br/>NPSN: ' + esc(s.npsn) + ' (' + esc(s.stage || '-') + ')<br/>Jarak: ' + esc(s.distance_km) + ' km')\n" +
     "        .addTo(nearbyLayer);\n" +
     "    });\n" +
     "    mapInstance.setView([lat, lng], radiusKm <= 5 ? 13 : 11);\n" +
     "    infoEl.textContent = 'Ditemukan ' + fmt(res.meta.total_within_radius) + ' sekolah dalam radius ' + radiusKm + ' km (' + res.meta.tiles_scanned + ' tile).';\n" +
-    "  }).catch(function (err) { infoEl.textContent = 'Gagal mencari radius GPS: ' + err.message; });\n" +
+    "  }).catch(function (err) { if (mySeq !== nearSeq) return; infoEl.textContent = 'Gagal mencari radius GPS: ' + err.message; });\n" +
     "}\n" +
-    "function reloadProvinces() { loadProvincePolygons().catch(function (err) { $('map-info').textContent = 'Gagal memuat poligon provinsi: ' + err.message; }); }\n" +
+    "function reloadProvinces() { var p = loadProvincePolygons(); var s = polySeq; p.catch(function (err) { if (s !== polySeq) return; $('map-info').textContent = 'Gagal memuat poligon provinsi: ' + err.message; }); }\n" +
     "$('map-prov').addEventListener('change', function (e) {\n" +
+    "  if (!mapInstance) { $('map-info').textContent = 'Peta Leaflet belum termuat (mode offline). Pilih provinsi tidak bisa ditampilkan.'; return; }\n" +
     "  if (!e.target.value) reloadProvinces();\n" +
     "  else loadKabupatenPolygons(e.target.value, e.target.options[e.target.selectedIndex].text);\n" +
     "});\n" +
-    "$('btn-map-reset').addEventListener('click', function () { $('map-prov').value = ''; reloadProvinces(); });\n" +
+    "$('btn-map-reset').addEventListener('click', function () { $('map-prov').value = ''; if (!mapInstance) { $('map-info').textContent = 'Peta Leaflet belum termuat (mode offline).'; return; } reloadProvinces(); });\n" +
     "$('btn-map-jakarta').addEventListener('click', function () { plotNearbyAt(-6.1754, 106.8272); });\n" +
+    "$('btn-map-center').addEventListener('click', function () {\n" +
+    "  if (!mapInstance) { $('map-info').textContent = 'Peta Leaflet belum termuat (mode offline).'; return; }\n" +
+    "  var c = mapInstance.getCenter(); plotNearbyAt(c.lat, c.lng);\n" +
+    "});\n" +
     "if (typeof window.L === 'undefined') {\n" +
     "  $('map-info').textContent = 'Leaflet CDN tidak termuat (mode offline). File GeoJSON tetap tersedia di /v1/geojson/provinces.geojson.';\n" +
     "} else {\n" +
@@ -493,15 +533,15 @@ function pagePeta() {
     "  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a>', maxZoom: 18 }).addTo(mapInstance);\n" +
     "  mapInstance.on('contextmenu', function (ev) { plotNearbyAt(ev.latlng.lat, ev.latlng.lng); });\n" +
     "  reloadProvinces();\n" +
-    "  client.getProvinces({ national: true }).then(function (provs) {\n" +
-    "    var sel = $('map-prov');\n" +
-    "    (provs || []).forEach(function (p) {\n" +
-    "      if (!p.kemendagri_code) return;\n" +
-    "      var opt = document.createElement('option'); opt.value = p.kemendagri_code;\n" +
-    "      opt.textContent = p.name + ' (' + p.kemendagri_code + ')'; sel.appendChild(opt);\n" +
-    "    });\n" +
-    "  }).catch(function () {});\n" +
     "}\n" +
+    "client.getProvinces({ national: true }).then(function (provs) {\n" +
+    "  var sel = $('map-prov');\n" +
+    "  (provs || []).forEach(function (p) {\n" +
+    "    if (!p.kemendagri_code) return;\n" +
+    "    var opt = document.createElement('option'); opt.value = p.kemendagri_code;\n" +
+    "    opt.textContent = p.name + ' (' + p.kemendagri_code + ')'; sel.appendChild(opt);\n" +
+    "  });\n" +
+    "}).catch(function () {});\n" +
     "</script>";
 
   return {
@@ -527,7 +567,7 @@ function pageAnalitik() {
     "var esc = Iki.esc, $ = Iki.$;\n" +
     "Promise.all([client.getNationalAnalytics().catch(function () { return null; }), client.getRankings().catch(function () { return null; })]).then(function (pair) {\n" +
     "  var analytics = pair[0], rankings = pair[1];\n" +
-    "  if (!analytics) { $('analytics-bars').textContent = 'Analitik belum tersedia (modul aktif setelah build analytics).'; return; }\n" +
+    "  if (!analytics) { $('analytics-bars').textContent = 'Analitik belum tersedia (modul aktif setelah build analytics).'; $('out-analytics').textContent = 'Analitik belum tersedia (modul aktif setelah build analytics).'; return; }\n" +
     "  var rates = analytics.rates_pct || {};\n" +
     "  var entries = [['Akreditasi A', rates.accreditation_a_pct], ['Terakreditasi (A/B/C)', rates.accredited_abc_pct], ['Sekolah Negeri', rates.negeri_pct], ['Sekolah Swasta', rates.swasta_pct], ['Punya Koordinat GPS', rates.coordinates_pct], ['Listrik PLN', rates.pln_pct], ['Akses Internet', rates.internet_pct]];\n" +
     "  $('analytics-bars').innerHTML = entries.map(function (e) {\n" +
@@ -564,7 +604,7 @@ function pageKualitas() {
     "var esc = Iki.esc, $ = Iki.$, fmt = Iki.fmt;\n" +
     "Promise.all([client.getQualityReport().catch(function () { return null; }), client.getDiffLatest().catch(function () { return null; })]).then(function (pair) {\n" +
     "  var quality = pair[0], diff = pair[1];\n" +
-    "  if (!quality) { $('quality-bars').textContent = 'Laporan kualitas belum tersedia.'; return; }\n" +
+    "  if (!quality) { $('quality-bars').textContent = 'Laporan kualitas belum tersedia.'; $('out-quality').textContent = 'Laporan kualitas belum tersedia.'; var b0 = $('badge-status'); b0.textContent = 'BELUM TERSEDIA'; b0.className = 'lbl lbl-warn'; return; }\n" +
     "  var schools = quality.schools || {};\n" +
     "  var badge = $('badge-status');\n" +
     "  badge.textContent = quality.overall_status === 'passed' ? 'VALIDATED PASS' : 'CHECK WARNINGS';\n" +
@@ -596,15 +636,15 @@ function pageUnduh() {
     pagehead("Dataset · SDK", "Unduh & SDK", "Dump penuh tervalidasi via GitHub Releases, tiga SDK zero-dependency, dan Web Components siap tempel.") +
     '<section class="card"><h2>Dataset penuh (GitHub Releases)</h2>' +
     '<div class="dl-grid">' +
-    '<a class="dl-btn" href="__RELEASE_BASE__/schools-full.ndjson.gz"><span><strong>schools-full.ndjson.gz</strong><span>Seluruh sekolah, 1 baris 1 JSON</span></span><span>↓</span></a>' +
-    '<a class="dl-btn" href="__RELEASE_BASE__/schools-full.csv.gz"><span><strong>schools-full.csv.gz</strong><span>Seluruh sekolah format CSV</span></span><span>↓</span></a>' +
-    '<a class="dl-btn" href="__RELEASE_BASE__/wilayah-indonesia.json.gz"><span><strong>wilayah-indonesia.json.gz</strong><span>Wilayah 4 level + crosswalk</span></span><span>↓</span></a>' +
-    '<a class="dl-btn" href="__RELEASE_BASE__/wilayah-indonesia.csv.gz"><span><strong>wilayah-indonesia.csv.gz</strong><span>Wilayah format CSV</span></span><span>↓</span></a>' +
-    '<a class="dl-btn" href="__RELEASE_BASE__/provinces-indonesia.geojson.gz"><span><strong>provinces-indonesia.geojson.gz</strong><span>38 poligon provinsi</span></span><span>↓</span></a>' +
-    '<a class="dl-btn" href="__RELEASE_BASE__/regencies-indonesia.geojson.gz"><span><strong>regencies-indonesia.geojson.gz</strong><span>514 poligon kab/kota</span></span><span>↓</span></a>' +
-    '<a class="dl-btn" href="__RELEASE_BASE__/iki-api-seed.sql.gz"><span><strong>iki-api-seed.sql.gz</strong><span>Seed SQL Postgres/MySQL</span></span><span>↓</span></a>' +
-    '<a class="dl-btn" href="__RELEASE_BASE__/iki-api.sqlite.gz"><span><strong>iki-api.sqlite.gz</strong><span>SQLite + FTS5 siap query</span></span><span>↓</span></a>' +
-    '<a class="dl-btn" href="__RELEASE_BASE__/SHA256SUMS.txt"><span><strong>SHA256SUMS.txt</strong><span>Checksum verifikasi</span></span><span>↓</span></a>' +
+    '<a class="dl-btn" href="__RELEASE_BASE__/schools-full.ndjson.gz"><span><strong>schools-full.ndjson.gz</strong><span>Seluruh sekolah, 1 baris 1 JSON</span></span><span aria-hidden="true">↓</span></a>' +
+    '<a class="dl-btn" href="__RELEASE_BASE__/schools-full.csv.gz"><span><strong>schools-full.csv.gz</strong><span>Seluruh sekolah format CSV</span></span><span aria-hidden="true">↓</span></a>' +
+    '<a class="dl-btn" href="__RELEASE_BASE__/wilayah-indonesia.json.gz"><span><strong>wilayah-indonesia.json.gz</strong><span>Wilayah 4 level + crosswalk</span></span><span aria-hidden="true">↓</span></a>' +
+    '<a class="dl-btn" href="__RELEASE_BASE__/wilayah-indonesia.csv.gz"><span><strong>wilayah-indonesia.csv.gz</strong><span>Wilayah format CSV</span></span><span aria-hidden="true">↓</span></a>' +
+    '<a class="dl-btn" href="__RELEASE_BASE__/provinces-indonesia.geojson.gz"><span><strong>provinces-indonesia.geojson.gz</strong><span>38 poligon provinsi</span></span><span aria-hidden="true">↓</span></a>' +
+    '<a class="dl-btn" href="__RELEASE_BASE__/regencies-indonesia.geojson.gz"><span><strong>regencies-indonesia.geojson.gz</strong><span>514 poligon kab/kota</span></span><span aria-hidden="true">↓</span></a>' +
+    '<a class="dl-btn" href="__RELEASE_BASE__/iki-api-seed.sql.gz"><span><strong>iki-api-seed.sql.gz</strong><span>Seed SQL Postgres/MySQL</span></span><span aria-hidden="true">↓</span></a>' +
+    '<a class="dl-btn" href="__RELEASE_BASE__/iki-api.sqlite.gz"><span><strong>iki-api.sqlite.gz</strong><span>SQLite + FTS5 siap query</span></span><span aria-hidden="true">↓</span></a>' +
+    '<a class="dl-btn" href="__RELEASE_BASE__/SHA256SUMS.txt"><span><strong>SHA256SUMS.txt</strong><span>Checksum verifikasi</span></span><span aria-hidden="true">↓</span></a>' +
     "</div></section>" +
     '<section class="card"><h2>Contoh kode</h2>' +
     '<div class="tabs"><button class="btn" data-lang="sdk" aria-pressed="true">JS/TS SDK</button><button class="btn" data-lang="python" aria-pressed="false">Python SDK</button><button class="btn" data-lang="php" aria-pressed="false">PHP SDK</button><button class="btn" data-lang="nearby" aria-pressed="false">GPS Nearby</button><button class="btn" data-lang="selfhost" aria-pressed="false">Self-Host / Docker</button><button class="btn" data-lang="curl" aria-pressed="false">cURL</button></div>' +
@@ -861,22 +901,29 @@ function pageSumber() {
     "  document.getElementById('x-api').addEventListener('change', renderEps);\n" +
     "  document.getElementById('x-ep').addEventListener('change', renderParam);\n" +
     "  renderEps();\n" +
-    "  document.getElementById('btn-x-try').addEventListener('click', function () {\n" +
+    "  var xSeq = 0, xCtrl = null;\n" +
+    "  function runExternalTry() {\n" +
     "    var out = document.getElementById('out-x');\n" +
     "    var url = buildUrl();\n" +
+    "    var mySeq = ++xSeq;\n" +
+    "    if (xCtrl) { try { xCtrl.abort(); } catch (e) {} }\n" +
     "    out.textContent = 'GET ' + url + '\\n\\nMemuat...';\n" +
-    "    var ctrl = new AbortController();\n" +
+    "    var ctrl = new AbortController(); xCtrl = ctrl;\n" +
     "    var timer = setTimeout(function () { ctrl.abort(); }, 15000);\n" +
     "    fetch(url, { signal: ctrl.signal }).then(function (res) {\n" +
     "      clearTimeout(timer);\n" +
+    "      if (mySeq !== xSeq) return null;\n" +
     "      if (!res.ok) throw new Error('HTTP ' + res.status);\n" +
     "      return res.json();\n" +
     "    }).then(function (json) {\n" +
+    "      if (json === null || mySeq !== xSeq) return;\n" +
     "      var text = JSON.stringify(json, null, 2);\n" +
     "      if (text.length > 4000) text = text.slice(0, 4000) + '\\n... (dipotong, buka URL penuh di tab baru)';\n" +
     "      out.textContent = 'GET ' + url + '\\n\\n' + text;\n" +
-    "    }).catch(function (err) { out.textContent = 'GET ' + url + '\\n\\nGagal: ' + err.message + ' (API eksternal bisa lambat/mati; coba lagi atau buka URL langsung)'; });\n" +
-    "  });\n" +
+    "    }).catch(function (err) { if (mySeq !== xSeq) return; out.textContent = 'GET ' + url + '\\n\\nGagal: ' + err.message + ' (API eksternal bisa lambat/mati; coba lagi atau buka URL langsung)'; });\n" +
+    "  }\n" +
+    "  document.getElementById('btn-x-try').addEventListener('click', runExternalTry);\n" +
+    "  document.getElementById('x-param').addEventListener('keydown', function (e) { if (e.key === 'Enter') runExternalTry(); });\n" +
     "  document.getElementById('btn-x-copy').addEventListener('click', function () {\n" +
     "    var out = document.getElementById('out-x');\n" +
     "    var url = buildUrl();\n" +

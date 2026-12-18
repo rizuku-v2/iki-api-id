@@ -53,25 +53,34 @@ jobs:
             iki-api-enrich-${{ inputs.province_code }}-s${{ matrix.shard }}-
 
       - name: Validasi province_code (6 digit, cegah rilis sampah prov-)
+        env:
+          PROVINCE_CODE: ${{ inputs.province_code }}
+          SCRAPE_CONCURRENCY: ${{ inputs.concurrency }}
+          SCRAPE_DELAY: ${{ inputs.delay_ms }}
         run: |
-          if ! echo "${{ inputs.province_code }}" | grep -Eq '^[0-9]{6}$'; then
-            echo "province_code harus 6 digit (mis. 020000), dapat: '${{ inputs.province_code }}'"
+          # Inputs lewat env (bukan interpolasi) agar payload dispatch tak tereksekusi shell.
+          if ! echo "$PROVINCE_CODE" | grep -Eq '^[0-9]{6}$'; then
+            echo "province_code harus 6 digit (mis. 020000), dapat: '$PROVINCE_CODE'"
             exit 1
           fi
           # CLI hanya clamp bawah (>0, >=0): tegakkan batas dok (maks 6, min 120)
           # agar typo tidak menghantam upstream sampai IP diblokir.
-          if ! echo "${{ inputs.concurrency }}" | grep -Eq '^[1-6]$'; then
-            echo "concurrency harus 1-6 (dapat: '${{ inputs.concurrency }}')"
+          if ! echo "$SCRAPE_CONCURRENCY" | grep -Eq '^[1-6]$'; then
+            echo "concurrency harus 1-6 (dapat: '$SCRAPE_CONCURRENCY')"
             exit 1
           fi
-          if ! echo "${{ inputs.delay_ms }}" | grep -Eq '^[0-9]+$' || [ "${{ inputs.delay_ms }}" -lt 120 ]; then
-            echo "delay_ms minimal 120 (dapat: '${{ inputs.delay_ms }}')"
+          if ! echo "$SCRAPE_DELAY" | grep -Eq '^[0-9]+$' || [ "$SCRAPE_DELAY" -lt 120 ]; then
+            echo "delay_ms minimal 120 (dapat: '$SCRAPE_DELAY')"
             exit 1
           fi
 
       - name: Scrape & Enrich shard ${{ matrix.shard }}/4 for province ${{ inputs.province_code }}
+        env:
+          PROVINCE_CODE: ${{ inputs.province_code }}
+          SCRAPE_CONCURRENCY: ${{ inputs.concurrency }}
+          SCRAPE_DELAY: ${{ inputs.delay_ms }}
         run: |
-          node src/cli/index.js scrape schools             --province "${{ inputs.province_code }}"             --shard "${{ matrix.shard }}/4"             --enrich             --regency-concurrency 2             --concurrency "${{ inputs.concurrency }}"             --delay "${{ inputs.delay_ms }}"
+          node src/cli/index.js scrape schools             --province "$PROVINCE_CODE"             --shard "${{ matrix.shard }}/4"             --enrich             --regency-concurrency 2             --concurrency "$SCRAPE_CONCURRENCY"             --delay "$SCRAPE_DELAY"
 
       - name: Upload enriched shard ${{ matrix.shard }}
         uses: actions/upload-artifact@v7
@@ -102,10 +111,12 @@ jobs:
           merge-multiple: true
 
       - name: Verifikasi kelengkapan shard (gagal bila ada kab hilang)
+        env:
+          PROVINCE_CODE: ${{ inputs.province_code }}
         run: |
           node -e "
           const fs=require('fs'),path=require('path');
-          const prov='${{ inputs.province_code }}';
+          const prov=process.env.PROVINCE_CODE;
           const idx=JSON.parse(fs.readFileSync('data/raw/schools/regencies.json','utf8'));
           const exp=idx.filter(r=>r.parent_code===prov).map(r=>r.code+'.json').sort();
           const dir='data/raw/schools/regencies';
@@ -133,23 +144,39 @@ jobs:
           npm run validate:strict
 
       - name: Pack enriched raw regencies for national overlay
+        env:
+          PROVINCE_CODE: ${{ inputs.province_code }}
         run: |
           mkdir -p dist/enriched-raw
-          tar -czf "dist/enriched-raw/enriched-regencies-${{ inputs.province_code }}.tar.gz" -C data/raw/schools/regencies .
+          tar -czf "dist/enriched-raw/enriched-regencies-$PROVINCE_CODE.tar.gz" -C data/raw/schools/regencies .
           ls -lh dist/enriched-raw/
 
       - name: Upload enriched province release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROVINCE_CODE: ${{ inputs.province_code }}
         run: |
-          TAG="prov-${{ inputs.province_code }}"
+          TAG="prov-$PROVINCE_CODE"
           DATE_STR=$(date -u +"%Y-%m-%d %H:%M UTC")
           # HANYA tarball enrich: dist/releases/* di job ini parsial 1 provinsi dan
           # namanya sama persis dengan dump nasional (pernah mengecoh /latest).
-          TARBALL="dist/enriched-raw/enriched-regencies-${{ inputs.province_code }}.tar.gz"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$TARBALL" --clobber
-            gh release edit "$TAG" --notes "IkiApi Enriched Province ${{ inputs.province_code }} (arsip GPS mentah; dump nasional di tag latest), updated $DATE_STR"
-          else
-            gh release create "$TAG" "$TARBALL"               --title "IkiApi Enriched Province ${{ inputs.province_code }}"               --notes "IkiApi Enriched Province ${{ inputs.province_code }} (arsip GPS mentah; dump nasional di tag latest), updated $DATE_STR"
-          fi
+          TARBALL="dist/enriched-raw/enriched-regencies-$PROVINCE_CODE.tar.gz"
+          publish_province() {
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "$TARBALL" --clobber
+              gh release edit "$TAG" --notes "IkiApi Enriched Province $PROVINCE_CODE (arsip GPS mentah; dump nasional di tag latest), updated $DATE_STR"
+            else
+              gh release create "$TAG" "$TARBALL" --title "IkiApi Enriched Province $PROVINCE_CODE" --notes "IkiApi Enriched Province $PROVINCE_CODE (arsip GPS mentah; dump nasional di tag latest), updated $DATE_STR"
+            fi
+          }
+          # Upload idempoten (--clobber): aman diulang tanpa rilis kotor.
+          OK=""
+          for attempt in 1 2 3; do
+            if publish_province; then
+              OK=1
+              break
+            fi
+            echo "WARN: upload rilis prov-$PROVINCE_CODE percobaan $attempt gagal, tunggu 30 dtk..."
+            sleep 30
+          done
+          [ -n "$OK" ] || { echo "FATAL: upload rilis prov-$PROVINCE_CODE gagal 3x"; exit 1; }

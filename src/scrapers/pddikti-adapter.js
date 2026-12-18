@@ -7,6 +7,15 @@ function toArray(value) {
   return Array.isArray(value) ? value : [value];
 }
 
+// Teks mentah tanpa String() buta: skalar non-string (objek/array/boolean)
+// menjadi "" agar tidak lolos sebagai "[object Object]". Identik dengan
+// String() untuk string/number.
+function rawText(value) {
+  if (typeof value === "string") return value;
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return "";
+}
+
 export function isGatewayBlockPayload(text) {
   const lower = String(text || "").toLowerCase();
   return GATEWAY_BLOCK_MARKERS.some((m) => lower.includes(m));
@@ -14,20 +23,20 @@ export function isGatewayBlockPayload(text) {
 
 export function mapPddiktiRow(raw) {
   if (!raw || typeof raw !== "object") return null;
-  const code = String(raw.kode_pt ?? raw.kode ?? raw.id ?? "").trim();
-  const name = String(raw.nama_pt ?? raw.nama ?? raw.nm_lemb ?? "").trim();
+  const code = rawText(raw.kode_pt ?? raw.kode ?? raw.id ?? "").trim();
+  const name = rawText(raw.nama_pt ?? raw.nama ?? raw.nm_lemb ?? "").trim();
   if (!code || !name) return null;
   return {
     code,
     name,
-    name_raw: String(raw.nama_pt ?? raw.nama ?? ""),
-    type: String(raw.jenis ?? raw.bentuk_pendidikan ?? "").trim() || null,
-    status: String(raw.status ?? "").trim().toUpperCase() || null,
-    accreditation: String(raw.akreditasi ?? "").trim().toUpperCase() || null,
-    address: String(raw.alamat ?? raw.jalan ?? "").trim() || null,
-    province_name: String(raw.provinsi ?? raw.nama_provinsi ?? "").trim() || null,
-    regency_name: String(raw.kab_kota ?? raw.kabupaten_kota ?? "").trim() || null,
-    website: String(raw.website ?? raw.laman ?? "").trim() || null,
+    name_raw: rawText(raw.nama_pt ?? raw.nama ?? raw.nm_lemb ?? ""),
+    type: rawText(raw.jenis ?? raw.bentuk_pendidikan ?? "").trim() || null,
+    status: rawText(raw.status ?? "").trim().toUpperCase() || null,
+    accreditation: rawText(raw.akreditasi ?? "").trim().toUpperCase() || null,
+    address: rawText(raw.alamat ?? raw.jalan ?? "").trim() || null,
+    province_name: rawText(raw.provinsi ?? raw.nama_provinsi ?? "").trim() || null,
+    regency_name: rawText(raw.kab_kota ?? raw.kabupaten_kota ?? "").trim() || null,
+    website: rawText(raw.website ?? raw.laman ?? "").trim() || null,
     source: { provider: "pddikti-kemdiktisaintek", enriched: false },
   };
 }
@@ -82,8 +91,8 @@ export class PddiktiAdapter {
     const list = Array.isArray(payload) ? payload : toArray(payload?.data);
     return list
       .map((r) => ({
-        code: String(r.kode ?? r.id ?? "").trim(),
-        name: String(r.nama ?? r.label ?? "").trim(),
+        code: rawText(r.kode ?? r.id ?? "").trim(),
+        name: rawText(r.nama ?? r.label ?? "").trim(),
       }))
       .filter((r) => r.code && r.name);
   }

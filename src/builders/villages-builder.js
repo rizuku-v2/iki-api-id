@@ -6,7 +6,9 @@ import { levenshtein, squishName, stripDistrictPrefix, suffixMatch } from "../ut
 
 function safeCode(val, fallback = "00") {
   const cleaned = String(val ?? "").replace(/[^A-Za-z0-9_-]+/g, "");
-  return cleaned || fallback;
+  if (!cleaned) return fallback;
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(cleaned)) return `${cleaned}_`;
+  return cleaned;
 }
 
 export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, logger = null, seedDir = null } = {}) {
@@ -112,6 +114,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   const dagriByProvName = new Map();
   const dagriByReg = new Map();
   for (const d of payload.districts || []) {
+    if (!d || typeof d !== "object") continue;
     const reg4 = String(d.regency_code || d.code || "").slice(0, 4);
     const prov2 = reg4.slice(0, 2);
     const sq = squishName(d.name);
@@ -126,13 +129,16 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   }
   const villagesByDist = new Map();
   for (const v of payload.villages) {
+    if (!v || typeof v !== "object") continue;
     if (!villagesByDist.has(v.district_code)) villagesByDist.set(v.district_code, []);
     villagesByDist.get(v.district_code).push({ code: v.code, name: v.name });
   }
   for (const list of villagesByDist.values()) {
     list.sort((a, b) => String(a?.code ?? "").localeCompare(String(b?.code ?? "")));
   }
-  const dagriByCode = new Map((payload.districts || []).map((d) => [d.code, d]));
+  const dagriByCode = new Map(
+    (payload.districts || []).filter((d) => d && typeof d === "object").map((d) => [d.code, d])
+  );
   let matchedDistricts = 0;
   let ambiguousDistricts = 0;
   let fuzzyMatches = 0;
@@ -140,7 +146,6 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   const overrideApplied = [];
   const overrideSkipped = [];
   let totalVillages = 0;
-  const unplacedDagriDistricts = [];
   const byProvince = new Map();
 
   const sortedDapodikRegs = Array.from(schoolRegs.keys()).sort();
@@ -285,13 +290,18 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   }
   const dagriOnlyRegs = new Map();
   for (const d of payload.districts || []) {
+    if (!d || typeof d !== "object") continue;
     const reg4 = String(d.regency_code || d.code || "").slice(0, 4);
     if (!reg4 || dagriRegsCovered.has(reg4)) continue;
     if (!dagriOnlyRegs.has(reg4)) dagriOnlyRegs.set(reg4, []);
     dagriOnlyRegs.get(reg4).push(d);
   }
-  const dagriRegNames = new Map((payload.regencies || []).map((r) => [r.code, r.name]));
-  const dagriProvNames = new Map((payload.provinces || []).map((p) => [p.code, p.name]));
+  const dagriRegNames = new Map(
+    (payload.regencies || []).filter((r) => r && typeof r === "object").map((r) => [r.code, r.name])
+  );
+  const dagriProvNames = new Map(
+    (payload.provinces || []).filter((p) => p && typeof p === "object").map((p) => [p.code, p.name])
+  );
   for (const [reg4, dlist] of Array.from(dagriOnlyRegs.entries()).sort()) {
     const districtsOut = dlist
       .sort((a, b) => String(a?.code ?? "").localeCompare(String(b?.code ?? "")))

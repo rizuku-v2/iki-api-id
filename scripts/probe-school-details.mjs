@@ -262,12 +262,17 @@ async function main() {
   console.log(`\nLaporan detail tersimpan di: ${path.relative(ROOT_DIR, LOG_PATH)}`);
 }
 
-process.on("SIGINT", () => {
-  console.log("\n[Dibatalkan - Ctrl+C]");
-  process.exit(0);
-});
+// Guard impor: tanpa ini, mengimpor modul (mis. dari test atau tooling)
+// langsung menembak API live, menulis logs/, dan mendaftarkan handler SIGINT.
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  process.on("SIGINT", () => {
+    console.log("\n[Dibatalkan - Ctrl+C]");
+    process.exit(0);
+  });
 
-main().catch((err) => {
-  console.error("Fatal:", err.message);
-  process.exit(1);
-});
+  main().catch((err) => {
+    console.error("Fatal:", err.message);
+    process.exit(1);
+  });
+}

@@ -25,14 +25,39 @@ class IkiApiError(Exception):
         self.url = url
 
 
+_INT_PREFIX_RE = re.compile(r"[+-]?\d+")
+
+
 def _safe_int(value: Any, default: int) -> int:
+    # Selaras parseInt JS: awalan digit dipakai ("10abc" -> 10), bool/None/Inf
+    # jatuh ke default. int() mentah melempar OverflowError pada Inf (tak tertangkap
+    # kecuali TypeError/ValueError) dan salah memakai True sebagai 1.
+    if isinstance(value, bool):
+        return default
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value) if math.isfinite(value) else default
     try:
-        return int(value)
-    except (TypeError, ValueError):
+        text = str(value).strip()
+    except Exception:
+        return default
+    match = _INT_PREFIX_RE.match(text)
+    if not match:
+        return default
+    try:
+        return int(match.group(0))
+    except ValueError:
         return default
 
 
 def _safe_float(value: Any, default: float) -> float:
+    # Garis bawah ("1_0") valid bagi float() tapi ditolak JS Number ketat dan
+    # PHP is_numeric; bool juga ditolak agar ketiga SDK searah.
+    if isinstance(value, bool):
+        return default
+    if isinstance(value, str) and "_" in value:
+        return default
     try:
         out = float(value)
     except (TypeError, ValueError):
@@ -40,11 +65,34 @@ def _safe_float(value: Any, default: float) -> float:
     return out if math.isfinite(out) else default
 
 
+# Huruf tanpa dekomposisi NFKD, cermin NORMALIZE_EXTRA JS dan strtr PHP.
+_NORMALIZE_EXTRA = {
+    "ß": "ss", "æ": "ae", "œ": "oe", "ø": "o", "ł": "l",
+    "đ": "d", "ð": "d", "þ": "th", "ı": "i", "ŋ": "n",
+}
+_NORMALIZE_EXTRA_RE = re.compile("[ßæœøłđðþıŋ]")
+
+
 def _normalize_query(text: Any) -> str:
     raw = str(text or "").lower()
+    raw = _NORMALIZE_EXTRA_RE.sub(lambda m: _NORMALIZE_EXTRA[m.group(0)], raw)
     norm = unicodedata.normalize("NFKD", raw)
     stripped = "".join(ch for ch in norm if not unicodedata.combining(ch))
     return re.sub(r"[^a-z0-9]+", " ", stripped).strip()
+
+
+def _code_digits(value: Any) -> str:
+    # Float bulat (16432.0 dari JSON angka) dibulatkan dulu; str() mentah
+    # menyisakan ".0" menjadi digit palsu ("164320"), selaras JS/PHP.
+    if isinstance(value, float) and math.isfinite(value) and value.is_integer():
+        value = int(value)
+    return re.sub(r"\D+", "", str(value or ""))
+
+
+def _code_alnum_upper(value: Any) -> str:
+    if isinstance(value, float) and math.isfinite(value) and value.is_integer():
+        value = int(value)
+    return re.sub(r"[^A-Z0-9]+", "", str(value or "").upper())
 
 
 def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
@@ -86,7 +134,14 @@ class IkiApiClient:
             return self._cache[url]
 
         if self._fetcher is not None:
-            data = self._fetcher(url)
+            try:
+                data = self._fetcher(url)
+            except IkiApiError:
+                raise
+            except Exception as exc:
+                # Selaras JS: fetcher kustom yang melempar dibungkus bertipe agar
+                # penelusuran shard men-skip, bukan bocor mentah ke pemanggil.
+                raise IkiApiError(f"Network error pada {clean}: {exc}", url=url) from exc
         else:
             req = urllib.request.Request(
                 url,
@@ -95,8 +150,15 @@ class IkiApiClient:
                     "User-Agent": "IkiApiPythonSDK/1.2 (+https://github.com/rizuku-v2/iki-api-id)",
                 },
             )
+            # 0/negatif/aneh = tanpa batas (None), selaras timeoutMs JS dan PHP.
+            # timeout=0 mentah berarti non-blocking di urlopen, bukan tanpa batas.
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                timeout_f = float(self.timeout)
+            except (TypeError, ValueError):
+                timeout_f = 15.0
+            timeout_arg = timeout_f if (math.isfinite(timeout_f) and timeout_f > 0) else None
+            try:
+                with urllib.request.urlopen(req, timeout=timeout_arg) as resp:
                     raw_bytes = resp.read()
             except urllib.error.HTTPError as exc:
                 raise IkiApiError(f"HTTP {exc.code} pada {clean}", status=exc.code, url=url) from exc
@@ -145,7 +207,7 @@ class IkiApiClient:
         return self.fetch_json(f"/v1/wilayah/national/regencies/{code}.json")
 
     def get_school_by_npsn(self, raw_npsn: str) -> Optional[Dict[str, Any]]:
-        npsn = re.sub(r"[^A-Z0-9]+", "", str(raw_npsn or "").upper())
+        npsn = _code_alnum_upper(raw_npsn)
         if len(npsn) != 8:
             return None
         try:
@@ -168,7 +230,7 @@ class IkiApiClient:
             raise
 
     def get_postal_code(self, raw_postal: str) -> Optional[Dict[str, Any]]:
-        code = re.sub(r"\D+", "", str(raw_postal or ""))
+        code = _code_digits(raw_postal)
         if len(code) != 5:
             return None
         try:
@@ -189,6 +251,9 @@ class IkiApiClient:
         accreditation: str = "",
         limit: int = 30,
     ) -> Dict[str, Any]:
+        for v in (lat, lng):
+            if isinstance(v, bool) or (isinstance(v, str) and "_" in v):
+                raise ValueError("Parameter lat dan lng numerik wajib diisi.")
         try:
             lat = float(lat)
             lng = float(lng)
@@ -200,7 +265,11 @@ class IkiApiClient:
         max_items = max(1, min(200, _safe_int(limit, 30)))
 
         manifest = self.fetch_json("/v1/geo-index/manifest.json")
+        if not isinstance(manifest, dict):
+            manifest = {}
         step = _safe_float(manifest.get("step_deg") or 0.25, 0.25)
+        if step <= 0:
+            step = 0.25
         tiles_map = manifest.get("tiles") or {}
 
         lat_delta = radius / 111.0
@@ -265,7 +334,10 @@ class IkiApiClient:
                             "postal_code": item.get("zp"),
                             "coordinates": {"lat": item["lt"], "lng": item["lg"]},
                             "province_code": item.get("pc"),
+                            "province_name": item.get("pn"),
                             "regency_code": item.get("rc"),
+                            "regency_name": item.get("rn"),
+                            "district_code": item.get("dc"),
                             "district_name": item.get("dn"),
                             "distance_km": round(dist, 3),
                         }
@@ -580,7 +652,7 @@ class IkiApiClient:
         return self.fetch_json("/v1/wilayah/villages/index.json")
 
     def get_villages_by_regency(self, regency_code: str) -> Dict[str, Any]:
-        code = re.sub(r"\D+", "", str(regency_code or ""))
+        code = _code_digits(regency_code)
         if not code:
             raise IkiApiError("regency_code wajib diisi.")
         return self.fetch_json(f"/v1/wilayah/villages/regency/{urllib.parse.quote(code, safe='')}.json")

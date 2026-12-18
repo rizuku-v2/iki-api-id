@@ -6,7 +6,7 @@
 //
 // Font Noto Sans Javanese (OFL, lihat OFL.txt) dibundel agar render aksara
 // ꦲꦶꦏꦶ deterministik di semua OS/CI (font sistem tidak dijamin ada).
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { atomicWriteFile } from "../src/core/fs-utils.js";
@@ -25,6 +25,11 @@ const JOBS = [
 export async function buildPngIcons({ distDir, logger = null } = {}) {
   if (!distDir) {
     throw new Error("distDir wajib diisi untuk buildPngIcons.");
+  }
+  try {
+    await stat(FONT_PATH);
+  } catch {
+    throw new Error(`Font aksara Jawa tidak ditemukan di ${FONT_PATH} (cek OFL.txt di folder yang sama). Tanpa font ini render glyph tidak deterministik, ikon PNG dibatalkan.`);
   }
   const files = [];
   for (const [svgName, pngName, width] of JOBS) {

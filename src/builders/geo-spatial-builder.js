@@ -4,7 +4,7 @@ import path from "node:path";
 import { createGunzip } from "node:zlib";
 import readline from "node:readline";
 import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
-import { readJsonLenient } from "./read-lenient.js";
+import { readJsonLenient, toFiniteNumber } from "./read-lenient.js";
 
 const STEP_DEG = 0.25;
 
@@ -30,7 +30,9 @@ async function iterateNdjsonFallback(distDir, onSchool) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
-        onSchool(JSON.parse(trimmed));
+        const obj = JSON.parse(trimmed);
+        if (obj && typeof obj === "object") onSchool(obj);
+        // baris korup atau JSON valid bukan objek (null/angka/string) dilewati
       } catch {
         // skip baris korup
       }
@@ -66,7 +68,9 @@ async function iterateSchools(distDir, onSchool, logger = null) {
     for (const sf of shardFiles) {
       const shard = await readJsonLenient(path.join(provPath, sf), null, logger);
       if (!shard || !Array.isArray(shard.data)) continue;
-      for (const s of shard.data) onSchool(s);
+      for (const s of shard.data) {
+        if (s && typeof s === "object") onSchool(s);
+      }
     }
   }
 }
@@ -108,9 +112,9 @@ export async function buildGeoSpatialAndPostal({ distDir, clean = true, logger =
     const distCode = dap.district_code || school.district_code || null;
     const distName = dap.district_name || school.district_name || null;
 
-    const lat = school.coordinates?.lat;
-    const lng = school.coordinates?.lng;
-    if (typeof lat === "number" && typeof lng === "number" && Number.isFinite(lat) && Number.isFinite(lng)) {
+    const lat = toFiniteNumber(school.coordinates?.lat);
+    const lng = toFiniteNumber(school.coordinates?.lng);
+    if (lat !== null && lng !== null) {
       const key = tileKey(lat, lng, STEP_DEG);
       if (!tiles.has(key)) tiles.set(key, []);
       tiles.get(key).push({

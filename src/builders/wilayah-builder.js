@@ -12,7 +12,9 @@ import { escapeCsvCell as csvEscape } from "../utils/normalizer.js";
 
 function safeCode(val, fallback = "00") {
   const cleaned = String(val ?? "").replace(/[^A-Za-z0-9_-]+/g, "");
-  return cleaned || fallback;
+  if (!cleaned) return fallback;
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(cleaned)) return `${cleaned}_`;
+  return cleaned;
 }
 
 function* wilayahCsvGenerator(provinces, regencies) {
@@ -61,6 +63,17 @@ function* wilayahCsvGenerator(provinces, regencies) {
 
 function* singleStringChunk(str) {
   yield str;
+}
+
+// FeatureCollection besar (552 poligon kab/kota) tidak boleh di-JSON.stringify
+// sekaligus: string raksasa + salinan gzip menekan heap hingga OOM. Hasil byte
+// identik dengan stringify satu objek (urutan kunci sama).
+function* featureCollectionChunks(name, features, generatedAt) {
+  yield `{"type":"FeatureCollection","name":${JSON.stringify(name)},"generated_at":${JSON.stringify(generatedAt)},"features":[`;
+  for (let i = 0; i < features.length; i += 1) {
+    yield (i === 0 ? "" : ",") + JSON.stringify(features[i]);
+  }
+  yield "]}";
 }
 
 async function loadExistingSchoolCounts(v1Dir) {
@@ -115,9 +128,16 @@ export async function buildWilayahStaticApi({
 
   // Array kosong itu truthy: tanpa guard panjang, index nasional kosong
   // terbit diam-diam (pola sama seperti guard desa/PT yang menolak snapshot 0).
-  if (!Array.isArray(provPayload?.data) || provPayload.data.length === 0 || !Array.isArray(regPayload?.data) || regPayload.data.length === 0) {
+  // Entri null/bukan-objek (JSON valid bentuk salah) disaring di sini.
+  const provRows = Array.isArray(provPayload?.data)
+    ? provPayload.data.filter((p) => p && typeof p === "object")
+    : [];
+  const regRows = Array.isArray(regPayload?.data)
+    ? regPayload.data.filter((r) => r && typeof r === "object")
+    : [];
+  if (provRows.length === 0 || regRows.length === 0) {
     throw new Error(
-      `Data wilayah mentah kosong di ${wilayahRawDir} (provinsi=${provPayload?.data?.length ?? 0}, kab/kota=${regPayload?.data?.length ?? 0}). Jalankan 'npm run scrape:wilayah' dulu.`
+      `Data wilayah mentah kosong di ${wilayahRawDir} (provinsi=${provRows.length}, kab/kota=${regRows.length}). Jalankan 'npm run scrape:wilayah' dulu.`
     );
   }
 
@@ -138,12 +158,12 @@ export async function buildWilayahStaticApi({
   const v1Dir = path.join(distDir, "v1");
   const { provCounts, regCounts } = await loadExistingSchoolCounts(v1Dir);
 
-  const provinces = provPayload.data.map((p) => ({
+  const provinces = provRows.map((p) => ({
     ...p,
     school_count: provCounts.get(p.dapodik_code) ?? null,
   }));
 
-  const regencies = regPayload.data.map((r) => {
+  const regencies = regRows.map((r) => {
     const geoFallback = regGeoLookup.get(r.dapodik_code);
     return {
       ...r,
@@ -247,12 +267,13 @@ export async function buildWilayahStaticApi({
   };
   await writeJsonAtomic(path.join(geoOutDir, "provinces.geojson"), provincesFeatureCollection);
 
-  let provinceGeoFiles = 0;
+  const provinceGeoKeys = new Set();
   for (const feat of geoFeatures) {
     const key = safeCode(feat?.properties?.kemendagri_code || feat?.properties?.dapodik_code);
+    provinceGeoKeys.add(key);
     await writeJsonAtomic(path.join(geoOutDir, "provinsi", `${key}.geojson`), feat);
-    provinceGeoFiles += 1;
   }
+  const provinceGeoFiles = provinceGeoKeys.size;
 
   let regencyGeoFiles = 0;
   if (regGeoFeatures.length > 0) {
@@ -308,7 +329,7 @@ export async function buildWilayahStaticApi({
     const geoGzPath = path.join(releasesDir, "provinces-indonesia.geojson.gz");
     await writeGzipLinesAtomic(
       geoGzPath,
-      singleStringChunk(JSON.stringify(provincesFeatureCollection))
+      featureCollectionChunks("indonesia-provinces-38", geoFeatures, provincesFeatureCollection.generated_at)
     );
     releaseArtifacts.push("releases/provinces-indonesia.geojson.gz");
 
@@ -316,14 +337,7 @@ export async function buildWilayahStaticApi({
       const regGeoGzPath = path.join(releasesDir, "regencies-indonesia.geojson.gz");
       await writeGzipLinesAtomic(
         regGeoGzPath,
-        singleStringChunk(
-          JSON.stringify({
-            type: "FeatureCollection",
-            name: "indonesia-regencies",
-            generated_at: new Date().toISOString(),
-            features: regGeoFeatures,
-          })
-        )
+        featureCollectionChunks("indonesia-regencies", regGeoFeatures, new Date().toISOString())
       );
       releaseArtifacts.push("releases/regencies-indonesia.geojson.gz");
     }

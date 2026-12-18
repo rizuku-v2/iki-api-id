@@ -7,13 +7,51 @@ export class IkiApiError extends Error {
   }
 }
 
+// Huruf tanpa dekomposisi NFKD (ß, ø, æ, ...) dipetakan eksplisit agar sama
+// di JS/Python/PHP; tanpa ini ß hilang di JS tapi jadi "ss" via iconv PHP.
+const NORMALIZE_EXTRA = {
+  "ß": "ss",
+  "æ": "ae",
+  "œ": "oe",
+  "ø": "o",
+  "ł": "l",
+  "đ": "d",
+  "ð": "d",
+  "þ": "th",
+  "ı": "i",
+  "ŋ": "n",
+};
+
 function normalizeQuery(str) {
   return String(str ?? "")
     .toLowerCase()
+    .replace(/[ßæœøłđðþıŋ]/g, (ch) => NORMALIZE_EXTRA[ch])
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+}
+
+// parseInt awalan dengan fallback eksplisit: 0 adalah nilai valid (lalu di-clamp),
+// bukan pemicu fallback seperti operator ||. Selaras _safe_int Python / toInt PHP.
+function safeInt(value, fallback) {
+  const v = Number.parseInt(String(value ?? "").trim(), 10);
+  return Number.isNaN(v) ? fallback : v;
+}
+
+// Desimal ketat untuk lat/lng/radius: heksadesimal ("0x10"), underscore ("1_0")
+// dan string kosong ditolak agar selaras Python (float strict) dan PHP (is_numeric).
+function strictDecimal(value) {
+  if (typeof value === "number") return value;
+  if (typeof value === "boolean" || value == null) return NaN;
+  const s = String(value).trim();
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)) return NaN;
+  return Number(s);
+}
+
+function safeFloat(value, fallback) {
+  const v = strictDecimal(value);
+  return Number.isFinite(v) ? v : fallback;
 }
 
 export function haversineKm(lat1, lng1, lat2, lng2) {
@@ -93,6 +131,7 @@ export class IkiApiClient {
         ? options.timeoutMs
         : 15000;
     this.cache = new Map();
+    this.inflight = new Map();
 
     if (typeof this.fetchImpl !== "function") {
       throw new Error("fetch API tidak tersedia di runtime ini.");
@@ -114,6 +153,23 @@ export class IkiApiClient {
       return cached;
     }
 
+    // Anti stampede: request konkuren URL sama menumpang 1 fetch; gagal-tunggal
+    // tidak meracuni cache maupun request berikut (penanda dihapus saat settle).
+    if (useCache) {
+      const ongoing = this.inflight.get(url);
+      if (ongoing) return ongoing;
+      const task = this.fetchRemote(url, cleanRel, true);
+      this.inflight.set(url, task);
+      const forget = () => {
+        if (this.inflight.get(url) === task) this.inflight.delete(url);
+      };
+      task.then(forget, forget);
+      return task;
+    }
+    return this.fetchRemote(url, cleanRel, false);
+  }
+
+  async fetchRemote(url, cleanRel, useCache = true) {
     const fetchFn = this.fetchImpl;
     const timeoutMs = Number.isFinite(this.timeoutMs) && this.timeoutMs > 0 ? this.timeoutMs : 0;
     let res;
@@ -248,7 +304,7 @@ export class IkiApiClient {
   async searchPostalCodes(query, { limit = 20 } = {}) {
     const idx = await this.fetchJson("/v1/postal/index.json");
     const q = normalizeQuery(query);
-    const maxItems = Math.max(1, Math.min(200, limit));
+    const maxItems = Math.max(1, Math.min(200, safeInt(limit, 20)));
     const results = [];
     for (const item of idx.items || []) {
       const hay = normalizeQuery(
@@ -289,7 +345,7 @@ export class IkiApiClient {
 
   getSchoolsByDistrict(provinceCode, districtCode) {
     return this.fetchJson(
-      `/v1/schools/district/${encodeURIComponent(provinceCode)}/${encodeURIComponent(districtCode)}.json`
+      `/v1/schools/district/${encodeURIComponent(String(provinceCode ?? "").trim())}/${encodeURIComponent(String(districtCode ?? "").trim())}.json`
     );
   }
 
@@ -328,7 +384,7 @@ export class IkiApiClient {
   }
 
   async searchVillages(query = "", { regencyCode = "", limit = 50 } = {}) {
-    const maxItems = Math.max(1, Math.min(500, Number.parseInt(String(limit), 10) || 50));
+    const maxItems = Math.max(1, Math.min(500, safeInt(limit, 50)));
     const qNorm = normalizeQuery(query);
     const qTerms = qNorm ? qNorm.split(" ") : [];
     const regFilter = String(regencyCode ?? "").replace(/\D+/g, "");
@@ -362,7 +418,7 @@ export class IkiApiClient {
   }
 
   async searchUniversities(query = "", { province = "", limit = 50 } = {}) {
-    const maxItems = Math.max(1, Math.min(500, Number.parseInt(String(limit), 10) || 50));
+    const maxItems = Math.max(1, Math.min(500, safeInt(limit, 50)));
     const all = await this.getUniversities();
     const qNorm = normalizeQuery(query);
     const qTerms = qNorm ? qNorm.split(" ") : [];
@@ -386,17 +442,20 @@ export class IkiApiClient {
     accreditation = "",
     limit = 30,
   } = {}) {
-    const latNum = Number(lat);
-    const lngNum = Number(lng);
+    const latNum = strictDecimal(lat);
+    const lngNum = strictDecimal(lng);
     if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) {
       throw new Error("Parameter lat dan lng numerik wajib diisi.");
     }
-    const radius = Math.max(0.1, Math.min(100, Number(radiusKm) || 5));
-    const maxItems = Math.max(1, Math.min(200, Number.parseInt(String(limit), 10) || 30));
+    const radius = Math.max(0.1, Math.min(100, safeFloat(radiusKm, 5)));
+    const maxItems = Math.max(1, Math.min(200, safeInt(limit, 30)));
 
     const manifest = await this.fetchJson("/v1/geo-index/manifest.json");
-    const step = Number(manifest.step_deg) || 0.25;
-    const availableTiles = manifest.tiles || {};
+    // Manifest null/rusak tidak boleh TypeError; step non-positif/aneh jatuh
+    // ke 0.25 selaras PHP (guard <= 0) dan Python.
+    const stepRaw = safeFloat(manifest?.step_deg, 0.25);
+    const step = stepRaw > 0 ? stepRaw : 0.25;
+    const availableTiles = manifest?.tiles || {};
 
     const latDelta = radius / 111.0;
     const cosLat = Math.max(0.1, Math.cos((latNum * Math.PI) / 180));
@@ -482,7 +541,7 @@ export class IkiApiClient {
   async searchWilayah(query, { level = "all", limit = 20 } = {}) {
     const index = await this.fetchJson("/v1/search/wilayah.json");
     const q = normalizeQuery(query);
-    const maxItems = Math.max(1, Math.min(200, limit));
+    const maxItems = Math.max(1, Math.min(200, safeInt(limit, 20)));
     const matches = [];
 
     const checkList = (arr, typeName) => {
@@ -596,8 +655,8 @@ export class IkiApiClient {
     page = 1,
     limit = 20,
   } = {}) {
-    const safePage = Math.max(1, Number.parseInt(String(page), 10) || 1);
-    const safeLimit = Math.max(1, Math.min(100, Number.parseInt(String(limit), 10) || 20));
+    const safePage = Math.max(1, safeInt(page, 1));
+    const safeLimit = Math.max(1, Math.min(100, safeInt(limit, 20)));
 
     const cleanNpsn = String(npsn || "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
     const qAsNpsn = !cleanNpsn && /^(\d{8}|[A-Z]\d{7})$/i.test(String(q).trim())
@@ -669,7 +728,7 @@ export class IkiApiClient {
         if (statusUpper && String(item.s || "").toUpperCase() !== statusUpper) continue;
         if (accUpper && String(item.a || "").toUpperCase() !== accUpper) continue;
         if (distFilter && item.dc !== distFilter) continue;
-        if (hasCoordinates && (item.lt === null || item.lg === null)) continue;
+        if (hasCoordinates && (item.lt == null || item.lg == null)) continue;
 
         if (qTerms.length > 0) {
           const hay = normalizeQuery(`${item.n} ${item.m} ${item.dn || ""} ${item.ad || ""}`);

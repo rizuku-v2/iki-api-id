@@ -65,7 +65,9 @@ export default {
     const pathname = url.pathname.replace(/\/+$/, "") || "/";
     const params = url.searchParams;
     const upstreamBase = env.IKI_UPSTREAM_URL || "https://rizuku-v2.github.io/iki-api-id";
-    const ttlSec = Number.parseInt(String(env.IKI_CACHE_TTL || "1800"), 10) || 1800;
+    // "0" valid (revalidasi tiap request), negatif dijepit 0, sampah ke default.
+    const parsedTtl = Number.parseInt(String(env.IKI_CACHE_TTL ?? "1800"), 10);
+    const ttlSec = Number.isFinite(parsedTtl) ? Math.max(0, parsedTtl) : 1800;
 
     if (env.IKI_API_KEY && pathname !== "/" && pathname !== "/v1/health") {
       const headerKey = (request.headers.get("x-api-key") || "").trim();
@@ -210,11 +212,19 @@ export default {
         const kec = String(params.get("kecamatan") || params.get("kecamatan_code") || "");
         const reg = String(params.get("regency") || params.get("regency_code") || "");
         if (kec) {
-          const data = await client.getVillagesByRegency(kec.slice(0, 4));
+          // Kode tanpa digit melempar di SDK; tanpa guard ini jadi 500.
+          const regPart = kec.replace(/\D+/g, "").slice(0, 4);
+          if (!regPart) {
+            return jsonResponse({ ok: false, error: "Parameter 'kecamatan' harus kode numerik." }, 400, 0);
+          }
+          const data = await client.getVillagesByRegency(regPart);
           const dist = (data.districts || []).find((d) => d.kemendagri_code === kec) || null;
           return jsonResponse({ ok: true, total: dist ? dist.village_count : 0, data: dist ? dist.villages : [] }, 200, ttlSec);
         }
         if (reg) {
+          if (!reg.replace(/\D+/g, "")) {
+            return jsonResponse({ ok: false, error: "Parameter 'regency' harus kode numerik." }, 400, 0);
+          }
           const data = await client.getVillagesByRegency(reg);
           return jsonResponse({ ok: true, total: data.total_villages, data }, 200, ttlSec);
         }

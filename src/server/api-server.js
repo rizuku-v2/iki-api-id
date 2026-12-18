@@ -21,7 +21,7 @@ function createLocalFsFetch(distDir) {
         json: async () => JSON.parse(text),
       };
     } catch (err) {
-      if (err && err.code === "ENOENT") {
+      if (err && (err.code === "ENOENT" || err.code === "EISDIR")) {
         return { ok: false, status: 404, json: async () => ({ error: "Not found" }) };
       }
       throw err;
@@ -178,6 +178,11 @@ export function createIkiApiServer({
     }
 
     if (req.method !== "GET") {
+      try {
+        res.setHeader("Allow", "GET, OPTIONS");
+      } catch {
+        // abaikan, lihat sendJson
+      }
       sendJson(req, res, 405, { ok: false, error: "Method Not Allowed. Hanya GET didukung." });
       return;
     }
@@ -235,7 +240,7 @@ export function createIkiApiServer({
             ok: true,
             service: "IkiApi Self-Hosted REST API",
             version: "1.2.0",
-            uptime_sec: Math.floor((Date.now() - startedAt) / 1000),
+            uptime_sec: Math.max(0, Math.floor((Date.now() - startedAt) / 1000)),
             maintainer: "RizukiDesz (https://www.rizuku.my.id/)",
             dataset_generated_at: catalog?.generated_at || null,
             endpoints: [
@@ -417,12 +422,22 @@ export function createIkiApiServer({
         const kec = String(params.get("kecamatan") || params.get("kecamatan_code") || "");
         const reg = String(params.get("regency") || params.get("regency_code") || "");
         if (kec) {
-          const data = await client.getVillagesByRegency(kec.slice(0, 4));
+          // Kode tanpa digit melempar di SDK; tanpa guard ini jadi 500.
+          const regPart = kec.replace(/\D+/g, "").slice(0, 4);
+          if (!regPart) {
+            sendJson(req, res, 400, { ok: false, error: "Parameter 'kecamatan' harus kode numerik." });
+            return;
+          }
+          const data = await client.getVillagesByRegency(regPart);
           const dist = (data.districts || []).find((d) => d.kemendagri_code === kec) || null;
           sendJson(req, res, 200, { ok: true, total: dist ? dist.village_count : 0, data: dist ? dist.villages : [] });
           return;
         }
         if (reg) {
+          if (!reg.replace(/\D+/g, "")) {
+            sendJson(req, res, 400, { ok: false, error: "Parameter 'regency' harus kode numerik." });
+            return;
+          }
           const data = await client.getVillagesByRegency(reg);
           sendJson(req, res, 200, { ok: true, total: data.total_villages, data });
           return;
@@ -510,6 +525,11 @@ export function createIkiApiServer({
       sendJson(req, res, 500, { ok: false, error: "Internal server error." });
     }
   });
+
+  // Slow-loris: pengirim header/body tetesan diputus eksplisit, tidak
+  // mengandalkan default Node (60 dtk header / 300 dtk request).
+  server.headersTimeout = 15000;
+  server.requestTimeout = 30000;
 
   return { server, client };
 }

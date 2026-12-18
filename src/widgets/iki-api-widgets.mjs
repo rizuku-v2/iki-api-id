@@ -99,7 +99,8 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
 
   constructor() {
     super();
-    this.attachShadow({ mode: "open" });
+    // SSR/Node: HTMLElement pengganti tanpa attachShadow tidak boleh crash.
+    if (typeof this.attachShadow === "function") this.attachShadow({ mode: "open" });
     this.state = { province: null, regency: null, district: null };
     this._seq = 0;
   }
@@ -113,9 +114,21 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
     return this._client;
   }
 
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (oldValue === newValue || !this.shadowRoot?.getElementById("prov")) return;
+    // base-url dinamis memuat ulang agar opsi tidak basi menunjuk host lama.
+    if (name === "base-url") this.loadProvinces();
+  }
+
   connectedCallback() {
+    if (!this.shadowRoot) return;
     this.render();
     this.loadProvinces();
+  }
+
+  disconnectedCallback() {
+    // Batalkan validitas fetch dalam-jalan agar tidak menulis ke DOM lepas.
+    this._seq += 1;
   }
 
   render() {
@@ -146,6 +159,7 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
   }
 
   async loadProvinces() {
+    if (!this.shadowRoot) return;
     const sel = this.shadowRoot.getElementById("prov");
     try {
       const provs = await this.getClient().getProvinces({ national: true });
@@ -265,7 +279,8 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
 
   constructor() {
     super();
-    this.attachShadow({ mode: "open" });
+    // SSR/Node: HTMLElement pengganti tanpa attachShadow tidak boleh crash.
+    if (typeof this.attachShadow === "function") this.attachShadow({ mode: "open" });
     this._timer = null;
     this._seq = 0;
   }
@@ -273,7 +288,7 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue || !this.shadowRoot?.getElementById("q")) return;
     // Perubahan filter saat runtime langsung memicu pencarian ulang bila ada query.
-    if ((name === "regency-code" || name === "stage") && this.shadowRoot.getElementById("q").value.trim().length >= 2) {
+    if ((name === "regency-code" || name === "stage" || name === "base-url") && this.shadowRoot.getElementById("q").value.trim().length >= 2) {
       this.search(this.shadowRoot.getElementById("q").value.trim());
     }
     if (name === "placeholder") {
@@ -291,6 +306,7 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
   }
 
   connectedCallback() {
+    if (!this.shadowRoot) return;
     const placeholder =
       this.getAttribute("placeholder") || "Ketik nama sekolah atau NPSN (mis. SMAN 1 Depok)...";
     const safePlaceholder = String(placeholder).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -311,7 +327,14 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
     });
   }
 
+  disconnectedCallback() {
+    clearTimeout(this._timer);
+    this._timer = null;
+    this._seq += 1;
+  }
+
   async search(query) {
+    if (!this.shadowRoot) return;
     const stEl = this.shadowRoot.getElementById("st");
     const listEl = this.shadowRoot.getElementById("list");
     const mySeq = ++this._seq;

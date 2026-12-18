@@ -167,6 +167,7 @@ export interface IkiApiClientOptions {
 export class IkiApiClient {
   baseUrl: string;
   timeoutMs: number;
+  maxCacheEntries: number;
   fetchJson<T = any>(relativePath: string, options?: { useCache?: boolean }): Promise<T>;
   resolveCandidateRegencyCodes(options: { q?: string; regencyCode?: string; provinceCode?: string; districtCode?: string }): Promise<string[]>;
   constructor(options?: string | IkiApiClientOptions);
@@ -175,7 +176,7 @@ export class IkiApiClient {
   getSummary(): Promise<Record<string, unknown>>;
   getQualityReport(): Promise<Record<string, unknown>>;
   getDiffLatest(): Promise<Record<string, unknown>>;
-  getChangelog(): Promise<Record<string, unknown>>;
+  getChangelog(): Promise<Array<Record<string, unknown>>>;
   getNationalAnalytics(): Promise<Record<string, unknown>>;
   getRankings(): Promise<Record<string, unknown>>;
   getProvinceAnalytics(provinceCode: string): Promise<Record<string, unknown>>;
@@ -203,3 +204,8 @@ export class IkiApiClient {
 }
 
 export function createIkiApiClient(options?: string | IkiApiClientOptions): IkiApiClient;
+
+// Kompatibilitas mundur: nama lama sebelum rebrand (cermin runtime).
+export const NusaDataError: typeof IkiApiError;
+export const NusaDataClient: typeof IkiApiClient;
+export const createNusaDataClient: typeof createIkiApiClient;

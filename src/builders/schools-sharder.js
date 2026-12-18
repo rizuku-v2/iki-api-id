@@ -101,7 +101,11 @@ function safePathSegment(val, fallback = "unknown") {
   const clean = String(val || "")
     .replace(/[^A-Za-z0-9_-]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  return clean || fallback;
+  if (!clean) return fallback;
+  // Nama cadangan Windows (CON, NUL, COM1, ...) + ".json" tetap cadangan:
+  // tulis shard gagal di Windows. Sufiks "_" hanya untuk kasus ini.
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(clean)) return `${clean}_`;
+  return clean;
 }
 
 function* ndjsonGenerator(sortedNpsnKeys, schoolMap) {
@@ -184,6 +188,7 @@ export async function buildSchoolsStaticApi({
   let duplicateSkipped = 0;
   let invalidSkipped = 0;
   let corruptSkipped = 0;
+  let shapeSkipped = 0;
   let enrichedCount = 0;
 
   for (const filePath of inputFiles) {
@@ -200,7 +205,11 @@ export async function buildSchoolsStaticApi({
       }
       throw err;
     }
-    if (!payload || !Array.isArray(payload.schools)) continue;
+    if (!payload || !Array.isArray(payload.schools)) {
+      shapeSkipped += 1;
+      logger?.warn(`Lewati file mentah bentuk salah (JSON valid tanpa array schools): ${filePath}`);
+      continue;
+    }
 
     for (const rawSchool of payload.schools) {
       const safeNpsn = normalizeNpsn(rawSchool?.npsn);
@@ -225,10 +234,21 @@ export async function buildSchoolsStaticApi({
       const regName = normalizeWilayahName(dap.regency_name || "") || "Tidak Diketahui";
 
       const distName = normalizeWilayahName(dap.district_name || "") || "Tidak Diketahui";
-      const distCode = safePathSegment(
+      let distCode = safePathSegment(
         dap.district_code || `${regCode}-${slugify(distName)}`,
         `${regCode}-unknown`
       );
+      // Kode sama dipakai dua kab/kota dalam satu provinsi (mis. "001"
+      // telanjang): bucket + file shard tertimpa, satu kecamatan hilang
+      // diam-diam. Hanya yang tabrakan yang dikualifikasi kab/kota.
+      let distBucketKey = `${provCode}/${distCode}`;
+      const clashingBucket = byDistrictKeys.get(distBucketKey);
+      if (clashingBucket && clashingBucket.regency_code !== regCode) {
+        const bare = distCode;
+        distCode = `${regCode}-${distCode}`;
+        distBucketKey = `${provCode}/${distCode}`;
+        logger?.warn(`Kode kecamatan '${bare}' dipakai ${clashingBucket.regency_code} dan ${regCode}, pakai '${distCode}' agar shard tidak tertimpa.`);
+      }
 
       const normalizedName = normalizeSchoolName(rawSchool.name_raw || rawSchool.name || "") || rawSchool.name;
       const normalizedAddr = normalizeAddress(rawSchool.address) ?? rawSchool.address ?? null;
@@ -272,8 +292,8 @@ export async function buildSchoolsStaticApi({
       }
       regencyMap.get(regCode).school_count += 1;
 
-      if (!districtMap.has(distCode)) {
-        districtMap.set(distCode, {
+      if (!districtMap.has(distBucketKey)) {
+        districtMap.set(distBucketKey, {
           code: distCode,
           regency_code: regCode,
           province_code: provCode,
@@ -281,7 +301,7 @@ export async function buildSchoolsStaticApi({
           school_count: 0,
         });
       }
-      districtMap.get(distCode).school_count += 1;
+      districtMap.get(distBucketKey).school_count += 1;
 
       const stageKey = school.stage || "LAINNYA";
       stageCounts[stageKey] = (stageCounts[stageKey] || 0) + 1;
@@ -290,7 +310,6 @@ export async function buildSchoolsStaticApi({
       else if (school.status === "S") statusCounts.S += 1;
       else statusCounts.unknown += 1;
 
-      const distBucketKey = `${provCode}/${distCode}`;
       if (!byDistrictKeys.has(distBucketKey)) {
         byDistrictKeys.set(distBucketKey, {
           province_code: provCode,
@@ -311,7 +330,7 @@ export async function buildSchoolsStaticApi({
   // build PT dan desa yang menolak snapshot kosong).
   if (dedupedByNpsn.size === 0) {
     throw new Error(
-      `Tidak ada sekolah valid dari ${inputFiles.length} file mentah di ${schoolsRawDir} (invalid=${invalidSkipped}, file_korup=${corruptSkipped}). Periksa hasil scrape.`
+      `Tidak ada sekolah valid dari ${inputFiles.length} file mentah di ${schoolsRawDir} (invalid=${invalidSkipped}, file_korup=${corruptSkipped}, bentuk_salah=${shapeSkipped}). Periksa hasil scrape.`
     );
   }
 
@@ -417,6 +436,7 @@ export async function buildSchoolsStaticApi({
       duplicates_skipped: duplicateSkipped,
       invalid_skipped: invalidSkipped,
       corrupt_files_skipped: corruptSkipped,
+      shape_files_skipped: shapeSkipped,
     },
     by_status: statusCounts,
     by_stage: Object.fromEntries(

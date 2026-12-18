@@ -55,6 +55,7 @@ export async function buildDiffAndChangelog({ dataDir, distDir, updateBaseline =
 
   let added = 0;
   let removed = 0;
+  let previousCount = 0;
   let accreditationChanged = 0;
   const addedSample = [];
   const removedSample = [];
@@ -68,10 +69,11 @@ export async function buildDiffAndChangelog({ dataDir, distDir, updateBaseline =
   } else {
     const prevMap = new Map();
     for (const entry of baseline.npsn_list) {
-      if (typeof entry === "string") prevMap.set(entry, {});
-      else if (entry && entry.npsn) prevMap.set(String(entry.npsn), entry);
+      if (typeof entry === "string" || typeof entry === "number") prevMap.set(String(entry), {});
+      else if (entry && entry.npsn != null) prevMap.set(String(entry.npsn), entry);
     }
     const prevSet = new Set(prevMap.keys());
+    previousCount = prevSet.size;
 
     for (const npsn of currentNpsn) {
       if (!prevSet.has(npsn)) {
@@ -104,7 +106,7 @@ export async function buildDiffAndChangelog({ dataDir, distDir, updateBaseline =
     is_initial_snapshot: isInitial,
     totals: {
       current_schools: currentMap.size,
-      previous_schools: isInitial ? 0 : (baseline.npsn_list?.length ?? 0),
+      previous_schools: isInitial ? 0 : previousCount,
       added,
       removed,
       accreditation_changed: accreditationChanged,
@@ -125,7 +127,7 @@ export async function buildDiffAndChangelog({ dataDir, distDir, updateBaseline =
   const changelogPath = path.join(v1Dir, "changelog.json");
   const prevLog = await readJsonLenient(changelogPath, [], logger);
   const prevEntries = Array.isArray(prevLog) ? prevLog : prevLog?.entries;
-  const entries = Array.isArray(prevEntries) ? prevEntries : [];
+  const entries = (Array.isArray(prevEntries) ? prevEntries : []).filter((e) => e && typeof e === "object");
   const newEntry = {
     date: generatedAt.slice(0, 10),
     generated_at: generatedAt,

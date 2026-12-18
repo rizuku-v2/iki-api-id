@@ -94,7 +94,7 @@ jobs:
         run: npm ci
 
       - name: Restore snapshot baseline cache for diff tracking
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: data/baselines
           key: iki-api-baseline-${{ github.run_id }}
@@ -145,17 +145,22 @@ jobs:
 
       - name: Resolve effective mode (jadwal = national-enriched 38 provinsi)
         id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_PROVS: ${{ inputs.enriched_provinces }}
         run: |
           # Run jadwal (cron) tidak punya inputs: tanpa ini overlay dilewati dan GPS live terhapus.
+          # Inputs lewat env (bukan interpolasi) agar payload dispatch tak tereksekusi shell.
           derive_provs() {
             node -e "const p=require('./data/raw/wilayah/provinces-national.json');console.log(p.data.map(x=>x.dapodik_code).join(','))"
           }
-          if [ "${{ github.event_name }}" = "schedule" ] || [ -z "${{ inputs.mode }}" ]; then
+          if [ "$EVENT_NAME" = "schedule" ] || [ -z "$INPUT_MODE" ]; then
             MODE="national-enriched"
             PROVS=$(derive_provs)
           else
-            MODE="${{ inputs.mode }}"
-            PROVS="${{ inputs.enriched_provinces }}"
+            MODE="$INPUT_MODE"
+            PROVS="$INPUT_PROVS"
             # Daftar dikosongkan manual = GPS 38 provinsi hilang diam-diam. Tolak.
             if [ "$MODE" = "national-enriched" ] && [ -z "$(echo "$PROVS" | tr -d '[:space:],')" ]; then
               echo "Daftar enriched_provinces kosong, pakai 38 provinsi dari raw wilayah."
@@ -170,9 +175,11 @@ jobs:
         if: ${{ steps.resolve.outputs.mode == 'national-enriched' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OVERLAY_PROVS: ${{ steps.resolve.outputs.provinces }}
         run: |
           mkdir -p /tmp/enriched /tmp/enriched-dl
-          echo "${{ steps.resolve.outputs.provinces }}" | tr ',' '\n' | while read -r PROV; do
+          rm -f /tmp/enriched-skipped.txt
+          echo "$OVERLAY_PROVS" | tr ',' '\n' | while read -r PROV; do
             PROV="$(echo "$PROV" | tr -d '[:space:]')"
             [ -z "$PROV" ] && continue
             echo "--- Unduh enrich $PROV dari tag prov-$PROV ---"
@@ -193,8 +200,19 @@ jobs:
             done
             if [ -z "$OK" ]; then
               echo "WARN: rilis prov-$PROV tak terunduh setelah 3x, lewati (GPS provinsi ini kosong di build ini)."
+              echo "$PROV" >> /tmp/enriched-skipped.txt
             fi
           done
+          # Loop di atas jalan di subshell pipa: baca celah dari file, bukan variabel.
+          if [ -s /tmp/enriched-skipped.txt ]; then
+            {
+              echo "## Peringatan overlay GPS"
+              echo "Provinsi tanpa GPS di build ini (rilis prov-* tak terunduh 3x):"
+              echo ""
+              tr '\n' ' ' < /tmp/enriched-skipped.txt
+              echo ""
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           # MERGE (bukan timpa): field enrich mengisi kekosongan scrape segar.
           # Sekolah baru upstream dipertahankan, sekolah tutup tetap hilang.
           node scripts/overlay-enriched.mjs --fresh data/raw/schools/regencies --enriched /tmp/enriched
@@ -221,6 +239,13 @@ jobs:
         run: |
           npm run build:all
           npm run validate:strict
+
+      - name: Save snapshot baseline cache (hanya dari build hijau)
+        if: success()
+        uses: actions/cache/save@v6
+        with:
+          path: data/baselines
+          key: iki-api-baseline-${{ github.run_id }}
 
       - name: Prepare lean GitHub Pages bundle (exclude heavy .gz releases)
         run: |
@@ -278,7 +303,17 @@ jobs:
           git add -A
           git commit -qm "Site $(date -u +%Y-%m-%dT%H:%MZ) @ ${GITHUB_SHA::12}"
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git push --force --quiet origin gh-pages
+          # Push gagal = retry run berarti scrape ulang berjam-jam. Coba 3x dulu.
+          PUSHED=""
+          for attempt in 1 2 3; do
+            if git push --force --quiet origin gh-pages; then
+              PUSHED=1
+              break
+            fi
+            echo "WARN: push gh-pages percobaan $attempt gagal, tunggu 30 dtk..."
+            sleep 30
+          done
+          [ -n "$PUSHED" ] || { echo "FATAL: push gh-pages gagal 3x"; exit 1; }
           echo "OK: gh-pages mirror pushed ($(git ls-files | wc -l) files)."
 
       - name: Purge jsDelivr entry files (anti-stale @branch)
@@ -298,9 +333,22 @@ jobs:
         run: |
           TAG="latest"
           DATE_STR=$(date -u +"%Y-%m-%d %H:%M UTC")
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/releases/* --clobber
-            gh release edit "$TAG" --notes "IkiApi Validated Open Dataset Snapshot, updated $DATE_STR"
-          else
-            gh release create "$TAG" dist/releases/*               --title "IkiApi Latest Validated Open Datasets"               --notes "IkiApi Validated Open Dataset Snapshot, updated $DATE_STR"
-          fi
+          publish_release() {
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" dist/releases/* --clobber
+              gh release edit "$TAG" --notes "IkiApi Validated Open Dataset Snapshot, updated $DATE_STR"
+            else
+              gh release create "$TAG" dist/releases/* --title "IkiApi Latest Validated Open Datasets" --notes "IkiApi Validated Open Dataset Snapshot, updated $DATE_STR"
+            fi
+          }
+          # Upload idempoten (--clobber): aman diulang tanpa rilis kotor.
+          OK=""
+          for attempt in 1 2 3; do
+            if publish_release; then
+              OK=1
+              break
+            fi
+            echo "WARN: upload rilis latest percobaan $attempt gagal, tunggu 30 dtk..."
+            sleep 30
+          done
+          [ -n "$OK" ] || { echo "FATAL: upload rilis latest gagal 3x"; exit 1; }

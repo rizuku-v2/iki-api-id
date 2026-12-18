@@ -129,6 +129,66 @@ function parseNonNegativeInt(val) {
   return Number.isInteger(num) && num >= 0 ? num : null;
 }
 
+// Flag sah per perintah: typo (--noreleases, --konkurensi) dulu diam-diam
+// diabaikan dan perintah jalan dengan nilai bawaan yang mengejutkan.
+const KNOWN_FLAGS = {
+  global: new Set(["help", "doctor", "status", "normalize", "reset"]),
+  "scrape:schools": new Set(["province", "regency", "shard", "regency-concurrency", "limit-regencies", "limit", "enrich", "limit-enrich", "concurrency", "delay", "retry-failed", "fresh"]),
+  "scrape:wilayah": new Set(["no-kabupaten-geo", "fresh"]),
+  "scrape:villages": new Set(["fresh", "source"]),
+  "scrape:universities": new Set(["keyword", "seed-csv", "fresh"]),
+  "enrich:schools": new Set(["province", "regency", "shard", "limit", "limit-enrich", "concurrency", "delay"]),
+  "build:schools": new Set(["no-releases"]),
+  "build:wilayah": new Set(["no-releases"]),
+  "build:universities": new Set([]),
+  "build:villages": new Set([]),
+  "build:search": new Set([]),
+  "build:geo": new Set([]),
+  "build:analytics": new Set([]),
+  "build:db": new Set(["no-sqlite"]),
+  "build:quality": new Set(["strict"]),
+  "build:diff": new Set(["no-baseline"]),
+  "build:docs": new Set([]),
+  "build:all": new Set(["no-releases", "no-sqlite"]),
+  validate: new Set(["strict"]),
+  serve: new Set(["host", "port", "api-key", "rate-limit"]),
+  normalize: new Set([]),
+  status: new Set([]),
+  reset: new Set([]),
+  doctor: new Set([]),
+  probe: new Set([]),
+};
+
+const NUMERIC_FLAGS = {
+  "regency-concurrency": parsePositiveInt,
+  "limit-regencies": parsePositiveInt,
+  limit: parsePositiveInt,
+  "limit-enrich": parsePositiveInt,
+  concurrency: parsePositiveInt,
+  delay: parseNonNegativeInt,
+  port: parsePositiveInt,
+  "rate-limit": parseNonNegativeInt,
+};
+
+function warnUnknownAndInvalidFlags(cmd, subcmd, flags) {
+  // Hanya scrape/enrich/build yang punya subperintah; normalize/reset memakai
+  // posisi kedua sebagai operan ("SMAN 1", nama job), bukan subperintah.
+  const key =
+    (cmd === "scrape" || cmd === "enrich" || cmd === "build") && subcmd ? `${cmd}:${subcmd}` : cmd;
+  const allowed = KNOWN_FLAGS[key];
+  if (!allowed) return;
+  for (const name of Object.keys(flags)) {
+    if (KNOWN_FLAGS.global.has(name) || allowed.has(name)) continue;
+    logger.warn(`Flag tak dikenal diabaikan: --${name} (lihat --help).`);
+  }
+  for (const [name, parser] of Object.entries(NUMERIC_FLAGS)) {
+    if (!(name in flags) || !allowed.has(name)) continue;
+    if (parser(flags[name]) === null) {
+      logger.warn(`Nilai --${name} tak valid ("${flags[name]}"), pakai nilai bawaan.`);
+    }
+  }
+}
+
 function printHelp() {
   console.log(`
 IkiApi CLI v1.2.0 - GitHub-Native Pro Platform (Analytics · Web Components · Multi-SDK · PWA)
@@ -153,7 +213,7 @@ Penggunaan:
   node src/cli/index.js scrape villages [--fresh] [--source cahyadsn|edwardsamuel]  Tarik 83rb+ desa/kelurahan (default: cahyadsn Kepmendagri 2025, MIT)
   node src/cli/index.js scrape universities [--keyword "universitas"] [--seed-csv data/seed/universities-national.csv] [--fresh]
                                                          Tarik kampus (gateway, fallback seed resmi bila mati)
-  node src/cli/index.js enrich schools [opsi]            Perkaya data mentah yang sudah ada (--shard, --province, --regency)
+  node src/cli/index.js enrich schools [opsi]            Perkaya data mentah yang sudah ada (--shard, --province, --regency, --limit, --limit-enrich, --concurrency, --delay)
   node src/cli/index.js build schools [--no-releases]    Bangun Static JSON API v1 (Modul 1 Sekolah)
   node src/cli/index.js build wilayah [--no-releases]    Bangun Static JSON API v1 (Modul 2 Wilayah & GeoJSON)
   node src/cli/index.js build villages                      Bangun Static JSON API v1 (Desa/Kelurahan per kab)
@@ -162,7 +222,7 @@ Penggunaan:
   node src/cli/index.js build geo                        Bangun tile spasial GPS (/v1/geo-index) & API Kode Pos (/v1/postal)
   node src/cli/index.js build analytics                  Bangun agregasi analitik pendidikan (/v1/analytics/*)
   node src/cli/index.js build db [--no-sqlite]           Bangun SQL seed (.sql.gz) & SQLite FTS5 (.sqlite.gz)
-  node src/cli/index.js build quality                    Jalankan validasi data, badges Shields.io, & SHA256SUMS.txt
+  node src/cli/index.js build quality [--strict]         Jalankan validasi data, badges Shields.io, & SHA256SUMS.txt
   node src/cli/index.js build diff [--no-baseline]       Bangun diff-latest.json & changelog.json
   node src/cli/index.js build docs                       Bangun IkiApi Studio UI, openapi.json & .nojekyll
   node src/cli/index.js build all [--no-releases]        Bangun seluruh pipeline end-to-end
@@ -269,14 +329,21 @@ async function runDoctor() {
 
   console.log("\n--- IkiApi Environment Doctor ---");
   console.log(`OS              : ${os.platform()} ${os.release()} (${os.arch()})`);
-  console.log(`Node.js         : v${process.versions.node} ${major >= 20 ? "[OK]" : "[BUTUH >=20]"}`);
-  console.log(`Native fetch    : ${typeof globalThis.fetch === "function" ? "[OK]" : "[TIDAK TERSEDIA]"}`);
+  const okNode = major >= 20;
+  const okFetch = typeof globalThis.fetch === "function";
+  console.log(`Node.js         : v${process.versions.node} ${okNode ? "[OK]" : "[BUTUH >=20]"}`);
+  console.log(`Native fetch    : ${okFetch ? "[OK]" : "[TIDAK TERSEDIA]"}`);
   console.log(`Native SQLite   : ${hasSqlite ? "[OK - FTS5 Ready]" : "[OPSIONAL - Skip SQLite]"}`);
   console.log(`Workspace Root  : ${config.paths.root}`);
   console.log(`Sekolah Kita    : ${config.sources.sekolahKitaUrl}`);
   console.log(`Portal Data     : ${config.sources.portalDataUrl}`);
   console.log(`Concurrency     : ${config.http.concurrency} req parallel | Delay: ${config.http.minDelayMs} ms`);
-  console.log("Status          : SIAP (v1.2.0 - GitHub-Native Pro: Analytics + Widgets + Multi-SDK + PWA)");
+  if (okNode && okFetch) {
+    console.log("Status          : SIAP (v1.2.0 - GitHub-Native Pro: Analytics + Widgets + Multi-SDK + PWA)");
+  } else {
+    console.log("Status          : BELUM SIAP (perbaiki item bertanda BUTUH/TIDAK TERSEDIA di atas)");
+    process.exitCode = 1;
+  }
 }
 
 async function runProbe() {
@@ -869,6 +936,7 @@ async function main() {
 
   const { flags, positionals } = parseFlags(args);
   const [cmd, subcmd, ...rest] = positionals;
+  warnUnknownAndInvalidFlags(cmd, subcmd, flags);
 
   if (flags.help || cmd === "help" || args.includes("-h")) {
     printHelp();

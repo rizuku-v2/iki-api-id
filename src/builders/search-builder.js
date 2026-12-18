@@ -155,6 +155,7 @@ export async function buildSearchAndSdk({
         if (!shard || !Array.isArray(shard.data)) continue;
 
         for (const s of shard.data) {
+          if (!s || typeof s !== "object") continue;
           const regCode = s.regency_code || shard.regency_code || "unknown";
           const provCode = s.province_code || shard.province_code || provFolder;
 

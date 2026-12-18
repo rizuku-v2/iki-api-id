@@ -61,8 +61,17 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng =
     files.push(page.file);
   }
   // 404 + offline: di luar sitemap/nav, tapi ikut tema + cache SW. Noindex agar tidak terindeks.
+  // 404 disajikan Pages pada URL yang hilang (bisa subpath dalam): href/src relatif 404
+  // dibuat absolut agar CSS, ikon, dan nav tetap termuat dari path mana pun.
   for (const page of extraPages()) {
-    await atomicWriteFile(path.join(distDir, page.file), render(page, { noindex: true }));
+    let html = render(page, { noindex: true });
+    if (page.file === "404.html") {
+      const base = pagesBaseUrl.replace(/\/+$/, "");
+      html = html.split('href="./').join('href="' + base + "/");
+      html = html.split('src="./').join('src="' + base + "/");
+      html = html.split('register("./sw.js")').join('register("' + base + '/sw.js")');
+    }
+    await atomicWriteFile(path.join(distDir, page.file), html);
     files.push(page.file);
   }
   return { files };

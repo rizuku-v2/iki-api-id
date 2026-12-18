@@ -9,8 +9,11 @@ on:
     paths:
       - "src/**"
       - "workers/**"
+      - "scripts/**"
       - "data/sample/**"
+      - "data/seed/**"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/deploy-preview.yml"
   pull_request:
     branches: [main]
@@ -50,7 +53,8 @@ jobs:
       - name: Build full API (offline)
         run: |
           npm run build:all
-          npm run validate || echo "PERINGATAN: validasi sampel gagal (cek log di atas)"
+          # Non-strict: ambang sampel tak menggagalkan job, tapi crash harus gagal.
+          npm run validate
 
       - name: Smoke test studio & artefak
         run: |

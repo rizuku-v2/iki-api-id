@@ -4,7 +4,7 @@ import path from "node:path";
 import { createGunzip } from "node:zlib";
 import readline from "node:readline";
 import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
-import { readJsonLenient } from "./read-lenient.js";
+import { readJsonLenient, toFiniteNumber } from "./read-lenient.js";
 
 function pct(part, total) {
   if (!total) return 0;
@@ -58,17 +58,20 @@ function accumulateSchool(bucket, school) {
   const stage = school.stage || "LAINNYA";
   bucket.stages[stage] = (bucket.stages[stage] || 0) + 1;
 
-  const st = school.stats || {};
-  if (typeof st.students === "number" && Number.isFinite(st.students)) {
-    bucket.students_total += st.students;
+  const st = school.stats && typeof school.stats === "object" ? school.stats : {};
+  const studentsNum = toFiniteNumber(st.students);
+  if (studentsNum !== null) {
+    bucket.students_total += studentsNum;
     bucket.schools_with_student_stats += 1;
   }
-  if (typeof st.teachers === "number" && Number.isFinite(st.teachers)) {
-    bucket.teachers_total += st.teachers;
+  const teachersNum = toFiniteNumber(st.teachers);
+  if (teachersNum !== null) {
+    bucket.teachers_total += teachersNum;
     bucket.schools_with_teacher_stats += 1;
   }
-  if (typeof st.study_groups === "number" && Number.isFinite(st.study_groups)) {
-    bucket.study_groups_total += st.study_groups;
+  const groupsNum = toFiniteNumber(st.study_groups);
+  if (groupsNum !== null) {
+    bucket.study_groups_total += groupsNum;
   }
 
   const infra = school.infrastructure || {};
@@ -143,7 +146,9 @@ async function iterateNdjsonFallback(distDir, onSchool) {
       const trimmed = line.trim();
       if (!trimmed) continue;
       try {
-        onSchool(JSON.parse(trimmed));
+        const obj = JSON.parse(trimmed);
+        if (obj && typeof obj === "object") onSchool(obj);
+        // baris korup atau JSON valid bukan objek (null/angka/string) dilewati
       } catch {
         // skip baris korup
       }
@@ -179,7 +184,9 @@ async function iterateSchools(distDir, onSchool, logger = null) {
     for (const sf of shardFiles) {
       const shard = await readJsonLenient(path.join(provPath, sf), null, logger);
       if (!shard || !Array.isArray(shard.data)) continue;
-      for (const s of shard.data) onSchool(s);
+      for (const s of shard.data) {
+        if (s && typeof s === "object") onSchool(s);
+      }
     }
   }
 }

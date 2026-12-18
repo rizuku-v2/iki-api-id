@@ -108,9 +108,20 @@ function formatWords(cleaned, options = {}) {
 export function cleanWhitespace(value) {
   if (value === null || value === undefined) return "";
   return String(value)
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
     .replace(/[\u00A0\t\r\n]+/g, " ")
     .replace(/\s{2,}/g, " ")
     .trim();
+}
+
+// Kolom teks dari baris upstream: hanya string/number yang diterima.
+// Bentuk JSON menyimpang (objek/array/boolean) menjadi "" agar tidak lolos
+// sebagai record sampah "[object Object]". Identik dengan cleanWhitespace
+// untuk semua input waras (string/number/null).
+export function cleanField(value) {
+  if (typeof value === "string") return cleanWhitespace(value);
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return "";
 }
 
 export function normalizeSchoolName(rawName) {
