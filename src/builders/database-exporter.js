@@ -3,7 +3,7 @@ import { createReadStream } from "node:fs";
 import { readdir, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { ensureDir, writeJsonAtomic, writeGzipLinesAtomic } from "../core/fs-utils.js";
-import { readJsonLenient } from "./read-lenient.js";
+import { buildTimestamp, readJsonLenient } from "./read-lenient.js";
 
 function escapeSqlString(val) {
   if (val === null || val === undefined) return "NULL";
@@ -21,8 +21,8 @@ async function* fileChunkGenerator(filePath) {
   yield* createReadStream(filePath);
 }
 
-function* sqlSeedGenerator(schools) {
-  yield `-- IkiApi seed (generated ${new Date().toISOString()})\n`;
+function* sqlSeedGenerator(schools, generatedAt) {
+  yield `-- IkiApi seed (generated ${generatedAt})\n`;
   yield `CREATE TABLE IF NOT EXISTS schools (\n`;
   yield `  npsn TEXT PRIMARY KEY,\n`;
   yield `  name TEXT,\n  stage TEXT,\n  status TEXT,\n  accreditation TEXT,\n`;
@@ -139,11 +139,11 @@ export async function buildDatabaseExports({ distDir, includeSqlite = true, logg
   }
 
   const artifacts = [];
-  const generatedAt = new Date().toISOString();
+  const generatedAt = buildTimestamp();
 
   // 1. SQL seed .sql.gz
   const sqlGzPath = path.join(releasesDir, "iki-api-seed.sql.gz");
-  await writeGzipLinesAtomic(sqlGzPath, sqlSeedGenerator(schools));
+  await writeGzipLinesAtomic(sqlGzPath, sqlSeedGenerator(schools, generatedAt));
   artifacts.push("releases/iki-api-seed.sql.gz");
 
   // 2. SQLite FTS5 .sqlite.gz (best-effort)

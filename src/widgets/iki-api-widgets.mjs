@@ -106,7 +106,8 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
   }
 
   getClient() {
-    const baseUrl = this.getAttribute("base-url") || "https://rizuku-v2.github.io/iki-api-id";
+    const rawAttr = typeof this.getAttribute === "function" ? this.getAttribute("base-url") : null;
+    const baseUrl = String(rawAttr ?? "").trim() || "https://rizuku-v2.github.io/iki-api-id";
     if (!this._client || this._clientBase !== baseUrl) {
       this._client = createIkiApiClient({ baseUrl });
       this._clientBase = baseUrl;
@@ -326,7 +327,8 @@ export class IkiApiSchoolPicker extends (globalThis.HTMLElement || class {}) {
   }
 
   getClient() {
-    const baseUrl = this.getAttribute("base-url") || "https://rizuku-v2.github.io/iki-api-id";
+    const rawAttr = typeof this.getAttribute === "function" ? this.getAttribute("base-url") : null;
+    const baseUrl = String(rawAttr ?? "").trim() || "https://rizuku-v2.github.io/iki-api-id";
     if (!this._client || this._clientBase !== baseUrl) {
       this._client = createIkiApiClient({ baseUrl });
       this._clientBase = baseUrl;

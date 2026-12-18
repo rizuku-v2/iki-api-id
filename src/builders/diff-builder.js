@@ -1,7 +1,7 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
-import { compareKeys, readJsonLenient } from "./read-lenient.js";
+import { buildTimestamp, compareKeys, readJsonLenient } from "./read-lenient.js";
 
 async function collectCurrentMap(distDir) {
   const map = new Map(); // npsn -> { accreditation, name }
@@ -98,8 +98,13 @@ export async function buildDiffAndChangelog({ dataDir, distDir, updateBaseline =
     }
   }
 
+  // Sampel diurut agar byte stabil: urutan temuan mengikuti iterasi Map
+  // (tergantung urutan shard) sehingga build ulang bisa beda tanpa sort.
+  addedSample.sort(compareKeys);
+  removedSample.sort(compareKeys);
+  accChangedSample.sort((a, b) => compareKeys(a?.npsn, b?.npsn));
   const netDelta = added - removed;
-  const generatedAt = new Date().toISOString();
+  const generatedAt = buildTimestamp();
 
   const diff = {
     generated_at: generatedAt,

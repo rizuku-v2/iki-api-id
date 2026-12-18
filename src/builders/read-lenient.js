@@ -38,3 +38,24 @@ export function compareKeys(a, b) {
   const y = String(b ?? "");
   return x < y ? -1 : x > y ? 1 : 0;
 }
+
+// Stempel build deterministik: tanpa env ini sama persis dengan
+// new Date().toISOString(). Bila IKI_BUILD_TIME (ISO) atau SOURCE_DATE_EPOCH
+// (detik unix) diset dan valid, nilai tetap itu dipakai sehingga build 2x
+// dari raw sama menghasilkan byte identik (reproducible build, uji r19).
+export function buildTimestamp() {
+  const iki = process.env.IKI_BUILD_TIME;
+  if (iki) {
+    const d = new Date(String(iki));
+    if (!Number.isNaN(d.getTime())) return d.toISOString();
+  }
+  const epoch = process.env.SOURCE_DATE_EPOCH;
+  if (epoch !== undefined && epoch !== null && String(epoch).trim() !== "") {
+    const n = Number(String(epoch).trim());
+    if (Number.isFinite(n)) {
+      const d = new Date(n * 1000);
+      if (!Number.isNaN(d.getTime())) return d.toISOString();
+    }
+  }
+  return new Date().toISOString();
+}

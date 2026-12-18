@@ -6,7 +6,7 @@ import { createLogger } from "../core/logger.js";
 import { CheckpointManager } from "../core/checkpoint.js";
 import { HttpClient } from "../core/http-client.js";
 import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
-import { readJsonLenient } from "../builders/read-lenient.js";
+import { buildTimestamp, readJsonLenient } from "../builders/read-lenient.js";
 import {
   normalizeSchoolName,
   normalizeNpsn,
@@ -239,6 +239,9 @@ Penggunaan:
   node src/cli/index.js normalize "<nama>"               Uji normalisasi nama sekolah & wilayah
   node src/cli/index.js reset <nama-job>                 Hapus checkpoint job tertentu
   node src/cli/index.js --help                           Tampilkan bantuan ini
+
+Alias flag global: --doctor, --status, --normalize "<nama>", --reset <nama-job>.
+Kode keluar: 0 sukses, 1 error runtime/validasi, 2 salah pakai (perintah/argumen tak dikenal).
 `);
 }
 
@@ -262,7 +265,7 @@ async function writeUnifiedCatalog(overrides = {}) {
     name: "IkiApi Validated Open API",
     version: "v1",
     engine_version: "1.2.0",
-    generated_at: new Date().toISOString(),
+    generated_at: buildTimestamp(),
     maintainer: "RizukiDesz (https://www.rizuku.my.id/)",
     repository: "https://github.com/rizuku-v2/iki-api-id",
     modules: {
@@ -382,11 +385,14 @@ async function runScrapeSchools(options = {}) {
     minDelayMs: options.minDelayMs ?? null,
   });
 
-  const onSigInt = () => {
-    console.log("\n[SIGINT] Menghentikan scraper dengan aman, menyimpan progres terakhir ke disk...");
+  const onSigStop = (sig) => () => {
+    console.log(`\n[${sig}] Menghentikan scraper dengan aman, menyimpan progres terakhir ke disk...`);
     schoolsRunner.requestStop();
   };
+  const onSigInt = onSigStop("SIGINT");
+  const onSigTerm = onSigStop("SIGTERM");
   process.once("SIGINT", onSigInt);
+  process.once("SIGTERM", onSigTerm);
 
   try {
     const result = await schoolsRunner.run(options);
@@ -401,6 +407,7 @@ async function runScrapeSchools(options = {}) {
     console.log(`Status Checkpoint  : ${result.checkpointStatus}`);
   } finally {
     process.off("SIGINT", onSigInt);
+    process.off("SIGTERM", onSigTerm);
   }
 }
 
@@ -422,11 +429,14 @@ async function runEnrichSchools(options = {}) {
     minDelayMs: options.minDelayMs ?? null,
   });
 
-  const onSigInt = () => {
-    console.log("\n[SIGINT] Menghentikan enrichment dengan aman, menyimpan progres terakhir...");
+  const onSigStop = (sig) => () => {
+    console.log(`\n[${sig}] Menghentikan enrichment dengan aman, menyimpan progres terakhir...`);
     schoolsRunner.requestStop();
   };
+  const onSigInt = onSigStop("SIGINT");
+  const onSigTerm = onSigStop("SIGTERM");
   process.once("SIGINT", onSigInt);
+  process.once("SIGTERM", onSigTerm);
 
   try {
     const result = await schoolsRunner.enrichExistingRawFiles(options);
@@ -437,6 +447,7 @@ async function runEnrichSchools(options = {}) {
     console.log(`Sekolah Diperkaya  : ${result.schoolsEnriched.toLocaleString("id-ID")} sekolah`);
   } finally {
     process.off("SIGINT", onSigInt);
+    process.off("SIGTERM", onSigTerm);
   }
 }
 
@@ -1026,13 +1037,13 @@ async function main() {
       return;
     }
     logger.error("Target scrape: 'schools', 'wilayah', 'universities', atau 'villages'. Contoh: npm run scrape:schools:national");
-    process.exitCode = 1;
+    process.exitCode = 2;
     return;
   }
   if (cmd === "enrich") {
     if (subcmd !== "schools") {
       logger.error("Target enrich yang tersedia: 'schools'. Contoh: npm run enrich:schools");
-      process.exitCode = 1;
+      process.exitCode = 2;
       return;
     }
     await runEnrichSchools({
@@ -1098,7 +1109,7 @@ async function main() {
       return;
     }
     logger.error("Target build: 'schools', 'wilayah', 'universities', 'villages', 'search', 'geo', 'analytics', 'db', 'quality', 'diff', 'docs', atau 'all'.");
-    process.exitCode = 1;
+    process.exitCode = 2;
     return;
   }
   if (cmd === "validate") {
@@ -1119,20 +1130,23 @@ async function main() {
     return;
   }
   if (cmd === "normalize" || flags.normalize) {
-    const input = [subcmd, ...rest].filter(Boolean).join(" ").trim();
+    // Alias flag global (--normalize "teks"): posisi pertama menempati cmd
+    // karena tidak ada kata perintah, jadi ikutkan cmd sebagai operan.
+    const operands = cmd === "normalize" ? [subcmd, ...rest] : [cmd, subcmd, ...rest];
+    const input = operands.filter(Boolean).join(" ").trim();
     if (!input) {
       logger.error('Contoh penggunaan: node src/cli/index.js normalize "Kec. Pancoran Mas"');
-      process.exitCode = 1;
+      process.exitCode = 2;
       return;
     }
     runNormalizePreview(input);
     return;
   }
   if (cmd === "reset" || flags.reset) {
-    const jobName = subcmd;
+    const jobName = cmd === "reset" ? subcmd : (cmd || subcmd);
     if (!jobName) {
       logger.error("Sebutkan nama job. Contoh: node src/cli/index.js reset wilayah-geojson-2027");
-      process.exitCode = 1;
+      process.exitCode = 2;
       return;
     }
     await checkpoints.reset(jobName);
@@ -1147,7 +1161,7 @@ async function main() {
     logger.error("Petunjuk: argumen mengandung strip unicode (en/em dash); ganti dengan dua tanda hubung ASCII (--).");
   }
   printHelp();
-  process.exitCode = 1;
+  process.exitCode = 2;
 }
 
 main().catch((err) => {

@@ -60,21 +60,10 @@ jobs:
 
       - name: Smoke test studio & artefak
         run: |
-          test -f dist/index.html
-          for p in sekolah wilayah kampus peta analitik kualitas unduh sumber 404 offline; do test -f dist/$p.html; done
-          test -f dist/assets/site.css
-          test -f dist/assets/site.js
-          test -f dist/assets/fonts/iki-aksara.woff2
-          test -f dist/icon-192.png
-          test -f dist/icon-512.png
-          test -f dist/icon-maskable.png
-          test -f dist/apple-touch-icon.png
-          test -f dist/manifest.webmanifest
-          test -f dist/sw.js
-          test -f dist/openapi.json
-          test -f dist/v1/catalog.json
-          test -f dist/sdk/iki-api.mjs
-          test -f dist/sdk/iki_api.py
-          test -f dist/widgets/iki-api-widgets.mjs
+          # test -f telanjang gagal bisu (exit 1 tanpa nama file, tanpa set -x):
+          # loop ini menyebut file persis yang hilang agar log menunjuk penyebab.
+          for f in index.html sekolah.html wilayah.html kampus.html peta.html analitik.html kualitas.html unduh.html sumber.html 404.html offline.html assets/site.css assets/site.js assets/fonts/iki-aksara.woff2 icon-192.png icon-512.png icon-maskable.png apple-touch-icon.png manifest.webmanifest sw.js openapi.json v1/catalog.json sdk/iki-api.mjs sdk/iki_api.py widgets/iki-api-widgets.mjs; do
+            test -f "dist/$f" || { echo "FATAL: dist/$f hilang dari build (regresi builder?)"; exit 1; }
+          done
           node -e "const c=require('./dist/v1/catalog.json');if(!c.modules.schools)throw new Error('katalog tanpa modul schools')"
           du -sh dist

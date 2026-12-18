@@ -1,7 +1,7 @@
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
-import { compareKeys } from "./read-lenient.js";
+import { buildTimestamp, compareKeys } from "./read-lenient.js";
 import { cleanWhitespace } from "../utils/normalizer.js";
 
 function safeCode(val, fallback = "00") {
@@ -72,8 +72,9 @@ export async function buildUniversitiesStaticApi({ rawDir, distDir, clean = true
     throw new Error(`Data PT kosong: 0 kampus valid dari ${payload.data.length} baris mentah (invalid=${invalidSkipped}, duplikat=${duplicateSkipped}). Sediakan seed CSV atau periksa gateway.`);
   }
 
+  const generatedAt = buildTimestamp();
   await writeJsonAtomic(path.join(outDir, "all.json"), {
-    generated_at: new Date().toISOString(),
+    generated_at: generatedAt,
     origin: payload.origin || "unknown",
     total: items.length,
     data: items,
@@ -109,7 +110,7 @@ export async function buildUniversitiesStaticApi({ rawDir, distDir, clean = true
   const meta = {
     module: "universities-pddikti",
     version: "v1",
-    generated_at: new Date().toISOString(),
+    generated_at: generatedAt,
     source: "PDDikti Kemdiktisaintek (gateway API atau seed CSV)",
     origin: payload.origin || "unknown",
     totals: {

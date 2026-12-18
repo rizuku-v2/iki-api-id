@@ -170,7 +170,7 @@ export function siteCss() {
     ".btn-lg { padding: 10px 26px; font-size: 1rem; border-radius: 8px; }",
     "input, select { font-family: inherit; font-size: 0.9rem; color: var(--fg); background: var(--bg);",
     "  border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; max-width: 100%; }",
-    "input:focus, select:focus, .btn:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }",
+    "input:focus, select:focus, button:focus-visible, .btn:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }",
     ".field { display: grid; gap: 5px; margin-bottom: 12px; }",
     ".field label { font-size: 0.85rem; font-weight: 600; }",
     ".field .hint { font-size: 0.78rem; color: var(--muted); }",
@@ -215,6 +215,7 @@ export function siteCss() {
     ".bar-fill.green { background: var(--success); }",
     "@media (max-width: 560px) { .bar-row { grid-template-columns: 110px 1fr 52px; } }",
     ".bar-row > span:first-child, .bar-row > span:last-child { min-width: 0; overflow-wrap: anywhere; }",
+".ledger-row .v, .dl-btn > span:first-child { min-width: 0; overflow-wrap: anywhere; }",
     "",
     "/* Unduhan & sumber */",
     ".dl-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }",
@@ -288,6 +289,16 @@ export function siteCss() {
     "@media (max-width: 900px) { .site-nav { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); } }",
     ".tbl-wrap table.tbl { min-width: 620px; }",
     "@media print { .site-header, .site-footer, .skip, .console-meta, .copybtn, .form-row > .btn { display: none !important; } body { background: #fff; color: #000; } .bleed, .hero-dark { margin-inline: 0; } .card, .console, .ledger { break-inside: avoid; border-color: #999; } a { color: #000; text-decoration: underline; } pre { max-height: none; } #map { break-inside: avoid; } .tbl-wrap { overflow: visible; border: 0; } .tbl-wrap table.tbl { min-width: 0; } }",
+"@media print { :root { --bg: #fff; --canvas: #fff; --fg: #000; --muted: #333; --faint: #444;",
+"  --border: #999; --border-muted: #bbb; --ink: #fff; --ink-2: #fff; --ink-fg: #000; --ink-muted: #333;",
+"  --ink-line: #999; --brand: #b91c1c; --brand-dark: #b91c1c; }",
+"pre, .console pre { background: #fff; color: #000; border-color: #999; }",
+".hero-dark, .cta-band { background: #fff; color: #000; border-color: #999; }",
+".cta-band h2, .cta-band p { text-shadow: none; }",
+".btn-primary, .btn.btn-light, .btn.btn-ghost, .console-btn[aria-pressed='true'] { background: #fff; color: #000; border-color: #999; }",
+".grad-word { background: none; color: #000; -webkit-text-fill-color: #000; }",
+".aksara { background: #fff; color: #000; border: 1px solid #999; }",
+".lbl-ok, .lbl-warn, .lbl-brand { background: #fff; color: #000; border-color: #999; } }",
   ].join("\n") + "\n";
 }
 
@@ -360,7 +371,8 @@ export function siteJs() {
     "  // Tombol salin di setiap <pre> (kecuali konsol yang punya tombol sendiri).",
     "  function initCopy() {",
     "    document.querySelectorAll('main pre').forEach(function (pre) {",
-    "      if (pre.closest('.console') || pre.parentElement.classList.contains('prew')) return;",
+    "      pre.setAttribute('aria-live', 'polite');",
+"      if (pre.closest('.console') || pre.parentElement.classList.contains('prew')) return;",
     "      const wrap = document.createElement('div');",
     "      wrap.className = 'prew';",
     "      pre.parentNode.insertBefore(wrap, pre);",
@@ -390,7 +402,7 @@ export function siteJs() {
     "      const fe = $('gh-forks');",
     "      if (fe) fe.textContent = fmt(f);",
     "      const w = $('gh-widget');",
-    "      if (w) w.title = s + ' stars, ' + f + ' forks. Buka di GitHub';",
+    "      if (w) { w.title = s + ' stars, ' + f + ' forks. Buka di GitHub'; w.setAttribute('aria-label', s + ' stars, ' + f + ' forks di GitHub. Buka di GitHub'); }",
     "    }",
     "    try {",
     "      const cached = JSON.parse(localStorage.getItem('iki-gh') || 'null');",
@@ -460,15 +472,15 @@ export function shell({ page, title, desc, body, head = "", script = "", pagesBa
     '  <a class="skip" href="#main">Lewati ke konten</a>\n' +
     '<noscript><div class="container"><p class="callout brand">Halaman ini butuh JavaScript untuk demo interaktif. Data mentah: <a href="./v1/catalog.json">v1/catalog.json</a>.</p></div></noscript>\n' +
     '<header class="site-header"><div class="flag-line" aria-hidden="true"></div><div class="container header-in">\n' +
-    '  <a class="brand" href="./index.html"><span class="aksara" title="dibaca iki: ini (Bhs. Jawa)">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a>\n' +
+    '  <a class="brand" href="./index.html"><span class="aksara" aria-hidden="true" title="dibaca iki: ini (Bhs. Jawa)">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a>\n' +
     '  <nav class="site-nav" aria-label="Navigasi utama">' + nav + "</nav>\n" +
     '  <div class="header-meta"><span class="lbl">v1</span><a class="gh-link" id="gh-widget" href="https://github.com/__REPO_SLUG__" target="_blank" rel="noopener" title="Buka di GitHub"><span class="star" aria-hidden="true">★</span><b id="gh-stars" data-repo="__REPO_SLUG__">…</b><span class="fork-part" aria-hidden="true">⑂ <span id="gh-forks">…</span></span><span class="gh-word">GitHub</span></a></div>\n' +
     "</div></header>\n" +
     '<main class="container" id="main">\n' + body + "\n</main>\n" +
     '<footer class="site-footer"><div class="container">' +
     '<div class="f-top">' +
-    '<div class="f-brand"><a class="brand" href="./index.html"><span class="aksara">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a>' +
-    '<p>File JSON statis: sekolah, wilayah, desa, kampus, peta, analitik. Gratis, tanpa API key.</p></div>' +
+    '<div class="f-brand"><a class="brand" href="./index.html"><span class="aksara" aria-hidden="true">ꦲꦶꦏꦶ</span><span>IkiApi<small>Pangkalan Data Indonesia</small></span></a>' +
+    '<p>File JSON statis: sekolah, wilayah, desa, kampus, peta, analitik. Gratis, tanpa kunci API.</p></div>' +
     '<p class="f-fresh"><span id="ft-date">Data …</span><br/>Sinkronisasi bulanan.</p></div>' +
     '<div class="f-rows">' +
     '<div class="f-row"><span class="fk">Jelajahi</span><nav aria-label="Jelajahi">' +
@@ -488,6 +500,6 @@ export function shell({ page, title, desc, body, head = "", script = "", pagesBa
     '<!-- Tanpa defer: script halaman di bawah bergantung pada window.Iki (file 3 KB, block diabaikan). -->\n' +
 '<script src="./assets/site.js"></script>\n' +
     script +
-    '<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); var ikiHadCtl = !!navigator.serviceWorker.controller, ikiUpdShown = false; navigator.serviceWorker.addEventListener("controllerchange", function () { if (!ikiHadCtl || ikiUpdShown) return; ikiUpdShown = true; var b = document.createElement("div"); b.setAttribute("role", "status"); b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:300;background:#161b22;color:#e6edf3;border-top:1px solid #f85149;padding:10px 16px;font:14px system-ui,sans-serif;text-align:center"; var s = document.createElement("span"); s.textContent = "Versi baru IkiApi tersedia. "; var r = document.createElement("button"); r.textContent = "Muat ulang"; r.style.cssText = "margin-left:8px;cursor:pointer;font:inherit;font-weight:600;color:#fff;background:#da3633;border:1px solid #f85149;border-radius:6px;padding:4px 14px"; r.addEventListener("click", function () { location.reload(); }); b.appendChild(s); b.appendChild(r); document.body.appendChild(b); }); }</script>\n' +
+    '<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); }); var ikiHadCtl = !!navigator.serviceWorker.controller, ikiUpdShown = false; navigator.serviceWorker.addEventListener("controllerchange", function () { if (!ikiHadCtl || ikiUpdShown) return; ikiUpdShown = true; var b = document.createElement("div"); b.setAttribute("role", "status"); b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:300;background:#161b22;color:#e6edf3;border-top:1px solid #f85149;padding:10px 16px;font:14px system-ui,sans-serif;text-align:center"; var s = document.createElement("span"); s.textContent = "Versi baru IkiApi tersedia. "; var r = document.createElement("button"); r.textContent = "Muat ulang"; r.style.cssText = "margin-left:8px;cursor:pointer;font:inherit;font-weight:600;color:#fff;background:#da3633;border:1px solid #f85149;border-radius:6px;padding:4px 14px"; r.addEventListener("click", function () { location.reload(); }); b.appendChild(s); b.appendChild(r); var c = document.createElement("button"); c.textContent = "Tutup"; c.style.cssText = r.style.cssText + ";color:#e6edf3;background:transparent;border-color:#30363d"; c.setAttribute("aria-label", "Tutup pemberitahuan"); c.addEventListener("click", function () { b.remove(); }); b.appendChild(c); document.addEventListener("keydown", function (e) { if (e.key === "Escape" && b.isConnected) b.remove(); }); document.body.appendChild(b); }); }</script>\n' +
     "</body>\n</html>\n";
 }

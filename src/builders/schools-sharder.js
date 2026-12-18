@@ -6,7 +6,7 @@ import {
   writeGzipLinesAtomic,
   writeJsonAtomic,
 } from "../core/fs-utils.js";
-import { compareKeys } from "./read-lenient.js";
+import { buildTimestamp, compareKeys } from "./read-lenient.js";
 import {
   escapeCsvCell as csvEscape,
   normalizeAddress,
@@ -450,7 +450,7 @@ export async function buildSchoolsStaticApi({
     releaseArtifacts.push("releases/schools-full.csv.gz");
   }
 
-  const generatedAt = new Date().toISOString();
+  const generatedAt = buildTimestamp();
   const summary = {
     generated_at: generatedAt,
     totals: {
@@ -466,7 +466,7 @@ export async function buildSchoolsStaticApi({
     },
     by_status: statusCounts,
     by_stage: Object.fromEntries(
-      Object.entries(stageCounts).sort((a, b) => b[1] - a[1])
+      Object.entries(stageCounts).sort((a, b) => (b[1] - a[1]) || compareKeys(a[0], b[0]))
     ),
   };
 

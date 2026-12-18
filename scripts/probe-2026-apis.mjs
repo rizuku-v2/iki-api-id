@@ -228,9 +228,19 @@ async function main() {
 // langsung menembak API live, menulis logs/, dan mendaftarkan handler SIGINT.
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
+  const USAGE = "Pakai: node scripts/probe-2026-apis.mjs [--help]\nKode keluar: 0 sukses, 1 error runtime, 2 salah pakai, 130 dibatalkan.";
+  const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+  if (args.length > 0) {
+    console.error(`Argumen tak dikenal: ${args[0]}\n${USAGE}`);
+    process.exit(2);
+  }
   process.on("SIGINT", () => {
     console.log("\n[Dibatalkan - Ctrl+C]");
-    process.exit(0);
+    process.exit(130);
   });
 
   main().catch((err) => {

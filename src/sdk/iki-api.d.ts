@@ -29,27 +29,33 @@ export interface NearbySchool extends SchoolSummary {
 }
 
 export interface SearchSchoolsOptions {
-  q?: string;
-  npsn?: string;
-  provinceCode?: string;
-  regencyCode?: string;
-  districtCode?: string;
-  stage?: string;
+  /** Kueri teks. Angka/digit dinormalisasi via String(); null/undefined sama dengan kosong. */
+  q?: string | number | null;
+  npsn?: string | number | null;
+  provinceCode?: string | number | null;
+  regencyCode?: string | number | null;
+  districtCode?: string | number | null;
+  stage?: string | number | null;
   status?: "N" | "S" | "";
-  accreditation?: string;
+  accreditation?: string | number | null;
   hasCoordinates?: boolean;
-  page?: number;
-  limit?: number;
+  /** 1-based. Non-numerik/NaN/Infinity jatuh ke 1; 0/negatif dijepit 1; string-angka diterima. */
+  page?: number | string;
+  /** Dijepit 1..100; non-numerik jatuh ke 20; string-angka diterima. */
+  limit?: number | string;
 }
 
 export interface NearbySchoolsOptions {
-  lat: number;
-  lng: number;
-  radiusKm?: number;
-  stage?: string;
+  /** Desimal ketat: "0x10"/"1_0"/"" ditolak; string-angka dan angka diterima. */
+  lat: number | string;
+  lng: number | string;
+  /** Dijepit 0.1..100; non-numerik jatuh ke 5. */
+  radiusKm?: number | string;
+  stage?: string | number | null;
   status?: "N" | "S" | "";
-  accreditation?: string;
-  limit?: number;
+  accreditation?: string | number | null;
+  /** Dijepit 1..200; non-numerik jatuh ke 30. */
+  limit?: number | string;
 }
 
 export interface SearchSchoolsResponse {
@@ -148,6 +154,11 @@ export interface PostalCodeRecord {
   }>;
 }
 
+/**
+ * Galat transport/decode bertipe. status null untuk timeout/batal/jaringan;
+ * url selalu terisi shard yang gagal; cause membawa AbortError/TimeoutError/
+ * TypeError/SyntaxError asli. Validasi param melempar Error biasa (bukan ini).
+ */
 export class IkiApiError extends Error {
   status: number | null;
   url: string;
@@ -156,7 +167,11 @@ export class IkiApiError extends Error {
 
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number;
 
-/** Desimal ketat bersama (dipakai server dan edge agar tidak drift salinan). */
+/**
+ * Desimal ketat bersama (dipakai server dan edge agar tidak drift salinan).
+ * Angka dikembalikan apa adanya; boolean/null/undefined, string kosong,
+ * heksadesimal, underscore, dan bentuk non-desimal mengembalikan NaN.
+ */
 export function strictDecimal(value: unknown): number;
 
 export interface IkiApiClientOptions {
@@ -178,41 +193,72 @@ export class IkiApiClient {
    * Hasil useCache dibekukan rekursif (Object.freeze): mutasi melempar TypeError
    * alih-alih meracuni cache. Clone sendiri bila butuh mutable, atau useCache:false.
    * signal/timeoutMs per-request hanya berlaku saat fetch jaringan.
+   * Melempar IkiApiError (status/url/cause terisi) untuk HTTP gagal dan JSON racun.
    */
-  fetchJson<T = any>(relativePath: string, options?: { useCache?: boolean; signal?: AbortSignal | null; timeoutMs?: number | null }): Promise<T>;
-  fetchRemote<T = any>(url: string, cleanRel: string, useCache?: boolean, options?: { signal?: AbortSignal | null; timeoutMs?: number | null }): Promise<T>;
-  resolveCandidateRegencyCodes(options?: { q?: string; regencyCode?: string; provinceCode?: string; districtCode?: string }): Promise<string[]>;
+  fetchJson<T = any>(relativePath: string, options?: { useCache?: boolean; signal?: AbortSignal | null; timeoutMs?: number | null } | null): Promise<T>;
+  /** Sama dengan fetchJson tetapi untuk URL absolut. Melempar IkiApiError. */
+  fetchRemote<T = any>(url: string, cleanRel: string, useCache?: boolean, options?: { signal?: AbortSignal | null; timeoutMs?: number | null } | null): Promise<T>;
+  /** Token routing shard. Melempar IkiApiError bila manifest hilang; null options sama dengan default. */
+  resolveCandidateRegencyCodes(options?: { q?: string | number | null; regencyCode?: string | number | null; provinceCode?: string | number | null; districtCode?: string | number | null } | null): Promise<string[]>;
   constructor(options?: string | IkiApiClientOptions);
   clearCache(): void;
+  /** Melempar IkiApiError bila shard hilang (404) atau jaringan gagal. */
   getCatalog(): Promise<Record<string, unknown>>;
+  /** Melempar IkiApiError bila shard hilang (404) atau jaringan gagal. */
   getSummary(): Promise<Record<string, unknown>>;
+  /** Melempar IkiApiError bila shard hilang (404) atau jaringan gagal. */
   getQualityReport(): Promise<Record<string, unknown>>;
+  /** Melempar IkiApiError bila shard hilang (404) atau jaringan gagal. */
   getDiffLatest(): Promise<Record<string, unknown>>;
+  /** Melempar IkiApiError bila shard hilang (404) atau jaringan gagal. */
   getChangelog(): Promise<Array<Record<string, unknown>>>;
+  /** Melempar IkiApiError bila shard hilang (404) atau jaringan gagal. */
   getNationalAnalytics(): Promise<Record<string, unknown>>;
+  /** Melempar IkiApiError bila shard hilang (404) atau jaringan gagal. */
   getRankings(): Promise<Record<string, unknown>>;
+  /** Melempar Error bila kode kosong/spasi; IkiApiError bila shard hilang. */
   getProvinceAnalytics(provinceCode: string | number): Promise<Record<string, unknown>>;
+  /** Melempar IkiApiError bila shard hilang (404) atau jaringan gagal. */
   getCrosswalk(): Promise<Record<string, unknown>>;
-  getProvinces(options?: { national?: boolean }): Promise<Array<Record<string, unknown>>>;
-  getRegencies(provinceCode?: string | number, options?: { by?: "dapodik" | "kemendagri" | "dagri" }): Promise<Array<Record<string, unknown>>>;
+  getProvinces(options?: { national?: boolean } | null): Promise<Array<Record<string, unknown>>>;
+  /** Kode kosong/null/spasi mengembalikan indeks nasional. Melempar IkiApiError bila shard hilang. */
+  getRegencies(provinceCode?: string | number | null, options?: { by?: "dapodik" | "kemendagri" | "dagri" } | null): Promise<Array<Record<string, unknown>>>;
+  /** Melempar Error bila kode kosong/spasi/null; IkiApiError (404) bila shard hilang. */
   getDistricts(regencyCode: string | number): Promise<Array<Record<string, unknown>>>;
+  /** Tanpa kode mengembalikan geojson nasional. Melempar IkiApiError bila shard hilang. */
   getProvinceGeoJson(kemendagriCode?: string | number | null): Promise<Record<string, unknown>>;
+  /** Melempar Error bila kode kosong/spasi/null; IkiApiError bila shard hilang. */
   getRegencyGeoJson(provinceKemendagriCode: string | number): Promise<Record<string, unknown>>;
-  getPostalCode(rawPostalCode: string | number): Promise<PostalCodeRecord | null>;
-  searchPostalCodes(query: string, options?: { limit?: number }): Promise<Array<Record<string, unknown>>>;
-  getSchoolByNpsn(rawNpsn: string | number): Promise<SchoolSummary | null>;
+  /** Null bila format salah (bukan 5 digit) atau shard 404; melempar IkiApiError untuk jaringan/500. */
+  getPostalCode(rawPostalCode: string | number | null): Promise<PostalCodeRecord | null>;
+  /** Melempar IkiApiError bila indeks hilang; bentuk korup degradasi ke []. */
+  searchPostalCodes(query: string | number | null, options?: { limit?: number | string } | null): Promise<Array<Record<string, unknown>>>;
+  /** Null bila format salah (bukan 8 alnum) atau shard 404; melempar IkiApiError untuk jaringan/500. */
+  getSchoolByNpsn(rawNpsn: string | number | null): Promise<SchoolSummary | null>;
+  /** Melempar IkiApiError (404) bila shard hilang. */
   getSchoolsByDistrict(provinceCode: string | number, districtCode: string | number): Promise<Record<string, unknown>>;
+  /** Melempar IkiApiError bila shard hilang (404) atau jaringan gagal. */
   getUniversities(): Promise<UniversitiesResponse>;
+  /** Melempar IkiApiError bila shard hilang (404) atau jaringan gagal. */
   getUniversityProvinces(): Promise<Array<UniversityProvinceEntry>>;
+  /** Melempar IkiApiError (404) bila shard hilang. */
   getUniversitiesByProvince(provinceSlug: string | number): Promise<Record<string, unknown>>;
-  getUniversityByCode(rawCode: string | number): Promise<UniversityRecord | null>;
-  searchUniversities(query?: string, options?: { province?: string; limit?: number }): Promise<SearchUniversitiesResponse>;
+  /** Null bila kode kosong atau peta 404; melempar IkiApiError untuk jaringan/500. */
+  getUniversityByCode(rawCode: string | number | null): Promise<UniversityRecord | null>;
+  /** Melempar IkiApiError bila indeks hilang. */
+  searchUniversities(query?: string | number | null, options?: { province?: string | number | null; limit?: number | string } | null): Promise<SearchUniversitiesResponse>;
+  /** Melempar IkiApiError bila shard hilang (404) atau jaringan gagal. */
   getVillageIndex(): Promise<Record<string, unknown>>;
+  /** Melempar Error bila kode tanpa digit; IkiApiError bila shard hilang. */
   getVillagesByRegency(regencyKemendagriCode: string | number): Promise<Record<string, unknown>>;
-  searchVillages(query?: string, options?: { regencyCode?: string; limit?: number }): Promise<SearchVillagesResponse>;
-  findNearbySchools(options: NearbySchoolsOptions): Promise<NearbySchoolsResponse>;
-  searchWilayah(query: string, options?: { level?: "all" | "province" | "regency" | "district"; limit?: number }): Promise<Array<Record<string, unknown>>>;
-  searchSchools(options?: SearchSchoolsOptions): Promise<SearchSchoolsResponse>;
+  /** Tanpa filter memindai maksimal 12 shard; shard gagal dilewati. */
+  searchVillages(query?: string | number | null, options?: { regencyCode?: string | number | null; limit?: number | string } | null): Promise<SearchVillagesResponse>;
+  /** Melempar Error bila lat/lng tidak numerik; IkiApiError bila manifest hilang. radius/limit dijepit. */
+  findNearbySchools(options: NearbySchoolsOptions | null): Promise<NearbySchoolsResponse>;
+  /** Melempar IkiApiError bila indeks hilang; bentuk korup degradasi ke []. */
+  searchWilayah(query: string | number | null, options?: { level?: "all" | "province" | "regency" | "district"; limit?: number | string } | null): Promise<Array<Record<string, unknown>>>;
+  /** page/limit dijepit; NPSN 8 karakter short-circuit; shard gagal dilewati. */
+  searchSchools(options?: SearchSchoolsOptions | null): Promise<SearchSchoolsResponse>;
 }
 
 export function createIkiApiClient(options?: string | IkiApiClientOptions): IkiApiClient;

@@ -204,6 +204,17 @@ export function createIkiApiServer({
 
   const server = http.createServer(async (req, res) => {
     if (typeof res.on === "function") res.on("error", () => {});
+    if (typeof res.on === "function") {
+      const accMethod = req.method || "GET";
+      const accPath = String(req.url || "/").split("?", 1)[0].slice(0, 200) || "/";
+      res.on("finish", () => {
+        try {
+          log.info(`${accMethod} ${accPath} -> ${res.statusCode}`);
+        } catch {
+          // abaikan, logging tidak boleh crash request
+        }
+      });
+    }
     if (req.method === "OPTIONS") {
       try {
         res.writeHead(204, {
@@ -404,7 +415,7 @@ export function createIkiApiServer({
 
       if (pathname === "/v1/wilayah/districts") {
         const regCode = params.get("regency_code") || "";
-        if (!regCode) {
+        if (!regCode.trim()) {
           sendJson(req, res, 400, { ok: false, error: "Parameter 'regency_code' wajib diisi." });
           return;
         }

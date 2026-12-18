@@ -21,6 +21,6 @@ termasuk pengguna pembaca layar, navigasi keyboard, dan koneksi lambat.
 
 ## Melaporkan hambatan
 
-Buka issue label `website` dengan judul diawali `[a11y]`, sertakan halaman,
+Buka issue Bug dengan judul diawali `[a11y]`, sertakan halaman,
 teknologi asistif dan browser yang dipakai, dan hambatan yang dialami.
-Target respons: 7 hari.
+Maintainer menambahkan label `website`. Target respons: 7 hari.

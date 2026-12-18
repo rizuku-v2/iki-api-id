@@ -197,9 +197,9 @@ test("r16: CLI -- jadikan operan mentah (normalize -- --help tak cetak help)", a
   assert.match(res.stdout, /Input\s+:\s*--help/);
 });
 
-test("r16: CLI strip unicode beri petunjuk ASCII (exit 1)", async () => {
+test("r16: CLI strip unicode beri petunjuk ASCII (exit 2 salah-pakai)", async () => {
   const res = await runCli(["—help"]);
-  assert.equal(res.code, 1);
+  assert.equal(res.code, 2);
   assert.match(`${res.stdout}\n${res.stderr}`, /Petunjuk.*ASCII/);
 });
 

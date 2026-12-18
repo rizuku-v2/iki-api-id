@@ -1,7 +1,7 @@
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
-import { compareKeys, readJsonLenient } from "./read-lenient.js";
+import { buildTimestamp, compareKeys, readJsonLenient } from "./read-lenient.js";
 import { levenshtein, squishName, stripDistrictPrefix, suffixMatch } from "../utils/normalizer.js";
 
 function safeCode(val, fallback = "00") {
@@ -62,7 +62,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
     }
     if (regencyNames.size === 0) {
       const provFilesDir = path.join(v1Dir, "wilayah", "regencies");
-      for (const f of (await readdir(provFilesDir)).filter((x) => x.endsWith(".json"))) {
+      for (const f of (await readdir(provFilesDir)).filter((x) => x.endsWith(".json")).sort()) {
         const list = await readJsonLenient(path.join(provFilesDir, f), [], logger);
         for (const r of Array.isArray(list) ? list : []) {
           if (r?.code && !regencyNames.has(r.code)) regencyNames.set(r.code, r.name || null);
@@ -85,7 +85,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   try {
     const { readdir } = await import("node:fs/promises");
     const distIdxDir = path.join(v1Dir, "wilayah", "districts");
-    const files = (await readdir(distIdxDir)).filter((f) => f.endsWith(".json"));
+    const files = (await readdir(distIdxDir)).filter((f) => f.endsWith(".json")).sort();
     for (const f of files) {
       const list = await readJsonLenient(path.join(distIdxDir, f), [], logger);
       for (const d of Array.isArray(list) ? list : []) {
@@ -340,8 +340,9 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   }
 
   const districtTotal = (payload.districts || []).length;
+  const generatedAt = buildTimestamp();
   const index = {
-    generated_at: new Date().toISOString(),
+    generated_at: generatedAt,
     totals: {
       villages: totalVillages,
       districts: districtTotal,
@@ -362,7 +363,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   const meta = {
     module: "wilayah-villages",
     version: "v1",
-    generated_at: new Date().toISOString(),
+    generated_at: generatedAt,
     source: payload.source || "edwardsamuel/Wilayah-Administratif-Indonesia (MIT, atribusi Edward Samuel Pasaribu)",
     coverage_note: `Seed Kemendagri ${payload.totals?.provinces || "?"} provinsi, ${payload.totals?.regencies || "?"} kab/kota. Shard dikunci ke kode Kemendagri Dapodik agar konsisten dengan modul wilayah.`,
     join_strategy: "Override manual (data/seed/district-overrides.json) > exact dalam kab/kota > exact seprovinsi > fuzzy Levenshtein unik (<=2) > sufiks unik dalam kab/kota. Normalisasi: kupas alias kurung, prefiks Kec./Kecamatan/Distrik/Kapanewon/Kemantren/Kota (rekursif), singkatan Sei/Gn/Kep, romawi akhir -> kata. Kab/kota tanpa distrik Dapodik diterbitkan langsung dari sisi Kemendagri.",

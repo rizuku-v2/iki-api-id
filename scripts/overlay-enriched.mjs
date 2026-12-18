@@ -42,7 +42,7 @@ export function mergeEnrichedSchool(fresh, enriched) {
 
 export function overlayEnriched({ freshDir, enrichedDir, write = true } = {}) {
   const stats = { files: 0, matched: 0, fieldsFilled: 0, freshOnly: 0, enrichedOnly: 0 };
-  const freshFiles = readdirSync(freshDir).filter((f) => f.endsWith(".json"));
+  const freshFiles = readdirSync(freshDir).filter((f) => f.endsWith(".json")).sort();
   for (const file of freshFiles) {
     const freshPath = path.join(freshDir, file);
     const enrichedPath = path.join(enrichedDir, file);
@@ -128,6 +128,10 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
   const USAGE = "Pakai: node scripts/overlay-enriched.mjs --fresh <dir-regencies-segar> --enriched <dir-regencies-enrich>";
   const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(`${USAGE}\nKode keluar: 0 sukses, 1 error runtime, 2 salah pakai.`);
+    process.exit(0);
+  }
   // Ketat berurutan: get() lama memakan flag berikut sebagai nilai
   // (--fresh --enriched X dibaca freshDir="--enriched") lalu crash ENOENT samar.
   let freshDir = null;

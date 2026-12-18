@@ -26,7 +26,7 @@ class IkiApiError(Exception):
         self.url = url
 
 
-_INT_PREFIX_RE = re.compile(r"[+-]?\d+")
+_INT_PREFIX_RE = re.compile(r"[+-]?[0-9]+")
 
 
 def _safe_int(value: Any, default: int) -> int:
@@ -57,8 +57,14 @@ def _safe_float(value: Any, default: float) -> float:
     # PHP is_numeric; bool juga ditolak agar ketiga SDK searah.
     if isinstance(value, bool):
         return default
-    if isinstance(value, str) and "_" in value:
-        return default
+    if isinstance(value, str):
+        if "_" in value:
+            return default
+        s = value.strip()
+        if not s.isascii():
+            return default
+        if not re.match(r"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$", s):
+            return default
     try:
         out = float(value)
     except (TypeError, ValueError):
@@ -101,7 +107,7 @@ def _code_digits(value: Any) -> str:
     # menyisakan ".0" menjadi digit palsu ("164320"), selaras JS/PHP.
     if isinstance(value, float) and math.isfinite(value) and value.is_integer():
         value = int(value)
-    return re.sub(r"\D+", "", "" if value is None else str(value))
+    return re.sub(r"[^0-9]+", "", "" if value is None else str(value))
 
 
 def _code_alnum_upper(value: Any) -> str:
@@ -177,6 +183,10 @@ class IkiApiClient:
             try:
                 with urllib.request.urlopen(req, timeout=timeout_arg) as resp:
                     raw_bytes = resp.read()
+                    try:
+                        resp_status = int(getattr(resp, "status", 200))
+                    except (TypeError, ValueError):
+                        resp_status = 200
             except urllib.error.HTTPError as exc:
                 raise IkiApiError(f"HTTP {exc.code} pada {clean}", status=exc.code, url=url) from exc
             except (TimeoutError, socket.timeout) as exc:
@@ -187,7 +197,7 @@ class IkiApiClient:
                 data = json.loads(raw_bytes.decode("utf-8"))
             except (json.JSONDecodeError, UnicodeDecodeError) as exc:
                 # Selaras JS/PHP: JSON racun = IkiApiError, bukan ValueError mentah.
-                raise IkiApiError(f"Invalid JSON pada {clean}: {exc}", url=url) from exc
+                raise IkiApiError(f"Invalid JSON pada {clean}: {exc}", status=resp_status, url=url) from exc
 
         if use_cache:
             if len(self._cache) >= self.max_cache_entries:
@@ -206,6 +216,8 @@ class IkiApiClient:
         return self.fetch_json("/v1/analytics/national.json")
 
     def get_province_analytics(self, province_code: str) -> Dict[str, Any]:
+        if province_code is None or str(province_code).strip() == "":
+            raise IkiApiError("provinceCode wajib diisi.")
         code = urllib.parse.quote(str(province_code).strip(), safe="")
         return self.fetch_json(f"/v1/analytics/province/{code}.json")
 
@@ -217,7 +229,7 @@ class IkiApiClient:
         return self.fetch_json(path)
 
     def get_regencies(self, province_code: Optional[str] = None, by: str = "dapodik") -> List[Dict[str, Any]]:
-        if not province_code:
+        if province_code is None or str(province_code).strip() == "":
             return self.fetch_json("/v1/wilayah/national/regencies-all.json")
         code = urllib.parse.quote(str(province_code).strip(), safe="")
         if by in ("kemendagri", "dagri"):
@@ -276,8 +288,14 @@ class IkiApiClient:
         limit: int = 30,
     ) -> Dict[str, Any]:
         for v in (lat, lng):
-            if isinstance(v, bool) or (isinstance(v, str) and "_" in v):
+            if isinstance(v, bool):
                 raise ValueError("Parameter lat dan lng numerik wajib diisi.")
+            if isinstance(v, str):
+                s = v.strip()
+                if "_" in s or not s.isascii():
+                    raise ValueError("Parameter lat dan lng numerik wajib diisi.")
+                if not re.match(r"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$", s):
+                    raise ValueError("Parameter lat dan lng numerik wajib diisi.")
         try:
             lat = float(lat)
             lng = float(lng)
@@ -323,9 +341,9 @@ class IkiApiClient:
         keys = [k for _, k in cands[:MAX_TILES]]
         tiles_truncated = len(cands) > len(keys)
 
-        stage_u = str(stage or "").strip().upper()
-        status_u = str(status or "").strip().upper()
-        acc_u = str(accreditation or "").strip().upper()
+        stage_u = ("" if stage is None else str(stage)).strip().upper()
+        status_u = ("" if status is None else str(status)).strip().upper()
+        acc_u = ("" if accreditation is None else str(accreditation)).strip().upper()
 
         hits: List[Dict[str, Any]] = []
         scanned = 0
@@ -403,10 +421,10 @@ class IkiApiClient:
         district_code: str = "",
     ) -> List[str]:
         # Cermin resolveCandidateRegencyCodes JS: token routing via shard prefix.
-        if regency_code and str(regency_code).strip():
+        if regency_code is not None and str(regency_code).strip() != "":
             return [str(regency_code).strip()]
         # Kode kecamatan selalu diawali kode kab/kota 6 digit.
-        dist_match = re.match(r"^(\d{6})-", str(district_code or "").strip())
+        dist_match = re.match(r"^([0-9]{6})-", ("" if district_code is None else str(district_code)).strip())
         if dist_match:
             return [dist_match.group(1)]
         manifest = self.fetch_json("/v1/search/manifest.json")
@@ -415,13 +433,13 @@ class IkiApiClient:
         avail = manifest.get("regencies") or []
         avail = [r for r in avail if isinstance(r, dict) and r.get("code")]
         avail_set = {r.get("code") for r in avail}
-        if province_code and str(province_code).strip():
+        if province_code is not None and str(province_code).strip() != "":
             p_clean = str(province_code).strip()
             # Tanpa cap: 1 provinsi terbatas alamiah, selaras JS.
             return [r.get("code") for r in avail if r.get("province_code") == p_clean]
         if len(avail) <= 6:
             return [r.get("code") for r in avail]
-        tokens = [t for t in _normalize_query(str(q or "")[:500]).split() if 3 <= len(t) <= 32 and not t.isdigit()]
+        tokens = [t for t in _normalize_query(("" if q is None else str(q))[:500]).split() if 3 <= len(t) <= 32 and not t.isdigit()]
         if tokens:
             counts: Dict[str, int] = {}
             prefix_cache: Dict[str, Any] = {}
@@ -466,9 +484,9 @@ class IkiApiClient:
         safe_limit = max(1, min(100, _safe_int(limit, 20)))
 
         # Selaras JS: param eksplisit menang bila 8 karakter, else sniff dari q.
-        clean_npsn = re.sub(r"[^A-Z0-9]+", "", str(npsn or "").upper())
-        q_clean = str(q or "").strip()
-        q_as_npsn = q_clean.upper() if (not clean_npsn and re.match(r"^(\d{8}|[A-Z]\d{7})$", q_clean, re.I)) else ""
+        clean_npsn = re.sub(r"[^A-Z0-9]+", "", ("" if npsn is None else str(npsn)).upper())
+        q_clean = ("" if q is None else str(q)).strip()
+        q_as_npsn = q_clean.upper() if (not clean_npsn and re.match(r"^([0-9]{8}|[A-Z][0-9]{7})$", q_clean, re.I)) else ""
         exact_npsn = clean_npsn if len(clean_npsn) == 8 else q_as_npsn
         if exact_npsn:
             one = self.get_school_by_npsn(exact_npsn)
@@ -488,7 +506,7 @@ class IkiApiClient:
                 "data": items,
             }
 
-        dist_f = str(district_code or "").strip()
+        dist_f = ("" if district_code is None else str(district_code)).strip()
         candidate_codes = self._resolve_candidate_regency_codes(
             q=q_clean,
             regency_code=regency_code,
@@ -496,16 +514,18 @@ class IkiApiClient:
             district_code=district_code,
         )
         # Cap 12 hanya nasional tanpa filter; 1 provinsi tidak di-cap, selaras JS.
-        if province_code and not (regency_code and str(regency_code).strip()):
+        _has_prov = province_code is not None and str(province_code).strip() != ""
+        _has_reg = regency_code is not None and str(regency_code).strip() != ""
+        if _has_prov and not _has_reg:
             capped_codes = list(candidate_codes)
         else:
             capped_codes = candidate_codes[:12]
         shards_capped = len(candidate_codes) > len(capped_codes)
 
-        q_terms = _normalize_query(str(q or "")[:500]).split()[:10] if q_clean else []
-        stage_u = str(stage or "").strip().upper()
-        status_u = str(status or "").strip().upper()
-        acc_u = str(accreditation or "").strip().upper()
+        q_terms = _normalize_query(("" if q is None else str(q))[:500]).split()[:10] if q_clean else []
+        stage_u = ("" if stage is None else str(stage)).strip().upper()
+        status_u = ("" if status is None else str(status)).strip().upper()
+        acc_u = ("" if accreditation is None else str(accreditation)).strip().upper()
 
         matched: List[Dict[str, Any]] = []
         shards_scanned = 0
@@ -596,24 +616,26 @@ class IkiApiClient:
         return self.fetch_json("/v1/wilayah/crosswalk.json")
 
     def get_districts(self, regency_code: str) -> List[Dict[str, Any]]:
+        if regency_code is None or str(regency_code).strip() == "":
+            raise IkiApiError("regencyCode wajib diisi.")
         code = urllib.parse.quote(str(regency_code).strip(), safe="")
         return self.fetch_json(f"/v1/wilayah/districts/{code}.json")
 
     def get_province_geojson(self, kemendagri_code: Optional[str] = None) -> Dict[str, Any]:
-        if not kemendagri_code:
+        if kemendagri_code is None or str(kemendagri_code).strip() == "":
             return self.fetch_json("/v1/geojson/provinces.geojson")
         code = urllib.parse.quote(str(kemendagri_code).strip(), safe="")
         return self.fetch_json(f"/v1/geojson/provinsi/{code}.geojson")
 
     def get_regency_geojson(self, province_kemendagri_code: str) -> Dict[str, Any]:
-        if not province_kemendagri_code:
+        if province_kemendagri_code is None or str(province_kemendagri_code).strip() == "":
             raise IkiApiError("province_kemendagri_code wajib diisi.")
         code = urllib.parse.quote(str(province_kemendagri_code).strip(), safe="")
         return self.fetch_json(f"/v1/geojson/kabupaten/{code}.geojson")
 
     def get_schools_by_district(self, province_code: str, district_code: str) -> Dict[str, Any]:
-        pc = urllib.parse.quote(str(province_code).strip(), safe="")
-        dc = urllib.parse.quote(str(district_code).strip(), safe="")
+        pc = urllib.parse.quote(("" if province_code is None else str(province_code)).strip(), safe="")
+        dc = urllib.parse.quote(("" if district_code is None else str(district_code)).strip(), safe="")
         return self.fetch_json(f"/v1/schools/district/{pc}/{dc}.json")
 
     def get_universities(self) -> Dict[str, Any]:
@@ -627,7 +649,7 @@ class IkiApiClient:
         return self.fetch_json(f"/v1/universities/by-province/{slug}.json")
 
     def get_university_by_code(self, raw_code: str) -> Optional[Dict[str, Any]]:
-        code = str(raw_code or "").strip()
+        code = ("" if raw_code is None else str(raw_code)).strip()
         if not code:
             return None
         try:
@@ -648,8 +670,9 @@ class IkiApiClient:
         items = payload.get("data") if isinstance(payload, dict) else []
         if not isinstance(items, list):
             items = []
-        q_terms = _normalize_query(str(q or "")[:500]).split()[:10] if str(q or "").strip() else []
-        prov_norm = _normalize_query(str(province or "")[:200])
+        _q_str = "" if q is None else str(q)
+        q_terms = _normalize_query(_q_str[:500]).split()[:10] if _q_str.strip() else []
+        prov_norm = _normalize_query(("" if province is None else str(province))[:200])
         matched = []
         for u in items:
             if not isinstance(u, dict):
@@ -716,8 +739,9 @@ class IkiApiClient:
 
     def search_villages(self, query: str = "", regency_code: str = "", limit: int = 50) -> Dict[str, Any]:
         max_items = max(1, min(500, _safe_int(limit, 50)))
-        q_terms = _normalize_query(str(query or "")[:500]).split()[:10] if str(query or "").strip() else []
-        reg_filter = re.sub(r"\D+", "", str(regency_code or ""))
+        _qs = "" if query is None else str(query)
+        q_terms = _normalize_query(_qs[:500]).split()[:10] if _qs.strip() else []
+        reg_filter = re.sub(r"[^0-9]+", "", "" if regency_code is None else str(regency_code))
         regs: List[str] = []
         if reg_filter:
             regs.append(reg_filter)

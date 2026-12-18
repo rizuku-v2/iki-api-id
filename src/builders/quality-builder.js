@@ -5,7 +5,7 @@ import path from "node:path";
 import { createGunzip } from "node:zlib";
 import readline from "node:readline";
 import { ensureDir, writeJsonAtomic, atomicWriteFile } from "../core/fs-utils.js";
-import { readJsonLenient } from "./read-lenient.js";
+import { buildTimestamp, readJsonLenient } from "./read-lenient.js";
 
 function isValidNpsn(npsn) {
   const c = String(npsn ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
@@ -177,7 +177,7 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
     if (Array.isArray(regs)) regCount = regs.length;
     if (provGeo && Array.isArray(provGeo.features)) geoProv = provGeo.features.length;
     try {
-      const kabFiles = await readdir(path.join(v1Dir, "geojson", "kabupaten"));
+      const kabFiles = (await readdir(path.join(v1Dir, "geojson", "kabupaten"))).sort();
       geoReg = kabFiles.filter((f) => f.endsWith(".geojson")).length;
       // hitung total features kasar: tiap file = 1 provinsi shard, anggap valid
     } catch {
@@ -268,7 +268,7 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
   };
 
   const report = {
-    generated_at: new Date().toISOString(),
+    generated_at: buildTimestamp(),
     overall_status: overall,
     schools: {
       total,

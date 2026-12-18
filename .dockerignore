@@ -6,12 +6,15 @@ data/
 dist/
 dist-docs/
 checkpoints/
+archives/
 logs/
 tests/
 scripts/
 workers/
 .agents/
 node_modules/
+# Secret lokal tak boleh masuk konteks build (paritas .gitignore).
+.env*
 npm-debug.log*
 coverage/
 .vscode/

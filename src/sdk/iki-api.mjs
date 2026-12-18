@@ -74,6 +74,7 @@ function normalizeQuery(str) {
 // parseInt awalan dengan fallback eksplisit: 0 adalah nilai valid (lalu di-clamp),
 // bukan pemicu fallback seperti operator ||. Selaras _safe_int Python / toInt PHP.
 function safeInt(value, fallback) {
+  if (typeof value === "number") return Number.isFinite(value) ? Math.trunc(value) : fallback;
   const v = Number.parseInt(String(value ?? "").trim(), 10);
   return Number.isFinite(v) ? v : fallback;
 }
@@ -251,7 +252,8 @@ export class IkiApiClient {
   // alih-alih meracuni cache/memo. Butuh mutable? structuredClone sendiri atau
   // pakai useCache:false. signal/timeoutMs per-request hanya berlaku saat fetch
   // jaringan (cache-hit dan penumpangan inflight mengabaikannya).
-  async fetchJson(relativePath, { useCache = true, signal = null, timeoutMs = null } = {}) {
+  async fetchJson(relativePath, options = {}) {
+    const { useCache = true, signal = null, timeoutMs = null } = options || {};
     const cleanRel = relativePath.startsWith("/") ? relativePath : `/${relativePath}`;
     const url = `${this.baseUrl}${cleanRel}`;
 
@@ -282,7 +284,8 @@ export class IkiApiClient {
     return this.fetchRemote(url, cleanRel, false, { signal, timeoutMs });
   }
 
-  async fetchRemote(url, cleanRel, useCache = true, { signal = null, timeoutMs = null } = {}) {
+  async fetchRemote(url, cleanRel, useCache = true, options = {}) {
+    const { signal = null, timeoutMs = null } = options || {};
     const fetchFn = this.fetchImpl;
     // timeoutMs per-request menimpa client (null/undefined = pakai client);
     // 0/negatif = tanpa batas, selaras semantik konstruktor.
@@ -367,7 +370,7 @@ export class IkiApiClient {
   }
 
   getProvinceAnalytics(provinceCode) {
-    if (!provinceCode) throw new Error("provinceCode wajib diisi.");
+    if (provinceCode == null || String(provinceCode).trim() === "") throw new Error("provinceCode wajib diisi.");
     return this.fetchJson(
       `/v1/analytics/province/${encodeURIComponent(String(provinceCode).trim())}.json`
     );
@@ -377,14 +380,16 @@ export class IkiApiClient {
     return this.fetchJson("/v1/wilayah/crosswalk.json");
   }
 
-  getProvinces({ national = true } = {}) {
+  getProvinces(options = {}) {
+    const { national = true } = options || {};
     return this.fetchJson(
       national ? "/v1/wilayah/national/provinces.json" : "/v1/wilayah/provinces.json"
     );
   }
 
-  getRegencies(provinceCode, { by = "dapodik" } = {}) {
-    if (!provinceCode) {
+  getRegencies(provinceCode, options = {}) {
+    const { by = "dapodik" } = options || {};
+    if (provinceCode == null || String(provinceCode).trim() === "") {
       return this.fetchJson("/v1/wilayah/national/regencies-all.json");
     }
     const clean = encodeURIComponent(String(provinceCode).trim());
@@ -395,12 +400,12 @@ export class IkiApiClient {
   }
 
   getDistricts(regencyCode) {
-    if (!regencyCode) throw new Error("regencyCode wajib diisi.");
+    if (regencyCode == null || String(regencyCode).trim() === "") throw new Error("regencyCode wajib diisi.");
     return this.fetchJson(`/v1/wilayah/districts/${encodeURIComponent(String(regencyCode).trim())}.json`);
   }
 
   getProvinceGeoJson(kemendagriCode = null) {
-    if (!kemendagriCode) {
+    if (kemendagriCode == null || String(kemendagriCode).trim() === "") {
       return this.fetchJson("/v1/geojson/provinces.geojson");
     }
     return this.fetchJson(
@@ -409,7 +414,7 @@ export class IkiApiClient {
   }
 
   getRegencyGeoJson(provinceKemendagriCode) {
-    if (!provinceKemendagriCode) throw new Error("provinceKemendagriCode wajib diisi.");
+    if (provinceKemendagriCode == null || String(provinceKemendagriCode).trim() === "") throw new Error("provinceKemendagriCode wajib diisi.");
     return this.fetchJson(
       `/v1/geojson/kabupaten/${encodeURIComponent(String(provinceKemendagriCode).trim())}.geojson`
     );
@@ -428,7 +433,8 @@ export class IkiApiClient {
     }
   }
 
-  async searchPostalCodes(query, { limit = 20 } = {}) {
+  async searchPostalCodes(query, options = {}) {
+    const { limit = 20 } = options || {};
     const idx = await this.fetchJson("/v1/postal/index.json");
     const q = normalizeQuery(query);
     const maxItems = Math.max(1, Math.min(200, safeInt(limit, 20)));
@@ -519,7 +525,8 @@ export class IkiApiClient {
     return this.fetchJson(`/v1/wilayah/villages/regency/${encodeURIComponent(code)}.json`);
   }
 
-  async searchVillages(query = "", { regencyCode = "", limit = 50 } = {}) {
+  async searchVillages(query = "", options = {}) {
+    const { regencyCode = "", limit = 50 } = options || {};
     const maxItems = Math.max(1, Math.min(500, safeInt(limit, 50)));
     const qNorm = normalizeQuery(String(query ?? "").slice(0, 500));
     const qTerms = qNorm ? qNorm.split(" ").slice(0, 10) : [];
@@ -573,7 +580,8 @@ export class IkiApiClient {
     return { ok: true, meta: { total: matched.length, limit: maxItems, shards_scanned: regs.length }, data: matched };
   }
 
-  async searchUniversities(query = "", { province = "", limit = 50 } = {}) {
+  async searchUniversities(query = "", options = {}) {
+    const { province = "", limit = 50 } = options || {};
     const maxItems = Math.max(1, Math.min(500, safeInt(limit, 50)));
     const all = await this.getUniversities();
     const qNorm = normalizeQuery(String(query ?? "").slice(0, 500));
@@ -590,15 +598,8 @@ export class IkiApiClient {
     return { ok: true, meta: { total: matched.length, limit: maxItems }, data: matched.slice(0, maxItems) };
   }
 
-  async findNearbySchools({
-    lat,
-    lng,
-    radiusKm = 5,
-    stage = "",
-    status = "",
-    accreditation = "",
-    limit = 30,
-  } = {}) {
+  async findNearbySchools(options = {}) {
+    const { lat, lng, radiusKm = 5, stage = "", status = "", accreditation = "", limit = 30 } = options || {};
     const latNum = strictDecimal(lat);
     const lngNum = strictDecimal(lng);
     if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) {
@@ -652,9 +653,9 @@ export class IkiApiClient {
       tiles.push(...got);
     }
 
-    const stageUpper = String(stage || "").trim().toUpperCase();
-    const statusUpper = String(status || "").trim().toUpperCase();
-    const accUpper = String(accreditation || "").trim().toUpperCase();
+    const stageUpper = String(stage ?? "").trim().toUpperCase();
+    const statusUpper = String(status ?? "").trim().toUpperCase();
+    const accUpper = String(accreditation ?? "").trim().toUpperCase();
 
     const hits = [];
     for (const tile of tiles) {
@@ -701,7 +702,8 @@ export class IkiApiClient {
     };
   }
 
-  async searchWilayah(query, { level = "all", limit = 20 } = {}) {
+  async searchWilayah(query, options = {}) {
+    const { level = "all", limit = 20 } = options || {};
     const index = await this.fetchJson("/v1/search/wilayah.json");
     // Indeks hilang tetap melempar (paritas Python); hanya bentuk korup
     // yang degradasi ke hasil kosong, bukan TypeError.
@@ -745,8 +747,10 @@ export class IkiApiClient {
     return matches;
   }
 
-  async resolveCandidateRegencyCodes({ q, regencyCode, provinceCode, districtCode = "" } = {}) {
-    if (regencyCode) return [String(regencyCode).trim()];
+  async resolveCandidateRegencyCodes(options = {}) {
+    const { q, regencyCode, provinceCode, districtCode = "" } = options || {};
+    const rcTrim = regencyCode == null ? "" : String(regencyCode).trim();
+    if (rcTrim !== "") return [rcTrim];
 
     // Kode kecamatan selalu diawali kode kab/kota 6 digit (7260/7260 shard).
     // Tanpa ini, districtCode saja jatuh ke routing nasional 12 shard yang tidak lengkap.
@@ -761,8 +765,8 @@ export class IkiApiClient {
     );
     const availableSet = new Set(available.map((r) => r.code));
 
-    if (provinceCode) {
-      const pClean = String(provinceCode).trim();
+    const pClean = provinceCode == null ? "" : String(provinceCode).trim();
+    if (pClean !== "") {
       // Tanpa cap: 1 provinsi terbatas alamiah (maks 38 kab/kota di Jatim),
       // selaras SDK Python/PHP. Cap 12 hanya untuk query nasional tanpa filter.
       return available.filter((r) => r.province_code === pClean).map((r) => r.code);
@@ -820,23 +824,12 @@ export class IkiApiClient {
     return available.slice(0, 12).map((r) => r.code);
   }
 
-  async searchSchools({
-    q = "",
-    npsn = "",
-    provinceCode = "",
-    regencyCode = "",
-    districtCode = "",
-    stage = "",
-    status = "",
-    accreditation = "",
-    hasCoordinates = false,
-    page = 1,
-    limit = 20,
-  } = {}) {
+  async searchSchools(options = {}) {
+    const { q = "", npsn = "", provinceCode = "", regencyCode = "", districtCode = "", stage = "", status = "", accreditation = "", hasCoordinates = false, page = 1, limit = 20 } = options || {};
     const safePage = Math.max(1, safeInt(page, 1));
     const safeLimit = Math.max(1, Math.min(100, safeInt(limit, 20)));
 
-    const cleanNpsn = String(npsn || "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
+    const cleanNpsn = String(npsn ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
     const qAsNpsn = !cleanNpsn && /^(\d{8}|[A-Z]\d{7})$/i.test(String(q).trim())
       ? String(q).trim().toUpperCase()
       : "";
@@ -870,7 +863,9 @@ export class IkiApiClient {
     // Cap 12 hanya untuk nasional tanpa filter (token routing).
     // Query 1 provinsi tidak di-cap: Jatim punya 38 kab/kota dan
     // tetap aman (~570k scan worst-case), selaras SDK Python/PHP.
-    const MAX_SHARDS_PER_QUERY = provinceCode && !regencyCode ? Infinity : 12;
+    const hasProv = provinceCode != null && String(provinceCode).trim() !== "";
+    const hasReg = regencyCode != null && String(regencyCode).trim() !== "";
+    const MAX_SHARDS_PER_QUERY = hasProv && !hasReg ? Infinity : 12;
     const cappedCodes = candidateCodes.slice(0, MAX_SHARDS_PER_QUERY);
     const shardsCapped = candidateCodes.length > cappedCodes.length;
 
@@ -890,10 +885,10 @@ export class IkiApiClient {
     // includes per item per shard (ratusan juta operasi). Kueri normal <10 kata.
     const qNorm = normalizeQuery(String(q ?? "").slice(0, 500));
     const qTerms = qNorm ? qNorm.split(" ").slice(0, 10) : [];
-    const stageUpper = String(stage || "").trim().toUpperCase();
-    const statusUpper = String(status || "").trim().toUpperCase();
-    const accUpper = String(accreditation || "").trim().toUpperCase();
-    const distFilter = String(districtCode || "").trim();
+    const stageUpper = String(stage ?? "").trim().toUpperCase();
+    const statusUpper = String(status ?? "").trim().toUpperCase();
+    const accUpper = String(accreditation ?? "").trim().toUpperCase();
+    const distFilter = String(districtCode ?? "").trim();
 
     const matched = [];
     const MAX_MATCHED = 5000;

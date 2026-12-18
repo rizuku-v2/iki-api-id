@@ -4,7 +4,7 @@ import path from "node:path";
 import { createGunzip } from "node:zlib";
 import readline from "node:readline";
 import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
-import { compareKeys, readJsonLenient, toFiniteNumber } from "./read-lenient.js";
+import { buildTimestamp, compareKeys, readJsonLenient, toFiniteNumber } from "./read-lenient.js";
 
 // Statistik per sekolah yang wajar: tolak negatif dan luar integer-aman.
 // Tanpa ini satu baris hostile 1e308 membuat totals Infinity yang lalu
@@ -135,7 +135,7 @@ function finalizeBucket(b) {
     by_status: b.status,
     by_accreditation: b.accreditation,
     by_stage: Object.fromEntries(
-      Object.entries(b.stages).sort((a, bPair) => bPair[1] - a[1])
+      Object.entries(b.stages).sort((a, bPair) => (bPair[1] - a[1]) || compareKeys(a[0], bPair[0]))
     ),
   };
 }
@@ -249,7 +249,7 @@ export async function buildAnalyticsApi({
     accumulateSchool(byRegency.get(rCode).bucket, school);
   }, logger);
 
-  const generatedAt = new Date().toISOString();
+  const generatedAt = buildTimestamp();
   const nationalFinal = {
     generated_at: generatedAt,
     provinces_covered: byProvince.size,
@@ -281,20 +281,20 @@ export async function buildAnalyticsApi({
       regencySummaries.push(finalizedReg);
     }
 
-    childRegs.sort((a, b) => b.totals.schools - a.totals.schools);
+    childRegs.sort((a, b) => (b.totals.schools - a.totals.schools) || compareKeys(a.code, b.code));
 
     await writeJsonAtomic(path.join(provAnalyticsDir, `${pCode}.json`), {
       generated_at: generatedAt,
       ...provSummary,
       regencies_count: childRegs.length,
       regencies: childRegs,
-    });
+    }, { pretty: true });
   }
 
   const rankings = {
     generated_at: generatedAt,
     top_provinces_by_schools: [...provinceSummaries]
-      .sort((a, b) => b.totals.schools - a.totals.schools)
+      .sort((a, b) => (b.totals.schools - a.totals.schools) || compareKeys(a.code, b.code))
       .slice(0, 38)
       .map((p) => ({
         code: p.code,
@@ -305,7 +305,7 @@ export async function buildAnalyticsApi({
         coordinates_pct: p.rates_pct.coordinates_pct,
       })),
     top_regencies_by_schools: [...regencySummaries]
-      .sort((a, b) => b.totals.schools - a.totals.schools)
+      .sort((a, b) => (b.totals.schools - a.totals.schools) || compareKeys(a.code, b.code))
       .slice(0, 50)
       .map((r) => ({
         code: r.code,
@@ -317,7 +317,7 @@ export async function buildAnalyticsApi({
       })),
     top_regencies_by_accreditation_a: [...regencySummaries]
       .filter((r) => r.totals.schools >= 20)
-      .sort((a, b) => b.rates_pct.accreditation_a_pct - a.rates_pct.accreditation_a_pct)
+      .sort((a, b) => (b.rates_pct.accreditation_a_pct - a.rates_pct.accreditation_a_pct) || compareKeys(a.code, b.code))
       .slice(0, 50)
       .map((r) => ({
         code: r.code,

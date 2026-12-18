@@ -1,6 +1,6 @@
 import path from "node:path";
 import { atomicWriteFile, ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
-import { readJsonLenient } from "./read-lenient.js";
+import { buildTimestamp, readJsonLenient } from "./read-lenient.js";
 import { buildSitePages } from "./site-builder.js";
 
 // Path REST dinamis (Self-Host/Edge) tidak ada sebagai file statis di Pages/jsDelivr.
@@ -192,9 +192,55 @@ function buildOpenApiSpec(catalog, baseUrl) {
       "/v1/analytics/province/{code}": restOp("REST: analitik 1 provinsi + breakdown kab via Self-Host/Edge", "Province analytics", [
         { name: "code", in: "path", required: true, schema: { type: "string", example: "020000" } },
       ]),
+      "/v1/meta.json": { get: { summary: "Manifest modul sekolah (totals, endpoints, shards, releases)", responses: { "200": { description: "JSON meta" } } } },
+      "/v1/anomalies-sample.json": { get: { summary: "Sampel 100 anomali data untuk debugging kualitas", responses: { "200": { description: "JSON anomalies" } } } },
+      "/v1/db-meta.json": { get: { summary: "Manifest ekspor database (SQL seed, SQLite FTS5, checksums)", responses: { "200": { description: "JSON db meta" } } } },
+      "/v1/badges/schools.json": { get: { summary: "Badge Shields.io hitung sekolah valid", responses: { "200": { description: "Shields badge JSON" } } } },
+      "/v1/badges/wilayah.json": { get: { summary: "Badge Shields.io hitung wilayah", responses: { "200": { description: "Shields badge JSON" } } } },
+      "/v1/badges/quality.json": { get: { summary: "Badge Shields.io status kualitas global", responses: { "200": { description: "Shields badge JSON" } } } },
+      "/v1/search/tokens/{prefix2}.json": {
+        get: {
+          summary: "Shard routing token 2 huruf ke daftar kab/kota (top 20)",
+          parameters: [{ name: "prefix2", in: "path", required: true, schema: { type: "string", example: "ha" } }],
+          responses: { "200": { description: "Key-value map token -> regency codes" } },
+        },
+      },
+      "/v1/wilayah/provinces.json": { get: { summary: "Daftar provinsi versi shard sekolah (dengan school_count)", responses: { "200": { description: "Array provinsi" } } } },
+      "/v1/wilayah/regencies/{province_code}.json": {
+        get: {
+          summary: "Daftar kab/kota per provinsi versi shard sekolah",
+          parameters: [{ name: "province_code", in: "path", required: true, schema: { type: "string", example: "020000" } }],
+          responses: { "200": { description: "Array kabupaten/kota" } },
+        },
+      },
+      "/v1/wilayah/districts/{regency_code}.json": {
+        get: {
+          summary: "Daftar kecamatan per kab/kota versi shard sekolah",
+          parameters: [{ name: "regency_code", in: "path", required: true, schema: { type: "string", example: "026600" } }],
+          responses: { "200": { description: "Array kecamatan" } },
+        },
+      },
+      "/v1/wilayah/national/regencies-all.json": { get: { summary: "Daftar nasional 514 kab/kota (Dapodik + Kemendagri + BPS + geo)", responses: { "200": { description: "Array kabupaten/kota" } } } },
+      "/v1/wilayah/national/regencies/{province_dapodik_code}.json": {
+        get: {
+          summary: "Daftar kab/kota per provinsi nasional (kunci Dapodik)",
+          parameters: [{ name: "province_dapodik_code", in: "path", required: true, schema: { type: "string", example: "020000" } }],
+          responses: { "200": { description: "Array kabupaten/kota" } },
+        },
+      },
+      "/v1/referensi/bentuk-pendidikan.json": { get: { summary: "Referensi bentuk pendidikan nasional", responses: { "200": { description: "Array bentuk pendidikan" } } } },
+      "/v1/universities/provinces.json": { get: { summary: "Daftar provinsi kampus (nama, slug, total)", responses: { "200": { description: "Array provinsi kampus" } } } },
+      "/v1/universities/by-province/{province_slug}.json": {
+        get: {
+          summary: "Daftar kampus per provinsi (slug dari provinces.json)",
+          parameters: [{ name: "province_slug", in: "path", required: true, schema: { type: "string", example: "jawa-barat" } }],
+          responses: { "200": { description: "Objek provinsi beserta array kampus" } },
+        },
+      },
+      "/sdk/iki-api.d.ts": { get: { summary: "TypeScript definitions untuk ESM SDK", responses: { "200": { description: "TypeScript definitions" } } } },
       "/openapi.json": { get: { summary: "Spesifikasi OpenAPI 3.1 IkiApi (dokumen ini)", responses: { "200": { description: "OpenAPI spec" } } } },
     },
-    "x-generated-at": catalog?.generated_at || new Date().toISOString(),
+    "x-generated-at": catalog?.generated_at || buildTimestamp(),
   };
 }
 
@@ -409,7 +455,7 @@ export async function buildDocsSite({
 
   const { files: pageFiles } = await buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng });
   const manifest = buildWebManifest(hasPng);
-  const versionStamp = (catalog?.generated_at || new Date().toISOString()).replace(/[^0-9]/g, "").slice(0, 12);
+  const versionStamp = (catalog?.generated_at || buildTimestamp()).replace(/[^0-9]/g, "").slice(0, 12);
   const swCode = buildServiceWorker(versionStamp, hasPng);
 
   await writeJsonAtomic(path.join(distDir, "openapi.json"), openApiSpec, { pretty: true });

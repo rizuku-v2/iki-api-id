@@ -52,7 +52,7 @@ export async function writeJsonAtomic(filePath, payload, { pretty = false } = {}
 }
 
 export async function writeGzipJsonAtomic(filePath, payload) {
-  const compressed = gzipSync(Buffer.from(JSON.stringify(payload), "utf8"), { level: 9 });
+  const compressed = gzipSync(Buffer.from(JSON.stringify(payload), "utf8"), { level: 9, mtime: 0 });
   await atomicWriteFile(filePath, compressed);
 }
 
@@ -64,7 +64,7 @@ export async function writeGzipLinesAtomic(filePath, chunkIterable) {
 
   try {
     const source = Readable.from(chunkIterable);
-    const gzip = createGzip({ level: 9 });
+    const gzip = createGzip({ level: 9, mtime: 0 });
     const out = createWriteStream(tmpPath);
     await pipeline(source, gzip, out);
     await renameWithRetry(tmpPath, filePath);

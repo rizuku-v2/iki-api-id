@@ -1,5 +1,8 @@
 # Dependabot: jaga Actions + npm tetap terbaru (Senin pagi WIB).
 # Runtime tetap zero-dependency; npm hanya untuk devDependencies (ikon PNG).
+# Grup minor+patch = satu PR gabungan per ekosistem; major tetap PR satuan
+# agar direview manual. Automerge SENGAJA mati: maintainer merge manual
+# tiap Senin (volume rendah, branch protection tetap wajib hijau).
 version: 2
 updates:
   - package-ecosystem: "npm"
@@ -13,6 +16,13 @@ updates:
       prefix: "chore(deps)"
     labels:
       - "dependencies"
+    groups:
+      dev-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -25,6 +35,13 @@ updates:
     labels:
       - "dependencies"
       - "ci"
+    groups:
+      actions-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
@@ -37,3 +54,10 @@ updates:
     labels:
       - "dependencies"
       - "ci"
+    groups:
+      docker-minor:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"

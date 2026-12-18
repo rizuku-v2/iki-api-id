@@ -55,7 +55,23 @@ export async function buildPngIcons({ distDir, logger = null } = {}) {
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const distDir = process.argv[2] || "dist";
-  await buildPngIcons({ distDir });
-  console.log(`OK: ${JOBS.length} PNG ditulis ke ${distDir}/`);
+  const USAGE = "Pakai: node scripts/build-icons.mjs [distDir]\nKode keluar: 0 sukses, 1 error runtime, 2 salah pakai.";
+  const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+  const unknown = args.find((a) => a.startsWith("--"));
+  if (unknown) {
+    console.error(`Argumen tak dikenal: ${unknown}\n${USAGE}`);
+    process.exit(2);
+  }
+  const distDir = args[0] || "dist";
+  try {
+    await buildPngIcons({ distDir });
+    console.log(`OK: ${JOBS.length} PNG ditulis ke ${distDir}/`);
+  } catch (err) {
+    console.error(`Gagal: ${err?.message || err}`);
+    process.exit(1);
+  }
 }

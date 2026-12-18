@@ -5,7 +5,7 @@ import {
   ensureDir,
   writeJsonAtomic,
 } from "../core/fs-utils.js";
-import { compareKeys, readJsonLenient } from "./read-lenient.js";
+import { buildTimestamp, compareKeys, readJsonLenient } from "./read-lenient.js";
 import { cleanWhitespace } from "../utils/normalizer.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -99,8 +99,9 @@ export async function buildSearchAndSdk({
     if (!err || err.code !== "ENOENT") throw err;
   }
 
+  const generatedAt = buildTimestamp();
   const wilayahSearchIndex = {
-    generated_at: new Date().toISOString(),
+    generated_at: generatedAt,
     provinces: natProvs.map((p) => ({
       c: p.dapodik_code,
       d: p.kemendagri_code || null,
@@ -237,7 +238,7 @@ export async function buildSearchAndSdk({
     const p2 = token.slice(0, 2);
     if (!/^[a-z0-9]{2}$/.test(p2)) continue;
     const topRegs = Array.from(regCountMap.entries())
-      .sort((a, b) => b[1] - a[1])
+      .sort((a, b) => (b[1] - a[1]) || compareKeys(a[0], b[0]))
       .slice(0, 20)
       .map(([rCode]) => rCode);
 
@@ -246,7 +247,10 @@ export async function buildSearchAndSdk({
   }
 
   let tokenShardFiles = 0;
-  for (const [p2, mapObj] of tokenBuckets.entries()) {
+  for (const p2 of Array.from(tokenBuckets.keys()).sort()) {
+    const rawObj = tokenBuckets.get(p2);
+    const mapObj = {};
+    for (const tok of Object.keys(rawObj).sort()) mapObj[tok] = rawObj[tok];
     await writeJsonAtomic(path.join(tokenSearchDir, `${p2}.json`), mapObj);
     tokenShardFiles += 1;
   }
@@ -254,7 +258,7 @@ export async function buildSearchAndSdk({
   const manifest = {
     module: "zero-backend-search",
     version: "v1",
-    generated_at: new Date().toISOString(),
+    generated_at: generatedAt,
     totals: {
       indexed_schools: totalIndexedSchools,
       regency_shards: regencyManifest.length,

@@ -6,7 +6,7 @@ import {
   writeGzipLinesAtomic,
   writeJsonAtomic,
 } from "../core/fs-utils.js";
-import { readJsonLenient } from "./read-lenient.js";
+import { buildTimestamp, readJsonLenient } from "./read-lenient.js";
 
 import { escapeCsvCell as csvEscape } from "../utils/normalizer.js";
 
@@ -91,7 +91,7 @@ async function loadExistingSchoolCounts(v1Dir) {
 
   const regDir = path.join(v1Dir, "wilayah", "regencies");
   try {
-    const regFiles = (await readdir(regDir)).filter((f) => f.endsWith(".json"));
+    const regFiles = (await readdir(regDir)).filter((f) => f.endsWith(".json")).sort();
     for (const file of regFiles) {
       const list = await readJsonLenient(path.join(regDir, file), [], null);
       if (!Array.isArray(list)) continue;
@@ -218,10 +218,11 @@ export async function buildWilayahStaticApi({
     }
   }
 
+  const generatedAt = buildTimestamp();
   await writeJsonAtomic(path.join(wilayahOutDir, "national", "provinces.json"), provinces);
   await writeJsonAtomic(path.join(wilayahOutDir, "national", "regencies-all.json"), regencies);
   await writeJsonAtomic(path.join(wilayahOutDir, "crosswalk.json"), {
-    generated_at: new Date().toISOString(),
+    generated_at: generatedAt,
     totals: {
       provinces: provinces.length,
       regencies: regencies.length,
@@ -264,7 +265,7 @@ export async function buildWilayahStaticApi({
   const provincesFeatureCollection = {
     type: "FeatureCollection",
     name: "indonesia-provinces-38",
-    generated_at: new Date().toISOString(),
+    generated_at: generatedAt,
     features: geoFeatures,
   };
   await writeJsonAtomic(path.join(geoOutDir, "provinces.geojson"), provincesFeatureCollection);
@@ -309,7 +310,7 @@ export async function buildWilayahStaticApi({
       jsonGzPath,
       singleStringChunk(
         JSON.stringify({
-          generated_at: new Date().toISOString(),
+          generated_at: generatedAt,
           provinces,
           regencies,
           crosswalk: {
@@ -339,7 +340,7 @@ export async function buildWilayahStaticApi({
       const regGeoGzPath = path.join(releasesDir, "regencies-indonesia.geojson.gz");
       await writeGzipLinesAtomic(
         regGeoGzPath,
-        featureCollectionChunks("indonesia-regencies", regGeoFeatures, new Date().toISOString())
+        featureCollectionChunks("indonesia-regencies", regGeoFeatures, generatedAt)
       );
       releaseArtifacts.push("releases/regencies-indonesia.geojson.gz");
     }
@@ -348,7 +349,7 @@ export async function buildWilayahStaticApi({
   const meta = {
     module: "wilayah-geojson",
     version: "v1",
-    generated_at: new Date().toISOString(),
+    generated_at: generatedAt,
     source: "Portal Data Kemendikdasmen v2 (Dapodik + Kemendagri + BPS)",
     totals: {
       provinces: provinces.length,

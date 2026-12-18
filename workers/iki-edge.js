@@ -72,7 +72,7 @@ export default {
       return new Response(null, { status: 204, headers: { ...CORS_HEADERS, "Access-Control-Max-Age": "86400" } });
     }
     if (request.method !== "GET") {
-      return jsonResponse({ ok: false, error: "Hanya metode GET yang didukung." }, 405, 0, { Allow: "GET, OPTIONS" });
+      return jsonResponse({ ok: false, error: "Method Not Allowed. Hanya GET didukung." }, 405, 0, { Allow: "GET, OPTIONS" });
     }
 
     const url = new URL(request.url);
@@ -90,7 +90,7 @@ export default {
         ? authHeader.slice(7).trim()
         : "";
       if (!safeKeyEqualEdge(headerKey, env.IKI_API_KEY) && !safeKeyEqualEdge(bearerKey, env.IKI_API_KEY)) {
-        return jsonResponse({ ok: false, error: "Unauthorized API key." }, 401, 0);
+        return jsonResponse({ ok: false, error: "Unauthorized. Sertakan header X-API-Key atau Authorization: Bearer <key>." }, 401, 0);
       }
     }
 
@@ -104,8 +104,36 @@ export default {
         return jsonResponse({
           ok: true,
           service: "IkiApi Edge REST API (Cloudflare Workers Rp 0)",
+          version: "1.2.0",
           upstream: upstreamBase,
           maintainer: "RizukiDesz (https://www.rizuku.my.id/)",
+          endpoints: [
+            "GET /v1/health",
+            "GET /v1/schools?q=&province_code=&regency_code=&district_code=&stage=&status=&accreditation=&has_coordinates=&page=&limit=",
+            "GET /v1/schools/nearby?lat=&lng=&radius=5&stage=&status=&accreditation=&limit=30",
+            "GET /v1/schools/:npsn",
+            "GET /v1/wilayah/provinces",
+            "GET /v1/wilayah/regencies?province_code=&by=dapodik|kemendagri",
+            "GET /v1/wilayah/districts?regency_code=",
+            "GET /v1/wilayah/search?q=&level=all|province|regency|district&limit=20",
+            "GET /v1/wilayah/crosswalk",
+            "GET /v1/universities?q=&province=&limit=50",
+            "GET /v1/universities/:code",
+            "GET /v1/wilayah/villages?kecamatan={kode6}",
+            "GET /v1/wilayah/villages?regency={kode4}",
+            "GET /v1/postal/:code",
+            "GET /v1/postal?q=&limit=20",
+            "GET /v1/geojson/provinces",
+            "GET /v1/geojson/provinsi/:dagriCode",
+            "GET /v1/geojson/kabupaten/:dagriCode",
+            "GET /v1/quality",
+            "GET /v1/diff",
+            "GET /v1/changelog",
+            "GET /v1/analytics/national",
+            "GET /v1/analytics/rankings",
+            "GET /v1/analytics/province/:code",
+            "GET /openapi.json",
+          ],
         });
       }
 
@@ -173,7 +201,7 @@ export default {
 
       if (pathname === "/v1/wilayah/districts") {
         const regCode = params.get("regency_code") || "";
-        if (!regCode) {
+        if (!regCode.trim()) {
           return jsonResponse({ ok: false, error: "Parameter 'regency_code' wajib diisi." }, 400, 0);
         }
         const data = await client.getDistricts(regCode);

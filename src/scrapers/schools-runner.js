@@ -55,18 +55,29 @@ function formatEta(seconds) {
 async function runPool(items, concurrency, workerFn, shouldStopFn = () => false) {
   const limit = toPositiveIntOr(concurrency, 1);
   let cursor = 0;
+  // firstError menghentikan pembagian kerja BARU, tetapi worker in-flight tetap
+  // di-drain (semua worker di-join sebelum throw): Promise.all mentah menolak
+  // cepat sementara sibling terus menembak HTTP yatim + memutasi state bersama
+  // pasca-gagal (baris halaman menempel ke byNpsn milik regency yang sudah gagal).
+  let firstError = null;
 
   async function worker() {
     while (cursor < items.length) {
-      if (shouldStopFn()) return;
+      if (shouldStopFn() || firstError) return;
       const idx = cursor;
       cursor += 1;
-      await workerFn(items[idx], idx);
+      try {
+        await workerFn(items[idx], idx);
+      } catch (err) {
+        if (!firstError) firstError = err;
+        return;
+      }
     }
   }
 
   const runners = Array.from({ length: Math.min(limit, items.length) }, () => worker());
   await Promise.all(runners);
+  if (firstError) throw firstError;
 }
 
 export class SchoolsScraperRunner {
@@ -137,7 +148,14 @@ export class SchoolsScraperRunner {
     const triggerSave = () => {
       if (!onCheckpointSave) return Promise.resolve();
       const snapshot = [...out];
-      saveChain = saveChain.then(() => onCheckpointSave(snapshot));
+      // Autosave best-effort: satu tulis gagal (hiccup sesaat) tidak boleh
+      // meracuni rantai (save berikut dilewati sunyi) atau menggagalkan enrich
+      // yang hampir selesai; rantai tetap hidup + kegagalan di-warn. Tulis
+      // otoritatif (savePayload final oleh pemanggil) tetap loud bila gagal.
+      const run = saveChain.then(() => onCheckpointSave(snapshot));
+      saveChain = run.catch((err) => {
+        this.logger?.warn(`[Enrich ${label}] Autosave gagal, dilanjutkan (${err?.message || err}).`);
+      });
       return saveChain;
     };
 
@@ -541,7 +559,13 @@ export class SchoolsScraperRunner {
           );
         } catch (err) {
           regenciesFailedNow += 1;
-          await this.checkpoints.markKeyFailed(effectiveJobName, reg.code, err.message);
+          // Pencatatan checkpoint gagal (hiccup disk) tidak boleh membunuh 513
+          // kab lain + ringkasan lari: catat error, lanjut ke kab berikut.
+          try {
+            await this.checkpoints.markKeyFailed(effectiveJobName, reg.code, err.message);
+          } catch (cpErr) {
+            this.logger?.error(`Checkpoint gagal dicatat untuk ${reg.code}: ${cpErr.message}`);
+          }
           this.logger?.warn(`Gagal ${reg.name} (${reg.code}): ${err.message}`);
         }
       },

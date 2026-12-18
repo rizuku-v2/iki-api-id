@@ -152,6 +152,10 @@ const USAGE = "Pakai: node scripts/convert-pt-datagoid.mjs [--src <xlsx|url>] [-
 // skrip malah mengunduh dari internet dan menimpa seed tracked (kejutan).
 function parseArgs(argv) {
   const out = {};
+  if (argv.includes("--help") || argv.includes("-h")) {
+    console.log(`${USAGE}\nKode keluar: 0 sukses, 1 error runtime, 2 salah pakai.`);
+    process.exit(0);
+  }
   for (let i = 0; i < argv.length; i += 1) {
     const t = argv[i];
     const key = t === "--src" ? "src" : t === "--out" ? "out" : null;
@@ -213,5 +217,10 @@ async function main() {
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  await main();
+  try {
+    await main();
+  } catch (err) {
+    console.error(`Gagal: ${err?.message || err}`);
+    process.exit(1);
+  }
 }

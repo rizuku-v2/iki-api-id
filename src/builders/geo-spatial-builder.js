@@ -4,7 +4,7 @@ import path from "node:path";
 import { createGunzip } from "node:zlib";
 import readline from "node:readline";
 import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
-import { compareKeys, readJsonLenient, toFiniteNumber } from "./read-lenient.js";
+import { buildTimestamp, compareKeys, readJsonLenient, toFiniteNumber } from "./read-lenient.js";
 
 const STEP_DEG = 0.25;
 
@@ -191,10 +191,11 @@ export async function buildGeoSpatialAndPostal({ distDir, clean = true, logger =
     });
   }
 
+  const generatedAt = buildTimestamp();
   const geoManifest = {
     module: "geo-spatial-gps",
     version: "v1",
-    generated_at: new Date().toISOString(),
+    generated_at: generatedAt,
     step_deg: STEP_DEG,
     totals: {
       indexed_schools: indexedSchools,
@@ -225,7 +226,10 @@ export async function buildGeoSpatialAndPostal({ distDir, clean = true, logger =
   }
 
   let prefixShards = 0;
-  for (const [prefix, mapObj] of byPrefix.entries()) {
+  for (const prefix of Array.from(byPrefix.keys()).sort()) {
+    const rawObj = byPrefix.get(prefix);
+    const mapObj = {};
+    for (const code of Object.keys(rawObj).sort()) mapObj[code] = rawObj[code];
     await writeJsonAtomic(path.join(postalDir, `${prefix}.json`), mapObj);
     prefixShards += 1;
   }
@@ -243,7 +247,7 @@ export async function buildGeoSpatialAndPostal({ distDir, clean = true, logger =
   const postalManifest = {
     module: "postal-codes",
     version: "v1",
-    generated_at: new Date().toISOString(),
+    generated_at: generatedAt,
     totals: {
       unique_postal_codes: postalMap.size,
       prefix_shards: prefixShards,

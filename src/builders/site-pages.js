@@ -23,14 +23,14 @@ function pageIndex() {
     '<div class="ledger-row"><span class="k">Sekolah</span><div class="v" id="lg-sekolah">Memuat…</div></div>' +
     '<div class="ledger-row"><span class="k">Desa</span><div class="v" id="lg-desa">Memuat…</div></div>' +
     '<div class="ledger-row"><span class="k">Kampus</span><div class="v" id="lg-kampus">Memuat…</div></div>' +
-    '<p class="ledger-foot">Diambil live dari file statis saat halaman dibuka.</p>' +
+    '<p class="ledger-foot">Diambil langsung dari file statis saat halaman dibuka.</p>' +
     '</aside>' +
     "</div></section>" +
     '<section class="bleed"><div class="bleed-in section">' +
     '<h2 class="sec-title">Isi pangkalan data</h2>' +
     '<p class="sec-sub">Enam modul, satu pola: file JSON per kode, dibaca langsung tanpa server.</p>' +
     '<nav class="index-list" aria-label="Daftar modul">' +
-    '<a class="index-row featured" href="./sekolah.html"><span class="no">01</span><h3>Sekolah</h3><span class="count" id="inv-sekolah">…</span><p>Cari per kabupaten. Filter jenjang, status, akreditasi. Ekspor CSV dan GeoJSON.</p></a>' +
+    '<a class="index-row featured" href="./sekolah.html"><span class="no">01</span><h3>Sekolah</h3><span class="count" id="inv-sekolah">…</span><p>Cari per kab/kota. Filter jenjang, status, akreditasi. Ekspor CSV dan GeoJSON.</p></a>' +
     '<a class="index-row" href="./wilayah.html"><span class="no">02</span><h3>Wilayah dan desa</h3><span class="count" id="inv-wilayah">…</span><p>38 provinsi, 514 kab/kota, 83 ribu desa terpetakan, 14 ribu kode pos.</p></a>' +
     '<a class="index-row" href="./kampus.html"><span class="no">03</span><h3>Kampus</h3><span class="count" id="inv-kampus">…</span><p>Direktori Kemdiktisaintek 2025. Cari nama, saring provinsi.</p></a>' +
     '<a class="index-row" href="./peta.html"><span class="no">04</span><h3>Peta dan GPS</h3><span class="count" id="inv-peta">…</span><p>552 poligon GeoJSON. Cari sekolah dalam radius kilometer.</p></a>' +
@@ -47,16 +47,16 @@ function pageIndex() {
     '<button class="console-btn" data-kx="/v1/postal/164.json" aria-pressed="false">/v1/postal/164.json</button>' +
     '<button class="console-btn" data-kx="/v1/universities/provinces.json" aria-pressed="false">/v1/universities/provinces.json</button>' +
     '<button class="console-btn" data-kx="/v1/quality-report.json" aria-pressed="false">/v1/quality-report.json</button>' +
-    '</div><div class="console-bar"><span class="console-url" id="kx-url"></span><span class="console-meta"><a id="kx-open" href="#" target="_blank" rel="noopener">Buka URL</a><button class="console-btn" id="kx-copy">Salin</button></span></div>' +
+    '</div><div class="console-bar"><span class="console-url" id="kx-url"></span><span class="console-meta"><a id="kx-open" href="#" target="_blank" rel="noopener">Buka URL</a><button class="console-btn" id="kx-copy" aria-label="Salin JSON konsol">Salin</button></span></div>' +
     "<pre id=\"kx-out\">Memuat…</pre></div>" +
     "</div></section>" +
     '<section class="bleed"><div class="bleed-in section">' +
     '<h2 class="sec-title">Tiga SDK, masing-masing satu file</h2>' +
     '<p class="sec-sub">Nol dependensi. Salin perintahnya, jalan.</p>' +
     '<div class="sdk-rows">' +
-    '<div class="sdk-row"><code>iki-api.mjs</code><span class="cmd">import { createIkiApiClient } from "…/sdk/iki-api.mjs"</span><button class="btn" data-sdk="js">Salin</button><a class="btn" href="./sdk/iki-api.mjs" download>Unduh</a></div>' +
-    '<div class="sdk-row"><code>iki_api.py</code><span class="cmd">curl -O …/sdk/iki_api.py</span><button class="btn" data-sdk="py">Salin</button><a class="btn" href="./sdk/iki_api.py" download>Unduh</a></div>' +
-    '<div class="sdk-row"><code>IkiApiClient.php</code><span class="cmd">curl -O …/sdk/IkiApiClient.php</span><button class="btn" data-sdk="php">Salin</button><a class="btn" href="./sdk/IkiApiClient.php" download>Unduh</a></div>' +
+ '<div class="sdk-row"><code>iki-api.mjs</code><span class="cmd">import { createIkiApiClient } from "…/sdk/iki-api.mjs"</span><button class="btn" data-sdk="js" aria-label="Salin perintah SDK JS">Salin</button><a class="btn" href="./sdk/iki-api.mjs" download>Unduh</a></div>' +
+ '<div class="sdk-row"><code>iki_api.py</code><span class="cmd">curl -O …/sdk/iki_api.py</span><button class="btn" data-sdk="py" aria-label="Salin perintah SDK Python">Salin</button><a class="btn" href="./sdk/iki_api.py" download>Unduh</a></div>' +
+ '<div class="sdk-row"><code>IkiApiClient.php</code><span class="cmd">curl -O …/sdk/IkiApiClient.php</span><button class="btn" data-sdk="php" aria-label="Salin perintah SDK PHP">Salin</button><a class="btn" href="./sdk/IkiApiClient.php" download>Unduh</a></div>' +
     "</div></div></section>" +
     '<section class="bleed"><div class="bleed-in section">' +
     '<p class="src-line">Sumber: Kemendikdasmen, Kemdiktisaintek, dan cahyadsn. <a href="./sumber.html">Daftar lengkap dan API pembanding</a>.</p>' +
@@ -73,16 +73,16 @@ function pageIndex() {
     "var fmt = Iki.fmt, esc = Iki.esc, $ = Iki.$;\n" +
     "client.getSchoolByNpsn('20223819').then(function (s) {\n" +
     "  $('lg-sekolah').innerHTML = s ? '<strong>' + esc(s.name) + '</strong><span>' + esc(s.npsn + ' · ' + (s.stage || '-') + ' · ' + (s.regency_name || '')) + '</span>' : 'Tidak ketemu.';\n" +
-    "}).catch(function (e) { $('lg-sekolah').textContent = 'Gagal: ' + e.message; });\n" +
+    "}).catch(function (e) { $('lg-sekolah').textContent = 'Gagal: ' + e.message + '. Muat ulang halaman untuk mencoba lagi.'; });\n" +
     "client.fetchJson('/v1/wilayah/villages/regency/3276.json').then(function (r) {\n" +
     "  var d = (r.districts || [])[0] || {};\n" +
     "  $('lg-desa').innerHTML = '<strong>' + esc(d.name || '-') + '</strong><span>' + esc((d.village_count || 0) + ' desa · ' + (r.regency_name || '')) + '</span>';\n" +
-    "}).catch(function (e) { $('lg-desa').textContent = 'Gagal: ' + e.message; });\n" +
+    "}).catch(function (e) { $('lg-desa').textContent = 'Gagal: ' + e.message + '. Muat ulang halaman untuk mencoba lagi.'; });\n" +
     "client.fetchJson('/v1/universities/provinces.json').then(function (list) {\n" +
     "  var n = Array.isArray(list) ? list.length : 0;\n" +
     "  var tot = Array.isArray(list) ? list.reduce(function (a, p) { return a + (p.total || 0); }, 0) : 0;\n" +
     "  $('lg-kampus').innerHTML = '<strong>' + esc(fmt(tot) + ' kampus') + '</strong><span>' + esc(n + ' provinsi terdaftar') + '</span>';\n" +
-    "}).catch(function (e) { $('lg-kampus').textContent = 'Gagal: ' + e.message; });\n" +
+    "}).catch(function (e) { $('lg-kampus').textContent = 'Gagal: ' + e.message + '. Muat ulang halaman untuk mencoba lagi.'; });\n" +
     "Iki.catalog().then(function (c) {\n" +
     "  var m = c.modules || {};\n" +
     "  var t = function (k) { return (((m[k] || {}).totals) || {}); };\n" +
@@ -98,7 +98,7 @@ function pageIndex() {
     "  var qs = (q && q.schools) || null;\n" +
     "  if (qs && typeof qs.validity_rate_pct !== 'undefined') $('inv-kualitas').textContent = qs.validity_rate_pct + '% · ' + (q.overall_status || '-');\n" +
     "  else $('inv-kualitas').textContent = '-';\n" +
-    "}).catch(function () { $('hero-date').textContent = 'Data offline'; ['inv-sekolah', 'inv-wilayah', 'inv-kampus', 'inv-peta', 'inv-analitik', 'inv-kualitas'].forEach(function (id) { $(id).textContent = '-'; }); });\n" +
+    "}).catch(function () { $('hero-date').textContent = 'Data luring. Muat ulang saat daring.'; ['inv-sekolah', 'inv-wilayah', 'inv-kampus', 'inv-peta', 'inv-analitik', 'inv-kualitas'].forEach(function (id) { $(id).textContent = '-'; }); });\n" +
     "var KX = {};\n" +
     "var KXSEQ = 0;\n" +
     "function kxShow(path, btn) {\n" +
@@ -113,7 +113,7 @@ function pageIndex() {
     "    var text = JSON.stringify(j, null, 2);\n" +
     "    KX.text = text;\n" +
     "    out.textContent = text.length > 3000 ? text.slice(0, 3000) + '\\n… (dipotong, buka URL untuk penuh)' : text;\n" +
-    "  }).catch(function (e) { if (mySeq === KXSEQ) out.textContent = 'Gagal: ' + e.message; });\n" +
+    "  }).catch(function (e) { if (mySeq === KXSEQ) out.textContent = 'Gagal memuat: ' + e.message + '. Periksa koneksi lalu pilih endpoint lagi.'; });\n" +
     "}\n" +
     "document.querySelectorAll('[data-kx]').forEach(function (btn) {\n" +
     "  btn.addEventListener('click', function () { kxShow(btn.getAttribute('data-kx'), btn); });\n" +
@@ -167,7 +167,7 @@ function pageIndex() {
   return {
     file: "index.html",
     title: "IkiApi: Pangkalan Data Indonesia (Sekolah, Wilayah, Desa, Kampus, Peta)",
-    desc: "IkiApi: pangkalan data terbuka Indonesia. Sekolah, wilayah, desa, kampus, kode pos, GeoJSON, analitik. File JSON statis, tanpa API key.",
+    desc: "IkiApi: pangkalan data terbuka Indonesia. Sekolah, wilayah, desa, kampus, kode pos, GeoJSON, analitik. File JSON statis, tanpa kunci API.",
     body, script, head,
   };
 }
@@ -175,7 +175,7 @@ function pageIndex() {
 // --------------------------------------------------------------- sekolah ---
 function pageSekolah() {
   const body =
-    pagehead("Modul 1 · Sekolah", "Cari Sekolah", "561 ribu sekolah per kabupaten. Filter jenjang, status, akreditasi. NPSN 8 karakter bisa dicari langsung tanpa pilih wilayah.") +
+    pagehead("Modul 1 · Sekolah", "Cari Sekolah", "561 ribu sekolah per kab/kota. Filter jenjang, status, akreditasi. NPSN 8 karakter bisa dicari langsung tanpa pilih wilayah.") +
     '<section class="card"><h2>Filter pencarian</h2>' +
     '<div class="form-row">' +
     '<div class="field"><label for="f-reg">Kabupaten/Kota</label><select id="f-reg"><option value="">Pilih dulu</option></select></div>' +
@@ -186,12 +186,12 @@ function pageSekolah() {
     '<div class="form-row" style="margin-top:10px">' +
     '<div class="field" style="flex:2 1 220px"><label for="f-q">Nama / NPSN</label><input id="f-q" placeholder="mis. sman 1 depok atau 20223819" maxlength="200" /></div>' +
     '<button class="btn btn-primary" id="btn-search">Cari Sekolah</button>' +
-    '<button class="btn" id="btn-prev">← Prev</button>' +
-    '<button class="btn" id="btn-next">Next →</button>' +
+ '<button class="btn" id="btn-prev">← Sebelumnya</button>' +
+ '<button class="btn" id="btn-next">Berikutnya →</button>' +
     "</div>" +
     '<p class="meta-line" id="search-meta" role="status">Memuat indeks pencarian…</p>' +
     '<div class="tbl-wrap"><table class="tbl"><caption>Hasil pencarian sekolah</caption><thead><tr><th scope="col">NPSN</th><th scope="col">Nama &amp; Alamat</th><th scope="col">Jenjang</th><th scope="col">Status</th><th scope="col">Akred</th><th scope="col">GPS</th></tr></thead><tbody id="search-results"><tr><td colspan="6">Belum ada hasil.</td></tr></tbody></table></div>' +
-    '<div class="form-row" style="margin-top:10px"><button class="btn" id="btn-export-csv">Export CSV (100 baris)</button><button class="btn" id="btn-export-geo">Export GeoJSON</button></div>' +
+    '<div class="form-row" style="margin-top:10px"><button class="btn" id="btn-export-csv">Ekspor CSV (100 baris)</button><button class="btn" id="btn-export-geo">Ekspor GeoJSON</button></div>' +
     "</section>";
 
   const script = '<script type="module">\n' +
@@ -231,17 +231,18 @@ function pageSekolah() {
     "  var mySeq = ++searchSeq;\n" +
     "  searchBusy = true;\n" +
     "  $('btn-search').disabled = true; $('btn-prev').disabled = true; $('btn-next').disabled = true;\n" +
-    "  metaEl.textContent = 'Mencari di shard statis...';\n" +
+    "  metaEl.textContent = 'Mencari di file statis…';\n" +
     "  client.searchSchools({ q: pre.q, regencyCode: pre.regencyCode, stage: pre.stage, status: pre.status, accreditation: pre.accreditation, page: currentPage, limit: 12 }).then(function (res) {\n" +
     "    if (mySeq !== searchSeq) return;\n" +
     "    currentPage = res.meta.page || currentPage;\n" +
     "    searchBusy = false;\n" +
-    "    metaEl.textContent = 'Ditemukan ' + fmt(res.meta.total) + ' sekolah | Halaman ' + res.meta.page + '/' + Math.max(1, res.meta.total_pages) + ' (' + res.meta.shards_scanned + ' shard dipindai)';\n" +
+    "    metaEl.textContent = 'Ditemukan ' + fmt(res.meta.total) + ' sekolah | Halaman ' + res.meta.page + '/' + Math.max(1, res.meta.total_pages) + ' (' + res.meta.shards_scanned + ' file dipindai)';\n" +
     "    $('btn-search').disabled = false;\n" +
     "    $('btn-prev').disabled = res.meta.page <= 1;\n" +
     "    $('btn-next').disabled = res.meta.page >= res.meta.total_pages;\n" +
     "    listEl.innerHTML = res.data.length === 0 ? '<tr><td colspan=\"6\">Tidak ada sekolah yang cocok dengan filter ini.</td></tr>' : schoolRows(res.data);\n" +
-    "  }).catch(function (err) { if (mySeq !== searchSeq) return; searchBusy = false; currentPage = prevPage; $('btn-search').disabled = false; $('btn-prev').disabled = currentPage <= 1; $('btn-next').disabled = false; metaEl.textContent = 'Gagal mencari: ' + err.message; listEl.innerHTML = '<tr><td colspan=\"6\">Gagal mencari: ' + esc(err.message) + '. Coba lagi.</td></tr>'; });\n" +
+ "    metaEl.setAttribute('tabindex', '-1'); metaEl.focus();\n" +
+    "  }).catch(function (err) { if (mySeq !== searchSeq) return; searchBusy = false; currentPage = prevPage; $('btn-search').disabled = false; $('btn-prev').disabled = currentPage <= 1; $('btn-next').disabled = false; metaEl.textContent = 'Gagal mencari: ' + err.message + '. Periksa koneksi lalu tekan Cari lagi.'; listEl.innerHTML = '<tr><td colspan=\"6\">Gagal mencari: ' + esc(err.message) + '. Periksa koneksi lalu tekan Cari lagi.</td></tr>'; metaEl.setAttribute('tabindex', '-1'); metaEl.focus(); });\n" +
     "}\n" +
     "function downloadBlob(filename, mimeType, text) {\n" +
     "  var blob = new Blob([text], { type: mimeType });\n" +
@@ -276,7 +277,7 @@ function pageSekolah() {
     "    if (geo.features.length === 0) { $('search-meta').textContent = 'Hasil filter ada ' + rows.length + ' sekolah, tapi tidak ada yang berkoordinat. Berkas GeoJSON kosong tetap diunduh.'; }\n" +
     "    downloadBlob('iki-api-filtered-schools.geojson', 'application/geo+json;charset=utf-8', JSON.stringify(geo, null, 2));\n" +
     "    done();\n" +
-    "  }).catch(function (err) { done(); $('search-meta').textContent = 'Gagal mengekspor: ' + err.message; });\n" +
+    "  }).catch(function (err) { done(); $('search-meta').textContent = 'Gagal mengekspor: ' + err.message + '. Periksa filter lalu coba lagi.'; });\n" +
     "}\n" +
     "$('btn-search').addEventListener('click', function () { runSearch(1); });\n" +
     "$('f-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') runSearch(1); });\n" +
@@ -299,13 +300,13 @@ function pageSekolah() {
     "  });\n" +
     "  stageSel.appendChild(stageFrag);\n" +
     "  $('search-meta').textContent = 'Pilih kabupaten/kota dulu, lalu tekan Cari. NPSN 8 karakter bisa langsung.';\n" +
-    "}).catch(function (err) { $('search-meta').textContent = 'Mode preview offline (' + err.message + '). Muat ulang halaman untuk mencoba lagi.'; });\n" +
+    "}).catch(function (err) { $('search-meta').textContent = 'Mode pratinjau luring (' + err.message + '). Muat ulang halaman untuk mencoba lagi.'; });\n" +
     "</script>";
 
   return {
     file: "sekolah.html",
     title: "Cari Sekolah · IkiApi",
-    desc: "Cari 561 ribu sekolah Indonesia per kabupaten: filter jenjang, status, akreditasi. Export CSV dan GeoJSON.",
+    desc: "Cari 561 ribu sekolah Indonesia per kab/kota: filter jenjang, status, akreditasi. Ekspor CSV dan GeoJSON.",
     body, script,
   };
 }
@@ -313,10 +314,10 @@ function pageSekolah() {
 // --------------------------------------------------------------- wilayah ---
 function pageWilayah() {
   const body =
-    pagehead("Modul 2 · Wilayah", "Wilayah, Desa & Kode Pos", "38 provinsi, 514 kab/kota, 7.285 kecamatan, 83 ribu desa (match 99,6%), dan 14 ribu kode pos. Semua dari file statis.") +
+    pagehead("Modul 2 · Wilayah", "Wilayah, Desa & Kode Pos", "38 provinsi, 514 kab/kota, 7.285 kecamatan, 83 ribu desa (kecocokan 99.6%), dan 14 ribu kode pos. Semua dari file statis.") +
     '<div class="grid-2">' +
     '<section class="card"><h2>Cari Wilayah</h2><p class="sub">Provinsi, kab/kota, kecamatan sekaligus. Contoh: <code>depok</code>, <code>beji</code>.</p>' +
-    '<div class="form-row"><div class="field" style="flex:2 1 180px"><label for="w-q">Kata kunci</label><input id="w-q" value="Depok" maxlength="200" /></div><button class="btn btn-primary" id="btn-w-search">Cari</button></div>' +
+    '<div class="form-row"><div class="field" style="flex:2 1 180px"><label for="w-q">Kata kunci</label><input id="w-q" value="Depok" maxlength="200" /></div><button class="btn btn-primary" id="btn-w-search" aria-label="Cari wilayah">Cari</button></div>' +
     "<pre id=\"out-w-search\">Tekan Cari untuk melihat hasil.</pre></section>" +
     '<section class="card"><h2>Desa per Kecamatan</h2><p class="sub">6 digit kode kecamatan Kemendagri. Contoh: <code>327606</code> (Beji, Depok).</p>' +
     '<div class="form-row"><div class="field" style="flex:2 1 180px"><label for="v-kec">Kode kecamatan</label><input id="v-kec" value="327606" inputmode="numeric" maxlength="24" /></div><button class="btn btn-primary" id="btn-v-search">Muat Desa</button></div>' +
@@ -324,7 +325,7 @@ function pageWilayah() {
     "</div>" +
     '<div class="grid-2">' +
     '<section class="card"><h2>Lookup Kode Pos</h2><p class="sub">5 digit untuk lookup langsung, atau nama daerah untuk pencarian. Contoh: <code>16432</code>.</p>' +
-    '<div class="form-row"><div class="field" style="flex:2 1 180px"><label for="p-q">Kode pos / nama</label><input id="p-q" value="16432" maxlength="200" /></div><button class="btn btn-primary" id="btn-p-search">Cari</button></div>' +
+    '<div class="form-row"><div class="field" style="flex:2 1 180px"><label for="p-q">Kode pos / nama</label><input id="p-q" value="16432" maxlength="200" /></div><button class="btn btn-primary" id="btn-p-search" aria-label="Cari kode pos">Cari</button></div>' +
     "<pre id=\"out-p-search\">Tekan Cari untuk melihat hasil.</pre></section>" +
     '<section class="card"><h2>Crosswalk Kode</h2><p class="sub">Pemetaan Dapodik ↔ Kemendagri ↔ BPS (sampel 6 provinsi &amp; kab/kota).</p>' +
     "<pre id=\"out-crosswalk\">Memuat crosswalk…</pre></section>" +
@@ -336,34 +337,35 @@ function pageWilayah() {
     "var $ = Iki.$;\n" +
     "var wSeq = 0, vSeq = 0, pSeq = 0;\n" +
     "function runWilayahSearch() {\n" +
-    "  var out = $('out-w-search'); out.textContent = 'Mencari...';\n" +
+    "  var out = $('out-w-search'); out.textContent = 'Mencari…';\n" +
     "  var mySeq = ++wSeq;\n" +
-    "  client.searchWilayah($('w-q').value, { limit: 25 }).then(function (rows) { if (mySeq !== wSeq) return; out.textContent = (rows && rows.length > 0) ? JSON.stringify(rows, null, 2) : 'Tidak ada wilayah yang cocok. Coba kata kunci lain.'; })\n" +
-    "    .catch(function (err) { if (mySeq !== wSeq) return; out.textContent = 'Gagal: ' + err.message; });\n" +
+    "  client.searchWilayah($('w-q').value, { limit: 25 }).then(function (rows) { if (mySeq !== wSeq) return; out.textContent = (rows && rows.length > 0) ? JSON.stringify(rows, null, 2) : 'Tidak ada wilayah yang cocok. Coba kata kunci lain.'; out.setAttribute('tabindex', '-1'); out.focus(); })\n" +
+ "    .catch(function (err) { if (mySeq !== wSeq) return; out.textContent = 'Gagal mencari wilayah: ' + err.message + '. Periksa koneksi lalu tekan Cari lagi.'; out.setAttribute('tabindex', '-1'); out.focus(); });\n" +
     "}\n" +
     "function runDesaSearch() {\n" +
     "  var raw = $('v-kec').value.replace(/\\D+/g, '');\n" +
     "  var out = $('out-v-search');\n" +
     "  if (!/^\\d{6}$/.test(raw)) { out.textContent = 'Format harus 6 digit kode kecamatan Kemendagri, mis. 327606.'; return; }\n" +
-    "  out.textContent = 'Memuat shard desa...';\n" +
+    "  out.textContent = 'Memuat file desa…';\n" +
     "  var mySeq = ++vSeq;\n" +
     "  Iki.getJSON('./v1/wilayah/villages/regency/' + raw.slice(0, 4) + '.json').then(function (res) {\n" +
     "    if (mySeq !== vSeq) return;\n" +
     "  var dist = (res.districts || []).find(function (d) { return String(d.kemendagri_code || '') === raw; });\n" +
-    "    if (!dist) { out.textContent = 'Kecamatan ' + raw + ' tidak ketemu di shard ini.'; return; }\n" +
+ "    if (!dist) { out.textContent = 'Kecamatan ' + raw + ' tidak ketemu di file ini.'; out.setAttribute('tabindex', '-1'); out.focus(); return; }\n" +
     "    out.textContent = JSON.stringify({ kecamatan: dist.name, total_desa: dist.village_count, desa: (dist.villages || []).map(function (v) { return v.code + ' ' + v.name; }) }, null, 2);\n" +
-    "  }).catch(function (err) { if (mySeq !== vSeq) return; out.textContent = 'Gagal memuat desa (' + err.message + '). Periksa koneksi lalu muat ulang.'; });\n" +
+ "    out.setAttribute('tabindex', '-1'); out.focus();\n" +
+    "  }).catch(function (err) { if (mySeq !== vSeq) return; out.textContent = 'Gagal memuat desa (' + err.message + '). Periksa koneksi lalu muat ulang.'; out.setAttribute('tabindex', '-1'); out.focus(); });\n" +
     "}\n" +
     "function runPostalSearch() {\n" +
     "  var raw = $('p-q').value.trim();\n" +
-    "  var out = $('out-p-search'); out.textContent = 'Mencari...';\n" +
+    "  var out = $('out-p-search'); out.textContent = 'Mencari…';\n" +
     "  var mySeq = ++pSeq;\n" +
     "  if (/^\\d{5}$/.test(raw)) {\n" +
-    "    client.getPostalCode(raw).then(function (rec) { if (mySeq !== pSeq) return; out.textContent = rec ? JSON.stringify(rec, null, 2) : 'Kode pos ' + raw + ' belum tercatat.'; })\n" +
-    "      .catch(function (err) { if (mySeq !== pSeq) return; out.textContent = 'Gagal: ' + err.message; });\n" +
+    "    client.getPostalCode(raw).then(function (rec) { if (mySeq !== pSeq) return; out.textContent = rec ? JSON.stringify(rec, null, 2) : 'Kode pos ' + raw + ' belum tercatat.'; out.setAttribute('tabindex', '-1'); out.focus(); })\n" +
+ "      .catch(function (err) { if (mySeq !== pSeq) return; out.textContent = 'Gagal mencari kode pos: ' + err.message + '. Periksa koneksi lalu tekan Cari lagi.'; out.setAttribute('tabindex', '-1'); out.focus(); });\n" +
     "  } else {\n" +
-    "    client.searchPostalCodes(raw, { limit: 20 }).then(function (list) { if (mySeq !== pSeq) return; out.textContent = (list && list.length > 0) ? JSON.stringify(list, null, 2) : 'Tidak ada kode pos yang cocok. Coba kata kunci lain.'; })\n" +
-    "      .catch(function (err) { if (mySeq !== pSeq) return; out.textContent = 'Gagal: ' + err.message; });\n" +
+    "    client.searchPostalCodes(raw, { limit: 20 }).then(function (list) { if (mySeq !== pSeq) return; out.textContent = (list && list.length > 0) ? JSON.stringify(list, null, 2) : 'Tidak ada kode pos yang cocok. Coba kata kunci lain.'; out.setAttribute('tabindex', '-1'); out.focus(); })\n" +
+ "      .catch(function (err) { if (mySeq !== pSeq) return; out.textContent = 'Gagal mencari kode pos: ' + err.message + '. Periksa koneksi lalu tekan Cari lagi.'; out.setAttribute('tabindex', '-1'); out.focus(); });\n" +
     "  }\n" +
     "}\n" +
     "$('btn-w-search').addEventListener('click', runWilayahSearch);\n" +
@@ -376,7 +378,7 @@ function pageWilayah() {
     "  $('out-crosswalk').textContent = JSON.stringify({ totals: cw.totals,\n" +
     "    sample_prov_dapodik_to_dagri: Object.fromEntries(Object.entries(cw.provinces_dapodik_to_kemendagri || {}).slice(0, 6)),\n" +
     "    sample_reg_dapodik_to_dagri: Object.fromEntries(Object.entries(cw.regencies_dapodik_to_kemendagri || {}).slice(0, 6)) }, null, 2);\n" +
-    "}).catch(function (err) { $('out-crosswalk').textContent = 'Gagal memuat: ' + err.message; });\n" +
+    "}).catch(function (err) { $('out-crosswalk').textContent = 'Gagal memuat crosswalk: ' + err.message + '. Muat ulang halaman untuk mencoba lagi.'; });\n" +
     "</script>";
 
   return {
@@ -409,16 +411,17 @@ function pageKampus() {
     "function runUniversitySearch() {\n" +
     "  var metaEl = $('u-meta'), listEl = $('u-results');\n" +
     "  var mySeq = ++uniSeq;\n" +
-    "  metaEl.textContent = 'Mencari kampus...';\n" +
+    "  metaEl.textContent = 'Mencari kampus…';\n" +
     "  client.searchUniversities($('u-q').value, { province: $('u-prov').value, limit: 20 }).then(function (res) {\n" +
     "    if (mySeq !== uniSeq) return;\n" +
     "    metaEl.textContent = 'Ditemukan ' + fmt(res.meta.total) + ' kampus.';\n" +
+ "    metaEl.setAttribute('tabindex', '-1'); metaEl.focus();\n" +
     "    if (res.data.length === 0) { listEl.innerHTML = '<tr><td colspan=\"4\">Belum ada kampus yang cocok.</td></tr>'; return; }\n" +
     "    listEl.innerHTML = res.data.map(function (u) {\n" +
     "      var addr = [u.address, u.regency_name, u.province_name].filter(Boolean).join(', ') || 'Alamat belum tersedia';\n" +
     "      return '<tr><td><code>' + esc(u.code) + '</code></td><td><strong>' + esc(u.name) + '</strong><br/><span style=\"color:var(--muted)\">' + esc(addr) + '</span></td><td>' + esc(u.type || '-') + '</td><td>' + esc(u.accreditation || '-') + '</td></tr>';\n" +
     "    }).join('');\n" +
-    "  }).catch(function (err) { if (mySeq !== uniSeq) return; metaEl.textContent = 'Gagal mencari kampus: ' + err.message; listEl.innerHTML = '<tr><td colspan=\"4\">Gagal mencari kampus: ' + esc(err.message) + '. Coba lagi.</td></tr>'; });\n" +
+    "  }).catch(function (err) { if (mySeq !== uniSeq) return; metaEl.textContent = 'Gagal mencari kampus: ' + err.message; listEl.innerHTML = '<tr><td colspan=\"4\">Gagal mencari kampus: ' + esc(err.message) + '. Periksa koneksi lalu tekan Cari lagi.</td></tr>'; metaEl.setAttribute('tabindex', '-1'); metaEl.focus(); });\n" +
     "}\n" +
     "$('btn-u-search').addEventListener('click', runUniversitySearch);\n" +
     "$('u-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') runUniversitySearch(); });\n" +
@@ -454,11 +457,11 @@ function pagePeta() {
     '<div class="form-row" style="margin-bottom:10px">' +
     '<div class="field"><label for="map-prov">Fokus provinsi</label><select id="map-prov"><option value="">38 Provinsi (Nasional)</option></select></div>' +
     '<div class="field"><label for="map-radius">Radius GPS</label><select id="map-radius"><option value="1">Radius 1 km</option><option value="3">Radius 3 km</option><option value="5" selected>Radius 5 km</option><option value="10">Radius 10 km</option></select></div>' +
-    '<button class="btn btn-primary" id="btn-map-jakarta">Demo Radius Jakarta (Monas)</button>' +
+ '<button class="btn btn-primary" id="btn-map-jakarta">Contoh radius Jakarta (Monas)</button>' +
     '<button class="btn" id="btn-map-center">Cari di tengah peta</button>' +
-    '<button class="btn" id="btn-map-reset">Reset</button>' +
+ '<button class="btn" id="btn-map-reset">Atur ulang</button>' +
     "</div>" +
-    '<div id="map" role="application" aria-label="Peta Indonesia"></div>' +
+ '<div id="map" role="region" aria-label="Peta Indonesia"></div>' +
     '<p class="meta-line" id="map-info" role="status">Memuat peta…</p>' +
     "</section>";
 
@@ -471,7 +474,8 @@ function pagePeta() {
     'import { createIkiApiClient } from "./sdk/iki-api.mjs";\n' +
     "var client = createIkiApiClient({ baseUrl: '.' });\n" +
     "var fmt = Iki.fmt, esc = Iki.esc, $ = Iki.$;\n" +
-    "var mapInstance = null, geoLayer = null, nearbyLayer = null;\n" +
+ "var mapInstance = null, geoLayer = null, nearbyLayer = null;\n" +
+ "var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n" +
     "var polySeq = 0, nearSeq = 0;\n" +
     "function loadProvincePolygons() {\n" +
     "  var mySeq = ++polySeq;\n" +
@@ -487,14 +491,14 @@ function pagePeta() {
     "        layer.on('click', function () { if (p.kemendagri_code) loadKabupatenPolygons(p.kemendagri_code, p.name); });\n" +
     "      } }).addTo(mapInstance);\n" +
     "    var nFeat = (fc.features || []).length;\n" +
-    "    if (nFeat > 0) { try { mapInstance.fitBounds(geoLayer.getBounds(), { padding: [16, 16] }); } catch (e) {} }\n" +
+    "    if (nFeat > 0) { try { mapInstance.fitBounds(geoLayer.getBounds(), { padding: [16, 16], animate: !RM }); } catch (e) {} }\n" +
     "    $('map-info').textContent = nFeat > 0 ? 'Menampilkan ' + nFeat + ' poligon provinsi. Klik poligon untuk zoom kab/kota.' : 'GeoJSON provinsi kosong: tidak ada poligon untuk ditampilkan.';\n" +
     "  });\n" +
     "}\n" +
     "function loadKabupatenPolygons(dagriCode, labelName) {\n" +
     "  var infoEl = $('map-info');\n" +
     "  var mySeq = ++polySeq;\n" +
-    "  infoEl.textContent = 'Memuat batas kab/kota kode Kemendagri ' + dagriCode + '...';\n" +
+    "  infoEl.textContent = 'Memuat batas kab/kota kode Kemendagri ' + dagriCode + '…';\n" +
     "  client.getRegencyGeoJson(dagriCode).then(function (fc) {\n" +
     "    if (mySeq !== polySeq) return;\n" +
     "    if (geoLayer) geoLayer.remove();\n" +
@@ -504,16 +508,16 @@ function pagePeta() {
     "        layer.bindPopup('<strong>' + esc(p.name || '-') + '</strong><br/>Dapodik: ' + esc(p.dapodik_code || '-') + '<br/>Kemendagri: ' + esc(p.kemendagri_code || '-') + '<br/>BPS: ' + esc(p.bps_code || '-'));\n" +
     "      } }).addTo(mapInstance);\n" +
     "    var nKab = (fc.features || []).length;\n" +
-    "    if (nKab > 0) { try { mapInstance.fitBounds(geoLayer.getBounds(), { padding: [18, 18] }); } catch (e) {} }\n" +
+    "    if (nKab > 0) { try { mapInstance.fitBounds(geoLayer.getBounds(), { padding: [18, 18], animate: !RM }); } catch (e) {} }\n" +
     "    infoEl.textContent = nKab > 0 ? 'Menampilkan ' + nKab + ' poligon kab/kota di ' + (labelName || dagriCode) + '.' : 'GeoJSON ' + (labelName || dagriCode) + ' kosong: tidak ada poligon kab/kota.';\n" +
-    "  }).catch(function (err) { if (mySeq !== polySeq) return; infoEl.textContent = 'Gagal memuat GeoJSON kab/kota: ' + err.message; });\n" +
+    "  }).catch(function (err) { if (mySeq !== polySeq) return; infoEl.textContent = 'Gagal memuat GeoJSON kab/kota: ' + err.message + '. Pilih provinsi lain atau muat ulang halaman.'; });\n" +
     "}\n" +
     "function plotNearbyAt(lat, lng) {\n" +
     "  var radiusKm = Number($('map-radius').value || 5);\n" +
     "  var infoEl = $('map-info');\n" +
-    "  if (!mapInstance || typeof window.L === 'undefined') { infoEl.textContent = 'Peta Leaflet belum termuat (mode offline). File GeoJSON tetap tersedia di /v1/geojson/provinces.geojson.'; return; }\n" +
+    "  if (!mapInstance || typeof window.L === 'undefined') { infoEl.textContent = 'Peta Leaflet belum termuat (mode luring). File GeoJSON tetap tersedia di /v1/geojson/provinces.geojson.'; return; }\n" +
     "  var mySeq = ++nearSeq;\n" +
-    "  infoEl.textContent = 'Mencari sekolah dalam radius ' + radiusKm + ' km...';\n" +
+    "  infoEl.textContent = 'Mencari sekolah dalam radius ' + radiusKm + ' km…';\n" +
     "  client.findNearbySchools({ lat: lat, lng: lng, radiusKm: radiusKm, limit: 60 }).then(function (res) {\n" +
     "    if (mySeq !== nearSeq || !mapInstance || typeof window.L === 'undefined') return;\n" +
     "    if (nearbyLayer) nearbyLayer.remove();\n" +
@@ -524,26 +528,26 @@ function pagePeta() {
     "        .bindPopup('<strong>' + esc(s.name) + '</strong><br/>NPSN: ' + esc(s.npsn) + ' (' + esc(s.stage || '-') + ')<br/>Jarak: ' + esc(s.distance_km) + ' km')\n" +
     "        .addTo(nearbyLayer);\n" +
     "    });\n" +
-    "    mapInstance.setView([lat, lng], radiusKm <= 5 ? 13 : 11);\n" +
-    "    infoEl.textContent = 'Ditemukan ' + fmt(res.meta.total_within_radius) + ' sekolah dalam radius ' + radiusKm + ' km (' + res.meta.tiles_scanned + ' tile).';\n" +
-    "  }).catch(function (err) { if (mySeq !== nearSeq) return; infoEl.textContent = 'Gagal mencari radius GPS: ' + err.message; });\n" +
+    "    mapInstance.setView([lat, lng], radiusKm <= 5 ? 13 : 11, { animate: !RM });\n" +
+    "    infoEl.textContent = 'Ditemukan ' + fmt(res.meta.total_within_radius) + ' sekolah dalam radius ' + radiusKm + ' km (' + res.meta.tiles_scanned + ' ubin).';\n" +
+    "  }).catch(function (err) { if (mySeq !== nearSeq) return; infoEl.textContent = 'Gagal mencari radius GPS: ' + err.message + '. Coba titik atau radius lain.'; });\n" +
     "}\n" +
-    "function reloadProvinces() { var p = loadProvincePolygons(); var s = polySeq; p.catch(function (err) { if (s !== polySeq) return; $('map-info').textContent = 'Gagal memuat poligon provinsi: ' + err.message; }); }\n" +
+    "function reloadProvinces() { var p = loadProvincePolygons(); var s = polySeq; p.catch(function (err) { if (s !== polySeq) return; $('map-info').textContent = 'Gagal memuat poligon provinsi: ' + err.message + '. Muat ulang halaman untuk mencoba lagi.'; }); }\n" +
     "$('map-prov').addEventListener('change', function (e) {\n" +
-    "  if (!mapInstance) { $('map-info').textContent = 'Peta Leaflet belum termuat (mode offline). Pilih provinsi tidak bisa ditampilkan.'; return; }\n" +
+    "  if (!mapInstance) { $('map-info').textContent = 'Peta Leaflet belum termuat (mode luring). Pilih provinsi tidak bisa ditampilkan.'; return; }\n" +
     "  if (!e.target.value) reloadProvinces();\n" +
     "  else loadKabupatenPolygons(e.target.value, e.target.options[e.target.selectedIndex].text);\n" +
     "});\n" +
-    "$('btn-map-reset').addEventListener('click', function () { $('map-prov').value = ''; if (!mapInstance) { $('map-info').textContent = 'Peta Leaflet belum termuat (mode offline).'; return; } reloadProvinces(); });\n" +
+    "$('btn-map-reset').addEventListener('click', function () { $('map-prov').value = ''; if (!mapInstance) { $('map-info').textContent = 'Peta Leaflet belum termuat (mode luring).'; return; } reloadProvinces(); });\n" +
     "$('btn-map-jakarta').addEventListener('click', function () { plotNearbyAt(-6.1754, 106.8272); });\n" +
     "$('btn-map-center').addEventListener('click', function () {\n" +
-    "  if (!mapInstance) { $('map-info').textContent = 'Peta Leaflet belum termuat (mode offline).'; return; }\n" +
+    "  if (!mapInstance) { $('map-info').textContent = 'Peta Leaflet belum termuat (mode luring).'; return; }\n" +
     "  var c = mapInstance.getCenter(); plotNearbyAt(c.lat, c.lng);\n" +
     "});\n" +
     "if (typeof window.L === 'undefined') {\n" +
-    "  $('map-info').textContent = 'Leaflet CDN tidak termuat (mode offline). File GeoJSON tetap tersedia di /v1/geojson/provinces.geojson.';\n" +
+    "  $('map-info').textContent = 'Leaflet CDN tidak termuat (mode luring). File GeoJSON tetap tersedia di /v1/geojson/provinces.geojson.';\n" +
     "} else {\n" +
-    "  mapInstance = window.L.map('map').setView([-2.5, 118.0], 5);\n" +
+    "  mapInstance = window.L.map('map', { fadeAnimation: !RM, zoomAnimation: !RM }).setView([-2.5, 118.0], 5);\n" +
     "  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a>', maxZoom: 18 }).addTo(mapInstance);\n" +
     "  mapInstance.on('contextmenu', function (ev) { plotNearbyAt(ev.latlng.lat, ev.latlng.lng); });\n" +
     "  reloadProvinces();\n" +
@@ -589,12 +593,12 @@ function pageAnalitik() {
     "  $('analytics-bars').innerHTML = entries.map(function (e) {\n" +
     "    var v = e[1] ?? 0;\n" +
     "    var miss = e[1] === null || e[1] === undefined || e[1] === '';\n" +
-    "    return '<div class=\"bar-row\"><span>' + esc(e[0]) + '</span><div class=\"bar-track\"><div class=\"bar-fill\" style=\"width:' + Math.min(100, Math.max(0, Number(v) || 0)) + '%\"></div></div><span>' + (miss ? '-' : esc(v) + '%') + '</span></div>';\n" +
+    "    return '<div class=\"bar-row\"><span>' + esc(e[0]) + '</span><div class=\"bar-track\" aria-hidden=\"true\"><div class=\"bar-fill\" style=\"width:' + Math.min(100, Math.max(0, Number(v) || 0)) + '%\"></div></div><span>' + (miss ? '-' : esc(v) + '%') + '</span></div>';\n" +
     "  }).join('');\n" +
     "  $('out-analytics').textContent = JSON.stringify({ totals: analytics.totals, ratios: analytics.ratios, by_accreditation: analytics.by_accreditation, top_regencies: ((rankings || {}).top_regencies_by_schools || []).slice(0, 8) }, null, 2);\n" +
     "}).catch(function (err) {\n" +
-    "  $('analytics-bars').textContent = 'Gagal merender analitik: ' + err.message;\n" +
-    "  $('out-analytics').textContent = 'Gagal merender analitik: ' + err.message;\n" +
+    "  $('analytics-bars').textContent = 'Gagal merender analitik: ' + err.message + '. Muat ulang halaman untuk mencoba lagi.';\n" +
+    "  $('out-analytics').textContent = 'Gagal merender analitik: ' + err.message + '. Muat ulang halaman untuk mencoba lagi.';\n" +
     "});\n" +
     "</script>";
 
@@ -609,7 +613,7 @@ function pageAnalitik() {
 // -------------------------------------------------------------- kualitas ---
 function pageKualitas() {
   const body =
-    pagehead("Quality Gate", "Kualitas & Validasi", "Setiap rilis melewati quality gate: skor validitas, kelengkapan field, sampel anomali, dan diff antar snapshot. Status: <span class=\"lbl\" id=\"badge-status\">…</span>") +
+    pagehead("Quality Gate", "Kualitas & Validasi", "Setiap rilis melewati quality gate: skor validitas, kelengkapan field, sampel anomali, dan diff antar snapshot. Status: <span class=\"lbl\" id=\"badge-status\" role=\"status\">…</span>") +
     '<div class="grid-2">' +
     '<section class="card"><h2>Kelengkapan field (%)</h2><div id="quality-bars">Memuat laporan validasi…</div></section>' +
     '<section class="card"><h2>Ringkasan &amp; diff terbaru</h2><pre id="out-quality">Memuat /v1/quality-report.json …</pre></section>' +
@@ -630,18 +634,18 @@ function pageKualitas() {
     "  badge.textContent = quality.overall_status === 'passed' ? 'LOLOS VALIDASI' : 'ADA PERINGATAN';\n" +
     "  badge.className = 'lbl ' + (quality.overall_status === 'passed' ? 'lbl-ok' : 'lbl-warn');\n" +
     "  var bars = Object.entries(schools.completeness_pct || {}).map(function (kv) {\n" +
-    "    return '<div class=\"bar-row\"><span>' + esc(kv[0]) + '</span><div class=\"bar-track\"><div class=\"bar-fill green\" style=\"width:' + Math.min(100, Math.max(0, Number(kv[1]) || 0)) + '%\"></div></div><span>' + (kv[1] === null || kv[1] === undefined || kv[1] === '' ? '-' : esc(kv[1]) + '%') + '</span></div>';\n" +
+    "    return '<div class=\"bar-row\"><span>' + esc(kv[0]) + '</span><div class=\"bar-track\" aria-hidden=\"true\"><div class=\"bar-fill green\" style=\"width:' + Math.min(100, Math.max(0, Number(kv[1]) || 0)) + '%\"></div></div><span>' + (kv[1] === null || kv[1] === undefined || kv[1] === '' ? '-' : esc(kv[1]) + '%') + '</span></div>';\n" +
     "  }).join('');\n" +
     "  $('quality-bars').innerHTML = bars || 'Belum ada metrik sekolah.';\n" +
     "  var tiers = Object.entries(schools.tiers || {}).map(function (kv) {\n" +
     "    var desc = (schools.tiers_desc || {})[kv[0]] || '';\n" +
     "    return '<div class=\"bar-row\"><span>' + esc(kv[0]) + '</span><b>' + fmt(kv[1]) + '</b><span class=\"muted\">' + esc(desc) + '</span></div>';\n" +
     "  }).join('');\n" +
-    "  if (tiers) $('quality-bars').innerHTML += '<h3>Tier data</h3>' + tiers;\n" +
+    "  if (tiers) $('quality-bars').innerHTML += '<h3>Tingkat data</h3>' + tiers;\n" +
     "  $('out-quality').textContent = JSON.stringify({ overall_status: quality.overall_status, schools_tiers: schools.tiers, warning_counts: schools.warning_counts, wilayah_geojson: (quality.wilayah_geojson || {}).totals, latest_diff: (diff || {}).totals || null }, null, 2);\n" +
     "}).catch(function (err) {\n" +
-    "  $('quality-bars').textContent = 'Gagal merender laporan kualitas: ' + err.message;\n" +
-    "  $('out-quality').textContent = 'Gagal merender laporan kualitas: ' + err.message;\n" +
+    "  $('quality-bars').textContent = 'Gagal merender laporan kualitas: ' + err.message + '. Muat ulang halaman untuk mencoba lagi.';\n" +
+    "  $('out-quality').textContent = 'Gagal merender laporan kualitas: ' + err.message + '. Muat ulang halaman untuk mencoba lagi.';\n" +
     "  var bE = $('badge-status'); bE.textContent = 'RENDER GAGAL'; bE.className = 'lbl lbl-warn';\n" +
     "});\n" +
     "</script>";
@@ -671,7 +675,7 @@ function pageUnduh() {
     '<a class="dl-btn" href="__RELEASE_BASE__/SHA256SUMS.txt"><span><strong>SHA256SUMS.txt</strong><span>Checksum verifikasi</span></span><span aria-hidden="true">↓</span></a>' +
     "</div></section>" +
     '<section class="card"><h2>Contoh kode</h2>' +
-    '<div class="tabs"><button class="btn" data-lang="sdk" aria-pressed="true">JS/TS SDK</button><button class="btn" data-lang="python" aria-pressed="false">Python SDK</button><button class="btn" data-lang="php" aria-pressed="false">PHP SDK</button><button class="btn" data-lang="nearby" aria-pressed="false">GPS Nearby</button><button class="btn" data-lang="selfhost" aria-pressed="false">Self-Host / Docker</button><button class="btn" data-lang="curl" aria-pressed="false">cURL</button></div>' +
+    '<div class="tabs"><button class="btn" data-lang="sdk" aria-pressed="true">JS/TS SDK</button><button class="btn" data-lang="python" aria-pressed="false">Python SDK</button><button class="btn" data-lang="php" aria-pressed="false">PHP SDK</button><button class="btn" data-lang="nearby" aria-pressed="false">GPS Terdekat</button><button class="btn" data-lang="selfhost" aria-pressed="false">Self-Host / Docker</button><button class="btn" data-lang="curl" aria-pressed="false">cURL</button></div>' +
     '<pre id="code-snippet"></pre></section>' +
     '<div class="grid-2">' +
     '<section class="card"><h2>Coba: <code>&lt;iki-api-region-picker&gt;</code></h2>' +
@@ -820,54 +824,54 @@ function pageSumber() {
     '<div class="src-card primary"><div class="src-head"><span class="src-name">Kemendikdasmen 2027</span><span class="src-flags"><span class="lbl lbl-brand">primer</span></span></div>' +
     '<p class="src-desc">Sekolah Kita + Portal Data: 561 ribu sekolah, wilayah Dapodik/Kemendagri/BPS, GeoJSON nasional.</p>' +
     '<div class="src-links"><a href="https://sekolah.data.kemendikdasmen.go.id/" target="_blank" rel="noopener">Sekolah Kita</a><a href="https://api.data.belajar.id/data-portal-backend" target="_blank" rel="noopener">Portal Data</a></div></div>' +
-    '<div class="src-card"><div class="src-head"><span class="src-name">edwardsamuel/Wilayah-Administratif-Indonesia</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl">fallback</span></span></div>' +
+    '<div class="src-card"><div class="src-head"><span class="src-name">edwardsamuel/Wilayah-Administratif-Indonesia</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl">cadangan</span></span></div>' +
     '<p class="src-desc">Seed CSV 80.534 desa oleh Edward Samuel Pasaribu; dipakai bila sumber primer gagal (<code>--source edwardsamuel</code>).</p>' +
     '<div class="src-links"><a href="https://github.com/edwardsamuel/Wilayah-Administratif-Indonesia" target="_blank" rel="noopener">GitHub</a></div></div>' +
     '<div class="src-card primary"><div class="src-head"><span class="src-name">Kemdiktisaintek via data.go.id</span><span class="src-flags"><span class="lbl lbl-brand">primer</span></span></div>' +
-    '<p class="src-desc">"Data Perguruan Tinggi Tahun 2025" (Satu Data Indonesia): 4.303 kampus dengan kode, nama, bentuk, status, alamat, dan website. Tanpa akreditasi.</p>' +
+    '<p class="src-desc">"Data Perguruan Tinggi Tahun 2025" (Satu Data Indonesia): 4.303 kampus dengan kode, nama, bentuk, status, alamat, dan situs web. Tanpa akreditasi.</p>' +
     '<div class="src-links"><a href="https://data.go.id/dataset/dataset/data-perguruan-tinggi-tahun-2025" target="_blank" rel="noopener">data.go.id</a><a href="https://data.kemdiktisaintek.go.id/" target="_blank" rel="noopener">Open Data Kemdiktisaintek</a></div></div>' +
-    '<div class="src-card primary"><div class="src-head"><span class="src-name">cahyadsn/wilayah</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl lbl-warn">★ 1369</span><span class="lbl lbl-brand">primer</span></span></div>' +
-    '<p class="src-desc">Seed desa 83.762 (Kepmendagri 300.2.2-2430/2025): 83.548 terpetakan ke kecamatan Dapodik (99,6%). Plus arsip Permendagri 137/2017, 72/2019, 58/2021.</p>' +
+    '<div class="src-card primary"><div class="src-head"><span class="src-name">cahyadsn/wilayah</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl lbl-warn">★ 1.369</span><span class="lbl lbl-brand">primer</span></span></div>' +
+    '<p class="src-desc">Seed desa 83.762 (Kepmendagri 300.2.2-2430/2025): 83.548 terpetakan ke kecamatan Dapodik (99.6%). Serta arsip Permendagri 137/2017, 72/2019, 58/2021.</p>' +
     '<div class="src-links"><a href="https://github.com/cahyadsn/wilayah" target="_blank" rel="noopener">GitHub</a><a href="https://wilayah.cahyadsn.com/" target="_blank" rel="noopener">Demo</a><a href="https://github.com/cahyadsn/wilayah_kodepos" target="_blank" rel="noopener">kodepos</a><a href="https://github.com/cahyadsn/wilayah_boundaries" target="_blank" rel="noopener">boundaries</a><a href="https://github.com/cahyadsn/wilayah_api" target="_blank" rel="noopener">API self-host</a></div></div>' +
-    '<div class="src-card"><div class="src-head"><span class="src-name">emsifa/api-wilayah-indonesia</span><span class="src-flags"><span class="lbl lbl-warn">★ 782</span><span class="lbl lbl-ok">coba live</span></span></div>' +
-    '<p class="src-desc">API statis v2 (Muhammad Syifa): 38 prov, 514 kab/kota, 7.285 kec, 83.762 desa + kodepos, lat/lng, polygon. Agregator cahyadsn.</p>' +
+    '<div class="src-card"><div class="src-head"><span class="src-name">emsifa/api-wilayah-indonesia</span><span class="src-flags"><span class="lbl lbl-warn">★ 782</span><span class="lbl lbl-ok">coba langsung</span></span></div>' +
+    '<p class="src-desc">API statis v2 (Muhammad Syifa): 38 provinsi, 514 kab/kota, 7.285 kecamatan, 83.762 desa + kode pos, lat/lng, poligon. Agregator cahyadsn.</p>' +
     '<div class="src-links"><a href="https://github.com/emsifa/api-wilayah-indonesia" target="_blank" rel="noopener">GitHub</a><a href="https://www.emsifa.com/api-wilayah-indonesia/" target="_blank" rel="noopener">Docs</a></div></div>' +
     '<div class="src-card"><div class="src-head"><span class="src-name">guzfirdaus/Wilayah-Administrasi-Indonesia</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl lbl-warn">★ 247</span></span></div>' +
     '<p class="src-desc">CSV + SQL (MySQL/PostgreSQL) wilayah 4 level berbasis Permendagri 72/2019. Alternatif unduhan massal.</p>' +
     '<div class="src-links"><a href="https://github.com/guzfirdaus/Wilayah-Administrasi-Indonesia" target="_blank" rel="noopener">GitHub</a></div></div>' +
-    '<div class="src-card"><div class="src-head"><span class="src-name">wilayah.id</span><span class="src-flags"><span class="lbl">link saja</span></span></div>' +
+    '<div class="src-card"><div class="src-head"><span class="src-name">wilayah.id</span><span class="src-flags"><span class="lbl">tautan saja</span></span></div>' +
     '<p class="src-desc">API JSON statis per level (sumber: cahyadsn), Kepmendagri 300.2.2-2138/2025. Tanpa header CORS jadi dibuka sebagai tautan.</p>' +
     '<div class="src-links"><a href="https://wilayah.id/" target="_blank" rel="noopener">Docs</a><a href="https://wilayah.id/api/provinces.json" target="_blank" rel="noopener">provinces.json</a></div></div>' +
-    '<div class="src-card"><div class="src-head"><span class="src-name">kodewilayah.web.id</span><span class="src-flags"><span class="lbl lbl-ok">coba live</span></span></div>' +
-    '<p class="src-desc">REST live oleh Galih (gratis, tanpa key): 4 endpoint + pencarian ?q=. Kode numerik gaya BPS.</p>' +
+    '<div class="src-card"><div class="src-head"><span class="src-name">kodewilayah.web.id</span><span class="src-flags"><span class="lbl lbl-ok">coba langsung</span></span></div>' +
+    '<p class="src-desc">REST langsung oleh Galih (gratis, tanpa kunci API): 4 endpoint + pencarian ?q=. Kode numerik gaya BPS.</p>' +
     '<div class="src-links"><a href="https://kodewilayah.web.id/" target="_blank" rel="noopener">Docs</a><a href="https://api.kodewilayah.web.id/provinces" target="_blank" rel="noopener">provinces</a></div></div>' +
-    '<div class="src-card"><div class="src-head"><span class="src-name">carikodepos.id</span><span class="src-flags"><span class="lbl">link saja</span></span></div>' +
-    '<p class="src-desc">API 83 ribu+ kodepos: search, nearby GPS, trending, bulk (gratis, tanpa auth, 500 req/dtk). Tanpa CORS jadi dibuka sebagai tautan.</p>' +
+    '<div class="src-card"><div class="src-head"><span class="src-name">carikodepos.id</span><span class="src-flags"><span class="lbl">tautan saja</span></span></div>' +
+    '<p class="src-desc">API 83 ribu+ kode pos: search, nearby GPS, trending, bulk (gratis, tanpa autentikasi, 500 permintaan/dtk). Tanpa CORS jadi dibuka sebagai tautan.</p>' +
     '<div class="src-links"><a href="https://carikodepos.id/api/docs" target="_blank" rel="noopener">API Docs</a><a href="https://carikodepos.id/" target="_blank" rel="noopener">Situs</a></div></div>' +
-    '<div class="src-card"><div class="src-head"><span class="src-name">kodepos.api.hizb.or.id</span><span class="src-flags"><span class="lbl lbl-ok">coba live</span></span></div>' +
-    '<p class="src-desc">API kodepos + wilayah v1 gratis dengan CORS terbuka. Skema ID internal + lookup langsung per kodepos.</p>' +
+    '<div class="src-card"><div class="src-head"><span class="src-name">kodepos.api.hizb.or.id</span><span class="src-flags"><span class="lbl lbl-ok">coba langsung</span></span></div>' +
+    '<p class="src-desc">API kode pos + wilayah v1 gratis dengan CORS terbuka. Skema ID internal + lookup langsung per kode pos.</p>' +
     '<div class="src-links"><a href="https://kodepos.api.hizb.or.id/docs" target="_blank" rel="noopener">Docs</a></div></div>' +
-    '<div class="src-card"><div class="src-head"><span class="src-name">bahrye/api-wilayah-indonesia</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl">link saja</span></span></div>' +
-    '<p class="src-desc">API wilayah + kodepos di Cloudflare (Pages + D1), respons Bahasa Indonesia. Tanpa CORS jadi dibuka sebagai tautan.</p>' +
-    '<div class="src-links"><a href="https://github.com/bahrye/api-wilayah-indonesia" target="_blank" rel="noopener">GitHub</a><a href="https://api-wilayah-indo.pages.dev/" target="_blank" rel="noopener">Live</a></div></div>' +
+    '<div class="src-card"><div class="src-head"><span class="src-name">bahrye/api-wilayah-indonesia</span><span class="src-flags"><span class="lbl">MIT</span><span class="lbl">tautan saja</span></span></div>' +
+    '<p class="src-desc">API wilayah + kode pos di Cloudflare (Pages + D1), respons Bahasa Indonesia. Tanpa CORS jadi dibuka sebagai tautan.</p>' +
+    '<div class="src-links"><a href="https://github.com/bahrye/api-wilayah-indonesia" target="_blank" rel="noopener">GitHub</a><a href="https://api-wilayah-indo.pages.dev/" target="_blank" rel="noopener">Demo</a></div></div>' +
     "</div></section>" +
     '<div class="grid-2">' +
-    '<section class="card"><h2>Coba API eksternal langsung</h2><p class="sub">Hanya API bendera <span class="lbl lbl-ok">coba live</span> yang bisa dicoba (CORS terbuka, tanpa key).</p>' +
+    '<section class="card"><h2>Coba API eksternal langsung</h2><p class="sub">Hanya API bendera <span class="lbl lbl-ok">coba langsung</span> yang bisa dicoba (CORS terbuka, tanpa kunci API).</p>' +
     '<div class="field"><label for="x-api">Penyedia API</label><select id="x-api"></select></div>' +
     '<div class="field"><label for="x-ep">Endpoint</label><select id="x-ep"></select></div>' +
-    '<div class="form-row"><div class="field" style="flex:2 1 160px"><label for="x-param">Parameter</label><input id="x-param" placeholder="mis. 32.76.01" maxlength="200" /></div><button class="btn btn-primary" id="btn-x-try">Coba</button><button class="btn" id="btn-x-copy">Salin URL</button></div>' +
+    '<div class="form-row"><div class="field" style="flex:2 1 160px"><label for="x-param">Parameter</label><input id="x-param" placeholder="mis. 32.76.01" maxlength="200" /></div><button class="btn btn-primary" id="btn-x-try" aria-label="Coba API eksternal">Coba</button><button class="btn" id="btn-x-copy">Salin URL</button></div>' +
     "<pre id=\"out-x\">Pilih penyedia dan endpoint, lalu tekan Coba.</pre></section>" +
-    '<section class="card"><h2>Endpoint link saja</h2><p class="sub">Tanpa CORS atau butuh API key: buka langsung di tab baru.</p>' +
+    '<section class="card"><h2>Endpoint tautan saja</h2><p class="sub">Tanpa CORS atau butuh kunci API: buka langsung di tab baru.</p>' +
     '<ul class="ext-list">' +
     '<li><code>wilayah.id/api/provinces.json</code><a class="lnk" href="https://wilayah.id/api/provinces.json" target="_blank" rel="noopener">buka</a></li>' +
     '<li><code>wilayah.id/api/regencies/32.json</code><a class="lnk" href="https://wilayah.id/api/regencies/32.json" target="_blank" rel="noopener">buka</a></li>' +
     '<li><code>wilayah.id/api/districts/32.76.json</code><a class="lnk" href="https://wilayah.id/api/districts/32.76.json" target="_blank" rel="noopener">buka</a></li>' +
     '<li><code>wilayah.id/api/villages/32.76.01.json</code><a class="lnk" href="https://wilayah.id/api/villages/32.76.01.json" target="_blank" rel="noopener">buka</a></li>' +
-    '<li><code>carikodepos.id/api/postal-codes?search=depok</code><a class="lnk" href="https://carikodepos.id/api/docs" target="_blank" rel="noopener">docs</a></li>' +
-    '<li><code>carikodepos.id/api/postal-codes/nearby?lat=&amp;lng=</code><a class="lnk" href="https://carikodepos.id/api/docs" target="_blank" rel="noopener">docs</a></li>' +
+    '<li><code>carikodepos.id/api/postal-codes?search=depok</code><a class="lnk" href="https://carikodepos.id/api/docs" target="_blank" rel="noopener">buka</a></li>' +
+    '<li><code>carikodepos.id/api/postal-codes/nearby?lat=&amp;lng=</code><a class="lnk" href="https://carikodepos.id/api/docs" target="_blank" rel="noopener">buka</a></li>' +
     '<li><code>api-wilayah-indo.pages.dev/api/provinsi</code><a class="lnk" href="https://api-wilayah-indo.pages.dev/api/provinsi" target="_blank" rel="noopener">buka</a></li>' +
-    '<li><code>use.apiindonesia.id/api/v1/wilayah/provinsi</code><span class="lbl">butuh key</span><a class="lnk" href="https://docs.apiindonesia.id/" target="_blank" rel="noopener">docs</a></li>' +
-    '<li><code>api.apipedia.id/v1/kodepos</code><span class="lbl">butuh token</span><a class="lnk" href="https://apipedia.id/docs/kode-pos" target="_blank" rel="noopener">docs</a></li>' +
+    '<li><code>use.apiindonesia.id/api/v1/wilayah/provinsi</code><span class="lbl">butuh kunci API</span><a class="lnk" href="https://docs.apiindonesia.id/" target="_blank" rel="noopener">buka</a></li>' +
+    '<li><code>api.apipedia.id/v1/kodepos</code><span class="lbl">butuh token</span><a class="lnk" href="https://apipedia.id/docs/kode-pos" target="_blank" rel="noopener">buka</a></li>' +
     "</ul></section>" +
     "</div>" +
     '<section class="card"><h2>Referensi resmi &amp; bacaan</h2><ul class="ext-list">' +
@@ -887,9 +891,9 @@ function pageSumber() {
     "      { label: 'Detail kab/kota', path: '/regencies/{p}.json', hint: '32.76', def: '32.76' },\n" +
     "      { label: 'Kecamatan per kab/kota', path: '/districts/{p}.json', hint: '32.76', def: '32.76' },\n" +
     "      { label: 'Detail kecamatan', path: '/districts/{p}.json', hint: '32.76.01', def: '32.76.01' },\n" +
-    "      { label: 'Desa per kecamatan (+kodepos, lat/lng)', path: '/villages/{p}.json', hint: '32.76.01', def: '32.76.01' },\n" +
+    "      { label: 'Desa per kecamatan (+kode pos, lat/lng)', path: '/villages/{p}.json', hint: '32.76.01', def: '32.76.01' },\n" +
     "      { label: 'Detail desa', path: '/villages/{p}.json', hint: '32.76.01.1007', def: '32.76.01.1007' },\n" +
-    "      { label: 'Desa by kodepos', path: '/postal-codes/{p}.json', hint: '16432', def: '16432' },\n" +
+    "      { label: 'Desa per kode pos', path: '/postal-codes/{p}.json', hint: '16432', def: '16432' },\n" +
     "      { label: 'Data belum lengkap', path: '/missings.json' } ] },\n" +
     "    kodewilayah: { label: 'kodewilayah.web.id (REST + ?q=)', base: 'https://api.kodewilayah.web.id', endpoints: [\n" +
     "      { label: 'Semua provinsi', path: '/provinces' },\n" +
@@ -897,10 +901,10 @@ function pageSumber() {
     "      { label: 'Kab/kota per provinsi', path: '/regencies/{p}', hint: '32', def: '32' },\n" +
     "      { label: 'Kecamatan per kab/kota', path: '/districts/{p}', hint: '3276', def: '3276' },\n" +
     "      { label: 'Desa per kecamatan', path: '/villages/{p}', hint: '327601', def: '327601' } ] },\n" +
-    "    hizb: { label: 'hizb kodepos API v1', base: 'https://kodepos.api.hizb.or.id', endpoints: [\n" +
+    "    hizb: { label: 'hizb kode pos API v1', base: 'https://kodepos.api.hizb.or.id', endpoints: [\n" +
     "      { label: 'Semua provinsi', path: '/api/v1/provinces' },\n" +
     "      { label: 'Kab/kota (province_id)', path: '/api/v1/regencies?province_id={p}', hint: '3 = Jabar', def: '3' },\n" +
-    "      { label: 'Lookup kodepos', path: '/api/v1/postal-codes/{p}', hint: '16432', def: '16432' } ] },\n" +
+    "      { label: 'Lookup kode pos', path: '/api/v1/postal-codes/{p}', hint: '16432', def: '16432' } ] },\n" +
     "  };\n" +
     "  function cur() {\n" +
     "    var api = EXT_APIS[document.getElementById('x-api').value] || EXT_APIS.emsifa;\n" +
@@ -936,7 +940,7 @@ function pageSumber() {
     "    var url = buildUrl();\n" +
     "    var mySeq = ++xSeq;\n" +
     "    if (xCtrl) { try { xCtrl.abort(); } catch (e) {} }\n" +
-    "    out.textContent = 'GET ' + url + '\\n\\nMemuat...';\n" +
+    "    out.textContent = 'GET ' + url + '\\n\\nMemuat…';\n" +
     "    var ctrl = new AbortController(); xCtrl = ctrl;\n" +
     "    var timedOut = false;\n" +
     "    var timer = setTimeout(function () { timedOut = true; ctrl.abort(); }, 15000);\n" +
@@ -948,9 +952,9 @@ function pageSumber() {
     "    }).then(function (json) {\n" +
     "      if (json === null || mySeq !== xSeq) return;\n" +
     "      var text = JSON.stringify(json, null, 2);\n" +
-    "      if (text.length > 4000) text = text.slice(0, 4000) + '\\n... (dipotong, buka URL penuh di tab baru)';\n" +
-    "      out.textContent = 'GET ' + url + '\\n\\n' + text;\n" +
-    "    }).catch(function (err) { if (mySeq !== xSeq) return; out.textContent = 'GET ' + url + '\\n\\n' + (timedOut ? 'Waktu habis (15 detik). API eksternal lambat; coba lagi atau buka URL langsung.' : 'Gagal: ' + err.message + ' (API eksternal bisa lambat/mati; coba lagi atau buka URL langsung)'); });\n" +
+    "      if (text.length > 4000) text = text.slice(0, 4000) + '\\n… (dipotong, buka URL penuh di tab baru)';\n" +
+    "      out.textContent = 'GET ' + url + '\\n\\n' + text; out.setAttribute('tabindex', '-1'); out.focus();\n" +
+    "    }).catch(function (err) { if (mySeq !== xSeq) return; out.textContent = 'GET ' + url + '\\n\\n' + (timedOut ? 'Waktu habis (15 detik). API eksternal lambat; coba lagi atau buka URL langsung.' : 'Gagal: ' + err.message + ' (API eksternal bisa lambat/mati; coba lagi atau buka URL langsung)'); out.setAttribute('tabindex', '-1'); out.focus(); });\n" +
     "  }\n" +
     "  document.getElementById('btn-x-try').addEventListener('click', runExternalTry);\n" +
     "  document.getElementById('x-param').addEventListener('keydown', function (e) { if (e.key === 'Enter') runExternalTry(); });\n" +
@@ -966,7 +970,7 @@ function pageSumber() {
   return {
     file: "sumber.html",
     title: "Sumber & API Eksternal · IkiApi",
-    desc: "Atribusi data IkiApi: Kemendikdasmen, cahyadsn, emsifa, dan API wilayah publik lain yang bisa dicoba live.",
+    desc: "Atribusi data IkiApi: Kemendikdasmen, cahyadsn, emsifa, dan API wilayah publik lain yang bisa dicoba langsung.",
     body, script,
   };
 }
@@ -990,7 +994,7 @@ export function extraPages() {
   return [
     {
       file: "404.html",
-      title: "404 Halaman tidak ada | IkiApi",
+      title: "404 Halaman tidak ada · IkiApi",
       desc: "Halaman yang dicari tidak ada di Pangkalan Data Indonesia.",
       body:
         '<div class="container narrow"><section class="card center">' +
@@ -1005,7 +1009,7 @@ export function extraPages() {
     },
     {
       file: "offline.html",
-      title: "Luring | IkiApi",
+      title: "Luring · IkiApi",
       desc: "Mode luring: sebagian halaman dan data tersimpan di perangkat.",
       body:
         '<div class="container narrow"><section class="card center">' +
@@ -1014,7 +1018,7 @@ export function extraPages() {
         '<p class="sub">Sambungan terputus. 9 halaman inti + SDK tersimpan di cache dan tetap bisa dibuka.</p>' +
         '<p><button class="btn btn-primary" id="btn-retry">Coba lagi</button> ' +
         '<a class="btn" href="./index.html">Beranda (cache)</a></p>' +
-        '<p class="muted" id="net-state">Menunggu sambungan...</p>' +
+        '<p class="muted" id="net-state" role="status">Menunggu sambungan…</p>' +
         "</section></div>",
       head: "",
       script:
