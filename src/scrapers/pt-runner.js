@@ -137,6 +137,25 @@ export class UniversitiesScraperRunner {
       try {
         rows = await this.adapter.searchUniversities(keyword, { limit: 5000 });
         origin = "gateway-api";
+        // Gateway hanya pencarian keyword (bukan sensus): hasilnya sampel yang
+        // tak boleh memusnahkan snapshot nasional bila ternyata lebih kecil.
+        const snapPath = path.join(outDir, "universities-national.json");
+        const existing = await readJsonSafe(snapPath, null);
+        const existingCount = Array.isArray(existing?.data) ? existing.data.length : 0;
+        let seedRows = null;
+        if (existsSync(DEFAULT_SEED_CSV)) {
+          seedRows = seedFromCsv(await readFile(DEFAULT_SEED_CSV, "utf8"));
+        }
+        const seedCount = seedRows ? seedRows.length : 0;
+        if (rows.length < existingCount && existingCount >= seedCount) {
+          this.logger?.warn(`Gateway hanya ${rows.length} kampus < snapshot ${existingCount}: snapshot dipertahankan.`);
+          rows = existing.data;
+          origin = existing.origin || "snapshot-pertahankan";
+        } else if (rows.length < seedCount) {
+          this.logger?.warn(`Gateway hanya ${rows.length} kampus < seed ${seedCount}: pakai seed resmi.`);
+          rows = seedRows;
+          origin = "seed-csv-default";
+        }
       } catch (err) {
         if (existsSync(DEFAULT_SEED_CSV)) {
           rows = await loadSeed(DEFAULT_SEED_CSV, "fallback gateway mati");

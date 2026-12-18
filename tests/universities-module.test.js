@@ -8,7 +8,26 @@ import { CheckpointManager } from "../src/core/checkpoint.js";
 import { PddiktiAdapter, mapPddiktiRow, isGatewayBlockPayload } from "../src/scrapers/pddikti-adapter.js";
 import { UniversitiesScraperRunner } from "../src/scrapers/pt-runner.js";
 import { buildUniversitiesStaticApi } from "../src/builders/pt-builder.js";
-import { readJsonSafe } from "../src/core/fs-utils.js";
+import { readJsonSafe, writeJsonAtomic, ensureDir } from "../src/core/fs-utils.js";
+
+test("buildUniversitiesStaticApi menolak snapshot kosong (tanpa terbit total 0)", async () => {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "ikiapi-pt-empty-"));
+  try {
+    await ensureDir(path.join(tmpDir, "raw", "universities"));
+    await writeJsonAtomic(path.join(tmpDir, "raw", "universities", "universities-national.json"), {
+      scraped_at: new Date().toISOString(),
+      origin: "gateway-error",
+      total: 0,
+      data: [],
+    });
+    await assert.rejects(
+      () => buildUniversitiesStaticApi({ rawDir: path.join(tmpDir, "raw"), distDir: path.join(tmpDir, "dist") }),
+      /kosong/
+    );
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+});
 
 test("mapPddiktiRow memetakan kode dan nama kampus, menolak baris kosong", () => {
   const row = mapPddiktiRow({ kode_pt: "001001", nama_pt: "Universitas Indonesia", jenis: "Universitas", status: "NEGERI", akreditasi: "A", provinsi: "DKI Jakarta" });

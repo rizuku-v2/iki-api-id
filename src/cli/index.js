@@ -520,6 +520,7 @@ async function runValidate({ strict = false } = {}) {
   console.log(`Sekolah Valid      : ${report.schools.valid.toLocaleString("id-ID")} / ${report.schools.total.toLocaleString("id-ID")} (${report.schools.validity_rate_pct}%)`);
   console.log(`Tier Kualitas      : verified=${report.schools.tiers.verified}, indexed=${report.schools.tiers.indexed}, flagged=${report.schools.tiers.flagged}, invalid=${report.schools.tiers.invalid}`);
   console.log(`Wilayah & GeoJSON  : ${report.wilayah_geojson.valid ? "PASS" : "FAIL"} (${report.wilayah_geojson.totals.provinces} prov, ${report.wilayah_geojson.totals.regencies} kab/kota, ${report.wilayah_geojson.totals.geojson_provinces + report.wilayah_geojson.totals.geojson_regencies} poligon)`);
+  console.log(`Modul Tambahan     : ${report.modules.valid ? "PASS" : "FAIL"} (kampus ${report.modules.totals.universities}, desa ${report.modules.totals.villages}, kodepos ${report.modules.totals.postal_codes}, GPS ${report.modules.totals.geo_indexed_schools})`);
   console.log(`SHA256 Checksums   : ${Object.keys(report.release_checksums).length} file (dist/releases/SHA256SUMS.txt)`);
   console.log(`Laporan Lengkap    : dist/v1/quality-report.json`);
 

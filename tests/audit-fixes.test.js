@@ -5,13 +5,91 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { buildValidationAndQuality } from "../src/builders/quality-builder.js";
+import { buildDiffAndChangelog } from "../src/builders/diff-builder.js";
+
+test("Quality gate: modul hilang menahan passed; lengkap meloloskan", async () => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), "iki-api-qmod-"));
+  try {
+    await writeJsonAtomic(path.join(tmp, "v1", "schools", "district", "020000", "026600-kec-beji.json"), {
+      province_code: "020000",
+      regency_code: "026600",
+      district_code: "026600-kec-beji",
+      total: 1,
+      data: [compactSchool("20223819")],
+    });
+    // Wilayah valid: 38 provinsi, 514 kab/kota, 38 poligon.
+    await writeJsonAtomic(
+      path.join(tmp, "v1", "wilayah", "national", "provinces.json"),
+      Array.from({ length: 38 }, (_, i) => ({ code: `P${i}` }))
+    );
+    await writeJsonAtomic(
+      path.join(tmp, "v1", "wilayah", "national", "regencies-all.json"),
+      Array.from({ length: 514 }, (_, i) => ({ code: `R${i}` }))
+    );
+    await writeJsonAtomic(path.join(tmp, "v1", "geojson", "provinces.geojson"), {
+      type: "FeatureCollection",
+      features: Array.from({ length: 38 }, (_, i) => ({ id: i })),
+    });
+
+    const capped = await buildValidationAndQuality({ distDir: tmp });
+    assert.equal(capped.schools.validity_rate_pct, 100);
+    assert.equal(capped.wilayah_geojson.valid, true);
+    assert.equal(capped.modules.valid, false);
+    assert.deepEqual(capped.modules.totals, {
+      universities: 0,
+      villages: 0,
+      postal_codes: 0,
+      geo_indexed_schools: 0,
+      geo_tiles: 0,
+    });
+    assert.equal(capped.overall_status, "warning");
+
+    await writeJsonAtomic(path.join(tmp, "v1", "universities", "all.json"), { total: 4304, data: [] });
+    await writeJsonAtomic(path.join(tmp, "v1", "wilayah", "villages", "index.json"), { totals: { villages: 83548 } });
+    await writeJsonAtomic(path.join(tmp, "v1", "postal", "index.json"), { totals: { unique_postal_codes: 14755 }, items: [] });
+    await writeJsonAtomic(path.join(tmp, "v1", "geo-index", "manifest.json"), { totals: { indexed_schools: 2353, tiles: 18 } });
+    const passed = await buildValidationAndQuality({ distDir: tmp });
+    assert.equal(passed.modules.valid, true);
+    assert.equal(passed.modules.totals.universities, 4304);
+    assert.equal(passed.overall_status, "passed");
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
+
+test("Diff: build kosong tidak menimpa baseline", async () => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), "iki-api-dbase-"));
+  try {
+    const dataDir = path.join(tmp, "data");
+    const distDir = path.join(tmp, "dist");
+    const before = {
+      updated_at: "2026-12-01T00:00:00.000Z",
+      total: 2,
+      npsn_list: [
+        { npsn: "20223819", accreditation: "A" },
+        { npsn: "20223820", accreditation: "B" },
+      ],
+    };
+    await writeJsonAtomic(path.join(dataDir, "baselines", "schools-baseline.json"), before);
+    // dist tanpa shard sekolah sama sekali (build katastrofik).
+    await ensureDir(path.join(distDir, "v1"));
+
+    const diff = await buildDiffAndChangelog({ dataDir, distDir, updateBaseline: true });
+    assert.equal(diff.totals.current_schools, 0);
+    assert.equal(diff.totals.removed, 2);
+    const after = await readJsonSafe(path.join(dataDir, "baselines", "schools-baseline.json"));
+    assert.deepEqual(after, before);
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
 import { buildGeoSpatialAndPostal } from "../src/builders/geo-spatial-builder.js";
 import { buildVillagesStaticApi } from "../src/builders/villages-builder.js";
 import { buildAnalyticsApi } from "../src/builders/analytics-builder.js";
 import { buildDatabaseExports } from "../src/builders/database-exporter.js";
 import { VillagesScraperRunner } from "../src/scrapers/villages-runner.js";
 import { IkiApiClient } from "../src/sdk/iki-api.mjs";
-import { ensureDir, writeJsonAtomic } from "../src/core/fs-utils.js";
+import { ensureDir, readJsonSafe, writeJsonAtomic } from "../src/core/fs-utils.js";
 
 function compactSchool(npsn, { accreditation = "A", postal = "16432", lat = -6.38, lng = 106.82 } = {}) {
   return {

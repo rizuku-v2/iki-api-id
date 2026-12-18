@@ -2,6 +2,16 @@ import path from "node:path";
 import { atomicWriteFile, ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
 import { buildSitePages } from "./site-builder.js";
 
+// Path REST dinamis (Self-Host/Edge) tidak ada sebagai file statis di Pages/jsDelivr.
+// Tanpa servers per-operasi, generator SDK menembak Pages dan selalu 404.
+const REST_ONLY_SERVERS = [
+  { url: "http://127.0.0.1:8787", description: "Self-Hosted Local/VPS REST API (npm run serve)" },
+];
+
+function restOp(summary, description) {
+  return { get: { summary, servers: REST_ONLY_SERVERS, responses: { 200: { description } } } };
+}
+
 function buildOpenApiSpec(catalog, baseUrl) {
   return {
     openapi: "3.1.0",
@@ -129,12 +139,13 @@ function buildOpenApiSpec(catalog, baseUrl) {
       "/sdk/iki-api.py": { get: { summary: "Python 3 SDK, alias legacy (nama file berstrip)", responses: { "200": { description: "Python Module" } } } },
       "/sdk/IkiApiClient.php": { get: { summary: "Official Zero-Dependency PHP 8+ SDK", responses: { "200": { description: "PHP Class" } } } },
       "/widgets/iki-api-widgets.mjs": { get: { summary: "Drop-in Web Components (<iki-api-region-picker>, <iki-api-school-picker>)", responses: { "200": { description: "Web Components ES Module" } } } },
-      "/v1/schools": { get: { summary: "REST: cari sekolah (q, province_code, regency_code, stage, status, page, limit) via Self-Host/Edge", responses: { "200": { description: "Search result" } } } },
-      "/v1/schools/nearby": { get: { summary: "REST: sekolah terdekat radius GPS (lat, lng, radius) via Self-Host/Edge", responses: { "200": { description: "Nearby result" } } } },
-      "/v1/wilayah/districts": { get: { summary: "REST: daftar kecamatan per kab/kota (?regency_code=) via Self-Host/Edge", responses: { "200": { description: "Array kecamatan" } } } },
-      "/v1/postal": { get: { summary: "REST: cari kode pos (?q=, limit=) via Self-Host/Edge", responses: { "200": { description: "Postal search" } } } },
-      "/v1/quality": { get: { summary: "REST: laporan quality-report via Self-Host/Edge", responses: { "200": { description: "Quality report" } } } },
-      "/v1/changelog": { get: { summary: "REST: changelog snapshot via Self-Host/Edge", responses: { "200": { description: "Changelog" } } } },
+      "/v1/schools": restOp("REST: cari sekolah (q, province_code, regency_code, stage, status, page, limit) via Self-Host/Edge", "Search result"),
+      "/v1/schools/nearby": restOp("REST: sekolah terdekat radius GPS (lat, lng, radius) via Self-Host/Edge", "Nearby result"),
+      "/v1/wilayah/districts": restOp("REST: daftar kecamatan per kab/kota (?regency_code=) via Self-Host/Edge", "Array kecamatan"),
+      "/v1/postal": restOp("REST: cari kode pos (?q=, limit=) via Self-Host/Edge", "Postal search"),
+      "/v1/quality": restOp("REST: laporan quality-report via Self-Host/Edge", "Quality report"),
+      "/v1/changelog": restOp("REST: changelog snapshot via Self-Host/Edge", "Changelog"),
+      "/v1/health": restOp("REST: status server Self-Host/Edge", "Health status"),
     },
     "x-generated-at": catalog?.generated_at || new Date().toISOString(),
   };

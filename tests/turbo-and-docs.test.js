@@ -24,6 +24,31 @@ test("halaman wilayah: lookup desa validasi 6 digit + contoh Beji 327606", () =>
   assert.ok(page.body.includes("327606"), "contoh Beji Depok valid");
 });
 
+test("openapi: path REST dinamis scoped ke Self-Host (bukan Pages statis)", async () => {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "iki-api-openapi-"));
+  try {
+    await writeJsonAtomic(path.join(tmpDir, "v1", "catalog.json"), {
+      name: "IkiApi Validated Open API",
+      generated_at: "2026-12-03T12:00:00.000Z",
+      modules: {},
+    });
+    await buildDocsSite({ distDir: tmpDir });
+    const openapi = await readJsonSafe(path.join(tmpDir, "openapi.json"));
+    // Path dinamis tanpa file statis: generator SDK wajib menembak Self-Host.
+    for (const p of ["/v1/schools", "/v1/schools/nearby", "/v1/wilayah/districts", "/v1/postal", "/v1/quality", "/v1/changelog", "/v1/health"]) {
+      const op = openapi.paths[p]?.get;
+      assert.ok(op, `path ${p} terdokumentasi`);
+      assert.ok(Array.isArray(op.servers) && op.servers.length === 1, `servers per-operasi ${p}`);
+      assert.match(op.servers[0].url, /127\.0\.0\.1:8787/, `host self-host ${p}`);
+    }
+    // Path statis tetap warisi servers global (Pages + jsDelivr + self-host).
+    assert.ok(!("servers" in (openapi.paths["/v1/catalog.json"]?.get || {})));
+    assert.equal(openapi.paths["/v1/catalog.json"].get.responses["200"].description, "JSON catalog");
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test("parseShardSpec & sliceItemsByShard mempartisi 514 item tanpa tumpang tindih dan tanpa hilang", () => {
   const items = Array.from({ length: 514 }, (_, i) => i + 1);
   const seen = new Set();

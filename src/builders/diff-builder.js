@@ -131,11 +131,16 @@ export async function buildDiffAndChangelog({ dataDir, distDir, updateBaseline =
   const next = [newEntry, ...entries].slice(0, 20);
   await writeJsonAtomic(changelogPath, next, { pretty: true });
 
-  if (updateBaseline) {
+  // Build katastrofik (0 sekolah, mis. dist kosong) tidak boleh menimpa baseline:
+  // riwayat removed musnah dan sync berikut melaporkan added=all palsu.
+  // Diff + changelog tetap ditulis apa adanya (jujur), baseline dipertahankan.
+  if (updateBaseline && currentMap.size > 0) {
     const list = Array.from(currentMap.entries())
       .map(([npsn, v]) => ({ npsn, accreditation: v.accreditation }))
       .sort((a, b) => a.npsn.localeCompare(b.npsn));
     await writeJsonAtomic(baselinePath, { updated_at: generatedAt, total: list.length, npsn_list: list }, {});
+  } else if (updateBaseline) {
+    logger?.warn("Diff: 0 sekolah terpetakan, baseline dipertahankan (tidak ditimpa kosong).");
   }
 
   logger?.info(

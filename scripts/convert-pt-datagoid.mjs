@@ -17,7 +17,9 @@
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
+import { escapeCsvCell as csvField } from "../src/utils/normalizer.js";
 
 const DEFAULT_URL = "https://data.kemdiktisaintek.go.id/download/datasets/6";
 const DEFAULT_OUT = "data/seed/universities-national.csv";
@@ -42,11 +44,6 @@ function cleanWebsite(raw) {
   if (!w) return null;
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(w)) w = `https://${w}`;
   return w;
-}
-
-function csvField(v) {
-  const s = v === null || v === undefined ? "" : String(v);
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 // --- ZIP reader minimal (cukup untuk XLSX: metode store/deflate) ---
@@ -179,6 +176,12 @@ async function main() {
   }
   mapped.sort((a, b) => a.code.localeCompare(b.code));
 
+  // Tata kolom XLSX bisa bergeser (mapRow null semua): jangan timpa seed tracked
+  // dengan CSV kosong. Seed sah = 4.304 baris.
+  if (mapped.length < 1000) {
+    throw new Error(`Hasil konversi hanya ${mapped.length} kampus (< 1000): tata kolom XLSX berubah? Seed tidak ditimpa.`);
+  }
+
   const headerOut = ["code", "name", "type", "status", "accreditation", "address", "province_name", "regency_name", "website"];
   const lines = [headerOut.join(",")];
   for (const m of mapped) {
@@ -190,4 +193,7 @@ async function main() {
   console.log(`OK: ${mapped.length} kampus, ${provs.size} provinsi -> ${outPath}`);
 }
 
-await main();
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  await main();
+}

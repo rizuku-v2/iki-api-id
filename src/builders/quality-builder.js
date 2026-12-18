@@ -159,6 +159,34 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
     wilayahValid = false;
   }
 
+  // Modul di luar sekolah/wilayah: tanpa ini kampus/desa/kodepos/GPS boleh
+  // hilang total (builder dilewati) tapi overall tetap "passed" dan lolos strict.
+  // Ambang = lantai dataset nasional (seed PT 4.304, desa 83.548, kodepos 14.755).
+  const MODULE_FLOORS = { universities: 1000, villages: 80000, postal_codes: 1, geo_indexed_schools: 1 };
+  let uniCount = 0;
+  let vilCount = 0;
+  let postCount = 0;
+  let geoIndexed = 0;
+  let geoTiles = 0;
+  try {
+    const uni = await readJsonSafe(path.join(v1Dir, "universities", "all.json"), null);
+    uniCount = Number(uni?.total ?? (Array.isArray(uni?.data) ? uni.data.length : 0)) || 0;
+    const vil = await readJsonSafe(path.join(v1Dir, "wilayah", "villages", "index.json"), null);
+    vilCount = Number(vil?.totals?.villages ?? 0) || 0;
+    const post = await readJsonSafe(path.join(v1Dir, "postal", "index.json"), null);
+    postCount = Number(post?.totals?.unique_postal_codes ?? post?.totals?.postal_codes ?? post?.totals?.total ?? (Array.isArray(post?.items) ? post.items.length : 0)) || 0;
+    const geo = await readJsonSafe(path.join(v1Dir, "geo-index", "manifest.json"), null);
+    geoIndexed = Number(geo?.totals?.indexed_schools ?? 0) || 0;
+    geoTiles = Number(geo?.totals?.tiles ?? 0) || 0;
+  } catch {
+    // readJsonSafe tidak melempar; blok ini pengaman bentuk tak terduga
+  }
+  const modulesValid =
+    uniCount >= MODULE_FLOORS.universities &&
+    vilCount >= MODULE_FLOORS.villages &&
+    postCount >= MODULE_FLOORS.postal_codes &&
+    geoIndexed >= MODULE_FLOORS.geo_indexed_schools;
+
   // SHA checksums releases
   const releaseChecksums = {};
   try {
@@ -180,7 +208,7 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
 
   let overall = "failed";
   if (total === 0) overall = "failed";
-  else if (validityRate >= 98 && wilayahValid) overall = "passed";
+  else if (validityRate >= 98 && wilayahValid && modulesValid) overall = "passed";
   else if (validityRate >= 90) overall = "warning";
   else overall = "failed";
 
@@ -222,6 +250,17 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
         geojson_provinces: geoProv,
         geojson_regencies: geoReg,
       },
+    },
+    modules: {
+      valid: modulesValid,
+      totals: {
+        universities: uniCount,
+        villages: vilCount,
+        postal_codes: postCount,
+        geo_indexed_schools: geoIndexed,
+        geo_tiles: geoTiles,
+      },
+      floors: MODULE_FLOORS,
     },
     release_checksums: releaseChecksums,
     thresholds: { pass_pct: 98, warning_pct: 90 },

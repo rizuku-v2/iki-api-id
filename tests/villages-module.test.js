@@ -16,6 +16,22 @@ const SAMPLE = {
   "villages.csv": "3276010001,3276010,DEPOK JAYA\n3276010002,3276010,PANCORAN MAS\n3276020001,3276020,BEJI\n",
 };
 
+test("buildVillagesStaticApi menolak payload desa kosong (array kosong truthy)", async () => {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "ikiapi-vil-empty-"));
+  try {
+    await writeJsonAtomic(path.join(tmpDir, "raw", "wilayah-villages", "villages-national.json"), {
+      districts: [],
+      villages: [],
+    });
+    await assert.rejects(
+      () => buildVillagesStaticApi({ rawDir: path.join(tmpDir, "raw"), distDir: path.join(tmpDir, "dist") }),
+      /kosong/
+    );
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test("parseCsv dan matchDistrictName menangani nama kecamatan", () => {
   assert.deepEqual(parseCsv("a,b,c\n")[0], ["a", "b", "c"]);
   assert.deepEqual(parseCsv('"a""b",c\n')[0], ['a"b', "c"]);

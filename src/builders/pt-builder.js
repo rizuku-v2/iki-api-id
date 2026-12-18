@@ -48,6 +48,12 @@ export async function buildUniversitiesStaticApi({ rawDir, distDir, clean = true
   }
   items.sort((a, b) => a.code.localeCompare(b.code));
 
+  // Snapshot kosong (gateway mati + tanpa seed) tidak boleh terbit sebagai
+  // all.json total 0; lempar agar build-all mencatat "dilewati" dan gate modul gagal.
+  if (items.length === 0) {
+    throw new Error(`Data PT kosong: 0 kampus valid dari ${payload.data.length} baris mentah. Sediakan seed CSV atau periksa gateway.`);
+  }
+
   await writeJsonAtomic(path.join(outDir, "all.json"), {
     generated_at: new Date().toISOString(),
     origin: payload.origin || "unknown",

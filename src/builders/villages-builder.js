@@ -24,6 +24,10 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   if (!payload?.villages) {
     throw new Error("Data desa mentah belum ada. Jalankan 'npm run scrape:villages' dulu.");
   }
+  // Array kosong truthy: tanpa guard ini index.json total 0 terbit diam-diam.
+  if (!Array.isArray(payload.villages) || payload.villages.length === 0) {
+    throw new Error("Data desa mentah kosong (0 desa). Jalankan 'npm run scrape:villages' ulang atau periksa seed.");
+  }
 
   const v1Dir = path.join(distDir, "v1");
   const outDir = path.join(v1Dir, "wilayah", "villages");
