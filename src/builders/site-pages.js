@@ -270,8 +270,8 @@ function pageWilayah() {
     '<section class="card"><h2>Cari Wilayah</h2><p class="sub">Provinsi, kab/kota, kecamatan sekaligus. Contoh: <code>depok</code>, <code>beji</code>.</p>' +
     '<div class="form-row"><div class="field" style="flex:2 1 180px"><label for="w-q">Kata kunci</label><input id="w-q" value="Depok" /></div><button class="btn btn-primary" id="btn-w-search">Cari</button></div>' +
     "<pre id=\"out-w-search\">Tekan Cari untuk melihat hasil.</pre></section>" +
-    '<section class="card"><h2>Desa per Kecamatan</h2><p class="sub">7 digit kode kecamatan Kemendagri. Contoh: <code>3276010</code> (Beji, Depok).</p>' +
-    '<div class="form-row"><div class="field" style="flex:2 1 180px"><label for="v-kec">Kode kecamatan</label><input id="v-kec" value="3276010" inputmode="numeric" /></div><button class="btn btn-primary" id="btn-v-search">Muat Desa</button></div>' +
+    '<section class="card"><h2>Desa per Kecamatan</h2><p class="sub">6 digit kode kecamatan Kemendagri. Contoh: <code>327606</code> (Beji, Depok).</p>' +
+    '<div class="form-row"><div class="field" style="flex:2 1 180px"><label for="v-kec">Kode kecamatan</label><input id="v-kec" value="327606" inputmode="numeric" /></div><button class="btn btn-primary" id="btn-v-search">Muat Desa</button></div>' +
     "<pre id=\"out-v-search\">Tekan Muat Desa untuk melihat hasil.</pre></section>" +
     "</div>" +
     '<div class="grid-2">' +
@@ -294,12 +294,12 @@ function pageWilayah() {
     "$('btn-v-search').addEventListener('click', function () {\n" +
     "  var raw = $('v-kec').value.replace(/\\D+/g, '');\n" +
     "  var out = $('out-v-search');\n" +
-    "  if (!/^\\d{7}$/.test(raw)) { out.textContent = 'Format harus 7 digit kode kecamatan Kemendagri, mis. 3276010.'; return; }\n" +
+    "  if (!/^\\d{6}$/.test(raw)) { out.textContent = 'Format harus 6 digit kode kecamatan Kemendagri, mis. 327606.'; return; }\n" +
     "  out.textContent = 'Memuat shard desa...';\n" +
     "  fetch('./v1/wilayah/villages/regency/' + raw.slice(0, 4) + '.json').then(function (r) {\n" +
     "    if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();\n" +
     "  }).then(function (res) {\n" +
-    "    var dist = (res.districts || []).find(function (d) { return d.kemendagri_code === raw; });\n" +
+    "  var dist = (res.districts || []).find(function (d) { return String(d.kemendagri_code || '') === raw; });\n" +
     "    if (!dist) { out.textContent = 'Kecamatan ' + raw + ' tidak ketemu di shard ini.'; return; }\n" +
     "    out.textContent = JSON.stringify({ kecamatan: dist.name, total_desa: dist.village_count, desa: (dist.villages || []).map(function (v) { return v.code + ' ' + v.name; }) }, null, 2);\n" +
     "  }).catch(function (err) { out.textContent = 'Gagal memuat laporan kualitas (' + err.message + '). Periksa koneksi lalu muat ulang.'; });\n" +
@@ -416,7 +416,7 @@ function pagePeta() {
     "    geoLayer = window.L.geoJSON(fc, { style: { color: '#B91C1C', weight: 1.2, fillColor: '#B91C1C', fillOpacity: 0.1 },\n" +
     "      onEachFeature: function (feat, layer) {\n" +
     "        var p = feat.properties || {};\n" +
-    "        layer.bindTooltip((p.name || '-') + ' (Dagri: ' + (p.kemendagri_code || '-') + ')');\n" +
+    "        layer.bindTooltip(esc(p.name || '-') + ' (Dagri: ' + esc(p.kemendagri_code || '-') + ')');\n" +
     "        layer.on('click', function () { if (p.kemendagri_code) loadKabupatenPolygons(p.kemendagri_code, p.name); });\n" +
     "      } }).addTo(mapInstance);\n" +
     "    mapInstance.fitBounds(geoLayer.getBounds(), { padding: [16, 16] });\n" +
@@ -454,11 +454,12 @@ function pagePeta() {
     "    infoEl.textContent = 'Ditemukan ' + fmt(res.meta.total_within_radius) + ' sekolah dalam radius ' + radiusKm + ' km (' + res.meta.tiles_scanned + ' tile).';\n" +
     "  }).catch(function (err) { infoEl.textContent = 'Gagal mencari radius GPS: ' + err.message; });\n" +
     "}\n" +
+    "function reloadProvinces() { loadProvincePolygons().catch(function (err) { $('map-info').textContent = 'Gagal memuat poligon provinsi: ' + err.message; }); }\n" +
     "$('map-prov').addEventListener('change', function (e) {\n" +
-    "  if (!e.target.value) loadProvincePolygons();\n" +
+    "  if (!e.target.value) reloadProvinces();\n" +
     "  else loadKabupatenPolygons(e.target.value, e.target.options[e.target.selectedIndex].text);\n" +
     "});\n" +
-    "$('btn-map-reset').addEventListener('click', function () { $('map-prov').value = ''; loadProvincePolygons(); });\n" +
+    "$('btn-map-reset').addEventListener('click', function () { $('map-prov').value = ''; reloadProvinces(); });\n" +
     "$('btn-map-jakarta').addEventListener('click', function () { plotNearbyAt(-6.1754, 106.8272); });\n" +
     "if (typeof window.L === 'undefined') {\n" +
     "  $('map-info').textContent = 'Leaflet CDN tidak termuat (mode offline). File GeoJSON tetap tersedia di /v1/geojson/provinces.geojson.';\n" +
@@ -466,7 +467,7 @@ function pagePeta() {
     "  mapInstance = window.L.map('map').setView([-2.5, 118.0], 5);\n" +
     "  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; <a href=https://www.openstreetmap.org/copyright target=_blank>OpenStreetMap</a>', maxZoom: 18 }).addTo(mapInstance);\n" +
     "  mapInstance.on('contextmenu', function (ev) { plotNearbyAt(ev.latlng.lat, ev.latlng.lng); });\n" +
-    "  loadProvincePolygons();\n" +
+    "  reloadProvinces();\n" +
     "  client.getProvinces({ national: true }).then(function (provs) {\n" +
     "    var sel = $('map-prov');\n" +
     "    (provs || []).forEach(function (p) {\n" +
@@ -594,7 +595,7 @@ function pageUnduh() {
     '<p class="sub">Pola yang sama di semua stack: muat 1 file widget, pasang elemen, dengar event.</p>' +
     '<div class="tabs"><button class="btn" data-fw="html" aria-pressed="true">HTML</button><button class="btn" data-fw="react" aria-pressed="false">React</button><button class="btn" data-fw="vue" aria-pressed="false">Vue</button><button class="btn" data-fw="blade" aria-pressed="false">Laravel Blade</button><button class="btn" data-fw="php" aria-pressed="false">PHP Native</button></div>' +
     '<pre id="fw-snippet"></pre>' +
-    '<form action="https://codepen.io/pen/define" method="POST" target="_blank" rel="noopener" style="margin-top:10px">' +
+    '<form action="https://codepen.io/pen/define" method="POST" target="_blank" style="margin-top:10px">' +
     '<input type="hidden" name="data" id="codepen-data" value="" />' +
     '<button class="btn" type="submit">Buka demo HTML di CodePen</button></form></section>';
 

@@ -8,9 +8,23 @@ import { HttpClient } from "../src/core/http-client.js";
 import { CheckpointManager } from "../src/core/checkpoint.js";
 import { readJsonSafe, writeJsonAtomic } from "../src/core/fs-utils.js";
 import { KemendikdasmenAdapter } from "../src/scrapers/kemendikdasmen-adapter.js";
-import { WilayahScraperRunner, computeGeometryStats } from "../src/scrapers/wilayah-runner.js";
+import { WilayahScraperRunner, computeGeometryStats, detectRegencyType, normalizeDagriCode } from "../src/scrapers/wilayah-runner.js";
 import { buildWilayahStaticApi } from "../src/builders/wilayah-builder.js";
 import { buildSchoolsStaticApi } from "../src/builders/schools-sharder.js";
+
+test("detectRegencyType & normalizeDagriCode tahan ejaan tepi", () => {
+  assert.equal(detectRegencyType("Kota Depok"), "kota");
+  assert.equal(detectRegencyType("Kota Adm. Jakarta Selatan"), "kota");
+  assert.equal(detectRegencyType("Kota. Bogor"), "kota");
+  assert.equal(detectRegencyType("Kabupaten Kotawaringin Barat"), "kabupaten");
+  assert.equal(detectRegencyType("Kotawaringin Timur"), "kabupaten");
+  assert.equal(detectRegencyType("Kab. Sleman"), "kabupaten");
+  assert.equal(normalizeDagriCode("31"), "31");
+  assert.equal(normalizeDagriCode("9"), "09");
+  assert.equal(normalizeDagriCode("320101", 2), "32");
+  assert.equal(normalizeDagriCode("320101", 4), "3201");
+  assert.equal(normalizeDagriCode("", 2), null);
+});
 
 function createMockWilayahFetch({ kabupatenAvailable = true } = {}) {
   return async (urlStr) => {

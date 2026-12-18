@@ -10,8 +10,19 @@ import { readJsonSafe, writeJsonAtomic } from "../src/core/fs-utils.js";
 import { parseShardSpec, sliceItemsByShard } from "../src/scrapers/schools-runner.js";
 import { KemendikdasmenAdapter } from "../src/scrapers/kemendikdasmen-adapter.js";
 import { WilayahScraperRunner } from "../src/scrapers/wilayah-runner.js";
+import { allPages } from "../src/builders/site-pages.js";
 import { buildWilayahStaticApi } from "../src/builders/wilayah-builder.js";
 import { buildDocsSite } from "../src/builders/docs-builder.js";
+
+test("halaman wilayah: lookup desa validasi 6 digit + contoh Beji 327606", () => {
+  const page = allPages().find((p) => p.file === "wilayah.html");
+  assert.ok(page, "halaman wilayah.html ada");
+  // Kode kecamatan Kemendagri = 6 digit (PP.KK.DD); validasi 7 digit tidak
+  // pernah cocok dengan shard dan membuat widget 100% gagal.
+  assert.match(page.script, /d\{6\}/, "validasi regex 6 digit");
+  assert.ok(!page.script.includes("\\d{7}"), "tanpa sisa validasi 7 digit");
+  assert.ok(page.body.includes("327606"), "contoh Beji Depok valid");
+});
 
 test("parseShardSpec & sliceItemsByShard mempartisi 514 item tanpa tumpang tindih dan tanpa hilang", () => {
   const items = Array.from({ length: 514 }, (_, i) => i + 1);

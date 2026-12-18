@@ -55,17 +55,20 @@ export function computeGeometryStats(geometry) {
   return { bbox, centroid, vertex_count: points.length };
 }
 
-function detectRegencyType(name) {
+export function detectRegencyType(name) {
   const lower = cleanWhitespace(name).toLowerCase();
-  if (lower.startsWith("kota")) return "kota";
+  // "Kota" harus diikuti spasi/titik: "Kotawaringin" adalah kabupaten.
+  if (/^kota[\s.]/.test(lower)) return "kota";
   return "kabupaten";
 }
 
-function normalizeDagriCode(raw, expectedDigits = 2) {
+export function normalizeDagriCode(raw, expectedDigits = 2) {
   const digits = cleanWhitespace(raw ?? "").replace(/\D+/g, "");
   if (!digits) return null;
   if (digits.length < expectedDigits) return digits.padStart(expectedDigits, "0");
-  return digits;
+  // Kode lebih panjang dipotong: kode 6 digit nyasar di kolom provinsi
+  // akan merusak join yang mengharapkan 2 digit.
+  return digits.slice(0, expectedDigits);
 }
 
 function parseGeoEntry(item, expectedDagriLen = 2) {
@@ -161,6 +164,8 @@ export class WilayahScraperRunner {
             geoKabByDapodik.set(parsed.dapodik_code, parsed);
           }
           this.logger?.info(`Berhasil menarik ${geoKabByDapodik.size} poligon GeoJSON kab/kota.`);
+        } else if (Array.isArray(rawKabGeo)) {
+          this.logger?.warn("GeoJSON kabupaten upstream kosong (0 fitur): regencies.geojson lama dipertahankan bila ada.");
         }
       } catch (err) {
         this.logger?.warn(`GeoJSON kabupaten opsional tidak tersedia (${err.message}), lanjut dengan 38 provinsi.`);
@@ -297,7 +302,7 @@ export class WilayahScraperRunner {
     );
     await writeJsonAtomic(path.join(outDir, "provinces.geojson"), {
       type: "FeatureCollection",
-      name: "indonesia-provinces-38",
+      name: `indonesia-provinces-${mergedProvinces.length}`,
       generated_at: scrapedAt,
       features: geoProvinceFeatures,
     });

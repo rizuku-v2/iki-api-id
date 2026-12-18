@@ -4,6 +4,7 @@
 // menghapus hasil scrape segar (kasus: Jakpus/Pangkep/Halut 2026-12-17).
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Field yang hanya diisi jalur enrich (mergeFullDetailIntoSchool). Nilai segar
 // selalu menang; enrich hanya mengisi kekosongan.
@@ -97,7 +98,9 @@ export function overlayEnriched({ freshDir, enrichedDir, write = true } = {}) {
   return stats;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+// fileURLToPath wajib: URL.pathname mentah (/C:/...) tidak cocok dengan argv (C:\...)
+// di Windows sehingga CLI diam-diam tidak jalan (exit 0 tanpa kerja).
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const args = process.argv.slice(2);
   const get = (k) => {

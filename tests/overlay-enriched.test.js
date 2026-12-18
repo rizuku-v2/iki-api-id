@@ -3,7 +3,23 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
 import { mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { mergeEnrichedSchool, overlayEnriched } from "../scripts/overlay-enriched.mjs";
+
+test("CLI overlay berjalan lintas platform: tanpa argumen tampilkan bantuan + exit 2", () => {
+  const scriptPath = fileURLToPath(new URL("../scripts/overlay-enriched.mjs", import.meta.url));
+  let code = 0;
+  let stderr = "";
+  try {
+    execFileSync(process.execPath, [scriptPath], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  } catch (err) {
+    code = err.status ?? 1;
+    stderr = String(err.stderr || "");
+  }
+  assert.equal(code, 2);
+  assert.match(stderr, /Pakai: node scripts\/overlay-enriched\.mjs/);
+});
 
 test("mergeEnrichedSchool hanya mengisi yang null, nilai segar menang", () => {
   const fresh = {
