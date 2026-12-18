@@ -9,7 +9,7 @@ Pangkalan Data Terbuka Indonesia. *Iki* (Bhs. Jawa: *ini*) + *API* penarik data.
 [![Quality](https://img.shields.io/endpoint?url=https://rizuku-v2.github.io/iki-api-id/v1/badges/quality.json)](https://rizuku-v2.github.io/iki-api-id/kualitas.html)
 [![License: MIT](https://img.shields.io/badge/license-MIT-b91c1c)](LICENSE.md)
 
-[Website](https://rizuku-v2.github.io/iki-api-id/) · [OpenAPI](https://rizuku-v2.github.io/iki-api-id/openapi.json) · [Releases](https://github.com/rizuku-v2/iki-api-id/releases/latest) · [Peta](https://rizuku-v2.github.io/iki-api-id/peta.html)
+[Website](https://rizuku-v2.github.io/iki-api-id/) · [OpenAPI](https://rizuku-v2.github.io/iki-api-id/openapi.json) · [Releases](https://github.com/rizuku-v2/iki-api-id/releases/tag/latest) · [Peta](https://rizuku-v2.github.io/iki-api-id/peta.html)
 
 File JSON statis semua. Tidak butuh server, kunci API, atau biaya.
 
@@ -106,7 +106,7 @@ Web Components terisolasi Shadow DOM, jadi jalan di HTML, React, Vue, Laravel, d
 | `iki-api-seed.sql.gz` | Seed Postgres/MySQL |
 | `SHA256SUMS.txt` | Verifikasi integritas |
 
-Semuanya di [GitHub Releases](https://github.com/rizuku-v2/iki-api-id/releases/latest), diperbarui tiap sync nasional.
+Semuanya di [GitHub Releases](https://github.com/rizuku-v2/iki-api-id/releases/tag/latest) (tag `latest` = dump nasional penuh; rilis `prov-*` hanya arsip GPS per provinsi), diperbarui tiap sync nasional.
 
 ## Self-host (opsional)
 
@@ -123,7 +123,7 @@ npx wrangler deploy -c workers/wrangler.toml  # Edge Cloudflare (gratis)
 ```bash
 npm ci                               # sekali saja (devDependencies build)
 npm run doctor                       # cek environment
-npm test                             # 95 test
+npm test                             # 96 test
 npm run scrape:wilayah               # wilayah + crosswalk + GeoJSON
 npm run scrape:schools:sample        # sampel Depok (offline-friendly)
 # npm run scrape:schools:national    # 514 kab/kota
@@ -138,7 +138,7 @@ Alurnya `scrape` (adapter upstream + checkpoint), lalu `build` (shard per kode, 
 
 | Sumber | Dipakai untuk | Lisensi |
 |---|---|---|
-| [Sekolah Kita & Portal Data Kemendikdasmen 2026](https://sekolah.data.kemendikdasmen.go.id/) | 561rb sekolah, wilayah, GeoJSON | Data publik pemerintah |
+| [Sekolah Kita & Portal Data Kemendikdasmen 2027](https://sekolah.data.kemendikdasmen.go.id/) | 561rb sekolah, wilayah, GeoJSON | Data publik pemerintah |
 | [Kemdiktisaintek via data.go.id](https://data.go.id/dataset/dataset/data-perguruan-tinggi-tahun-2025) | 4.303 kampus | Satu Data Indonesia |
 | [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) ★1369 | Seed 83.762 desa (Kepmendagri 300.2.2-2430/2025) + rujukan silang kode | MIT |
 | [edwardsamuel/Wilayah-Administratif-Indonesia](https://github.com/edwardsamuel/Wilayah-Administratif-Indonesia) | Fallback seed desa (`--source edwardsamuel`) | MIT |
