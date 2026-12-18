@@ -205,6 +205,7 @@ export function siteCss() {
     "table.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }",
     ".tbl th, .tbl td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border-muted); vertical-align: top; }",
     ".tbl th { background: var(--canvas); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }",
+    ".tbl caption { text-align: left; font-size: 0.8rem; color: var(--muted); padding: 0 0 8px; }",
     ".tbl tr:last-child td { border-bottom: 0; }",
     ".meta-line { font-size: 0.83rem; color: var(--muted); margin: 10px 0 0; }",
     ".bar-row { display: grid; grid-template-columns: 150px 1fr 64px; gap: 8px; align-items: center;",
@@ -286,7 +287,7 @@ export function siteCss() {
     "@media (max-width: 560px) { .fork-part, .gh-word { display: none; } }",
     "@media (max-width: 900px) { .site-nav { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); } }",
     ".tbl-wrap table.tbl { min-width: 620px; }",
-    "@media print { .site-header, .site-footer, .skip, .console-meta, .copybtn, .form-row > .btn { display: none !important; } body { background: #fff; color: #000; } .bleed, .hero-dark { margin-inline: 0; } .card, .console, .ledger { break-inside: avoid; border-color: #999; } a { color: #000; text-decoration: underline; } pre { max-height: none; } }",
+    "@media print { .site-header, .site-footer, .skip, .console-meta, .copybtn, .form-row > .btn { display: none !important; } body { background: #fff; color: #000; } .bleed, .hero-dark { margin-inline: 0; } .card, .console, .ledger { break-inside: avoid; border-color: #999; } a { color: #000; text-decoration: underline; } pre { max-height: none; } #map { break-inside: avoid; } .tbl-wrap { overflow: visible; border: 0; } .tbl-wrap table.tbl { min-width: 0; } }",
   ].join("\n");
 }
 
@@ -405,6 +406,12 @@ export function siteJs() {
   ].join("\n");
 }
 
+// Escape sisi-build untuk konteks atribut HTML dan teks XML (kanonis, OG, sitemap).
+// Identitas untuk input normal; penetral untuk base URL aneh (&, kutip, kurung sudut).
+export function escAttr(v) {
+  return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
 export function shell({ page, title, desc, body, head = "", script = "", pagesBaseUrl, hasPng = false, noindex = false }) {
   const nav = SITE_NAV.map(([href, label, key]) =>
     '<a href="./' + href + '" data-nav="' + key + '">' + label + "</a>"
@@ -414,29 +421,29 @@ export function shell({ page, title, desc, body, head = "", script = "", pagesBa
     '  <meta charset="utf-8" />\n' +
     '  <meta name="viewport" content="width=device-width, initial-scale=1" />\n' +
     '  <meta name="theme-color" content="#0d1117" />\n' +
-    '  <meta name="description" content="' + desc + '" />\n' +
+    '  <meta name="description" content="' + escAttr(desc) + '" />\n' +
     (noindex ? '  <meta name="robots" content="noindex" />\n' : '') +
     '  <link rel="preconnect" href="https://unpkg.com" crossorigin />\n' +
     '  <link rel="preconnect" href="https://tile.openstreetmap.org" />\n' +
     '  <link rel="preconnect" href="https://github.com" />\n' +
     '  <link rel="preconnect" href="https://api.github.com" />\n' +
-    '  <link rel="canonical" href="' + pagesBaseUrl + (page === "index.html" ? "/" : "/" + page) + '" />\n' +
+    '  <link rel="canonical" href="' + escAttr(pagesBaseUrl + (page === "index.html" ? "/" : "/" + page)) + '" />\n' +
     '  <meta property="og:type" content="website" />\n' +
     '  <meta property="og:site_name" content="IkiApi" />\n' +
-    '  <meta property="og:title" content="' + title + '" />\n' +
-    '  <meta property="og:description" content="' + desc + '" />\n' +
-    '  <meta property="og:url" content="' + pagesBaseUrl + (page === "index.html" ? "/" : "/" + page) + '" />\n' +
-    '  <meta property="og:image" content="' + pagesBaseUrl + (hasPng ? '/icon-512.png' : '/icon-512.svg') + '" />\n' +
+    '  <meta property="og:title" content="' + escAttr(title) + '" />\n' +
+    '  <meta property="og:description" content="' + escAttr(desc) + '" />\n' +
+    '  <meta property="og:url" content="' + escAttr(pagesBaseUrl + (page === "index.html" ? "/" : "/" + page)) + '" />\n' +
+    '  <meta property="og:image" content="' + escAttr(pagesBaseUrl + (hasPng ? '/icon-512.png' : '/icon-512.svg')) + '" />\n' +
     '  <meta name="twitter:card" content="summary" />\n' +
     '  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />\n' +
     (hasPng ? '  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />\n' : '') +
     '  <link rel="apple-touch-icon" href="' + (hasPng ? './apple-touch-icon.png' : './apple-touch-icon.svg') + '" />\n' +
     '  <link rel="manifest" href="./manifest.webmanifest" />\n' +
     '  <link rel="stylesheet" href="./assets/site.css" />\n' +
-    "  <title>" + title + "</title>\n" +
+    "  <title>" + escAttr(title) + "</title>\n" +
     head +
     "</head>\n" +
-    '<body data-page="' + page.replace(/\.html$/, "") + '">\n' +
+    '<body data-page="' + escAttr(page.replace(/\.html$/, "")) + '">\n' +
     '  <a class="skip" href="#main">Lewati ke konten</a>\n' +
     '<noscript><div class="container"><p class="callout brand">Halaman ini butuh JavaScript untuk demo interaktif. Data mentah: <a href="./v1/catalog.json">v1/catalog.json</a>.</p></div></noscript>\n' +
     '<header class="site-header"><div class="flag-line" aria-hidden="true"></div><div class="container header-in">\n' +

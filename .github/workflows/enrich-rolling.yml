@@ -19,9 +19,6 @@ on:
         default: "150"
         type: string
 
-permissions:
-  contents: write
-
 # Antrekan per provinsi: dua run bersamaan untuk provinsi sama akan balapan
 # memperebutkan cache, checkpoint, dan aset rilis prov-* (--clobber).
 concurrency:
@@ -32,18 +29,23 @@ jobs:
   enrich-province-matrix:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    # Izin eksplisit per job: scrape + cache + artefak, tanpa tulis ke repo.
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26"
 
       - name: Restore enriched raw cache for province ${{ inputs.province_code }}
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             data/raw/schools
@@ -83,7 +85,7 @@ jobs:
           node src/cli/index.js scrape schools             --province "$PROVINCE_CODE"             --shard "${{ matrix.shard }}/4"             --enrich             --regency-concurrency 2             --concurrency "$SCRAPE_CONCURRENCY"             --delay "$SCRAPE_DELAY"
 
       - name: Upload enriched shard ${{ matrix.shard }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: enriched-${{ inputs.province_code }}-shard-${{ matrix.shard }}
           path: data/raw/schools
@@ -94,9 +96,14 @@ jobs:
     needs: [enrich-province-matrix]
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    # Izin eksplisit per job: butuh tulis untuk rilis prov-* via gh CLI.
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26"
 
@@ -104,7 +111,7 @@ jobs:
         run: npm run scrape:wilayah
 
       - name: Download enriched province shards
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: enriched-${{ inputs.province_code }}-shard-*
           path: data/raw/schools

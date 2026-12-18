@@ -32,6 +32,18 @@ function safeSerialize(meta) {
   }
 }
 
+// Injeksi log: nama sekolah upstream bisa memuat newline (\n baris palsu di
+// console/file) atau ANSI escape (pewarnaan terminal / OSC). Pesan log harus
+// satu baris polos: kupas sekuens ESC lalu lipat CR/LF jadi spasi.
+function sanitizeLogText(value) {
+  return String(value ?? "")
+    .replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, "")
+    .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "")
+    .replace(/\x1b[@-Z\\-_]/g, "")
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
+    .replace(/[\r\n]+/g, " ");
+}
+
 export class Logger {
   constructor(options = {}) {
     this.scope = options.scope || "iki-api";
@@ -54,8 +66,8 @@ export class Logger {
   format(tag, color, message, meta) {
     const time = new Date().toISOString().slice(11, 19);
     const prefix = `${paint(time, "dim")} ${paint(tag.padEnd(5), color)} ${paint(`[${this.scope}]`, "dim")}`;
-    const suffix = meta !== undefined ? ` ${safeSerialize(meta)}` : "";
-    return `${prefix} ${message}${suffix}`;
+    const suffix = meta !== undefined ? ` ${sanitizeLogText(safeSerialize(meta))}` : "";
+    return `${prefix} ${sanitizeLogText(message)}${suffix}`;
   }
 
   debug(message, meta) {

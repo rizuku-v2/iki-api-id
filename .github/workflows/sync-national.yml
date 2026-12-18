@@ -25,11 +25,6 @@ on:
     # Jalan otomatis tiap tanggal 1 jam 19:00 UTC (02:00 WIB)
     - cron: "0 19 1 * *"
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
-
 concurrency:
   group: "iki-api-pages"
   cancel-in-progress: false
@@ -38,15 +33,20 @@ jobs:
   scrape-wilayah:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    # Izin eksplisit per job: scrape + artefak, tanpa tulis ke repo.
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26"
       - name: Scrape 38 Provinsi, 514 Kab/Kota & 552 GeoJSON
         run: npm run scrape:wilayah
       - name: Upload raw wilayah artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: raw-wilayah
           path: data/raw/wilayah
@@ -55,20 +55,25 @@ jobs:
   scrape-schools-matrix:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    # Izin eksplisit per job: scrape + artefak, tanpa tulis ke repo.
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26"
       - name: Scrape shard ${{ matrix.shard }}/8
         run: |
           node src/cli/index.js scrape schools             --shard "${{ matrix.shard }}/8"             --regency-concurrency 3             --concurrency 8             --delay 80
       - name: Upload shard ${{ matrix.shard }} artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: raw-schools-shard-${{ matrix.shard }}
           path: data/raw/schools/regencies
@@ -80,12 +85,19 @@ jobs:
     needs: [scrape-wilayah, scrape-schools-matrix]
     if: always() && needs.scrape-wilayah.result == 'success'
     runs-on: ubuntu-latest
+    # Izin eksplisit per job: satu-satunya job yang boleh tulis (rilis, Pages, mirror).
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "26"
           cache: "npm"
@@ -94,7 +106,7 @@ jobs:
         run: npm ci
 
       - name: Restore snapshot baseline cache for diff tracking
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: data/baselines
           key: iki-api-baseline-${{ github.run_id }}
@@ -102,14 +114,14 @@ jobs:
             iki-api-baseline-
 
       - name: Download raw wilayah
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: raw-wilayah
           path: data/raw/wilayah
 
       - name: Download all school shards
         if: ${{ needs.scrape-schools-matrix.result == 'success' }}
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: raw-schools-shard-*
           path: data/raw/schools/regencies
@@ -218,6 +230,19 @@ jobs:
           node scripts/overlay-enriched.mjs --fresh data/raw/schools/regencies --enriched /tmp/enriched
           ls data/raw/schools/regencies | wc -l
 
+      - name: Gagalkan build bila overlay GPS kosong total (anti-degradasi diam)
+        if: ${{ steps.resolve.outputs.mode == 'national-enriched' }}
+        run: |
+          # Quality gate (floor geo_indexed_schools=1) tidak menangkap GPS hilang:
+          # tanpa guard ini, semua prov-* gagal unduh tetap deploy "hijau" tanpa GPS.
+          # Total loss berarti mode salah; pakai national-index bila tanpa-GPS disengaja.
+          COUNT=$(ls /tmp/enriched/*.json 2>/dev/null | wc -l)
+          echo "File enrich ter-overlay: $COUNT"
+          if [ "$COUNT" = "0" ]; then
+            echo "FATAL: mode national-enriched tanpa satu pun file enrich (semua prov-* gagal 3x?)."
+            exit 1
+          fi
+
       - name: Scrape villages (83rb desa, cahyadsn Kepmendagri 2025 MIT)
         run: npm run scrape:villages
 
@@ -242,7 +267,7 @@ jobs:
 
       - name: Save snapshot baseline cache (hanya dari build hijau)
         if: success()
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: data/baselines
           key: iki-api-baseline-${{ github.run_id }}
@@ -275,10 +300,10 @@ jobs:
           du -sh _site
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v6
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: _site
           # v4+ mengecualikan dotfiles secara default; .nojekyll wajib ikut agar Pages tidak memproses Jekyll.
@@ -286,7 +311,7 @@ jobs:
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
 
       - name: Mirror _site to gh-pages branch (CDN jsDelivr)
         timeout-minutes: 45
@@ -313,7 +338,19 @@ jobs:
             echo "WARN: push gh-pages percobaan $attempt gagal, tunggu 30 dtk..."
             sleep 30
           done
-          [ -n "$PUSHED" ] || { echo "FATAL: push gh-pages gagal 3x"; exit 1; }
+          if [ -z "$PUSHED" ]; then
+            {
+              echo "## FATAL: mirror gh-pages gagal"
+              echo "Deploy Pages SUDAH terbit versi baru sementara jsDelivr masih versi lama (campur versi)."
+              echo "Pemulihan tanpa scrape ulang: unduh artefak Pages run ini, lalu dari foldernya:"
+              echo ""
+              echo "    git init -b gh-pages && git add -A && git commit -m 'Site manual mirror' && git push --force origin gh-pages"
+              echo ""
+              echo "Lalu purge jsDelivr untuk entry file yang sama dengan step Purge workflow ini."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "FATAL: push gh-pages gagal 3x (lihat ringkasan run untuk pemulihan)"
+            exit 1
+          fi
           echo "OK: gh-pages mirror pushed ($(git ls-files | wc -l) files)."
 
       - name: Purge jsDelivr entry files (anti-stale @branch)
@@ -321,10 +358,20 @@ jobs:
         run: |
           # jsDelivr @branch men-cache per file: tanpa purge, entry file bisa basi
           # 1 deploy sementara shard lain sudah segar (terbukti 2026-12-17).
+          # Timeout + retry per file: tanpa ini satu purge macet menahan step sampai
+          # timeout-minutes dan sisanya tak terpurgasi (campur versi parsial tanpa jejak).
+          PURGE_FAIL=0
           for f in v1/catalog.json openapi.json robots.txt sitemap.xml index.html sekolah.html wilayah.html kampus.html peta.html analitik.html kualitas.html unduh.html sumber.html 404.html offline.html assets/site.css assets/site.js assets/fonts/iki-aksara.woff2 sw.js manifest.webmanifest favicon.svg icon-192.svg icon-512.svg icon-maskable.svg apple-touch-icon.svg icon-192.png icon-512.png icon-maskable.png apple-touch-icon.png sdk/iki-api.mjs sdk/iki_api.py sdk/IkiApiClient.php sdk/iki-api.d.ts widgets/iki-api-widgets.mjs; do
-            curl -sf "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@gh-pages/$f" -o /dev/null \
-              && echo "purged $f" || echo "WARN: purge $f gagal (non-fatal)";
+            if curl -sf --retry 2 --connect-timeout 10 --max-time 30 "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@gh-pages/$f" -o /dev/null; then
+              echo "purged $f"
+            else
+              echo "WARN: purge $f gagal (non-fatal)"
+              PURGE_FAIL=$((PURGE_FAIL+1))
+            fi
           done
+          if [ "$PURGE_FAIL" != "0" ]; then
+            echo "WARN: $PURGE_FAIL entry file gagal purge, jsDelivr bisa campur versi sampai cache kedaluwarsa." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Publish validated datasets & SHA256SUMS to GitHub Releases (latest)
         if: ${{ github.event_name == 'schedule' || inputs.publish_release == true }}
@@ -334,11 +381,16 @@ jobs:
           TAG="latest"
           DATE_STR=$(date -u +"%Y-%m-%d %H:%M UTC")
           publish_release() {
+            # DUA TAHAP: data dulu, SHA256SUMS.txt terakhir. Glob dist/releases/*
+            # menaruh SHA256SUMS.txt di depan (huruf kapital di depan huruf kecil
+            # pada LC_COLLATE C), sehingga sekali jalan ada jendela bagi pengunduh
+            # bersamaan untuk mendapat checksum lama + data baru (verifikasi FAILED).
             if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" dist/releases/* --clobber
+              gh release upload "$TAG" dist/releases/*.gz --clobber
+              gh release upload "$TAG" dist/releases/SHA256SUMS.txt --clobber
               gh release edit "$TAG" --notes "IkiApi Validated Open Dataset Snapshot, updated $DATE_STR"
             else
-              gh release create "$TAG" dist/releases/* --title "IkiApi Latest Validated Open Datasets" --notes "IkiApi Validated Open Dataset Snapshot, updated $DATE_STR"
+              gh release create "$TAG" dist/releases/*.gz dist/releases/SHA256SUMS.txt --title "IkiApi Latest Validated Open Datasets" --notes "IkiApi Validated Open Dataset Snapshot, updated $DATE_STR"
             fi
           }
           # Upload idempoten (--clobber): aman diulang tanpa rilis kotor.

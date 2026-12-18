@@ -19,6 +19,7 @@ import { readFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib";
+import { compareKeys } from "../src/builders/read-lenient.js";
 import { escapeCsvCell as csvField } from "../src/utils/normalizer.js";
 import { atomicWriteFile } from "../src/core/fs-utils.js";
 
@@ -145,12 +146,26 @@ async function loadXlsx(src) {
   return readFile(src);
 }
 
+const USAGE = "Pakai: node scripts/convert-pt-datagoid.mjs [--src <xlsx|url>] [--out data/seed/universities-national.csv]";
+
+// Ketat: argumen tak dikenal/nilai hilang dulu diam-diam diabaikan sehingga
+// skrip malah mengunduh dari internet dan menimpa seed tracked (kejutan).
 function parseArgs(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i += 1) {
     const t = argv[i];
-    if (t === "--src") out.src = argv[i += 1];
-    else if (t === "--out") out.out = argv[i += 1];
+    const key = t === "--src" ? "src" : t === "--out" ? "out" : null;
+    if (!key) {
+      console.error(`Argumen tak dikenal: ${t}\n${USAGE}`);
+      process.exit(2);
+    }
+    const v = argv[i + 1];
+    if (v === undefined || v.startsWith("--")) {
+      console.error(`Flag ${t} butuh nilai.\n${USAGE}`);
+      process.exit(2);
+    }
+    out[key] = v;
+    i += 1;
   }
   return out;
 }
@@ -177,7 +192,7 @@ async function main() {
     seen.add(m.code);
     mapped.push(m);
   }
-  mapped.sort((a, b) => a.code.localeCompare(b.code));
+  mapped.sort((a, b) => compareKeys(a.code, b.code));
 
   // Tata kolom XLSX bisa bergeser (mapRow null semua): jangan timpa seed tracked
   // dengan CSV kosong. Seed sah = 4.304 baris.

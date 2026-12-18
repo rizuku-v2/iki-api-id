@@ -161,8 +161,11 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
   async loadProvinces() {
     if (!this.shadowRoot) return;
     const sel = this.shadowRoot.getElementById("prov");
+    const mySeq = ++this._seq;
     try {
       const provs = await this.getClient().getProvinces({ national: true });
+      // base-url ganti cepat atau disconnect saat fetch: hasil basi dibuang.
+      if (mySeq !== this._seq || !this.shadowRoot) return;
       this._provs = provs;
       sel.innerHTML = `<option value="">-- Pilih Provinsi (${provs.length}) --</option>`;
       for (const p of provs) {
@@ -172,6 +175,7 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
         sel.appendChild(opt);
       }
     } catch (err) {
+      if (mySeq !== this._seq || !this.shadowRoot) return;
       sel.innerHTML = `<option value="">Gagal memuat provinsi</option>`;
       this.shadowRoot.getElementById("st").textContent = err.message;
     }

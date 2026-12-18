@@ -2,6 +2,26 @@ import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { ensureDir, readJsonSafe, writeJsonAtomic } from "./fs-utils.js";
 
+// failedKeys[itemKey] = ... dengan itemKey "__proto__" menukar prototipe objek
+// (bukan own-prop): kunci hilang dari Object.keys/save JSON dan pembacaan
+// berikutnya mengambil dari prototipe. Tulis via defineProperty agar selalu own-prop.
+function setFailedKey(failedKeys, itemKey, entry) {
+  Object.defineProperty(failedKeys, itemKey, {
+    value: entry,
+    enumerable: true,
+    writable: true,
+    configurable: true,
+  });
+}
+
+function getFailedEntry(failedKeys, itemKey) {
+  if (Object.prototype.hasOwnProperty.call(failedKeys, itemKey)) {
+    const prev = failedKeys[itemKey];
+    if (prev && typeof prev === "object") return prev;
+  }
+  return { attempts: 0 };
+}
+
 function sanitizeJobName(jobName) {
   const cleaned = String(jobName || "")
     .trim()
@@ -146,12 +166,12 @@ export class CheckpointManager {
   async markKeyFailed(jobName, itemKey, errorMessage) {
     return this.withLock(jobName, async (key) => {
       const current = await this.loadUnlocked(key);
-      const prev = current.failedKeys[itemKey] || { attempts: 0 };
-      current.failedKeys[itemKey] = {
-        attempts: prev.attempts + 1,
+      const prev = getFailedEntry(current.failedKeys, itemKey);
+      setFailedKey(current.failedKeys, itemKey, {
+        attempts: (Number.isFinite(prev.attempts) ? prev.attempts : 0) + 1,
         lastError: String(errorMessage || "Unknown error"),
         failedAt: new Date().toISOString(),
-      };
+      });
 
       return this.saveUnlocked(key, {
         ...current,

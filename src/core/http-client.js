@@ -30,6 +30,65 @@ function toTimeoutMs(value, fallback) {
   return Math.min(Math.floor(num), MAX_TIMEOUT_MS);
 }
 
+// Kredensial userinfo (https://user:pass@host) dulu ikut verbatim ke pesan
+// error dan field err.url, lalu bocor ke console/file log. Samarkan.
+function redactUrl(url) {
+  try {
+    const parsed = new URL(String(url));
+    if (parsed.username || parsed.password) {
+      parsed.username = "***";
+      parsed.password = "";
+      return parsed.toString();
+    }
+    return String(url);
+  } catch {
+    return String(url);
+  }
+}
+
+// Skema non-http (file://, ftp://, javascript:) tidak valid untuk scraper:
+// fetch asli melempar TypeError samar yang di-retry sia-sia, fetch kustom
+// bisa malah membukanya (SSRF lokal). Tolak cepat sebelum antre semaphore.
+function assertHttpScheme(url) {
+  let protocol = "";
+  try {
+    protocol = new URL(String(url)).protocol;
+  } catch (err) {
+    throw new HttpClientError(`URL tidak valid: ${redactUrl(url)}`, {
+      url: redactUrl(url),
+      cause: err,
+    });
+  }
+  if (protocol !== "http:" && protocol !== "https:") {
+    throw new HttpClientError(
+      `Skema URL tidak didukung (${protocol}), hanya http/https: ${redactUrl(url)}`,
+      { url: redactUrl(url) }
+    );
+  }
+}
+
+// Pagar gzip-bomb / content-length bohong: baca stream per-chunk dan setop
+// saat melewati batas, sebelum buffer raksasa teralokasi. Stream non-standar
+// (mock {json} di test) mengembalikan null agar memakai jalur lama.
+async function readBodyBounded(response, maxBytes) {
+  const body = response?.body;
+  if (!body || typeof body.getReader !== "function") return null;
+  const reader = body.getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value?.byteLength ?? 0;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return { limited: true };
+    }
+    if (value) chunks.push(value);
+  }
+  return { bytes: Buffer.concat(chunks) };
+}
+
 function parseRetryAfterMs(headerValue) {
   if (!headerValue) return null;
   const seconds = Number(headerValue);
@@ -159,6 +218,8 @@ export class HttpClient {
   }
 
   async request(url, options = {}) {
+    assertHttpScheme(url);
+    const safeUrl = redactUrl(url);
     const responseType = options.responseType || "json";
     const maxRetries = toNonNegativeInt(options.maxRetries ?? this.maxRetries, this.maxRetries);
     const timeoutMs = toTimeoutMs(options.timeoutMs ?? this.timeoutMs, this.timeoutMs);
@@ -196,9 +257,24 @@ export class HttpClient {
             if (Number.isFinite(declaredLen) && declaredLen > MAX_BODY_BYTES) {
               await response.body?.cancel?.().catch(() => {});
               throw new HttpClientError(
-                `Body ${declaredLen} byte melebihi batas ${MAX_BODY_BYTES} pada ${url}`,
-                { status: response.status, url, attempt }
+                `Body ${declaredLen} byte melebihi batas ${MAX_BODY_BYTES} pada ${safeUrl}`,
+                { status: response.status, url: safeUrl, attempt }
               );
+            }
+            if (responseType !== "raw") {
+              const bounded = await readBodyBounded(response, MAX_BODY_BYTES);
+              if (bounded) {
+                if (bounded.limited) {
+                  throw new HttpClientError(
+                    `Body melebihi batas ${MAX_BODY_BYTES} byte pada ${safeUrl}`,
+                    { status: response.status, url: safeUrl, attempt }
+                  );
+                }
+                if (responseType === "buffer") return bounded.bytes;
+                const boundedText = bounded.bytes.toString("utf8");
+                if (responseType === "text") return boundedText;
+                return JSON.parse(boundedText);
+              }
             }
             if (responseType === "text") return await response.text();
             if (responseType === "buffer") return Buffer.from(await response.arrayBuffer());
@@ -213,9 +289,9 @@ export class HttpClient {
             this.onThrottleHit();
           }
 
-          lastError = new HttpClientError(`HTTP ${response.status} pada ${url}`, {
+          lastError = new HttpClientError(`HTTP ${response.status} pada ${safeUrl}`, {
             status: response.status,
-            url,
+            url: safeUrl,
             attempt,
           });
 
@@ -234,11 +310,11 @@ export class HttpClient {
               ? err
               : new HttpClientError(
                   isAbort
-                    ? `Timeout (${timeoutMs}ms) pada ${url}`
+                    ? `Timeout (${timeoutMs}ms) pada ${safeUrl}`
                     : isJsonSyntax
-                      ? `Invalid JSON pada ${url}: ${err.message}`
-                      : `Network error pada ${url}: ${err.message}`,
-                  { url, attempt, cause: err }
+                      ? `Invalid JSON pada ${safeUrl}: ${err.message}`
+                      : `Network error pada ${safeUrl}: ${err.message}`,
+                  { url: safeUrl, attempt, cause: err }
                 );
         } finally {
           clearTimeout(timer);

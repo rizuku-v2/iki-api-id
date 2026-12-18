@@ -4,7 +4,16 @@ import path from "node:path";
 import { createGunzip } from "node:zlib";
 import readline from "node:readline";
 import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
-import { readJsonLenient, toFiniteNumber } from "./read-lenient.js";
+import { compareKeys, readJsonLenient, toFiniteNumber } from "./read-lenient.js";
+
+// Statistik per sekolah yang wajar: tolak negatif dan luar integer-aman.
+// Tanpa ini satu baris hostile 1e308 membuat totals Infinity yang lalu
+// diserial JSON menjadi null (kontrak angka rusak diam-diam).
+function toSafeStat(val) {
+  const n = toFiniteNumber(val);
+  if (n === null || n < 0 || n > Number.MAX_SAFE_INTEGER) return null;
+  return n;
+}
 
 function pct(part, total) {
   if (!total) return 0;
@@ -21,7 +30,7 @@ function createBucket(code, name) {
     with_postal: 0,
     status: { N: 0, S: 0, unknown: 0 },
     accreditation: { A: 0, B: 0, C: 0, TT: 0, other: 0, unaccredited: 0 },
-    stages: {},
+    stages: Object.create(null),
     students_total: 0,
     teachers_total: 0,
     study_groups_total: 0,
@@ -55,21 +64,22 @@ function accumulateSchool(bucket, school) {
     bucket.accreditation.unaccredited += 1;
   }
 
-  const stage = school.stage || "LAINNYA";
+  const stageSrc = typeof school.stage === "string" || typeof school.stage === "number" ? school.stage : "";
+  const stage = stageSrc || "LAINNYA";
   bucket.stages[stage] = (bucket.stages[stage] || 0) + 1;
 
   const st = school.stats && typeof school.stats === "object" ? school.stats : {};
-  const studentsNum = toFiniteNumber(st.students);
+  const studentsNum = toSafeStat(st.students);
   if (studentsNum !== null) {
     bucket.students_total += studentsNum;
     bucket.schools_with_student_stats += 1;
   }
-  const teachersNum = toFiniteNumber(st.teachers);
+  const teachersNum = toSafeStat(st.teachers);
   if (teachersNum !== null) {
     bucket.teachers_total += teachersNum;
     bucket.schools_with_teacher_stats += 1;
   }
-  const groupsNum = toFiniteNumber(st.study_groups);
+  const groupsNum = toSafeStat(st.study_groups);
   if (groupsNum !== null) {
     bucket.study_groups_total += groupsNum;
   }
@@ -253,7 +263,7 @@ export async function buildAnalyticsApi({
   const regencySummaries = [];
 
   for (const [pCode, entry] of Array.from(byProvince.entries()).sort((a, b) =>
-    String(a[0] ?? "").localeCompare(String(b[0] ?? ""))
+    compareKeys(a[0], b[0])
   )) {
     const provSummary = finalizeBucket(entry.bucket);
     provinceSummaries.push(provSummary);

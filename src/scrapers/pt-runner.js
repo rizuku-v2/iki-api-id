@@ -21,20 +21,20 @@ function parseCsvRows(content) {
   const text = String(content || "").replace(/^\uFEFF/, "");
   const rows = [];
   let cur = [];
-  let field = "";
+  const field = [];
   let quoted = false;
   let i = 0;
-  const pushField = () => { cur.push(field); field = ""; };
+  const pushField = () => { cur.push(field.join("")); field.length = 0; };
   while (i < text.length) {
     const ch = text[i];
     if (quoted) {
       if (ch === '"') {
-        if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+        if (text[i + 1] === '"') { field.push('"'); i += 2; continue; }
         quoted = false;
         i += 1;
         continue;
       }
-      field += ch;
+      field.push(ch);
       i += 1;
       continue;
     }
@@ -47,7 +47,7 @@ function parseCsvRows(content) {
       if (ch === "\r" && text[i + 1] === "\n") i += 2; else i += 1;
       continue;
     }
-    field += ch;
+    field.push(ch);
     i += 1;
   }
   pushField();

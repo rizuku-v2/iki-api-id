@@ -48,10 +48,10 @@ describe("infra-r15: audit ronde 15", () => {
 
   it("sync: baseline cache restore terpisah dari save saat sukses", () => {
     const src = read(WF("sync-national.yml"));
-    assert.ok(src.includes("uses: actions/cache/restore@v6"), "restore hilang");
-    assert.ok(src.includes("uses: actions/cache/save@v6"), "save hilang");
+    assert.ok(/uses: actions\/cache\/restore@[0-9a-f]{40}/.test(src), "restore hilang");
+    assert.ok(/uses: actions\/cache\/save@[0-9a-f]{40}/.test(src), "save hilang");
     assert.ok(/Save snapshot baseline cache[\s\S]*?if: success\(\)/.test(src), "save tanpa if: success()");
-    assert.ok(!src.match(/uses: actions\/cache@v6\s*$/m), "cache gabungan masih ada");
+    assert.ok(!src.match(/uses: actions\/cache@v\d+\s*$/m), "cache gabungan masih ada");
   });
 
   it("sync: celah overlay GPS tercatat di step summary", () => {

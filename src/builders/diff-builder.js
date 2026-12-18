@@ -1,7 +1,7 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
-import { readJsonLenient } from "./read-lenient.js";
+import { compareKeys, readJsonLenient } from "./read-lenient.js";
 
 async function collectCurrentMap(distDir) {
   const map = new Map(); // npsn -> { accreditation, name }
@@ -143,7 +143,7 @@ export async function buildDiffAndChangelog({ dataDir, distDir, updateBaseline =
   if (updateBaseline && currentMap.size > 0) {
     const list = Array.from(currentMap.entries())
       .map(([npsn, v]) => ({ npsn, accreditation: v.accreditation }))
-      .sort((a, b) => a.npsn.localeCompare(b.npsn));
+      .sort((a, b) => compareKeys(a.npsn, b.npsn));
     await writeJsonAtomic(baselinePath, { updated_at: generatedAt, total: list.length, npsn_list: list }, {});
   } else if (updateBaseline) {
     logger?.warn("Diff: 0 sekolah terpetakan, baseline dipertahankan (tidak ditimpa kosong).");

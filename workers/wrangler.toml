@@ -1,7 +1,7 @@
 # IkiApi Edge REST API (Cloudflare Workers, gratis)
 name = "iki-api-id"
 main = "iki-edge.js"
-compatibility_date = "2026-01-05"
+compatibility_date = "2026-12-01"
 
 [vars]
 IKI_UPSTREAM_URL = "https://rizuku-v2.github.io/iki-api-id"

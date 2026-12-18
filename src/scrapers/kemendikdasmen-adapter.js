@@ -108,6 +108,7 @@ export function buildRegencyQueryCandidates(portalRegencyName) {
 }
 
 export function mapPortalDistrict(row) {
+  if (!row || typeof row !== "object") return null;
   const code = normalizeWilayahCode(row.kodeWilayah);
   if (!code) return null;
   const level = Number.parseInt(String(row.levelWilayah ?? 0), 10) || 0;
@@ -128,6 +129,7 @@ export function mapPortalDistrict(row) {
 }
 
 export function mapSekolahKitaRow(row, context = {}) {
+  if (!row || typeof row !== "object") return null;
   const npsn = normalizeNpsn(row.npsn);
   const rawName = cleanField(row.nama ?? row.sekolah ?? "");
   if (!npsn || !rawName) return null;

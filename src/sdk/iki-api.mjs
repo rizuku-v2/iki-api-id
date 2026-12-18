@@ -23,10 +23,13 @@ const NORMALIZE_EXTRA = {
 };
 
 function normalizeQuery(str) {
+  // Urutan NFKD dulu lalu lowercase: dekomposisi kompatibilitas yang
+  // menghasilkan kapital (ᴬ menjadi A, ᵑ menjadi ŋ, Ǣ menjadi Æ) harus
+  // direndahkan dan dipetakan EXTRA sesudahnya; urutan lama membuangnya.
   return String(str ?? "")
+    .normalize("NFKD")
     .toLowerCase()
     .replace(/[ßæœøłđðþıŋ]/g, (ch) => NORMALIZE_EXTRA[ch])
-    .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
@@ -36,7 +39,7 @@ function normalizeQuery(str) {
 // bukan pemicu fallback seperti operator ||. Selaras _safe_int Python / toInt PHP.
 function safeInt(value, fallback) {
   const v = Number.parseInt(String(value ?? "").trim(), 10);
-  return Number.isNaN(v) ? fallback : v;
+  return Number.isFinite(v) ? v : fallback;
 }
 
 // Desimal ketat untuk lat/lng/radius: heksadesimal ("0x10"), underscore ("1_0")
@@ -117,7 +120,9 @@ export class IkiApiClient {
         : options.baseUrl || "https://rizuku-v2.github.io/iki-api-id";
     // Kupas SEMUA trailing slash tanpa regex (hindari ReDoS ala CodeQL js/polynomial-redos).
     // "/" -> "" agar fetch "${base}/v1/..." tetap valid; selaras SDK Python/PHP.
-    let base = String(defaultBase);
+    // Pangkas spasi dan buang query/fragment bawaan: "?token=x" menelan path
+    // gabungan (".../base?token=x/v1/...") dan "#frag" memotong path di fetch.
+    let base = String(defaultBase).trim().split(/[?#]/, 1)[0].trim();
     while (base.endsWith("/")) base = base.slice(0, -1);
     this.baseUrl = base;
     this.fetchImpl = (typeof options === "object" && options.fetchImpl) || globalThis.fetch;
@@ -366,6 +371,10 @@ export class IkiApiClient {
     if (!code) return null;
     try {
       const mapObj = await this.fetchJson("/v1/universities/by-code.json");
+      if (!mapObj || typeof mapObj !== "object") return null;
+      // Guard prototype: "__proto__"/"constructor" tanpa hasOwn mengembalikan
+      // Object.prototype/fungsi, bukan null, lalu server menjawab 200 semu.
+      if (!Object.prototype.hasOwnProperty.call(mapObj, code)) return null;
       return mapObj[code] || null;
     } catch (err) {
       if (err instanceof IkiApiError && err.status === 404) return null;
@@ -385,8 +394,8 @@ export class IkiApiClient {
 
   async searchVillages(query = "", { regencyCode = "", limit = 50 } = {}) {
     const maxItems = Math.max(1, Math.min(500, safeInt(limit, 50)));
-    const qNorm = normalizeQuery(query);
-    const qTerms = qNorm ? qNorm.split(" ") : [];
+    const qNorm = normalizeQuery(String(query ?? "").slice(0, 500));
+    const qTerms = qNorm ? qNorm.split(" ").slice(0, 10) : [];
     const regFilter = String(regencyCode ?? "").replace(/\D+/g, "");
     const regs = [];
     if (regFilter) {
@@ -420,9 +429,9 @@ export class IkiApiClient {
   async searchUniversities(query = "", { province = "", limit = 50 } = {}) {
     const maxItems = Math.max(1, Math.min(500, safeInt(limit, 50)));
     const all = await this.getUniversities();
-    const qNorm = normalizeQuery(query);
-    const qTerms = qNorm ? qNorm.split(" ") : [];
-    const provNorm = normalizeQuery(province);
+    const qNorm = normalizeQuery(String(query ?? "").slice(0, 500));
+    const qTerms = qNorm ? qNorm.split(" ").slice(0, 10) : [];
+    const provNorm = normalizeQuery(String(province ?? "").slice(0, 200));
     const items = Array.isArray(all?.data) ? all.data : [];
     const matched = items.filter((u) => {
       if (provNorm && normalizeQuery(u.province_name || "") !== provNorm) return false;
@@ -521,7 +530,9 @@ export class IkiApiClient {
       }
     }
 
-    hits.sort((a, b) => a.distance_km - b.distance_km || a.npsn.localeCompare(b.npsn));
+    // Tiebreak unit-kode deterministik lintas locale ICU; localeCompare tanpa
+    // locale bisa mengurut beda antar server untuk NPSN alfanumerik.
+    hits.sort((a, b) => a.distance_km - b.distance_km || (a.npsn < b.npsn ? -1 : a.npsn > b.npsn ? 1 : 0));
 
     return {
       ok: true,
@@ -600,9 +611,11 @@ export class IkiApiClient {
       return available.map((r) => r.code);
     }
 
-    const tokens = normalizeQuery(q)
+    // Token >32 karakter tak pernah cocok (kunci shard maks belasan huruf);
+    // membuangnya menghindari perbandingan 10KB per kunci saat q raksasa.
+    const tokens = normalizeQuery(String(q ?? "").slice(0, 500))
       .split(" ")
-      .filter((t) => t.length >= 3 && !/^\d+$/.test(t));
+      .filter((t) => t.length >= 3 && t.length <= 32 && !/^\d+$/.test(t));
 
     if (tokens.length > 0) {
       const counts = new Map();
@@ -708,8 +721,10 @@ export class IkiApiClient {
       shards.push(...got);
     }
 
-    const qNorm = normalizeQuery(q);
-    const qTerms = qNorm ? qNorm.split(" ") : [];
+    // Cap 10 suku pertama: q 10KB ("a " x 5000) tanpa cap berarti 5000
+    // includes per item per shard (ratusan juta operasi). Kueri normal <10 kata.
+    const qNorm = normalizeQuery(String(q ?? "").slice(0, 500));
+    const qTerms = qNorm ? qNorm.split(" ").slice(0, 10) : [];
     const stageUpper = String(stage || "").trim().toUpperCase();
     const statusUpper = String(status || "").trim().toUpperCase();
     const accUpper = String(accreditation || "").trim().toUpperCase();

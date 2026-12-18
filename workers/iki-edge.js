@@ -8,15 +8,25 @@ const CORS_HEADERS = {
   "Referrer-Policy": "no-referrer",
 };
 
-function jsonResponse(payload, status = 200, ttlSec = 1800) {
+function jsonResponse(payload, status = 200, ttlSec = 1800, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": status === 200 ? `public, max-age=${ttlSec}, s-maxage=${ttlSec}` : "no-store",
       ...CORS_HEADERS,
+      ...extraHeaders,
     },
   });
+}
+
+// Desimal ketat selaras SDK agar "0x10" ditolak 400 seperti server.
+function strictDecimalEdge(value) {
+  if (typeof value === "number") return value;
+  if (typeof value === "boolean" || value == null) return NaN;
+  const s = String(value).trim();
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)) return NaN;
+  return Number(s);
 }
 
 function createEdgeCachedFetch(ttlSec = 3600) {
@@ -58,11 +68,11 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
     if (request.method !== "GET") {
-      return jsonResponse({ ok: false, error: "Hanya metode GET yang didukung." }, 405, 0);
+      return jsonResponse({ ok: false, error: "Hanya metode GET yang didukung." }, 405, 0, { Allow: "GET, OPTIONS" });
     }
 
     const url = new URL(request.url);
-    const pathname = url.pathname.replace(/\/+$/, "") || "/";
+    const pathname = url.pathname.replace(/\/+$/, "").replace(/^\/{2,}/, "/") || "/";
     const params = url.searchParams;
     const upstreamBase = env.IKI_UPSTREAM_URL || "https://rizuku-v2.github.io/iki-api-id";
     // "0" valid (revalidasi tiap request), negatif dijepit 0, sampah ke default.
@@ -100,8 +110,8 @@ export default {
       }
 
       if (pathname === "/v1/schools/nearby") {
-        const lat = Number(params.get("lat"));
-        const lng = Number(params.get("lng"));
+        const lat = strictDecimalEdge(params.get("lat"));
+        const lng = strictDecimalEdge(params.get("lng"));
         if (!params.has("lat") || !params.has("lng") || !Number.isFinite(lat) || !Number.isFinite(lng)) {
           return jsonResponse({ ok: false, error: "Parameter 'lat' dan 'lng' wajib numerik." }, 400, 0);
         }
@@ -111,11 +121,11 @@ export default {
         const data = await client.findNearbySchools({
           lat,
           lng,
-          radiusKm: Number(params.get("radius") || params.get("radius_km") || 5),
+          radiusKm: params.get("radius") || params.get("radius_km") || 5,
           stage: params.get("stage") || params.get("grade") || "",
           status: params.get("status") || "",
           accreditation: params.get("accreditation") || "",
-          limit: Number(params.get("limit") || 30),
+          limit: params.get("limit") || 30,
         });
         return jsonResponse(data, 200, ttlSec);
       }
@@ -131,8 +141,8 @@ export default {
           status: params.get("status") || "",
           accreditation: params.get("accreditation") || "",
           hasCoordinates: params.get("has_coordinates") === "true",
-          page: Number(params.get("page") || 1),
-          limit: Number(params.get("limit") || 20),
+          page: params.get("page") || 1,
+          limit: params.get("limit") || 20,
         });
         return jsonResponse(data, 200, ttlSec);
       }
@@ -169,7 +179,7 @@ export default {
       if (pathname === "/v1/wilayah/search") {
         const data = await client.searchWilayah(params.get("q") || "", {
           level: params.get("level") || "all",
-          limit: Number(params.get("limit") || 20),
+          limit: params.get("limit") || 20,
         });
         return jsonResponse({ ok: true, total: data.length, data }, 200, ttlSec);
       }
@@ -181,7 +191,7 @@ export default {
 
       if (pathname === "/v1/postal") {
         const data = await client.searchPostalCodes(params.get("q") || "", {
-          limit: Number(params.get("limit") || 20),
+          limit: params.get("limit") || 20,
         });
         return jsonResponse({ ok: true, total: data.length, data }, 200, ttlSec);
       }
@@ -189,7 +199,7 @@ export default {
       if (pathname === "/v1/universities") {
         const data = await client.searchUniversities(params.get("q") || "", {
           province: params.get("province") || "",
-          limit: Number(params.get("limit") || 50),
+          limit: params.get("limit") || 50,
         });
         return jsonResponse(data, 200, ttlSec);
       }
@@ -281,14 +291,16 @@ export default {
         );
       }
 
-      return jsonResponse({ ok: false, error: `Endpoint tidak ditemukan: ${pathname}` }, 404, 0);
+      const shortPath = pathname.length > 200 ? `${pathname.slice(0, 200)}…` : pathname;
+      return jsonResponse({ ok: false, error: `Endpoint tidak ditemukan: ${shortPath}` }, 404, 0);
     } catch (err) {
       if (err instanceof IkiApiError && err.status === 404) {
         return jsonResponse({ ok: false, error: "Data tidak ditemukan." }, 404, 0);
       }
       // Pesan upstream bisa bocorkan URL internal; selaras server: generik + log.
       try {
-        console.error(`Edge error pada ${pathname}: ${err && err.message}`);
+        const logPath = pathname.length > 200 ? `${pathname.slice(0, 200)}…` : pathname;
+        console.error(`Edge error pada ${logPath}: ${err && err.message}`);
       } catch { /* abaikan */ }
       return jsonResponse({ ok: false, error: "Internal server error." }, 500, 0);
     }

@@ -169,6 +169,7 @@ export class IkiApiClient {
   timeoutMs: number;
   maxCacheEntries: number;
   fetchJson<T = any>(relativePath: string, options?: { useCache?: boolean }): Promise<T>;
+  fetchRemote<T = any>(url: string, cleanRel: string, useCache?: boolean): Promise<T>;
   resolveCandidateRegencyCodes(options: { q?: string; regencyCode?: string; provinceCode?: string; districtCode?: string }): Promise<string[]>;
   constructor(options?: string | IkiApiClientOptions);
   clearCache(): void;

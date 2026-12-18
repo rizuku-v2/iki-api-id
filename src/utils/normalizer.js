@@ -108,7 +108,17 @@ function formatWords(cleaned, options = {}) {
 export function cleanWhitespace(value) {
   if (value === null || value === undefined) return "";
   return String(value)
-    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    // NFKC dulu: digit/huruf full-width (salin-tempel IME CJK) menjadi ASCII
+    // agar NPSN/kode downstream tetap terurai.
+    .normalize("NFKC")
+    // Format tak-kasatmata: ZWSP/ZWJ/BOM + kendali bidi (RLO/LRO/isolate/PDI,
+    // mark LRM/RLM, ALM) + soft hyphen + word joiner. RLO (U+202E) bisa
+    // membalik tampilan nama dan memalsukan identitas sekolah.
+    .replace(/[\u200B-\u200D\uFEFF\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C\u00AD\u2060]/g, "")
+    // Sekuens ANSI CSI penuh (ESC [ ... huruf) dikupas utuh agar tak tersisa teks semu macam "[2J".
+    .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "")
+    // Kontrol C0/DEL tak bermakna di nama.
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
     .replace(/[\u00A0\t\r\n]+/g, " ")
     .replace(/\s{2,}/g, " ")
     .trim();
@@ -132,6 +142,7 @@ export function normalizeSchoolName(rawName) {
 
 export function normalizeNpsn(rawNpsn) {
   const cleaned = String(rawNpsn ?? "")
+    .normalize("NFKC")
     .toUpperCase()
     .replace(/[^A-Z0-9]+/g, "");
   if (/^\d{8}$/.test(cleaned)) return cleaned;
@@ -140,7 +151,7 @@ export function normalizeNpsn(rawNpsn) {
 }
 
 export function normalizeWilayahCode(rawCode) {
-  const digits = String(rawCode ?? "").replace(/\D+/g, "");
+  const digits = String(rawCode ?? "").normalize("NFKC").replace(/\D+/g, "");
   if (!digits) return null;
   if (digits.length === 6) return digits;
   if (digits.length > 6) return digits.slice(0, 6);
@@ -208,10 +219,15 @@ export function suffixMatch(a, b, minLen = 6) {
 
 // Levenshtein klasik dengan batas: berhenti dini bila baris minimum > maxDist.
 // Dipakai untuk fuzzy match nama kecamatan dalam satu kab/kota.
+// Batas DoS: distance O(n*m); dua string 8k nyaris-sama butuh 700ms+,
+// string 1MB hostile menggantung fuzzy-match. Nama kecamatan riil < 100 char.
+const MAX_LEVENSHTEIN_LEN = 500;
+
 export function levenshtein(a, b, maxDist = 2) {
   const s = String(a || "");
   const t = String(b || "");
   if (s === t) return 0;
+  if (s.length > MAX_LEVENSHTEIN_LEN || t.length > MAX_LEVENSHTEIN_LEN) return maxDist + 1;
   if (Math.abs(s.length - t.length) > maxDist) return maxDist + 1;
   let prev = Array.from({ length: t.length + 1 }, (_, i) => i);
   for (let i = 1; i <= s.length; i += 1) {
@@ -283,8 +299,24 @@ export function normalizeAddress(rawAddress) {
 
 export function normalizeNonNegativeInt(value) {
   if (value === null || value === undefined || value === "") return null;
-  const num = Number.parseInt(String(value), 10);
-  return Number.isFinite(num) && num >= 0 ? num : null;
+  // parseInt memotong diam-diam: "1e5" -> 1, 1e21 ("1e+21") -> 1, dan presisi
+  // hilang di atas 2^53 ("9007199254740993" -> ...992). Terima hanya nilai
+  // yang benar-benar mewakili bilangan bulat aman.
+  if (typeof value === "number") {
+    if (!Number.isFinite(value) || value < 0) return null;
+    const floored = Math.floor(value);
+    return Number.isSafeInteger(floored) ? floored : null;
+  }
+  const str = String(value).trim();
+  if (!str) return null;
+  if (/^\d+$/.test(str)) {
+    const num = Number(str);
+    return Number.isSafeInteger(num) ? num : null;
+  }
+  const num = Number(str);
+  if (!Number.isFinite(num) || num < 0) return null;
+  const floored = Math.floor(num);
+  return Number.isSafeInteger(floored) ? floored : null;
 }
 
 // Escape sel CSV (RFC 4180) + anti formula-injection: sel diawali = + - @

@@ -1,6 +1,7 @@
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { ensureDir, readJsonSafe, writeJsonAtomic } from "../core/fs-utils.js";
+import { compareKeys } from "./read-lenient.js";
 import { cleanWhitespace } from "../utils/normalizer.js";
 
 function safeCode(val, fallback = "00") {
@@ -63,7 +64,7 @@ export async function buildUniversitiesStaticApi({ rawDir, distDir, clean = true
     if (!byProv.has(prov)) byProv.set(prov, []);
     byProv.get(prov).push(item);
   }
-  items.sort((a, b) => a.code.localeCompare(b.code));
+  items.sort((a, b) => compareKeys(a.code, b.code));
 
   // Snapshot kosong (gateway mati + tanpa seed) tidak boleh terbit sebagai
   // all.json total 0; lempar agar build-all mencatat "dilewati" dan gate modul gagal.
@@ -80,8 +81,8 @@ export async function buildUniversitiesStaticApi({ rawDir, distDir, clean = true
 
   const provinces = [];
   const usedSlugs = new Set();
-  for (const [prov, list] of Array.from(byProv.entries()).sort((a, b) => a[0].localeCompare(b[0]))) {
-    list.sort((a, b) => a.code.localeCompare(b.code));
+  for (const [prov, list] of Array.from(byProv.entries()).sort((a, b) => compareKeys(a[0], b[0]))) {
+    list.sort((a, b) => compareKeys(a.code, b.code));
     // Slug tabrakan = file tertimpa, satu provinsi hilang diam-diam. Sufiks -2, -3, ...
     let key = safeCode(prov.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40));
     if (usedSlugs.has(key)) {
@@ -99,7 +100,9 @@ export async function buildUniversitiesStaticApi({ rawDir, distDir, clean = true
     provinces.push({ province_name: prov, slug: key, total: list.length });
   }
 
-  const byCode = {};
+  // Null-proto: kode kampus tak-percaya; "__proto__" via assignment biasa
+  // bermutasi menjadi prototype (entri hilang dari JSON) alih-alih own key.
+  const byCode = Object.create(null);
   for (const u of items) byCode[u.code] = u;
   await writeJsonAtomic(path.join(outDir, "by-code.json"), byCode);
 

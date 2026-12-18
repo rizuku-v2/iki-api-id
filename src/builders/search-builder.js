@@ -5,7 +5,7 @@ import {
   ensureDir,
   writeJsonAtomic,
 } from "../core/fs-utils.js";
-import { readJsonLenient } from "./read-lenient.js";
+import { compareKeys, readJsonLenient } from "./read-lenient.js";
 import { cleanWhitespace } from "../utils/normalizer.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -208,11 +208,11 @@ export async function buildSearchAndSdk({
   let totalIndexedSchools = 0;
 
   const sortedRegEntries = Array.from(byRegency.values()).sort((a, b) =>
-    String(a.regency_code ?? "").localeCompare(String(b.regency_code ?? ""))
+    compareKeys(a.regency_code, b.regency_code)
   );
 
   for (const bucket of sortedRegEntries) {
-    bucket.items.sort((a, b) => String(a?.n ?? "").localeCompare(String(b?.n ?? "")));
+    bucket.items.sort((a, b) => compareKeys(a?.n, b?.n));
     await writeJsonAtomic(path.join(regencySearchDir, `${bucket.regency_code}.json`), {
       regency_code: bucket.regency_code,
       regency_name: bucket.regency_name,

@@ -1,7 +1,7 @@
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
-import { readJsonLenient } from "./read-lenient.js";
+import { compareKeys, readJsonLenient } from "./read-lenient.js";
 import { levenshtein, squishName, stripDistrictPrefix, suffixMatch } from "../utils/normalizer.js";
 
 function safeCode(val, fallback = "00") {
@@ -134,7 +134,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
     villagesByDist.get(v.district_code).push({ code: v.code, name: v.name });
   }
   for (const list of villagesByDist.values()) {
-    list.sort((a, b) => String(a?.code ?? "").localeCompare(String(b?.code ?? "")));
+    list.sort((a, b) => compareKeys(a?.code, b?.code));
   }
   const dagriByCode = new Map(
     (payload.districts || []).filter((d) => d && typeof d === "object").map((d) => [d.code, d])
@@ -156,7 +156,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
     const usedDagri = new Set();
     const districtsOut = [];
 
-    for (const sd of sreg.districts.sort((a, b) => String(a?.code ?? "").localeCompare(String(b?.code ?? "")))) {
+    for (const sd of sreg.districts.sort((a, b) => compareKeys(a?.code, b?.code))) {
       // 0. Crosswalk manual (prioritas tertinggi; target harus ada & belum terpakai).
       const manualCode = Object.hasOwn(manualOverrides, sd.code) ? manualOverrides[sd.code] : undefined;
       if (manualCode) {
@@ -207,7 +207,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
           chosen = rawHits[0];
         } else {
           ambiguousDistricts += 1;
-          chosen = candidates.sort((a, b) => String(a?.code ?? "").localeCompare(String(b?.code ?? "")))[0];
+          chosen = candidates.sort((a, b) => compareKeys(a?.code, b?.code))[0];
         }
       }
       // 3. Fuzzy unik dalam kab/kota (typo/singkatan satu-dua huruf).
@@ -304,7 +304,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
   );
   for (const [reg4, dlist] of Array.from(dagriOnlyRegs.entries()).sort()) {
     const districtsOut = dlist
-      .sort((a, b) => String(a?.code ?? "").localeCompare(String(b?.code ?? "")))
+      .sort((a, b) => compareKeys(a?.code, b?.code))
       .map((d) => {
         const villList = villagesByDist.get(d.code) || [];
         return {
@@ -355,7 +355,7 @@ export async function buildVillagesStaticApi({ rawDir, distDir, clean = true, lo
       overrides_skipped: overrideSkipped,
       match_rate_pct: districtTotal ? Number(((matchedDistricts / districtTotal) * 100).toFixed(2)) : 0,
     },
-    by_province: Array.from(byProvince.values()).sort((a, b) => String(a.province_kemendagri_code).localeCompare(String(b.province_kemendagri_code))),
+    by_province: Array.from(byProvince.values()).sort((a, b) => compareKeys(a.province_kemendagri_code, b.province_kemendagri_code)),
   };
   await writeJsonAtomic(path.join(outDir, "index.json"), index, { pretty: true });
 

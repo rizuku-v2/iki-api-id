@@ -96,6 +96,12 @@ function parseFlags(args) {
   const positionals = [];
   for (let i = 0; i < args.length; i += 1) {
     const token = args[i];
+    // Pemisah POSIX: setelah "--" mentah semua jadi operan (mis. teks
+    // normalize berawalan "--" atau nama job "--help" tak lagi dimakan flag).
+    if (token === "--") {
+      positionals.push(...args.slice(i + 1));
+      break;
+    }
     if (!token.startsWith("--")) {
       positionals.push(token);
       continue;
@@ -669,9 +675,30 @@ async function runServe({ host = null, port = null, apiKey = null, rateLimit = n
 
   console.log(`\nTekan Ctrl+C untuk menghentikan server.`);
   await new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (!done) {
+        done = true;
+        resolve();
+      }
+    };
     const shutdown = () => {
       console.log("\nMenutup server IkiApi REST API dengan aman...");
-      server.close(() => resolve());
+      // Koneksi in-flight/keep-alive menahan close() selamanya sehingga
+      // docker stop menggantung sampai SIGKILL: paksa tutup setelah 10 detik.
+      const force = setTimeout(() => {
+        try {
+          if (typeof server.closeAllConnections === "function") server.closeAllConnections();
+        } catch {
+          // abaikan, finish() di bawah tetap membebaskan shutdown
+        }
+        finish();
+      }, 10_000);
+      if (typeof force.unref === "function") force.unref();
+      server.close(() => {
+        clearTimeout(force);
+        finish();
+      });
     };
     process.once("SIGINT", shutdown);
     process.once("SIGTERM", shutdown);
@@ -1105,6 +1132,11 @@ async function main() {
   }
 
   logger.error(`Perintah tidak dikenal: ${cmd || args[0]}`);
+  // Tempel dari PDF/dokumen sering mengubah "--" jadi en/em dash unicode yang
+  // lalu terbaca sebagai perintah, bukan flag: beri petunjuk, bukan sekadar help.
+  if (/[\u2013\u2014\u2212]/.test(args.join(" "))) {
+    logger.error("Petunjuk: argumen mengandung strip unicode (en/em dash); ganti dengan dua tanda hubung ASCII (--).");
+  }
   printHelp();
   process.exitCode = 1;
 }

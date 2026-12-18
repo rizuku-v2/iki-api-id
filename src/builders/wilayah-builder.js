@@ -191,11 +191,13 @@ export async function buildWilayahStaticApi({
   await ensureDir(path.join(geoOutDir, "provinsi"));
 
   // Cross-walk dictionaries lengkap (Provinsi + 514 Kab/Kota: Dapodik <-> Kemendagri <-> BPS)
-  const provDapodikToKemendagri = {};
-  const provKemendagriToDapodik = {};
-  const regDapodikToKemendagri = {};
-  const regKemendagriToDapodik = {};
-  const bpsToDapodik = {};
+  // Null-proto: kunci dari kode mentah upstream; "__proto__" via assignment
+  // biasa bermutasi menjadi prototype sehingga entri hilang dari crosswalk.
+  const provDapodikToKemendagri = Object.create(null);
+  const provKemendagriToDapodik = Object.create(null);
+  const regDapodikToKemendagri = Object.create(null);
+  const regKemendagriToDapodik = Object.create(null);
+  const bpsToDapodik = Object.create(null);
 
   for (const p of provinces) {
     if (p.kemendagri_code) {

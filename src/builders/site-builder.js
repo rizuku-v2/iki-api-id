@@ -2,7 +2,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { atomicWriteFile, ensureDir } from "../core/fs-utils.js";
-import { shell, siteCss, siteJs } from "./site-theme.js";
+import { escAttr, shell, siteCss, siteJs } from "./site-theme.js";
 import { allPages, extraPages } from "./site-pages.js";
 
 const FONT_SRC = path.resolve(
@@ -16,6 +16,14 @@ const FONT_SRC = path.resolve(
 export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng = false }) {
   if (!distDir || !repoSlug || !pagesBaseUrl) {
     throw new Error("distDir, repoSlug, dan pagesBaseUrl wajib diisi untuk buildSitePages.");
+  }
+  // Validasi bentuk: repoSlug/pagesBaseUrl disuntik ke href, kanonis, JSON-LD, dan
+  // string JS. Tolak kutip, kurung sudut, backslash, dan baris baru sejak awal.
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repoSlug) || /(^|\/)\.\.?(\/|$)/.test(repoSlug)) {
+    throw new Error("repoSlug tidak valid (format pemilik/repo, tanpa spasi atau karakter khusus).");
+  }
+  if (!/^https?:\/\/\S+$/.test(pagesBaseUrl) || /["'<>\\]/.test(pagesBaseUrl)) {
+    throw new Error("pagesBaseUrl tidak valid (https://... tanpa spasi, kutip, atau kurung sudut).");
   }
   // Tag eksplisit: shortcut /latest resolve ke rilis TERBARU (prov-*, dump 1 provinsi),
   // bukan tag "latest" (dump nasional penuh). Salah tautan = unduhan 81 KB dikira 32 MB.
@@ -31,10 +39,12 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng =
     await copyFile(FONT_SRC, path.join(distDir, "assets", "fonts", "iki-aksara.woff2"));
     files.push("assets/fonts/iki-aksara.woff2");
   } catch (err) {
-    throw new Error(`Font aksara hilang (${FONT_SRC}): ${err.message}`);
+    // Samarkan path absolut mesin build (dan dist) dari pesan error agar tidak bocor ke log CI.
+    const safeMsg = String(err.message || err).split(FONT_SRC).join("assets/fonts/iki-aksara.woff2").split(distDir).join("<dist>");
+    throw new Error(`Font aksara hilang (assets/fonts/iki-aksara.woff2): ${safeMsg}`);
   }
   const sitemapUrls = allPages()
-    .map((p) => `  <url><loc>${pagesBaseUrl}/${p.file === "index.html" ? "" : p.file}</loc></url>`)
+    .map((p) => `  <url><loc>${escAttr(pagesBaseUrl)}/${p.file === "index.html" ? "" : p.file}</loc></url>`)
     .join("\n");
   await atomicWriteFile(
     path.join(distDir, "sitemap.xml"),
@@ -66,7 +76,7 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng =
   for (const page of extraPages()) {
     let html = render(page, { noindex: true });
     if (page.file === "404.html") {
-      const base = pagesBaseUrl.replace(/\/+$/, "");
+      const base = escAttr(pagesBaseUrl.replace(/\/+$/, ""));
       html = html.split('href="./').join('href="' + base + "/");
       html = html.split('src="./').join('src="' + base + "/");
       html = html.split('register("./sw.js")').join('register("' + base + '/sw.js")');

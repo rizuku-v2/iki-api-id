@@ -24,7 +24,7 @@ aplikasi, database, atau kredensial. Permukaan serangan yang tersisa:
 
 - Script build/scrape. Input dari respons upstream disanitasi dan divalidasi skema.
 - SDK/widget yang dipakai situs lain. Data dirender sebagai teks, bukan HTML.
-- Workflow CI. Actions dipin ke rilis terbaru, tanpa secrets selain `GITHUB_TOKEN` bawaan.
+- Workflow CI. Actions dipin ke commit SHA (Dependabot memutakhirkan), image Docker dipin digest, tanpa secrets selain `GITHUB_TOKEN` bawaan dengan izin minimal per job.
 
 Target respons: konfirmasi maksimal 3 hari, perbaikan maksimal 14 hari untuk
 tingkat tinggi atau kritis.

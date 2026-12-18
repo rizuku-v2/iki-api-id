@@ -74,10 +74,12 @@ _NORMALIZE_EXTRA_RE = re.compile("[ßæœøłđðþıŋ]")
 
 
 def _normalize_query(text: Any) -> str:
-    raw = str(text or "").lower()
+    # Urutan NFKD dulu lalu lower, selaras JS r16: huruf modifier (U+1D2C dst)
+    # dan ligatur berdiakritik (U+01E2) terbuang bila lower duluan.
+    norm = unicodedata.normalize("NFKD", str(text or ""))
+    raw = norm.lower()
     raw = _NORMALIZE_EXTRA_RE.sub(lambda m: _NORMALIZE_EXTRA[m.group(0)], raw)
-    norm = unicodedata.normalize("NFKD", raw)
-    stripped = "".join(ch for ch in norm if not unicodedata.combining(ch))
+    stripped = "".join(ch for ch in raw if not unicodedata.combining(ch))
     return re.sub(r"[^a-z0-9]+", " ", stripped).strip()
 
 
@@ -116,7 +118,9 @@ class IkiApiClient:
         max_cache_entries: int = 120,
         fetcher: Optional[Callable[[str], Any]] = None,
     ) -> None:
-        self.base_url = base_url.rstrip("/")
+        # Pangkas spasi dan buang query/fragment bawaan, selaras JS r16.
+        cleaned = str(base_url or "").strip().split("?", 1)[0].split("#", 1)[0].strip()
+        self.base_url = cleaned.rstrip("/") if cleaned else ""
         self.timeout = timeout
         self.max_cache_entries = max(10, _safe_int(max_cache_entries, 120))
         self._fetcher = fetcher
@@ -382,7 +386,7 @@ class IkiApiClient:
             return [r.get("code") for r in avail if r.get("province_code") == p_clean]
         if len(avail) <= 6:
             return [r.get("code") for r in avail]
-        tokens = [t for t in _normalize_query(q).split() if len(t) >= 3 and not t.isdigit()]
+        tokens = [t for t in _normalize_query(str(q or "")[:500]).split() if 3 <= len(t) <= 32 and not t.isdigit()]
         if tokens:
             counts: Dict[str, int] = {}
             prefix_cache: Dict[str, Any] = {}
@@ -461,7 +465,7 @@ class IkiApiClient:
             capped_codes = candidate_codes[:12]
         shards_capped = len(candidate_codes) > len(capped_codes)
 
-        q_terms = _normalize_query(q).split() if q_clean else []
+        q_terms = _normalize_query(str(q or "")[:500]).split()[:10] if q_clean else []
         stage_u = str(stage or "").strip().upper()
         status_u = str(status or "").strip().upper()
         acc_u = str(accreditation or "").strip().upper()
@@ -599,8 +603,8 @@ class IkiApiClient:
         max_items = max(1, min(500, _safe_int(limit, 50)))
         payload = self.get_universities()
         items = payload.get("data") if isinstance(payload, dict) else []
-        q_terms = _normalize_query(q).split() if str(q or "").strip() else []
-        prov_norm = _normalize_query(province)
+        q_terms = _normalize_query(str(q or "")[:500]).split()[:10] if str(q or "").strip() else []
+        prov_norm = _normalize_query(str(province or "")[:200])
         matched = []
         for u in items or []:
             if prov_norm and _normalize_query(u.get("province_name") or "") != prov_norm:
@@ -659,7 +663,7 @@ class IkiApiClient:
 
     def search_villages(self, query: str = "", regency_code: str = "", limit: int = 50) -> Dict[str, Any]:
         max_items = max(1, min(500, _safe_int(limit, 50)))
-        q_terms = _normalize_query(query).split() if str(query or "").strip() else []
+        q_terms = _normalize_query(str(query or "")[:500]).split()[:10] if str(query or "").strip() else []
         reg_filter = re.sub(r"\D+", "", str(regency_code or ""))
         regs: List[str] = []
         if reg_filter:

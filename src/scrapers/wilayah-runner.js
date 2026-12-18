@@ -3,23 +3,31 @@ import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
 import { cleanWhitespace, normalizeWilayahCode, normalizeWilayahName, slugify } from "../utils/normalizer.js";
 import { buildRegencyQueryCandidates } from "./kemendikdasmen-adapter.js";
 
+// GeoJSON valid bersarang maksimal 4 lapis (MultiPolygon); 64 murni menolak
+// sarang 10k hostile (RangeError tumpukan) tanpa menyentuh data waras.
+const MAX_GEOJSON_DEPTH = 64;
+
 function extractCoordinatesPairs(geometry, acc) {
   if (!geometry || !geometry.coordinates) return;
-  const walk = (node) => {
-    if (!Array.isArray(node)) return;
+  const walk = (node, depth) => {
+    if (!Array.isArray(node) || depth > MAX_GEOJSON_DEPTH) return;
     if (
       node.length >= 2 &&
       typeof node[0] === "number" &&
       typeof node[1] === "number"
     ) {
-      acc.push([node[0], node[1]]);
+      // NaN/Infinity hostile dulu lolos jadi bbox [null,null,null,null]
+      // dengan vertex_count 1 (korup sunyi); hanya titik finite yang sah.
+      if (Number.isFinite(node[0]) && Number.isFinite(node[1])) {
+        acc.push([node[0], node[1]]);
+      }
       return;
     }
     for (const child of node) {
-      walk(child);
+      walk(child, depth + 1);
     }
   };
-  walk(geometry.coordinates);
+  walk(geometry.coordinates, 0);
 }
 
 export function computeGeometryStats(geometry) {

@@ -4,7 +4,7 @@ import path from "node:path";
 import { createGunzip } from "node:zlib";
 import readline from "node:readline";
 import { ensureDir, writeJsonAtomic } from "../core/fs-utils.js";
-import { readJsonLenient, toFiniteNumber } from "./read-lenient.js";
+import { compareKeys, readJsonLenient, toFiniteNumber } from "./read-lenient.js";
 
 const STEP_DEG = 0.25;
 
@@ -114,7 +114,11 @@ export async function buildGeoSpatialAndPostal({ distDir, clean = true, logger =
 
     const lat = toFiniteNumber(school.coordinates?.lat);
     const lng = toFiniteNumber(school.coordinates?.lng);
-    if (lat !== null && lng !== null) {
+    // Di luar rentang GPS global (±90/±180) = bukan koordinat, jangan diindeks.
+    // (Bbox Indonesia sengaja TIDAK dipakai: sekolah Indonesia di luar negeri
+    // tetap data sah.) Tanpa ini 1e100 menelurkan tile absurd "4e+100_...json".
+    const gpsValid = lat !== null && lng !== null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+    if (gpsValid) {
       const key = tileKey(lat, lng, STEP_DEG);
       if (!tiles.has(key)) tiles.set(key, []);
       tiles.get(key).push({
@@ -177,7 +181,7 @@ export async function buildGeoSpatialAndPostal({ distDir, clean = true, logger =
   const sortedKeys = Array.from(tiles.keys()).sort();
   for (const key of sortedKeys) {
     const items = tiles.get(key);
-    items.sort((a, b) => String(a.n).localeCompare(String(b.n)));
+    items.sort((a, b) => compareKeys(a.n, b.n));
     tileAvailability[key] = items.length;
     await writeJsonAtomic(path.join(tilesDir, `${key}.json`), {
       tile: key,
@@ -234,7 +238,7 @@ export async function buildGeoSpatialAndPostal({ distDir, clean = true, logger =
       regency_name: e.regency_name || null,
       districts: Array.from(e.districts).sort().slice(0, 10),
     }))
-    .sort((a, b) => a.code.localeCompare(b.code));
+    .sort((a, b) => compareKeys(a.code, b.code));
 
   const postalManifest = {
     module: "postal-codes",

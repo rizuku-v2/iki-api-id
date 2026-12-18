@@ -62,33 +62,39 @@ export function getConfig({ envPath = path.join(ROOT_DIR, ".env"), env = process
   // Kompatibel mundur: dukung prefix baru IKI_ dengan fallback lama NUSADATA_
   const pick = (ikiKey, legacyKey) => env[ikiKey] ?? env[legacyKey];
 
-  const dataDir = path.resolve(ROOT_DIR, pick("IKI_DATA_DIR", "NUSADATA_DATA_DIR") || "data");
-  const checkpointDir = path.resolve(ROOT_DIR, pick("IKI_CHECKPOINT_DIR", "NUSADATA_CHECKPOINT_DIR") || "checkpoints");
-  const distDir = path.resolve(ROOT_DIR, pick("IKI_DIST_DIR", "NUSADATA_DIST_DIR") || "dist");
+  // Nilai spasi-kosong ("   ") itu truthy: tanpa trim, dataDir menjadi direktori
+  // bernama spasi dan URL upstream menjadi string kosong (fetch gagal samar).
+  const pickText = (ikiKey, legacyKey, fallback) => {
+    const trimmed = String(pick(ikiKey, legacyKey) ?? "").trim();
+    return trimmed || fallback;
+  };
+  const dataDir = path.resolve(ROOT_DIR, pickText("IKI_DATA_DIR", "NUSADATA_DATA_DIR", "data"));
+  const checkpointDir = path.resolve(ROOT_DIR, pickText("IKI_CHECKPOINT_DIR", "NUSADATA_CHECKPOINT_DIR", "checkpoints"));
+  const distDir = path.resolve(ROOT_DIR, pickText("IKI_DIST_DIR", "NUSADATA_DIST_DIR", "dist"));
 
-  const sekolahKitaUrl = (
-    pick("IKI_SEKOLAH_KITA_URL", "NUSADATA_SEKOLAH_KITA_URL") || "https://sekolah.data.kemendikdasmen.go.id"
-  )
-    .trim()
-    .replace(/\/+$/, "");
+  const sekolahKitaUrl = pickText(
+    "IKI_SEKOLAH_KITA_URL",
+    "NUSADATA_SEKOLAH_KITA_URL",
+    "https://sekolah.data.kemendikdasmen.go.id"
+  ).replace(/\/+$/, "");
 
-  const portalDataUrl = (
-    pick("IKI_PORTAL_DATA_URL", "NUSADATA_PORTAL_DATA_URL") || "https://api.data.belajar.id/data-portal-backend"
-  )
-    .trim()
-    .replace(/\/+$/, "");
+  const portalDataUrl = pickText(
+    "IKI_PORTAL_DATA_URL",
+    "NUSADATA_PORTAL_DATA_URL",
+    "https://api.data.belajar.id/data-portal-backend"
+  ).replace(/\/+$/, "");
 
   const rawPageSize = toPositiveInt(pick("IKI_PAGE_SIZE", "NUSADATA_PAGE_SIZE"), 100);
 
   return Object.freeze({
-    env: pick("IKI_ENV", "NUSADATA_ENV") || "development",
-    logLevel: String(pick("IKI_LOG_LEVEL", "NUSADATA_LOG_LEVEL") || "info").toLowerCase(),
+    env: pickText("IKI_ENV", "NUSADATA_ENV", "development"),
+    logLevel: pickText("IKI_LOG_LEVEL", "NUSADATA_LOG_LEVEL", "info").toLowerCase(),
     http: Object.freeze({
       concurrency: toPositiveInt(pick("IKI_CONCURRENCY", "NUSADATA_CONCURRENCY"), 4),
       minDelayMs: toNonNegativeInt(pick("IKI_MIN_DELAY_MS", "NUSADATA_MIN_DELAY_MS"), 180),
       maxRetries: toNonNegativeInt(pick("IKI_MAX_RETRIES", "NUSADATA_MAX_RETRIES"), 4),
       timeoutMs: toPositiveInt(pick("IKI_TIMEOUT_MS", "NUSADATA_TIMEOUT_MS"), 20000),
-      userAgent: pick("IKI_USER_AGENT", "NUSADATA_USER_AGENT") || DEFAULT_BROWSER_UA,
+      userAgent: pickText("IKI_USER_AGENT", "NUSADATA_USER_AGENT", DEFAULT_BROWSER_UA),
     }),
     sources: Object.freeze({
       sekolahKitaUrl,

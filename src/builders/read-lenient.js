@@ -28,3 +28,13 @@ export function toFiniteNumber(val) {
   }
   return null;
 }
+
+// Komparator kunci antar-builder: urutan unit-kode (seperti Array.prototype.sort
+// bawaan), deterministik antar mesin/versi ICU. String.prototype.localeCompare
+// tanpa locale mengikuti collation runtime sehingga byte shard/index bisa beda
+// antar OS; semua sort kunci publik (NPSN, kode wilayah, token) wajib pakai ini.
+export function compareKeys(a, b) {
+  const x = String(a ?? "");
+  const y = String(b ?? "");
+  return x < y ? -1 : x > y ? 1 : 0;
+}

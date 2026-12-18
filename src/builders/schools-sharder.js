@@ -6,6 +6,7 @@ import {
   writeGzipLinesAtomic,
   writeJsonAtomic,
 } from "../core/fs-utils.js";
+import { compareKeys } from "./read-lenient.js";
 import {
   escapeCsvCell as csvEscape,
   normalizeAddress,
@@ -97,6 +98,16 @@ function toCompactSchool(school) {
   };
 }
 
+// Teks mentah boleh bertipe liar (objek/array upstream): hanya string/number
+// yang diteruskan ke normalizer, sisanya "" agar shard tak berisi garbage
+// "[object Object]" yang lolos sebagai nama/address valid.
+function pickText(...vals) {
+  for (const v of vals) {
+    if (typeof v === "string" || typeof v === "number") return v;
+  }
+  return "";
+}
+
 function safePathSegment(val, fallback = "unknown") {
   const clean = String(val || "")
     .replace(/[^A-Za-z0-9_-]+/g, "-")
@@ -182,7 +193,10 @@ export async function buildSchoolsStaticApi({
   // Hemat RAM skala 560rb+ sekolah: simpan objek lengkap 1x di dedupedByNpsn, bucket hanya simpan key NPSN
   const dedupedByNpsn = new Map();
   const byDistrictKeys = new Map();
-  const stageCounts = {};
+  // Null-proto: stage hostile "__proto__"/"constructor" dari upstream dulu
+  // menimpa/menghilang diam-diam (by_stage tak berjumlah = totals.schools,
+  // bahkan string "function Object()..." bocor ke JSON publik).
+  const stageCounts = Object.create(null);
   const statusCounts = { N: 0, S: 0, unknown: 0 };
 
   let duplicateSkipped = 0;
@@ -250,14 +264,25 @@ export async function buildSchoolsStaticApi({
         logger?.warn(`Kode kecamatan '${bare}' dipakai ${clashingBucket.regency_code} dan ${regCode}, pakai '${distCode}' agar shard tidak tertimpa.`);
       }
 
-      const normalizedName = normalizeSchoolName(rawSchool.name_raw || rawSchool.name || "") || rawSchool.name;
-      const normalizedAddr = normalizeAddress(rawSchool.address) ?? rawSchool.address ?? null;
+      // Stage liar (objek/array/boolean upstream) dipaksa LAINNYA agar selaras
+      // dengan bucket hitung by_stage; string/number/hilang dibiarkan apa adanya.
+      const rawStage = rawSchool.stage;
+      const cleanStage =
+        rawStage === undefined || rawStage === null || typeof rawStage === "string" || typeof rawStage === "number"
+          ? rawStage
+          : "LAINNYA";
+      const normalizedName = normalizeSchoolName(pickText(rawSchool.name_raw, rawSchool.name)) || null;
+      const normalizedAddr =
+        rawSchool.address !== null && typeof rawSchool.address === "object"
+          ? null
+          : (normalizeAddress(rawSchool.address) ?? rawSchool.address ?? null);
       const normalizedHamlet =
         rawSchool.hamlet && rawSchool.hamlet !== "-" ? rawSchool.hamlet : null;
 
       const school = {
         ...rawSchool,
         npsn: safeNpsn,
+        stage: cleanStage,
         name: normalizedName,
         address: normalizedAddr,
         hamlet: normalizedHamlet,
@@ -303,7 +328,8 @@ export async function buildSchoolsStaticApi({
       }
       districtMap.get(distBucketKey).school_count += 1;
 
-      const stageKey = school.stage || "LAINNYA";
+      const stageSrc = typeof school.stage === "string" || typeof school.stage === "number" ? school.stage : "";
+      const stageKey = stageSrc || "LAINNYA";
       stageCounts[stageKey] = (stageCounts[stageKey] || 0) + 1;
 
       if (school.status === "N") statusCounts.N += 1;
@@ -334,9 +360,9 @@ export async function buildSchoolsStaticApi({
     );
   }
 
-  const provinces = Array.from(provinceMap.values()).sort((a, b) => a.code.localeCompare(b.code));
-  const regencies = Array.from(regencyMap.values()).sort((a, b) => a.code.localeCompare(b.code));
-  const districts = Array.from(districtMap.values()).sort((a, b) => a.code.localeCompare(b.code));
+  const provinces = Array.from(provinceMap.values()).sort((a, b) => compareKeys(a.code, b.code));
+  const regencies = Array.from(regencyMap.values()).sort((a, b) => compareKeys(a.code, b.code));
+  const districts = Array.from(districtMap.values()).sort((a, b) => compareKeys(a.code, b.code));
 
   await writeJsonAtomic(path.join(v1Dir, "wilayah", "provinces.json"), provinces);
 
@@ -360,7 +386,7 @@ export async function buildSchoolsStaticApi({
 
   let districtShardFiles = 0;
   for (const bucket of byDistrictKeys.values()) {
-    bucket.npsnKeys.sort((a, b) => a.localeCompare(b));
+    bucket.npsnKeys.sort(compareKeys);
     const items = bucket.npsnKeys.map((npsn) => toCompactSchool(dedupedByNpsn.get(npsn)));
     const target = path.join(
       v1Dir,
@@ -383,7 +409,7 @@ export async function buildSchoolsStaticApi({
   }
   byDistrictKeys.clear();
 
-  const sortedNpsnKeys = Array.from(dedupedByNpsn.keys()).sort((a, b) => a.localeCompare(b));
+  const sortedNpsnKeys = Array.from(dedupedByNpsn.keys()).sort(compareKeys);
   const npsnBuckets = new Map();
   for (const npsn of sortedNpsnKeys) {
     const p2 = npsn.slice(0, 2);

@@ -7,6 +7,10 @@ dist/
 dist-docs/
 checkpoints/
 logs/
+tests/
+scripts/
+workers/
+.agents/
 node_modules/
 npm-debug.log*
 coverage/

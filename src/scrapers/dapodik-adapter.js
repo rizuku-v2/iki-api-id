@@ -29,6 +29,9 @@ function isOverseasProvince(provCode, provName) {
 }
 
 export function mapWilayahRow(row, expectedLevel = null) {
+  // Elemen null di larik upstream (JSON [null]/[42]) dulu meledak TypeError
+  // dan membunuh seluruh fetch; baris non-objek cukup dibuang.
+  if (!row || typeof row !== "object") return null;
   const code = normalizeWilayahCode(row.kode_wilayah ?? row.kode);
   if (!code) return null;
 
@@ -61,6 +64,7 @@ export function mapWilayahRow(row, expectedLevel = null) {
 }
 
 export function mapSchoolRow(row, context = {}) {
+  if (!row || typeof row !== "object") return null;
   const npsn = normalizeNpsn(row.npsn);
   const rawName = cleanField(row.nama ?? row.sekolah ?? "");
   if (!npsn || !rawName) return null;

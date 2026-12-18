@@ -126,17 +126,35 @@ export function overlayEnriched({ freshDir, enrichedDir, write = true } = {}) {
 // di Windows sehingga CLI diam-diam tidak jalan (exit 0 tanpa kerja).
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
+  const USAGE = "Pakai: node scripts/overlay-enriched.mjs --fresh <dir-regencies-segar> --enriched <dir-regencies-enrich>";
   const args = process.argv.slice(2);
-  const get = (k) => {
-    const i = args.indexOf(k);
-    return i >= 0 ? args[i + 1] : null;
-  };
-  const freshDir = get("--fresh");
-  const enrichedDir = get("--enriched");
-  if (!freshDir || !enrichedDir) {
-    console.error("Pakai: node scripts/overlay-enriched.mjs --fresh <dir-regencies-segar> --enriched <dir-regencies-enrich>");
+  // Ketat berurutan: get() lama memakan flag berikut sebagai nilai
+  // (--fresh --enriched X dibaca freshDir="--enriched") lalu crash ENOENT samar.
+  let freshDir = null;
+  let enrichedDir = null;
+  let bad = null;
+  for (let i = 0; i < args.length; i += 1) {
+    const t = args[i];
+    const v = args[i + 1];
+    if ((t === "--fresh" || t === "--enriched") && v !== undefined && !v.startsWith("--")) {
+      if (t === "--fresh") freshDir = v;
+      else enrichedDir = v;
+      i += 1;
+    } else {
+      bad = t;
+      break;
+    }
+  }
+  if (bad || !freshDir || !enrichedDir) {
+    if (bad) console.error(`Argumen salah: ${bad}`);
+    console.error(USAGE);
     process.exit(2);
   }
-  const stats = overlayEnriched({ freshDir, enrichedDir });
-  console.log(`Overlay enrich: ${stats.files} file, ${stats.matched} sekolah cocok, ${stats.freshOnly} hanya-segar (dipertahankan), ~${stats.enrichedOnly} hanya-enrich (dilewati, sudah hilang upstream).`);
+  try {
+    const stats = overlayEnriched({ freshDir, enrichedDir });
+    console.log(`Overlay enrich: ${stats.files} file, ${stats.matched} sekolah cocok, ${stats.freshOnly} hanya-segar (dipertahankan), ~${stats.enrichedOnly} hanya-enrich (dilewati, sudah hilang upstream).`);
+  } catch (err) {
+    console.error(`Gagal: ${err.message}`);
+    process.exit(1);
+  }
 }

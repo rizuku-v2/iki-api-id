@@ -7,7 +7,10 @@ import { createIkiApiClient, IkiApiError } from "../sdk/iki-api.mjs";
 function createLocalFsFetch(distDir) {
   const rootResolved = path.resolve(distDir);
   return async (urlStr) => {
-    const cleanRel = urlStr.replace(/^https?:\/\/[^/]+\/?/, "");
+    // Buang query/fragment, cocokkan skema tak-peka huruf, dan kupas slash
+    // depan ganda agar "//v1/x" tetap di dalam root (bukan 403 absolut).
+    const noFrag = String(urlStr).split(/[?#]/, 1)[0];
+    const cleanRel = noFrag.replace(/^https?:\/\/[^/]+\/?/i, "").replace(/^\/+/, "");
     const safeRel = path.normalize(cleanRel).replace(/^(\.\.(?:[/\\]|$))+/, "");
     const fullPath = path.resolve(rootResolved, safeRel);
     if (!fullPath.startsWith(rootResolved + path.sep) && fullPath !== rootResolved) {
@@ -90,9 +93,27 @@ function isPrivateOrLoopbackIp(ip) {
   return v.startsWith("fc") || v.startsWith("fd") || v === "::1";
 }
 
+// Desimal ketat selaras SDK: heksadesimal dan string kosong ditolak agar
+// validasi lat/lng server tidak longgar dibanding pemanggil SDK langsung.
+function strictDecimalLocal(value) {
+  if (typeof value === "number") return value;
+  if (typeof value === "boolean" || value == null) return NaN;
+  const s = String(value).trim();
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)) return NaN;
+  return Number(s);
+}
+
 export function resolveClientIp(req) {
   const socketIp = req.socket?.remoteAddress || "unknown";
-  const xff = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  // Proksi penambah (append) menaruh IP asli di paling kanan; entri pertama
+  // bisa dipalsukan klien ("spoof, real-ip") untuk memutar bucket limit.
+  const parts = String(req.headers["x-forwarded-for"] || "").split(",").map((s) => s.trim()).filter(Boolean);
+  let xff = parts.length ? parts[parts.length - 1] : "";
+  // Kupas port eksplisit agar tiap koneksi tidak jadi bucket sendiri.
+  const v4port = xff.match(/^(\d{1,3}(?:\.\d{1,3}){3}):\d+$/);
+  if (v4port) xff = v4port[1];
+  const v6port = xff.match(/^\[([^\]]+)\]:\d+$/);
+  if (v6port) xff = v6port[1];
   if (xff && isPrivateOrLoopbackIp(socketIp)) return xff;
   return socketIp;
 }
@@ -205,7 +226,11 @@ export function createIkiApiServer({
 
     let url;
     try {
-      url = new URL(req.url || "/", "http://localhost");
+      const rawTarget = String(req.url || "/");
+      // Target "//v1/x" ditafsir URL sebagai host "v1" bila langsung
+      // di-resolve; normalkan slash depan ganda agar tetap path origin-form.
+      const safeTarget = rawTarget.startsWith("http") ? rawTarget : rawTarget.replace(/^\/{2,}/, "/");
+      url = new URL(safeTarget, "http://localhost");
     } catch {
       sendJson(req, res, 400, { ok: false, error: "URL request tidak valid." });
       return;
@@ -283,12 +308,12 @@ export function createIkiApiServer({
       }
 
       if (pathname === "/v1/schools/nearby") {
-        const lat = Number(params.get("lat"));
-        const lng = Number(params.get("lng"));
+        const lat = strictDecimalLocal(params.get("lat"));
+        const lng = strictDecimalLocal(params.get("lng"));
         if (!params.has("lat") || !params.has("lng") || !Number.isFinite(lat) || !Number.isFinite(lng)) {
           sendJson(req, res, 400, {
             ok: false,
-            error: "Parameter numerik 'lat' dan 'lng' wajib diisi. Contoh: ?lat=-6.3951&lng=106.8146&radius=5",
+            error: "Parameter 'lat' dan 'lng' wajib numerik. Contoh: ?lat=-6.3951&lng=106.8146&radius=5",
           });
           return;
         }
@@ -302,11 +327,11 @@ export function createIkiApiServer({
         const result = await client.findNearbySchools({
           lat,
           lng,
-          radiusKm: Number(params.get("radius") || params.get("radius_km") || 5),
+          radiusKm: params.get("radius") || params.get("radius_km") || 5,
           stage: params.get("stage") || params.get("grade") || "",
           status: params.get("status") || "",
           accreditation: params.get("accreditation") || "",
-          limit: Number(params.get("limit") || 30),
+          limit: params.get("limit") || 30,
         });
         sendJson(req, res, 200, result);
         return;
@@ -323,8 +348,8 @@ export function createIkiApiServer({
           status: params.get("status") || "",
           accreditation: params.get("accreditation") || "",
           hasCoordinates: params.get("has_coordinates") === "true",
-          page: Number(params.get("page") || 1),
-          limit: Number(params.get("limit") || 20),
+          page: params.get("page") || 1,
+          limit: params.get("limit") || 20,
         });
         sendJson(req, res, 200, result);
         return;
@@ -370,7 +395,7 @@ export function createIkiApiServer({
       if (pathname === "/v1/wilayah/search") {
         const q = params.get("q") || "";
         const level = params.get("level") || "all";
-        const limit = Number(params.get("limit") || 20);
+        const limit = params.get("limit") || 20;
         const data = await client.searchWilayah(q, { level, limit });
         sendJson(req, res, 200, { ok: true, total: data.length, data });
         return;
@@ -384,7 +409,7 @@ export function createIkiApiServer({
 
       if (pathname === "/v1/postal") {
         const q = params.get("q") || "";
-        const limit = Number(params.get("limit") || 20);
+        const limit = params.get("limit") || 20;
         const data = await client.searchPostalCodes(q, { limit });
         sendJson(req, res, 200, { ok: true, total: data.length, data });
         return;
@@ -393,7 +418,7 @@ export function createIkiApiServer({
       if (pathname === "/v1/universities") {
         const data = await client.searchUniversities(params.get("q") || "", {
           province: params.get("province") || "",
-          limit: Number(params.get("limit") || 50),
+          limit: params.get("limit") || 50,
         });
         sendJson(req, res, 200, data);
         return;
@@ -515,13 +540,16 @@ export function createIkiApiServer({
         return;
       }
 
-      sendJson(req, res, 404, { ok: false, error: `Endpoint tidak ditemukan: ${pathname}` });
+      // Pangkas gema path agar URL 9KB tidak dipantulkan utuh (respons/log bengkak).
+      const shortPath = pathname.length > 200 ? `${pathname.slice(0, 200)}…` : pathname;
+      sendJson(req, res, 404, { ok: false, error: `Endpoint tidak ditemukan: ${shortPath}` });
     } catch (err) {
       if (err instanceof IkiApiError && err.status === 404) {
         sendJson(req, res, 404, { ok: false, error: "Resource tidak ditemukan di dist/v1." });
         return;
       }
-      logger?.error(`API error pada ${pathname}: ${err.message}`);
+      const logPath = pathname.length > 200 ? `${pathname.slice(0, 200)}…` : pathname;
+      logger?.error(`API error pada ${logPath}: ${err.message}`);
       sendJson(req, res, 500, { ok: false, error: "Internal server error." });
     }
   });

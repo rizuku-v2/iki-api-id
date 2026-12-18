@@ -20,7 +20,7 @@ sebelum buka PR.
 ```bash
 npm ci                # sekali saja (devDependencies build)
 npm run doctor        # cek environment
-npm test              # 238 test, harus hijau sebelum dan sesudah perubahan
+npm test              # 308 test, harus hijau sebelum dan sesudah perubahan
 npm run build:all     # bila menyentuh builder (berat, ~10 menit)
 ```
 

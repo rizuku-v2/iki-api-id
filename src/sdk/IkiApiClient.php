@@ -34,7 +34,11 @@ class IkiApiClient
         int|float $timeoutSec = 15,
         int|string $maxCacheEntries = 120
     ) {
-        $this->baseUrl = rtrim($baseUrl, '/');
+        // Pangkas spasi dan buang query/fragment bawaan, selaras JS r16.
+        $cleaned = trim((string) $baseUrl);
+        $cleaned = explode('?', $cleaned, 2)[0];
+        $cleaned = explode('#', $cleaned, 2)[0];
+        $this->baseUrl = rtrim(trim($cleaned), '/');
         // 0/negatif = tanpa batas eksplisit (default_socket_timeout), selaras
         // timeoutMs 0 JS dan timeout None Python. Properti float agar 2.5 valid.
         $this->timeoutSec = $timeoutSec <= 0 ? 0.0 : max(1, $timeoutSec);
@@ -458,6 +462,10 @@ class IkiApiClient
         return $this->fetchJson('/v1/geojson/kabupaten/' . rawurlencode(trim((string) $provinceKemendagriCode)) . '.geojson');
     }
 
+    // Catatan: nama method PHP tak-peka huruf, jadi pemanggil boleh memakai
+    // ejaan JS getProvinceGeoJson/getRegencyGeoJson tanpa alias terpisah
+    // (deklarasi ganda beda-kapitalisasi justru fatal di PHP).
+
     public function getSchoolsByDistrict(string|int $provinceCode, string|int $districtCode): ?array
     {
         $pc = rawurlencode(trim((string) $provinceCode));
@@ -574,9 +582,9 @@ class IkiApiClient
         $maxItems = max(1, min(500, self::toInt($limit, 50)));
         $payload = $this->fetchJson('/v1/universities/all.json') ?? [];
         $items = $payload['data'] ?? [];
-        $qn = self::normQuery($q);
-        $terms = $qn === '' ? [] : explode(' ', $qn);
-        $provNorm = self::normQuery($province);
+        $qn = self::normQuery(substr((string) $q, 0, 500));
+        $terms = $qn === '' ? [] : array_slice(explode(' ', $qn), 0, 10);
+        $provNorm = self::normQuery(substr((string) $province, 0, 200));
         $matched = [];
         foreach ($items as $u) {
             if ($provNorm !== '' && self::normQuery($u['province_name'] ?? '') !== $provNorm) continue;
@@ -621,7 +629,7 @@ class IkiApiClient
         if (count($avail) <= 6) {
             return array_column($avail, 'code');
         }
-        $tokens = array_values(array_filter(explode(' ', self::normQuery($q)), static fn($t): bool => strlen($t) >= 3 && !ctype_digit($t)));
+        $tokens = array_values(array_filter(explode(' ', self::normQuery(substr((string) $q, 0, 500))), static fn($t): bool => strlen($t) >= 3 && strlen($t) <= 32 && !ctype_digit($t)));
         if ($tokens !== []) {
             $counts = [];
             $prefixCache = [];
@@ -675,8 +683,8 @@ class IkiApiClient
             $cappedCodes = array_slice($candidateCodes, 0, 12);
         }
         $shardsCapped = count($candidateCodes) > count($cappedCodes);
-        $qn = self::normQuery($q);
-        $terms = $qn === '' ? [] : explode(' ', $qn);
+        $qn = self::normQuery(substr((string) $q, 0, 500));
+        $terms = $qn === '' ? [] : array_slice(explode(' ', $qn), 0, 10);
         $stageU = strtoupper(trim($stage));
         $statusU = strtoupper(trim($status));
         $accU = strtoupper(trim($accreditation));
@@ -740,8 +748,8 @@ class IkiApiClient
     public function searchVillages(string|int $q = '', string|int $regencyCode = '', int|string $limit = 50): array
     {
         $maxItems = max(1, min(500, self::toInt($limit, 50)));
-        $qn = self::normQuery($q);
-        $terms = $qn === '' ? [] : explode(' ', $qn);
+        $qn = self::normQuery(substr((string) $q, 0, 500));
+        $terms = $qn === '' ? [] : array_slice(explode(' ', $qn), 0, 10);
         $regFilter = preg_replace('/\D+/', '', (string) $regencyCode) ?? '';
         $regs = [];
         if ($regFilter !== '') {

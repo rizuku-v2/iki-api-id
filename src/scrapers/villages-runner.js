@@ -16,25 +16,27 @@ function parseCsv(text) {
   for (const line of clean.split(/\r?\n/)) {
     if (!line.trim()) continue;
     const cols = [];
-    let cur = "";
+    // Akumulasi larik: `cur += ch` per karakter itu O(n^2) sehingga satu baris
+    // hostile 10MB menggantung parser; push+join tetap linear.
+    const cur = [];
     let quoted = false;
     for (let i = 0; i < line.length; i += 1) {
       const ch = line[i];
       if (ch === '"') {
         if (quoted && line[i + 1] === '"') {
-          cur += '"';
+          cur.push('"');
           i += 1;
         } else {
           quoted = !quoted;
         }
       } else if (ch === "," && !quoted) {
-        cols.push(cur);
-        cur = "";
+        cols.push(cur.join(""));
+        cur.length = 0;
       } else {
-        cur += ch;
+        cur.push(ch);
       }
     }
-    cols.push(cur);
+    cols.push(cur.join(""));
     rows.push(cols.map((c) => cleanWhitespace(c).replace(/^"|"$/g, "")));
   }
   return rows;
