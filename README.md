@@ -121,8 +121,9 @@ npx wrangler deploy -c workers/wrangler.toml  # Edge Cloudflare (gratis)
 ## Kembangkan pipeline
 
 ```bash
+npm ci                               # sekali saja (devDependencies build)
 npm run doctor                       # cek environment
-npm test                             # 92 test
+npm test                             # 95 test
 npm run scrape:wilayah               # wilayah + crosswalk + GeoJSON
 npm run scrape:schools:sample        # sampel Depok (offline-friendly)
 # npm run scrape:schools:national    # 514 kab/kota
@@ -145,6 +146,7 @@ Alurnya `scrape` (adapter upstream + checkpoint), lalu `build` (shard per kode, 
 | [kodewilayah.web.id](https://kodewilayah.web.id/) · [kodepos.api.hizb.or.id](https://kodepos.api.hizb.or.id/docs) | Endpoint pelengkap | Gratis, tanpa kunci |
 | [guzfirdaus](https://github.com/guzfirdaus/Wilayah-Administrasi-Indonesia) · [bahrye](https://github.com/bahrye/api-wilayah-indonesia) · [wilayah.id](https://wilayah.id/) · [carikodepos.id](https://carikodepos.id/api/docs) | Tautan ekosistem | Beragam |
 | [Permendagri 58/2021](https://peraturan.bpk.go.id/Details/196233/permendagri-no-58-tahun-2021) · [BIG TanahAir](https://tanahair.indonesia.go.id/portal-web/unduh) | Referensi resmi | Dokumen publik |
+| [Noto Sans Javanese](https://github.com/notofonts/javanese) | Ikon PNG + subset webfont aksara ꦲꦶꦏꦶ | OFL 1.1 (`src/assets/fonts/OFL.txt`) |
 
 Daftar lengkap dan explorer API eksternal ada di [halaman Sumber](https://rizuku-v2.github.io/iki-api-id/sumber.html).
 
