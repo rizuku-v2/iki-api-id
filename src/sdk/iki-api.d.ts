@@ -151,7 +151,7 @@ export interface PostalCodeRecord {
 export class IkiApiError extends Error {
   status: number | null;
   url: string;
-  constructor(message?: string, options?: { status?: number | null; url?: string });
+  constructor(message?: string, options?: { status?: number | null; url?: string; cause?: unknown });
 }
 
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number;
@@ -174,8 +174,13 @@ export class IkiApiClient {
   fetchImpl: typeof fetch;
   cache: Map<string, any>;
   inflight: Map<string, Promise<any>>;
-  fetchJson<T = any>(relativePath: string, options?: { useCache?: boolean }): Promise<T>;
-  fetchRemote<T = any>(url: string, cleanRel: string, useCache?: boolean): Promise<T>;
+  /**
+   * Hasil useCache dibekukan rekursif (Object.freeze): mutasi melempar TypeError
+   * alih-alih meracuni cache. Clone sendiri bila butuh mutable, atau useCache:false.
+   * signal/timeoutMs per-request hanya berlaku saat fetch jaringan.
+   */
+  fetchJson<T = any>(relativePath: string, options?: { useCache?: boolean; signal?: AbortSignal | null; timeoutMs?: number | null }): Promise<T>;
+  fetchRemote<T = any>(url: string, cleanRel: string, useCache?: boolean, options?: { signal?: AbortSignal | null; timeoutMs?: number | null }): Promise<T>;
   resolveCandidateRegencyCodes(options?: { q?: string; regencyCode?: string; provinceCode?: string; districtCode?: string }): Promise<string[]>;
   constructor(options?: string | IkiApiClientOptions);
   clearCache(): void;

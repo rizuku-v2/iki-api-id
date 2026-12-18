@@ -195,7 +195,7 @@ async function main() {
   mapped.sort((a, b) => compareKeys(a.code, b.code));
 
   // Tata kolom XLSX bisa bergeser (mapRow null semua): jangan timpa seed tracked
-  // dengan CSV kosong. Seed sah = 4.304 baris.
+  // dengan CSV kosong. Seed sah = 4.304 baris file (header + 4.303 kampus).
   if (mapped.length < 1000) {
     throw new Error(`Hasil konversi hanya ${mapped.length} kampus (< 1000): tata kolom XLSX berubah? Seed tidak ditimpa.`);
   }

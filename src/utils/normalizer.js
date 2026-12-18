@@ -115,6 +115,9 @@ export function cleanWhitespace(value) {
     // mark LRM/RLM, ALM) + soft hyphen + word joiner. RLO (U+202E) bisa
     // membalik tampilan nama dan memalsukan identitas sekolah.
     .replace(/[\u200B-\u200D\uFEFF\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C\u00AD\u2060]/g, "")
+    // Sekuens OSC (ESC ] ... BEL) dikupas utuh; tanpa ini residu "]0;title"
+    // tertinggal di nama tersimpan (ESC/BEL-nya saja yang kena pagar C0).
+    .replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, "")
     // Sekuens ANSI CSI penuh (ESC [ ... huruf) dikupas utuh agar tak tersisa teks semu macam "[2J".
     .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "")
     // Kontrol C0/DEL tak bermakna di nama.

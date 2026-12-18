@@ -124,6 +124,20 @@ export function resolveClientIp(req) {
   return socketIp;
 }
 
+// Query boolean longgar: "?has_coordinates=1/True/yes" ikut dihitung true.
+// Samakan dengan edge; tanpa ini hanya string persis "true" yang aktif.
+function isTruthyParam(value) {
+  const v = String(value || "").trim().toLowerCase();
+  return v === "true" || v === "1" || v === "yes";
+}
+
+// Nilai ?by= yang berarti shard kemendagri; "dagri" adalah alias resmi SDK
+// (getRegencies) yang dulu jatuh diam-diam ke dapodik di REST.
+function isKemendagriBy(value) {
+  const v = String(value || "").trim().toLowerCase();
+  return v === "kemendagri" || v === "dagri";
+}
+
 export function safeKeyEqual(provided, expected) {
   const a = String(provided || "");
   const b = String(expected || "");
@@ -354,7 +368,7 @@ export function createIkiApiServer({
           stage: params.get("stage") || params.get("grade") || "",
           status: params.get("status") || "",
           accreditation: params.get("accreditation") || "",
-          hasCoordinates: params.get("has_coordinates") === "true",
+          hasCoordinates: isTruthyParam(params.get("has_coordinates")),
           page: params.get("page") || 1,
           limit: params.get("limit") || 20,
         });
@@ -382,7 +396,7 @@ export function createIkiApiServer({
 
       if (pathname === "/v1/wilayah/regencies") {
         const provCode = params.get("province_code") || "";
-        const by = params.get("by") === "kemendagri" ? "kemendagri" : "dapodik";
+        const by = isKemendagriBy(params.get("by")) ? "kemendagri" : "dapodik";
         const data = await client.getRegencies(provCode || undefined, { by });
         sendJson(req, res, 200, { ok: true, total: data.length, data });
         return;
@@ -451,9 +465,13 @@ export function createIkiApiServer({
       }
 
       if (pathname === "/v1/wilayah/villages") {
-        const kec = String(params.get("kecamatan") || params.get("kecamatan_code") || "");
-        const reg = String(params.get("regency") || params.get("regency_code") || "");
-        if (kec) {
+        // Cabang dicek dari nilai mentah (param berisi-spasi tetap "ada" lalu 400),
+        // nilai yang dipakai sudah dipangkas agar "?kecamatan=%20360101%20" cocok.
+        const kecRaw = String(params.get("kecamatan") || params.get("kecamatan_code") || "");
+        const regRaw = String(params.get("regency") || params.get("regency_code") || "");
+        const kec = kecRaw.trim();
+        const reg = regRaw.trim();
+        if (kecRaw) {
           // Kode tanpa digit melempar di SDK; tanpa guard ini jadi 500.
           const regPart = kec.replace(/\D+/g, "").slice(0, 4);
           if (!regPart) {
@@ -465,7 +483,7 @@ export function createIkiApiServer({
           sendJson(req, res, 200, { ok: true, total: dist ? dist.village_count : 0, data: dist ? dist.villages : [] });
           return;
         }
-        if (reg) {
+        if (regRaw) {
           if (!reg.replace(/\D+/g, "")) {
             sendJson(req, res, 400, { ok: false, error: "Parameter 'regency' harus kode numerik." });
             return;
@@ -556,7 +574,9 @@ export function createIkiApiServer({
         return;
       }
       const logPath = pathname.length > 200 ? `${pathname.slice(0, 200)}…` : pathname;
-      log.error(`API error pada ${logPath}: ${err.message}`);
+      // Stack + cause dicatat agar 500 bisa ditelusuri; respons tetap generik.
+      const causeInfo = err && err.cause ? ` | cause: ${err.cause?.stack || err.cause?.message || err.cause}` : "";
+      log.error(`API error pada ${logPath}: ${err?.stack || err?.message || err}${causeInfo}`);
       sendJson(req, res, 500, { ok: false, error: "Internal server error." });
     }
   });
@@ -583,7 +603,7 @@ export async function startIkiApiServer({
   server.on("error", (err) => log.error(`Server error: ${err.message}`));
   server.on("clientError", (err, socket) => {
     try {
-      socket.end("HTTP/1.1 400 Bad Request\r\n\r\n");
+      socket.end("HTTP/1.1 400 Bad Request\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
     } catch { /* abaikan */ }
     log.warn(`Client error: ${err.message}`);
   });

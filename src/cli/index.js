@@ -231,7 +231,7 @@ Penggunaan:
   node src/cli/index.js build quality [--strict]         Jalankan validasi data, badges Shields.io, & SHA256SUMS.txt
   node src/cli/index.js build diff [--no-baseline]       Bangun diff-latest.json & changelog.json
   node src/cli/index.js build docs                       Bangun IkiApi Studio UI, openapi.json & .nojekyll
-  node src/cli/index.js build all [--no-releases]        Bangun seluruh pipeline end-to-end
+  node src/cli/index.js build all [--no-releases] [--no-sqlite]  Bangun seluruh pipeline end-to-end
   node src/cli/index.js validate [--strict]              Jalankan Quality Gate & cetak laporan validasi
   node src/cli/index.js serve [--host 127.0.0.1] [--port 8787] [--api-key <key>] [--rate-limit 120]
                                                          Jalankan Self-Hosted REST API server (zero-dependency)
@@ -616,31 +616,40 @@ async function runBuildDocs() {
   console.log(`File Dibuat        : ${res.files.map((f) => `dist/${f}`).join(", ")}`);
 }
 
+// Pesan saja tak cukup untuk diagnosis (lokasi lempar hilang, musti rerun):
+// sertakan rantai cause + stack. Logger melipat newline jadi satu baris aman.
+function formatSkippedModule(err) {
+  const msg = err?.message || String(err);
+  const cause = err?.cause ? ` | cause: ${err.cause?.message || String(err.cause)}` : "";
+  const stack = err?.stack ? ` | stack: ${err.stack}` : "";
+  return `${msg}${cause}${stack}`;
+}
+
 async function runBuildAll({ includeReleases = true, includeSqlite = true } = {}) {
   let builtAny = false;
   try {
     await runBuildSchools({ includeReleases });
     builtAny = true;
   } catch (err) {
-    logger.warn(`Modul 1 Sekolah dilewati: ${err.message}`);
+    logger.warn(`Modul 1 Sekolah dilewati: ${formatSkippedModule(err)}`);
   }
   try {
     await runBuildWilayah({ includeReleases });
     builtAny = true;
   } catch (err) {
-    logger.warn(`Modul 2 Wilayah dilewati: ${err.message}`);
+    logger.warn(`Modul 2 Wilayah dilewati: ${formatSkippedModule(err)}`);
   }
   try {
     await runBuildUniversities();
     builtAny = true;
   } catch (err) {
-    logger.warn(`Modul 3 PT dilewati: ${err.message}`);
+    logger.warn(`Modul 3 PT dilewati: ${formatSkippedModule(err)}`);
   }
   try {
     await runBuildVillages();
     builtAny = true;
   } catch (err) {
-    logger.warn(`Desa/Kelurahan dilewati: ${err.message}`);
+    logger.warn(`Desa/Kelurahan dilewati: ${formatSkippedModule(err)}`);
   }
   if (!builtAny) {
     throw new Error("Tidak ada data mentah yang bisa di-build. Jalankan scrape terlebih dahulu.");
@@ -873,7 +882,7 @@ async function runInteractive() {
         { label: "Modul 1: Enrich Full-Detail Data Sekolah (Auto-Resume)", value: "enrich_schools" },
         { label: "Modul 2: Scrape Wilayah Kemendagri/BPS + 552 GeoJSON", value: "scrape_wilayah" },
         { label: "Modul 3: Scrape Data Perguruan Tinggi PDDikti", value: "scrape_universities" },
-        { label: "Wilayah: Scrape Desa/Kelurahan (80rb+, seed MIT)", value: "scrape_villages" },
+        { label: "Wilayah: Scrape Desa/Kelurahan (83rb+, seed MIT)", value: "scrape_villages" },
         { label: "Build Max-to-End (API + Search SDK + GPS/Postal + SQLite + Diff + Studio)", value: "build_all" },
         { label: "Validasi & Quality Gate Data (quality-report + SHA256SUMS)", value: "validate" },
         { label: "Jalankan Self-Hosted REST API Server (port 8787)", value: "serve" },

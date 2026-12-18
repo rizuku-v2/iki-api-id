@@ -19,11 +19,16 @@ Sertakan deskripsi, langkah reproduksi, dampak, dan versi atau komit yang terdam
 
 ## Catatan model ancaman
 
-IkiApi adalah file JSON statis dan kode zero-dependency. Tidak ada server
-aplikasi, database, atau kredensial. Permukaan serangan yang tersisa:
+IkiApi adalah file JSON statis dan kode zero-dependency, tanpa database.
+Inti baca-saja; server hanya lapisan sajian opsional. Permukaan serangan:
 
 - Script build/scrape. Input dari respons upstream disanitasi dan divalidasi skema.
 - SDK/widget yang dipakai situs lain. Data dirender sebagai teks, bukan HTML.
+- Server sajian opsional (`iki-api serve`, image Docker, Edge Worker). Tanpa
+  database; proteksi kunci API opsional via `IKI_API_KEY` (jangan hardcode,
+  isi lewat env/secrets), ada flag `--rate-limit`. Bila diekspos publik,
+  jalankan di belakang reverse proxy (TLS + batas laju) dan jaga `dist/`
+  hanya-baca.
 - Workflow CI. Actions dipin ke commit SHA (Dependabot memutakhirkan), image Docker dipin digest, tanpa secrets selain `GITHUB_TOKEN` bawaan dengan izin minimal per job.
 
 Target respons: konfirmasi maksimal 3 hari, perbaikan maksimal 14 hari untuk

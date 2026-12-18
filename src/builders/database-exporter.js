@@ -148,6 +148,7 @@ export async function buildDatabaseExports({ distDir, includeSqlite = true, logg
 
   // 2. SQLite FTS5 .sqlite.gz (best-effort)
   let sqliteEnabled = false;
+  const sqliteGzPath = path.join(releasesDir, "iki-api.sqlite.gz");
   if (includeSqlite) {
     try {
       const sqliteMod = await import("node:sqlite");
@@ -202,7 +203,7 @@ export async function buildDatabaseExports({ distDir, includeSqlite = true, logg
       }
       // gzip db file via streaming: DB 561rb baris ratusan MB, readFile +
       // gzipSync menahan 3x ukuran di RAM (raw + gzip + output) hingga OOM.
-      await writeGzipLinesAtomic(path.join(releasesDir, "iki-api.sqlite.gz"), fileChunkGenerator(tmpDbPath));
+      await writeGzipLinesAtomic(sqliteGzPath, fileChunkGenerator(tmpDbPath));
       const { rm: rmFile } = await import("node:fs/promises");
       await rmFile(tmpDbPath, { force: true }).catch(() => {});
       artifacts.push("releases/iki-api.sqlite.gz");
@@ -214,6 +215,12 @@ export async function buildDatabaseExports({ distDir, includeSqlite = true, logg
         // menghapus ulang sebelum mulai, tapi jangan tinggalkan sampah kini.
         await rm(tmpDbPath, { force: true }).catch(() => {});
       }
+  }
+  if (!sqliteEnabled) {
+    // Rebuild dengan --no-sqlite (atau tanpa node:sqlite) setelah build yang
+    // ber-FTS5 meninggalkan iki-api.sqlite.gz basi yang tak lagi terdaftar di
+    // db-meta: hapus agar artefak dist selalu selaras dengan meta.
+    await rm(sqliteGzPath, { force: true }).catch(() => {});
   }
 
   // Checksum info ringan

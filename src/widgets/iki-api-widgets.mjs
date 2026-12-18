@@ -117,7 +117,29 @@ export class IkiApiRegionPicker extends (globalThis.HTMLElement || class {}) {
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue || !this.shadowRoot?.getElementById("prov")) return;
     // base-url dinamis memuat ulang agar opsi tidak basi menunjuk host lama.
-    if (name === "base-url") this.loadProvinces();
+    // Pilihan hilir ikut direset: tanpa ini opsi kab/kota dan kecamatan lama
+    // (dari host sebelumnya) tetap tampil dan state menunjuk data basi.
+    if (name === "base-url") {
+      this.resetDownstream();
+      this.loadProvinces();
+    }
+  }
+
+  resetDownstream() {
+    this.state = { province: null, regency: null, district: null };
+    this._regs = [];
+    this._dists = [];
+    const reg = this.shadowRoot.getElementById("reg");
+    const dist = this.shadowRoot.getElementById("dist");
+    if (reg) {
+      reg.innerHTML = `<option value="">Pilih provinsi</option>`;
+      reg.disabled = true;
+    }
+    if (dist) {
+      dist.innerHTML = `<option value="">Pilih kab/kota</option>`;
+      dist.disabled = true;
+    }
+    this.emitChange();
   }
 
   connectedCallback() {

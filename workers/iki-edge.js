@@ -42,6 +42,18 @@ function createEdgeCachedFetch(ttlSec = 3600) {
   };
 }
 
+// Cermin helper server: boolean query longgar + alias ?by=dagri.
+// Tanpa ini ?has_coordinates=1 mati dan ?by=dagri jatuh ke dapodik.
+function isTruthyParam(value) {
+  const v = String(value || "").trim().toLowerCase();
+  return v === "true" || v === "1" || v === "yes";
+}
+
+function isKemendagriBy(value) {
+  const v = String(value || "").trim().toLowerCase();
+  return v === "kemendagri" || v === "dagri";
+}
+
 // Perbandingan kunci waktu-konstan tanpa node:crypto (Workers-safe).
 function safeKeyEqualEdge(provided, expected) {
   const a = String(provided || "");
@@ -132,7 +144,7 @@ export default {
           stage: params.get("stage") || params.get("grade") || "",
           status: params.get("status") || "",
           accreditation: params.get("accreditation") || "",
-          hasCoordinates: params.get("has_coordinates") === "true",
+          hasCoordinates: isTruthyParam(params.get("has_coordinates")),
           page: params.get("page") || 1,
           limit: params.get("limit") || 20,
         });
@@ -154,7 +166,7 @@ export default {
 
       if (pathname === "/v1/wilayah/regencies") {
         const provCode = params.get("province_code") || undefined;
-        const by = params.get("by") === "kemendagri" ? "kemendagri" : "dapodik";
+        const by = isKemendagriBy(params.get("by")) ? "kemendagri" : "dapodik";
         const data = await client.getRegencies(provCode, { by });
         return jsonResponse({ ok: true, total: data.length, data }, 200, ttlSec);
       }
@@ -211,9 +223,13 @@ export default {
       }
 
       if (pathname === "/v1/wilayah/villages") {
-        const kec = String(params.get("kecamatan") || params.get("kecamatan_code") || "");
-        const reg = String(params.get("regency") || params.get("regency_code") || "");
-        if (kec) {
+        // Cabang dari nilai mentah (param berisi-spasi tetap "ada" lalu 400),
+        // nilai yang dipakai sudah dipangkas. Cermin server.
+        const kecRaw = String(params.get("kecamatan") || params.get("kecamatan_code") || "");
+        const regRaw = String(params.get("regency") || params.get("regency_code") || "");
+        const kec = kecRaw.trim();
+        const reg = regRaw.trim();
+        if (kecRaw) {
           // Kode tanpa digit melempar di SDK; tanpa guard ini jadi 500.
           const regPart = kec.replace(/\D+/g, "").slice(0, 4);
           if (!regPart) {
@@ -223,7 +239,7 @@ export default {
           const dist = (data.districts || []).find((d) => d.kemendagri_code === kec) || null;
           return jsonResponse({ ok: true, total: dist ? dist.village_count : 0, data: dist ? dist.villages : [] }, 200, ttlSec);
         }
-        if (reg) {
+        if (regRaw) {
           if (!reg.replace(/\D+/g, "")) {
             return jsonResponse({ ok: false, error: "Parameter 'regency' harus kode numerik." }, 400, 0);
           }
@@ -292,7 +308,8 @@ export default {
       // Pesan upstream bisa bocorkan URL internal; selaras server: generik + log.
       try {
         const logPath = pathname.length > 200 ? `${pathname.slice(0, 200)}…` : pathname;
-        console.error(`Edge error pada ${logPath}: ${err && err.message}`);
+        const causeInfo = err && err.cause ? ` | cause: ${err.cause?.stack || err.cause?.message || err.cause}` : "";
+        console.error(`Edge error pada ${logPath}: ${err?.stack || err?.message || err}${causeInfo}`);
       } catch { /* abaikan */ }
       return jsonResponse({ ok: false, error: "Internal server error." }, 500, 0);
     }

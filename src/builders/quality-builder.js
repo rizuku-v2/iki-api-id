@@ -198,7 +198,10 @@ export async function buildValidationAndQuality({ distDir, logger = null } = {})
 
   // Modul di luar sekolah/wilayah: tanpa ini kampus/desa/kodepos/GPS boleh
   // hilang total (builder dilewati) tapi overall tetap "passed" dan lolos strict.
-  // Ambang = lantai dataset nasional (seed PT 4.304, desa 83.548, kodepos 14.755).
+  // MODULE_FLOORS = tripwire minimum, BUKAN total live: hanya gagal bila modul
+  // hilang total, bukan saat fluktuasi scrape harian. Rujukan nasional kini:
+  // PT 4.303 (seed CSV = header + 4.303 baris kampus), desa terpetakan 83.548
+  // dari seed 83.762, kodepos 14.755. Lantai sengaja jauh di bawah angka live.
   const MODULE_FLOORS = { universities: 1000, villages: 80000, postal_codes: 1, geo_indexed_schools: 1 };
   let uniCount = 0;
   let vilCount = 0;

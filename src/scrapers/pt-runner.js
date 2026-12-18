@@ -61,10 +61,11 @@ function seedFromCsv(content) {
 }
 
 export class UniversitiesScraperRunner {
-  constructor({ adapter = null, checkpoints, rawDir, logger = null, jobName = "pt-pddikti-2027" } = {}) {
+  constructor({ adapter = null, checkpoints, rawDir, logger = null, jobName = "pt-pddikti-2027", defaultSeedCsvPath = DEFAULT_SEED_CSV } = {}) {
     if (!checkpoints || !rawDir) {
       throw new Error("checkpoints dan rawDir wajib diisi untuk UniversitiesScraperRunner.");
     }
+    this.defaultSeedCsvPath = defaultSeedCsvPath;
     this.adapter = adapter;
     this.checkpoints = checkpoints;
     this.rawDir = rawDir;
@@ -90,7 +91,7 @@ export class UniversitiesScraperRunner {
         content = await readFile(csvPath, "utf8");
       } catch (err) {
         if (err && err.code === "ENOENT") {
-          throw new Error(`Seed CSV tidak ditemukan: ${csvPath} (${label}).`);
+          throw new Error(`Seed CSV tidak ditemukan: ${csvPath} (${label}).`, { cause: err });
         }
         throw err;
       }
@@ -124,8 +125,8 @@ export class UniversitiesScraperRunner {
         }
         const existingCount = Array.isArray(existing?.data) ? existing.data.length : 0;
         let seedRows = null;
-        if (existsSync(DEFAULT_SEED_CSV)) {
-          seedRows = seedFromCsv(await readFile(DEFAULT_SEED_CSV, "utf8"));
+        if (existsSync(this.defaultSeedCsvPath)) {
+          seedRows = seedFromCsv(await readFile(this.defaultSeedCsvPath, "utf8"));
         }
         const seedCount = seedRows ? seedRows.length : 0;
         if (rows.length < existingCount && existingCount >= seedCount) {
@@ -138,8 +139,8 @@ export class UniversitiesScraperRunner {
           origin = "seed-csv-default";
         }
       } catch (err) {
-        if (existsSync(DEFAULT_SEED_CSV)) {
-          rows = await loadSeed(DEFAULT_SEED_CSV, "fallback gateway mati");
+        if (existsSync(this.defaultSeedCsvPath)) {
+          rows = await loadSeed(this.defaultSeedCsvPath, "fallback gateway mati");
           origin = "seed-csv-default";
         } else {
           this.logger?.warn(`Scrape gateway gagal (${err.message}). Tulis snapshot kosong + instruksi seed.`);
@@ -147,8 +148,8 @@ export class UniversitiesScraperRunner {
           origin = `gateway-${err.code || "error"}`;
         }
       }
-    } else if (existsSync(DEFAULT_SEED_CSV)) {
-      rows = await loadSeed(DEFAULT_SEED_CSV, "tanpa adapter");
+    } else if (existsSync(this.defaultSeedCsvPath)) {
+      rows = await loadSeed(this.defaultSeedCsvPath, "tanpa adapter");
       origin = "seed-csv-default";
     }
 
@@ -159,7 +160,24 @@ export class UniversitiesScraperRunner {
     }
     const list = Array.from(byCode.values()).sort((a, b) => a.code.localeCompare(b.code));
     const scrapedAt = new Date().toISOString();
-    await writeJsonAtomic(path.join(outDir, "universities-national.json"), {
+    const snapPath = path.join(outDir, "universities-national.json");
+    if (list.length === 0) {
+      // Hasil kosong (gateway mati + seed hilang) tidak boleh memusnahkan
+      // snapshot nasional: pertahankan file lama bila berisi data.
+      let prev = null;
+      try {
+        prev = await readJsonSafe(snapPath, null);
+      } catch {
+        prev = null;
+      }
+      if (Array.isArray(prev?.data) && prev.data.length > 0) {
+        this.logger?.warn(`Hasil scrape kosong (${origin}): snapshot lama ${prev.data.length} kampus dipertahankan.`);
+        await this.checkpoints.markKeyDone(this.jobName, "universities-national");
+        const kept = await this.checkpoints.markCompleted(this.jobName);
+        return { total: prev.data.length, origin: prev.origin || origin, checkpointStatus: kept.status, scrapedAt: prev.scraped_at || scrapedAt };
+      }
+    }
+    await writeJsonAtomic(snapPath, {
       scraped_at: scrapedAt,
       origin,
       total: list.length,

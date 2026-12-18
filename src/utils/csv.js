@@ -3,8 +3,16 @@
 // Dipakai pt-runner (seed universitas) + villages-runner (seed desa) agar
 // kapabilitas tak drift: villages dulu split-per-baris sehingga newline dalam
 // kutip memecah baris dan menggeser kolom sunyi.
-export function parseCsvRows(content) {
+export function parseCsvRows(content, { delimiter = null } = {}) {
   const text = String(content || "").replace(/^﻿/, "");
+  // Locale id-ID: ekspor Excel memakai titik-koma. Deteksi otomatis bila baris
+  // pertama memuat ; tanpa koma; delimiter eksplisit selalu menang.
+  let delim = delimiter;
+  if (!delim) {
+    const eol = text.search(/\r|\n/);
+    const firstLine = eol === -1 ? text : text.slice(0, eol);
+    delim = firstLine.includes(";") && !firstLine.includes(",") ? ";" : ",";
+  }
   const rows = [];
   let cur = [];
   const field = [];
@@ -25,7 +33,7 @@ export function parseCsvRows(content) {
       continue;
     }
     if (ch === '"') { quoted = true; i += 1; continue; }
-    if (ch === ",") { pushField(); i += 1; continue; }
+    if (ch === delim) { pushField(); i += 1; continue; }
     if (ch === "\r" || ch === "\n") {
       pushField();
       if (cur.some((c) => c.trim() !== "")) rows.push(cur);

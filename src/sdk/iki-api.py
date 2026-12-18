@@ -6,6 +6,7 @@ Compatible with Python 3.9+ using standard library only.
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 import re
@@ -73,10 +74,22 @@ _NORMALIZE_EXTRA = {
 _NORMALIZE_EXTRA_RE = re.compile("[ßæœøłđðþıŋ]")
 
 
+def _snapshot(data: Any) -> Any:
+    # Isolasi cache: pemanggil menerima salinan miliknya sendiri sehingga mutasi
+    # tidak meracuni cache (cermin deepFreeze JS; Python tak punya freeze).
+    # Gagal deepcopy (fetcher eksotik) kembali ke perilaku lama, bukan crash.
+    try:
+        return copy.deepcopy(data)
+    except Exception:
+        return data
+
+
 def _normalize_query(text: Any) -> str:
     # Urutan NFKD dulu lalu lower, selaras JS r16: huruf modifier (U+1D2C dst)
     # dan ligatur berdiakritik (U+01E2) terbuang bila lower duluan.
-    norm = unicodedata.normalize("NFKD", str(text or ""))
+    # Hanya None yang jadi string kosong (selaras String(?? "") JS dan ?? PHP);
+    # falsy lain (0/False) dulu ikut hilang sehingga norm(0)="" padahal JS "0".
+    norm = unicodedata.normalize("NFKD", "" if text is None else str(text))
     raw = norm.lower()
     raw = _NORMALIZE_EXTRA_RE.sub(lambda m: _NORMALIZE_EXTRA[m.group(0)], raw)
     stripped = "".join(ch for ch in raw if not unicodedata.combining(ch))
@@ -88,13 +101,13 @@ def _code_digits(value: Any) -> str:
     # menyisakan ".0" menjadi digit palsu ("164320"), selaras JS/PHP.
     if isinstance(value, float) and math.isfinite(value) and value.is_integer():
         value = int(value)
-    return re.sub(r"\D+", "", str(value or ""))
+    return re.sub(r"\D+", "", "" if value is None else str(value))
 
 
 def _code_alnum_upper(value: Any) -> str:
     if isinstance(value, float) and math.isfinite(value) and value.is_integer():
         value = int(value)
-    return re.sub(r"[^A-Z0-9]+", "", str(value or "").upper())
+    return re.sub(r"[^A-Z0-9]+", "", ("" if value is None else str(value)).upper())
 
 
 def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
@@ -135,7 +148,7 @@ class IkiApiClient:
 
         if use_cache and url in self._cache:
             self._cache.move_to_end(url)
-            return self._cache[url]
+            return _snapshot(self._cache[url])
 
         if self._fetcher is not None:
             try:
@@ -180,6 +193,7 @@ class IkiApiClient:
             if len(self._cache) >= self.max_cache_entries:
                 self._cache.popitem(last=False)
             self._cache[url] = data
+            return _snapshot(data)
         return data
 
     def get_catalog(self) -> Dict[str, Any]:
@@ -216,11 +230,15 @@ class IkiApiClient:
             return None
         try:
             shard = self.fetch_json(f"/v1/schools/npsn/{npsn[:2]}/{npsn[:5]}.json")
+            if not isinstance(shard, dict):
+                return None
             entry = shard.get(npsn)
             if not entry:
                 return None
             # pointer-v2: [province_code, district_code] -> resolve 1 fetch tambahan.
             if isinstance(entry, list):
+                if len(entry) < 2:
+                    return None
                 dist = self.get_schools_by_district(entry[0], entry[1])
                 items = dist.get("data") if isinstance(dist, dict) else None
                 for s in items or []:
@@ -239,6 +257,8 @@ class IkiApiClient:
             return None
         try:
             shard = self.fetch_json(f"/v1/postal/{code[:3]}.json")
+            if not isinstance(shard, dict):
+                return None
             return shard.get(code)
         except IkiApiError as exc:
             if exc.status == 404:
@@ -275,6 +295,8 @@ class IkiApiClient:
         if step <= 0:
             step = 0.25
         tiles_map = manifest.get("tiles") or {}
+        if not isinstance(tiles_map, dict):
+            tiles_map = {}
 
         lat_delta = radius / 111.0
         cos_lat = max(0.1, math.cos(math.radians(lat)))
@@ -312,8 +334,19 @@ class IkiApiClient:
                 tile = self.fetch_json(f"/v1/geo-index/tiles/{key}.json")
             except IkiApiError:
                 continue
+            if not isinstance(tile, dict):
+                continue
             scanned += 1
-            for item in tile.get("items") or []:
+            items = tile.get("items") or []
+            if not isinstance(items, list):
+                continue
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                # Tanpa n/m baris tak beridentitas; dilewati selaras guard PHP
+                # (JS ikut; kalau tidak sort npsn None-vs-str melempar).
+                if "n" not in item or "m" not in item:
+                    continue
                 if stage_u and str(item.get("g") or "").upper() != stage_u:
                     continue
                 if status_u and str(item.get("s") or "").upper() != status_u:
@@ -377,6 +410,8 @@ class IkiApiClient:
         if dist_match:
             return [dist_match.group(1)]
         manifest = self.fetch_json("/v1/search/manifest.json")
+        if not isinstance(manifest, dict):
+            manifest = {"regencies": []}
         avail = manifest.get("regencies") or []
         avail = [r for r in avail if isinstance(r, dict) and r.get("code")]
         avail_set = {r.get("code") for r in avail}
@@ -403,7 +438,9 @@ class IkiApiClient:
                     continue
                 for key, regs in map_obj.items():
                     if str(key).startswith(tok):
-                        for rc in regs or []:
+                        if not isinstance(regs, list):
+                            continue
+                        for rc in regs:
                             if rc in avail_set:
                                 counts[rc] = counts.get(rc, 0) + 1
             if counts:
@@ -476,7 +513,7 @@ class IkiApiClient:
         max_matched = 5000
         for rc in capped_codes:
             try:
-                shard = self.fetch_json(f"/v1/search/regency/{urllib.parse.quote(rc, safe='')}.json")
+                shard = self.fetch_json(f"/v1/search/regency/{urllib.parse.quote(str(rc), safe='')}.json")
             except IkiApiError:
                 continue
             shards_scanned += 1
@@ -595,18 +632,28 @@ class IkiApiClient:
             return None
         try:
             shard = self.fetch_json("/v1/universities/by-code.json")
+            if not isinstance(shard, dict):
+                return None
             return shard.get(code)
-        except IkiApiError:
-            return None
+        except IkiApiError as exc:
+            # Hanya 404 yang berarti tidak ada (selaras JS/PHP); galat jaringan
+            # dan 500 dulu ikut ditelan menjadi None yang menyesatkan.
+            if exc.status == 404:
+                return None
+            raise
 
     def search_universities(self, q: str = "", province: str = "", limit: int = 50) -> Dict[str, Any]:
         max_items = max(1, min(500, _safe_int(limit, 50)))
         payload = self.get_universities()
         items = payload.get("data") if isinstance(payload, dict) else []
+        if not isinstance(items, list):
+            items = []
         q_terms = _normalize_query(str(q or "")[:500]).split()[:10] if str(q or "").strip() else []
         prov_norm = _normalize_query(str(province or "")[:200])
         matched = []
-        for u in items or []:
+        for u in items:
+            if not isinstance(u, dict):
+                continue
             if prov_norm and _normalize_query(u.get("province_name") or "") != prov_norm:
                 continue
             if q_terms:
@@ -619,12 +666,18 @@ class IkiApiClient:
 
     def search_wilayah(self, query: str = "", level: str = "all", limit: int = 20) -> List[Dict[str, Any]]:
         index = self.fetch_json("/v1/search/wilayah.json")
+        if not isinstance(index, dict):
+            return []
         q = _normalize_query(query)
         max_items = max(1, min(200, _safe_int(limit, 20)))
         out: List[Dict[str, Any]] = []
 
         def _scan(arr: List[Dict[str, Any]], type_name: str) -> bool:
-            for item in arr or []:
+            if not isinstance(arr, list):
+                return False
+            for item in arr:
+                if not isinstance(item, dict):
+                    continue
                 hay = _normalize_query(f"{item.get('n','')} {item.get('ns','')} {item.get('c','')} {item.get('d','')} {item.get('b','')}")
                 if (not q) or (q in hay):
                     out.append({
@@ -674,18 +727,25 @@ class IkiApiClient:
             except IkiApiError:
                 manifest = []
             for r in manifest if isinstance(manifest, list) else []:
-                if r.get("kemendagri_code") and len(regs) < 12:
-                    regs.append(r["kemendagri_code"])
+                if isinstance(r, dict) and r.get("kemendagri_code") and len(regs) < 12:
+                    regs.append(str(r["kemendagri_code"]))
         matched: List[Dict[str, Any]] = []
         for rc in regs:
             try:
-                shard = self.fetch_json(f"/v1/wilayah/villages/regency/{urllib.parse.quote(rc, safe='')}.json")
+                shard = self.fetch_json(f"/v1/wilayah/villages/regency/{urllib.parse.quote(str(rc), safe='')}.json")
             except IkiApiError:
                 continue
-            if not shard or not isinstance(shard.get("districts"), list):
+            if not isinstance(shard, dict) or not isinstance(shard.get("districts"), list):
                 continue
             for d in shard["districts"]:
-                for v in d.get("villages") or []:
+                if not isinstance(d, dict):
+                    continue
+                villages = d.get("villages") or []
+                if not isinstance(villages, list):
+                    continue
+                for v in villages:
+                    if not isinstance(v, dict):
+                        continue
                     if q_terms:
                         hay = _normalize_query(f"{v.get('name','')} {d.get('name','')} {shard.get('regency_name','')}")
                         if not all(t in hay for t in q_terms):
@@ -708,12 +768,21 @@ class IkiApiClient:
 
     def search_postal_codes(self, query: str = "", limit: int = 20) -> List[Dict[str, Any]]:
         idx = self.fetch_json("/v1/postal/index.json")
+        if not isinstance(idx, dict):
+            return []
         q = _normalize_query(query)
         max_items = max(1, min(200, _safe_int(limit, 20)))
         out: List[Dict[str, Any]] = []
-        for item in idx.get("items") or []:
+        items = idx.get("items") or []
+        if not isinstance(items, list):
+            return []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
             districts = item.get("districts") or []
-            hay = _normalize_query(f"{item.get('code','')} {item.get('regency_name','')} {item.get('province_name','')} {' '.join(districts)}")
+            if not isinstance(districts, list):
+                districts = []
+            hay = _normalize_query(f"{item.get('code','')} {item.get('regency_name','')} {item.get('province_name','')} {' '.join(str(x) for x in districts)}")
             if (not q) or (q in hay):
                 out.append(item)
                 if len(out) >= max_items:
@@ -721,5 +790,6 @@ class IkiApiClient:
         return out
 
 
-# Kompatibilitas mundur: nama lama sebelum rebrand.
+# Kompatibilitas mundur: nama lama sebelum rebrand (cermin alias JS/PHP).
 NusaDataError = IkiApiError
+NusaDataClient = IkiApiClient

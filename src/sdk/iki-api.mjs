@@ -1,9 +1,12 @@
 export class IkiApiError extends Error {
-  constructor(message, { status = null, url = "" } = {}) {
+  // cause opsional (cermin HttpClientError): bungkus transport/JSON agar
+  // stack dan nama error asli tidak hilang saat rethrow bertipe.
+  constructor(message, { status = null, url = "", cause = null } = {}) {
     super(message);
     this.name = "IkiApiError";
     this.status = status;
     this.url = url;
+    if (cause) this.cause = cause;
   }
 }
 
@@ -89,6 +92,69 @@ export function strictDecimal(value) {
 function safeFloat(value, fallback) {
   const v = strictDecimal(value);
   return Number.isFinite(v) ? v : fallback;
+}
+
+// Bekukan payload cache secara rekursif: pemanggil yang memutasi hasil
+// (push/sort/assign) dulu meracuni cache untuk semua pemakai client yang sama
+// sekaligus membuat memo hay WeakMap basi (hasil pencarian salah diam-diam).
+// Biaya sekali saat insert O(n); baca internal tetap referensi yang sama
+// sehingga memo lintas-query tidak mati. useCache:false tetap mutable (milik pemanggil).
+function deepFreeze(value) {
+  if (value === null || typeof value !== "object" || Object.isFrozen(value)) return value;
+  const seen = new Set();
+  const rec = (o) => {
+    if (o === null || typeof o !== "object" || Object.isFrozen(o) || seen.has(o)) return;
+    seen.add(o);
+    for (const k of Object.keys(o)) rec(o[k]);
+    Object.freeze(o);
+  };
+  {
+    // Kickoff rekursi; blok sendiri agar daftar method runtime (uji d.ts r16
+    // yang memindai pemanggilan indent-2) tidak mengira "rec" method publik.
+    rec(value);
+  }
+  return value;
+}
+
+// Salin lalu bekukan untuk isi cache: objek milik fetchImpl tidak boleh
+// dibekukan in-place (fetchImpl berbagi/memakai-ulang objek akan ikut beku,
+// dan jalur useCache:false yang mengembalikan objek asli jadi beku semu).
+function freezeCopy(value) {
+  if (value === null || typeof value !== "object") return value;
+  if (typeof structuredClone === "function") {
+    try {
+      return deepFreeze(structuredClone(value));
+    } catch {
+      // Objek eksotik (fungsi/siklus aneh): jatuh ke salinan JSON.
+    }
+  }
+  try {
+    return deepFreeze(JSON.parse(JSON.stringify(value)));
+  } catch {
+    return deepFreeze(value);
+  }
+}
+
+// Gabung signal pemanggil dengan signal timeout agar keduanya bisa
+// membatalkan. AbortSignal.any dipakai bila ada, else penggabung manual
+// untuk runtime lama.
+function combineSignals(first, second) {
+  if (!first) return second;
+  if (!second) return first;
+  if (typeof AbortSignal !== "undefined" && typeof AbortSignal.any === "function") {
+    return AbortSignal.any([first, second]);
+  }
+  const ctrl = new AbortController();
+  const fire = () => {
+    if (!ctrl.signal.aborted) ctrl.abort(first.aborted ? first.reason : second.reason);
+  };
+  if (first.aborted || second.aborted) {
+    fire();
+  } else {
+    first.addEventListener("abort", fire, { once: true });
+    second.addEventListener("abort", fire, { once: true });
+  }
+  return ctrl.signal;
 }
 
 export function haversineKm(lat1, lng1, lat2, lng2) {
@@ -181,7 +247,11 @@ export class IkiApiClient {
     this.cache.clear();
   }
 
-  async fetchJson(relativePath, { useCache = true } = {}) {
+  // Hasil useCache dibekukan (deepFreeze): mutasi pemanggil melempar TypeError
+  // alih-alih meracuni cache/memo. Butuh mutable? structuredClone sendiri atau
+  // pakai useCache:false. signal/timeoutMs per-request hanya berlaku saat fetch
+  // jaringan (cache-hit dan penumpangan inflight mengabaikannya).
+  async fetchJson(relativePath, { useCache = true, signal = null, timeoutMs = null } = {}) {
     const cleanRel = relativePath.startsWith("/") ? relativePath : `/${relativePath}`;
     const url = `${this.baseUrl}${cleanRel}`;
 
@@ -192,12 +262,16 @@ export class IkiApiClient {
       return cached;
     }
 
+    if (signal?.aborted) {
+      throw new IkiApiError(`Request dibatalkan pada ${cleanRel}`, { status: null, url, cause: signal.reason });
+    }
+
     // Anti stampede: request konkuren URL sama menumpang 1 fetch; gagal-tunggal
     // tidak meracuni cache maupun request berikut (penanda dihapus saat settle).
     if (useCache) {
       const ongoing = this.inflight.get(url);
       if (ongoing) return ongoing;
-      const task = this.fetchRemote(url, cleanRel, true);
+      const task = this.fetchRemote(url, cleanRel, true, { signal, timeoutMs });
       this.inflight.set(url, task);
       const forget = () => {
         if (this.inflight.get(url) === task) this.inflight.delete(url);
@@ -205,27 +279,39 @@ export class IkiApiClient {
       task.then(forget, forget);
       return task;
     }
-    return this.fetchRemote(url, cleanRel, false);
+    return this.fetchRemote(url, cleanRel, false, { signal, timeoutMs });
   }
 
-  async fetchRemote(url, cleanRel, useCache = true) {
+  async fetchRemote(url, cleanRel, useCache = true, { signal = null, timeoutMs = null } = {}) {
     const fetchFn = this.fetchImpl;
-    const timeoutMs = Number.isFinite(this.timeoutMs) && this.timeoutMs > 0 ? this.timeoutMs : 0;
+    // timeoutMs per-request menimpa client (null/undefined = pakai client);
+    // 0/negatif = tanpa batas, selaras semantik konstruktor.
+    const effectiveTimeout = timeoutMs ?? this.timeoutMs;
+    const timeout = Number.isFinite(effectiveTimeout) && effectiveTimeout > 0 ? effectiveTimeout : 0;
+    const timeoutSignal =
+      timeout > 0 && typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+        ? AbortSignal.timeout(timeout)
+        : null;
+    const combined = combineSignals(signal || null, timeoutSignal);
     let res;
     try {
       res = await fetchFn(
         url,
-        timeoutMs > 0 && typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
-          ? { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(timeoutMs) }
+        combined
+          ? { headers: { Accept: "application/json" }, signal: combined }
           : { headers: { Accept: "application/json" } }
       );
     } catch (err) {
       if (err && (err.name === "AbortError" || err.name === "TimeoutError")) {
-        throw new IkiApiError(`Timeout (${timeoutMs}ms) pada ${cleanRel}`, { status: null, url });
+        // Batal pemanggil dibedakan dari timeout agar pesan tidak menuduh latensi.
+        if (signal?.aborted && !timeoutSignal?.aborted) {
+          throw new IkiApiError(`Request dibatalkan pada ${cleanRel}`, { status: null, url, cause: err });
+        }
+        throw new IkiApiError(`Timeout (${timeout}ms) pada ${cleanRel}`, { status: null, url, cause: err });
       }
       // Selaras SDK Python/PHP: kegagalan transport dibungkus error bertipe,
       // bukan TypeError mentah dari fetch.
-      throw new IkiApiError(`Network error pada ${cleanRel}: ${err?.message || err}`, { status: null, url });
+      throw new IkiApiError(`Network error pada ${cleanRel}: ${err?.message || err}`, { status: null, url, cause: err });
     }
 
     if (!res.ok) {
@@ -239,14 +325,15 @@ export class IkiApiClient {
     try {
       data = await res.json();
     } catch (err) {
-      throw new IkiApiError(`Invalid JSON pada ${cleanRel}: ${err.message}`, { status: res.status, url });
+      throw new IkiApiError(`Invalid JSON pada ${cleanRel}: ${err.message}`, { status: res.status, url, cause: err });
     }
     if (useCache) {
       if (this.cache.size >= this.maxCacheEntries) {
         const oldestKey = this.cache.keys().next().value;
         this.cache.delete(oldestKey);
       }
-      this.cache.set(url, data);
+      this.cache.set(url, freezeCopy(data));
+      return this.cache.get(url);
     }
     return data;
   }
@@ -333,6 +420,7 @@ export class IkiApiClient {
     if (code.length !== 5) return null;
     try {
       const shard = await this.fetchJson(`/v1/postal/${code.slice(0, 3)}.json`);
+      if (!shard || typeof shard !== "object") return null;
       return shard[code] || null;
     } catch (err) {
       if (err instanceof IkiApiError && err.status === 404) return null;
@@ -345,7 +433,9 @@ export class IkiApiClient {
     const q = normalizeQuery(query);
     const maxItems = Math.max(1, Math.min(200, safeInt(limit, 20)));
     const results = [];
-    for (const item of idx.items || []) {
+    if (!idx || typeof idx !== "object" || !Array.isArray(idx.items)) return results;
+    for (const item of idx.items) {
+      if (!item || typeof item !== "object") continue;
       const hay = memoHay(
         postalHayCache,
         item,
@@ -369,6 +459,7 @@ export class IkiApiClient {
     const p5 = npsn.slice(0, 5);
     try {
       const shard = await this.fetchJson(`/v1/schools/npsn/${p2}/${p5}.json`);
+      if (!shard || typeof shard !== "object") return null;
       const entry = shard[npsn];
       if (!entry) return null;
       // pointer-v2: [province_code, district_code] -> resolve 1 fetch tambahan.
@@ -439,7 +530,7 @@ export class IkiApiClient {
     } else {
       const manifest = await this.fetchJson("/v1/wilayah/national/regencies-all.json").catch(() => []);
       for (const r of Array.isArray(manifest) ? manifest : []) {
-        if (r.kemendagri_code && regs.length < 12) regs.push(r.kemendagri_code);
+        if (r && r.kemendagri_code && regs.length < 12) regs.push(r.kemendagri_code);
       }
     }
     const matched = [];
@@ -460,7 +551,10 @@ export class IkiApiClient {
         const shard = batchShards[b];
         if (!shard || !Array.isArray(shard.districts)) continue;
         for (const d of shard.districts) {
-          for (const v of d.villages || []) {
+          // Kecamatan/desa korup (null/string) dilewati; tanpa ini d.villages melempar.
+          if (!d || typeof d !== "object") continue;
+          for (const v of Array.isArray(d.villages) ? d.villages : []) {
+            if (!v || typeof v !== "object") continue;
             if (qTerms.length > 0) {
               const hay = memoHay(villageHayCache, v, `${v.name} ${d.name} ${shard.regency_name || ""}`);
               if (!qTerms.every((term) => hay.includes(term))) continue;
@@ -487,6 +581,7 @@ export class IkiApiClient {
     const provNorm = normalizeQuery(String(province ?? "").slice(0, 200));
     const items = Array.isArray(all?.data) ? all.data : [];
     const matched = items.filter((u) => {
+      if (!u || typeof u !== "object") return false;
       if (provNorm && memoHay(univProvCache, u, u.province_name || "") !== provNorm) return false;
       if (qTerms.length === 0) return true;
       const hay = memoHay(univHayCache, u, `${u.name} ${u.code} ${u.province_name || ""} ${u.regency_name || ""}`);
@@ -565,6 +660,10 @@ export class IkiApiClient {
     for (const tile of tiles) {
       if (!tile || !Array.isArray(tile.items)) continue;
       for (const item of tile.items) {
+        // Entri korup (null/string) dilewati; tanpa ini item.g melempar.
+        if (!item || typeof item !== "object") continue;
+        // Tanpa n/m baris tak beridentitas; dilewati selaras guard PHP/Python.
+        if (item.n == null || item.m == null) continue;
         if (stageUpper && String(item.g || "").toUpperCase() !== stageUpper) continue;
         if (statusUpper && String(item.s || "").toUpperCase() !== statusUpper) continue;
         if (accUpper && String(item.a || "").toUpperCase() !== accUpper) continue;
@@ -604,12 +703,17 @@ export class IkiApiClient {
 
   async searchWilayah(query, { level = "all", limit = 20 } = {}) {
     const index = await this.fetchJson("/v1/search/wilayah.json");
+    // Indeks hilang tetap melempar (paritas Python); hanya bentuk korup
+    // yang degradasi ke hasil kosong, bukan TypeError.
+    if (!index || typeof index !== "object") return [];
     const q = normalizeQuery(query);
     const maxItems = Math.max(1, Math.min(200, safeInt(limit, 20)));
     const matches = [];
 
     const checkList = (arr, typeName) => {
-      for (const item of arr || []) {
+      if (!Array.isArray(arr)) return false;
+      for (const item of arr) {
+        if (!item || typeof item !== "object") continue;
         const haystack = memoHay(wilayahHayCache, item, `${item.n} ${item.ns || ""} ${item.c} ${item.d || ""} ${item.b || ""}`);
         if (!q || haystack.includes(q)) {
           matches.push({
@@ -650,7 +754,11 @@ export class IkiApiClient {
     if (distMatch) return [distMatch[1]];
 
     const manifest = await this.fetchJson("/v1/search/manifest.json");
-    const available = manifest.regencies || [];
+    // Manifest hilang tetap melempar (paritas Python); hanya bentuk korup
+    // yang degradasi. Entri null disaring selaras guard isinstance Python/PHP.
+    const available = (Array.isArray(manifest?.regencies) ? manifest.regencies : []).filter(
+      (r) => r && r.code
+    );
     const availableSet = new Set(available.map((r) => r.code));
 
     if (provinceCode) {
@@ -691,6 +799,8 @@ export class IkiApiClient {
         if (!mapObj) continue;
         for (const [k, regs] of Object.entries(mapObj)) {
           if (k.startsWith(tok)) {
+            // regs korup (angka/string) dilewati; tanpa guard for..of melempar.
+            if (!Array.isArray(regs)) continue;
             for (const rc of regs) {
               if (availableSet.has(rc)) {
                 counts.set(rc, (counts.get(rc) || 0) + 1);

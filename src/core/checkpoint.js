@@ -22,6 +22,10 @@ function getFailedEntry(failedKeys, itemKey) {
   return { attempts: 0 };
 }
 
+function toFiniteNumber(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
 function sanitizeJobName(jobName) {
   const cleaned = String(jobName || "")
     .trim()
@@ -104,6 +108,11 @@ export class CheckpointManager {
         succeeded: 0,
         failed: 0,
         ...(d.stats && typeof d.stats === "object" ? d.stats : {}),
+        // Kunci angka dinormalisasi ulang: "abc" edit-tangan + 1 = "abc1"
+        // (concat string korup) tanpa pagar ini.
+        processed: toFiniteNumber(d.stats?.processed),
+        succeeded: toFiniteNumber(d.stats?.succeeded),
+        failed: toFiniteNumber(d.stats?.failed),
       },
       meta: d.meta && typeof d.meta === "object" ? d.meta : {},
     };

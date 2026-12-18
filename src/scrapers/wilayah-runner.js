@@ -151,9 +151,15 @@ export class WilayahScraperRunner {
 
     this.logger?.info("Mengambil GeoJSON poligon 38 provinsi + kode Kemendagri...");
     const rawGeoProvinces = await this.adapter.fetchProvinceGeoJson();
+    // Respons non-larik (bentuk upstream menyimpang) jangan men-crash; geo
+    // provinsi kosong wajib kentara seperti peringatan geo kabupaten.
+    const geoProvList = Array.isArray(rawGeoProvinces) ? rawGeoProvinces : [];
+    if (geoProvList.length === 0) {
+      this.logger?.warn("GeoJSON provinsi upstream kosong: provinces.geojson akan tanpa poligon.");
+    }
 
     const geoProvByDapodik = new Map();
-    for (const item of rawGeoProvinces) {
+    for (const item of geoProvList) {
       const parsed = parseGeoEntry(item, 2);
       if (!parsed) continue;
       geoProvByDapodik.set(parsed.dapodik_code, parsed);

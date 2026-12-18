@@ -34,7 +34,9 @@ export function parseShardSpec(rawSpec) {
 }
 
 export function sliceItemsByShard(sortedItems, shardSpec) {
-  if (!shardSpec) return sortedItems;
+  // Tanpa spec: kembalikan SALINAN, bukan ref input, agar pemanggil bebas
+  // memfilter/mengurutkan hasil tanpa merusak larik milik pemanggil lain.
+  if (!shardSpec) return [...sortedItems];
   const { index, total } = shardSpec;
   return sortedItems.filter((_, idx) => idx % total === index - 1);
 }
@@ -315,12 +317,17 @@ export class SchoolsScraperRunner {
       }
     };
 
+    let usedStatusSplit = false;
     if (first.total <= MAX_ES_WINDOW) {
       await paginateSlice(first);
     } else {
       this.logger?.warn(
         `[Index ${regency.name}] Total ${first.total} > ${MAX_ES_WINDOW}, auto-split NEGERI + SWASTA...`
       );
+      // Baris halaman pertama (query tanpa filter) tetap milik kab/kota ini:
+      // jangan buang; dedup NPSN menangani tumpang-tindih dengan irisan status.
+      addRows(first.rows);
+      usedStatusSplit = true;
       for (const statusFilter of ["NEGERI", "SWASTA"]) {
         if (this.stopRequested) break;
         const subFirst = await this.adapter.searchSchoolsPage({
@@ -334,6 +341,16 @@ export class SchoolsScraperRunner {
     }
 
     const schools = Array.from(byNpsn.values()).sort((a, b) => a.npsn.localeCompare(b.npsn));
+    if (usedStatusSplit) {
+      // Sekolah berstatus kosong tak masuk filter NEGERI/SWASTA sehingga hilang
+      // sistematis dari irisan; selisih cakupan wajib kentara di log, bukan sunyi.
+      const gap = first.total - schools.length - droppedRows - duplicateRows;
+      if (gap > 0) {
+        this.logger?.warn(
+          `[Index ${regency.name}] Selisih cakupan: total terlapor ${first.total.toLocaleString("id-ID")} tetapi ${schools.length.toLocaleString("id-ID")} sekolah terambil (selisih ${gap.toLocaleString("id-ID")}).`
+        );
+      }
+    }
     if (droppedRows > 0 || duplicateRows > 0) {
       this.logger?.warn(
         `[Index ${regency.name}] ${droppedRows} baris upstream dibuang (NPSN/nama kosong) + ${duplicateRows} duplikat NPSN. Contoh: ${droppedSample}`
@@ -570,7 +587,7 @@ export class SchoolsScraperRunner {
         .sort();
     } catch (err) {
       if (err && err.code === "ENOENT") {
-        throw new Error("Belum ada data mentah di data/raw/schools/regencies/. Jalankan scrape dulu.");
+        throw new Error("Belum ada data mentah di data/raw/schools/regencies/. Jalankan scrape dulu.", { cause: err });
       }
       throw err;
     }

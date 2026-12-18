@@ -30,6 +30,13 @@ jobs:
           node-version: "26"
           cache: "npm"
 
+      - name: Catat versi toolchain (jejak determinisme)
+        run: |
+          node --version
+          npm --version
+          python3 --version
+          php --version | head -1
+
       - name: Install devDependencies
         run: npm ci
 

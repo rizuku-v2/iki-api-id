@@ -41,14 +41,21 @@ jobs:
             ];
             let failed = false;
             const check = async (u, isCritical) => {
-              const t0 = Date.now();
-              try {
-                const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
-                console.log(`${r.ok ? "OK" : "FAIL"} [${r.status}] ${Date.now() - t0}ms ${u}`);
-                if (!r.ok && isCritical) failed = true;
-              } catch (e) {
-                console.log(`${isCritical ? "FAIL" : "WARN"} [ERR] ${u}: ${e.message}`);
-                if (isCritical) failed = true;
+              // Satu retry untuk URL kritis: blip jaringan sesaat tak boleh
+              // membuka insiden. Opsional tetap sekali (peringatan saja).
+              const tries = isCritical ? 2 : 1;
+              for (let a = 1; a <= tries; a += 1) {
+                const t0 = Date.now();
+                try {
+                  const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
+                  console.log(`${r.ok ? "OK" : "FAIL"} [${r.status}] ${Date.now() - t0}ms ${u}${tries > 1 ? ` (coba ${a})` : ""}`);
+                  if (r.ok) return;
+                  if (a === tries && isCritical) failed = true;
+                } catch (e) {
+                  console.log(`${isCritical ? "FAIL" : "WARN"} [ERR] ${u}: ${e.message}${tries > 1 ? ` (coba ${a})` : ""}`);
+                  if (a === tries && isCritical) failed = true;
+                }
+                if (a < tries) await new Promise((r) => setTimeout(r, 10000));
               }
             };
             await Promise.all([
@@ -66,9 +73,25 @@ jobs:
           # Cron gagal tanpa notifikasi = monitor bisu. Catat satu issue per insiden;
           # issue terbuka menahan duplikat harian sampai ditutup manual.
           MARKER="Live health check gagal"
-          OPEN=$(gh issue list --state open --search "$MARKER in:title" --json number --jq 'length')
+          # Retry 3x: API gh flaky tak boleh menghilangkan jejak insiden.
+          OPEN=""
+          for attempt in 1 2 3; do
+            OPEN=$(gh issue list --state open --search "$MARKER in:title" --json number --jq 'length' 2>/dev/null) && break
+            echo "WARN: gh issue list percobaan $attempt gagal, tunggu 15 dtk..."
+            sleep 15
+          done
+          [ -n "$OPEN" ] || { echo "FATAL: gh issue list gagal 3x"; exit 1; }
           if [ "$OPEN" = "0" ]; then
-            gh issue create --title "$MARKER ($(date -u +%Y-%m-%d))" --body "Health monitor gagal: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Periksa log probe upstream dan endpoint Pages/live, lalu tutup issue ini setelah pulih."
+            CREATED=""
+            for attempt in 1 2 3; do
+              if gh issue create --title "$MARKER ($(date -u +%Y-%m-%d))" --body "Health monitor gagal: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Periksa log probe upstream dan endpoint Pages/live, lalu tutup issue ini setelah pulih."; then
+                CREATED=1
+                break
+              fi
+              echo "WARN: gh issue create percobaan $attempt gagal, tunggu 15 dtk..."
+              sleep 15
+            done
+            [ -n "$CREATED" ] || { echo "FATAL: gh issue create gagal 3x"; exit 1; }
           else
             echo "Issue health sudah terbuka ($OPEN), lewati agar tidak spam."
           fi

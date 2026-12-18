@@ -9,8 +9,10 @@ const REST_ONLY_SERVERS = [
   { url: "http://127.0.0.1:8787", description: "Self-Hosted Local/VPS REST API (npm run serve)" },
 ];
 
-function restOp(summary, description) {
-  return { get: { summary, servers: REST_ONLY_SERVERS, responses: { 200: { description } } } };
+function restOp(summary, description, parameters = null) {
+  const op = { summary, servers: REST_ONLY_SERVERS, responses: { 200: { description } } };
+  if (parameters) op.parameters = parameters;
+  return { get: op };
 }
 
 function buildOpenApiSpec(catalog, baseUrl) {
@@ -73,7 +75,7 @@ function buildOpenApiSpec(catalog, baseUrl) {
         },
       },
       "/v1/postal/index.json": { get: { summary: "Indeks seluruh kode pos terpetakan", responses: { "200": { description: "Postal index" } } } },
-      "/v1/wilayah/villages/index.json": { get: { summary: "Indeks desa per provinsi (total 72rb+ terpetakan)", responses: { "200": { description: "Village index" } } } },
+      "/v1/wilayah/villages/index.json": { get: { summary: "Indeks desa per provinsi (total 83rb+ terpetakan)", responses: { "200": { description: "Village index" } } } },
       "/v1/wilayah/villages/regency/{regency_kemendagri_code}.json": {
         get: {
           summary: "Daftar kecamatan dan desa per kabupaten (kode Kemendagri 4 digit)",
@@ -127,7 +129,11 @@ function buildOpenApiSpec(catalog, baseUrl) {
       },
       "/v1/universities/all.json": { get: { summary: "Daftar perguruan tinggi nasional (PDDikti)", responses: { "200": { description: "Array kampus" } } } },
       "/v1/universities/by-code.json": { get: { summary: "Lookup kampus per kode PT", responses: { "200": { description: "Key-value map kode kampus" } } } },
-      "/v1/universities": { get: { summary: "REST: cari kampus (q, province, limit) via Self-Host/Edge", responses: { "200": { description: "Search result" } } } },
+      "/v1/universities": restOp("REST: cari kampus (q, province, limit) via Self-Host/Edge", "Search result", [
+        { name: "q", in: "query", required: false, schema: { type: "string", example: "gajah mada" } },
+        { name: "province", in: "query", required: false, schema: { type: "string", example: "DI Yogyakarta" } },
+        { name: "limit", in: "query", required: false, schema: { type: "integer", default: 50, example: 50 } },
+      ]),
       "/v1/geojson/kabupaten/{province_kemendagri_code}.geojson": {
         get: {
           summary: "Poligon GeoJSON seluruh kab/kota dalam 1 provinsi",
@@ -147,6 +153,46 @@ function buildOpenApiSpec(catalog, baseUrl) {
       "/v1/quality": restOp("REST: laporan quality-report via Self-Host/Edge", "Quality report"),
       "/v1/changelog": restOp("REST: changelog snapshot via Self-Host/Edge", "Changelog"),
       "/v1/health": restOp("REST: status server Self-Host/Edge", "Health status"),
+      "/v1/schools/{npsn}": restOp("REST: detail satu sekolah by NPSN via Self-Host/Edge", "School detail", [
+        { name: "npsn", in: "path", required: true, schema: { type: "string", pattern: "^[A-Za-z0-9]{8}$", example: "20228801" } },
+      ]),
+      "/v1/wilayah/provinces": restOp("REST: daftar provinsi (?scope=schools) via Self-Host/Edge", "Province list", [
+        { name: "scope", in: "query", required: false, schema: { type: "string", example: "schools" } },
+      ]),
+      "/v1/wilayah/regencies": restOp("REST: daftar kab/kota (?province_code=, by=) via Self-Host/Edge", "Regency list", [
+        { name: "province_code", in: "query", required: false, schema: { type: "string", example: "020000" } },
+        { name: "by", in: "query", required: false, schema: { type: "string", enum: ["dapodik", "kemendagri"], default: "dapodik" } },
+      ]),
+      "/v1/wilayah/search": restOp("REST: cari wilayah (?q=, level=, limit=) via Self-Host/Edge", "Wilayah search", [
+        { name: "q", in: "query", required: false, schema: { type: "string", example: "depok" } },
+        { name: "level", in: "query", required: false, schema: { type: "string", enum: ["all", "province", "regency", "district"], default: "all" } },
+        { name: "limit", in: "query", required: false, schema: { type: "integer", default: 20, example: 20 } },
+      ]),
+      "/v1/wilayah/crosswalk": restOp("REST: kamus kode Dapodik/Kemendagri/BPS via Self-Host/Edge", "Crosswalk object"),
+      "/v1/universities/{code}": restOp("REST: detail satu kampus by kode PT via Self-Host/Edge", "University detail", [
+        { name: "code", in: "path", required: true, schema: { type: "string", example: "001001" } },
+      ]),
+      "/v1/wilayah/villages": restOp("REST: desa by kecamatan/kab (?kecamatan=, ?regency=) via Self-Host/Edge", "Village list", [
+        { name: "kecamatan", in: "query", required: false, schema: { type: "string", example: "327606" } },
+        { name: "regency", in: "query", required: false, schema: { type: "string", example: "3276" } },
+      ]),
+      "/v1/postal/{code}": restOp("REST: detail satu kode pos 5 digit via Self-Host/Edge", "Postal detail", [
+        { name: "code", in: "path", required: true, schema: { type: "string", pattern: "^\\d{5}$", example: "16452" } },
+      ]),
+      "/v1/geojson/provinces": restOp("REST: FeatureCollection 38 provinsi via Self-Host/Edge", "GeoJSON FeatureCollection"),
+      "/v1/geojson/provinsi/{dagri_code}": restOp("REST: poligon 1 provinsi by kode Kemendagri via Self-Host/Edge", "GeoJSON Feature", [
+        { name: "dagri_code", in: "path", required: true, schema: { type: "string", example: "32" } },
+      ]),
+      "/v1/geojson/kabupaten/{dagri_code}": restOp("REST: poligon kab/kota 1 provinsi via Self-Host/Edge", "GeoJSON FeatureCollection", [
+        { name: "dagri_code", in: "path", required: true, schema: { type: "string", example: "32" } },
+      ]),
+      "/v1/diff": restOp("REST: diff-latest snapshot via Self-Host/Edge", "Diff object"),
+      "/v1/analytics/national": restOp("REST: analitik nasional via Self-Host/Edge", "National analytics"),
+      "/v1/analytics/rankings": restOp("REST: peringkat provinsi/kab via Self-Host/Edge", "Rankings JSON"),
+      "/v1/analytics/province/{code}": restOp("REST: analitik 1 provinsi + breakdown kab via Self-Host/Edge", "Province analytics", [
+        { name: "code", in: "path", required: true, schema: { type: "string", example: "020000" } },
+      ]),
+      "/openapi.json": { get: { summary: "Spesifikasi OpenAPI 3.1 IkiApi (dokumen ini)", responses: { "200": { description: "OpenAPI spec" } } } },
     },
     "x-generated-at": catalog?.generated_at || new Date().toISOString(),
   };

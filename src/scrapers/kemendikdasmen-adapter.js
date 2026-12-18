@@ -212,23 +212,30 @@ export function mapSekolahKitaRow(row, context = {}) {
   };
 }
 
+// Baris seksi detail bisa larik 1-elemen ([{...}]) atau objek tunggal ({...})
+// tergantung bentuk respons upstream; keduanya diterima agar merger tak
+// diam-diam kosong (dulu objek tunggal dibuang tetapi enriched=true).
+function firstDetailRow(value) {
+  if (Array.isArray(value)) return value[0] && typeof value[0] === "object" ? value[0] : {};
+  if (value && typeof value === "object") return value;
+  return {};
+}
+
+// Merger enrich: nilai DETAIL menang bila hadir (non-null); bila kosong/rusak,
+// nilai dasar dipertahankan. Selalu kembalikan objek BARU (input tak dimutasi);
+// koordinat hanya diganti sebagai pasangan utuh (lat+lng) agar tak campur aduk.
 export function mergeFullDetailIntoSchool(baseSchool, fullDetailPayload) {
   const data = fullDetailPayload?.data ?? fullDetailPayload ?? {};
-  const sp = Array.isArray(data.sekolah) ? data.sekolah[0] || {} : {};
-  const ptk = Array.isArray(data.ptk) ? data.ptk[0] || {} : {};
-  const rasioSiswa = Array.isArray(data.rasio_siswa) ? data.rasio_siswa[0] || {} : {};
-  const rasioGuru = Array.isArray(data.rasio_siswa_guru) ? data.rasio_siswa_guru[0] || {} : {};
-  const rasioRk = Array.isArray(data.rasio_rombel_ruang_kelas)
-    ? data.rasio_rombel_ruang_kelas[0] || {}
-    : {};
-  const pctGuru = Array.isArray(data.persentase_guru) ? data.persentase_guru[0] || {} : {};
-  const pctRk = Array.isArray(data.persentase_ruang_kelas_layak)
-    ? data.persentase_ruang_kelas_layak[0] || {}
-    : {};
-  const kur = Array.isArray(data.kurikulum) ? data.kurikulum[0] || {} : {};
-  const fotoList = Array.isArray(data.foto_sekolah)
-    ? data.foto_sekolah.map((f) => cleanField(f?.path_file || "")).filter(Boolean)
-    : [];
+  const sp = firstDetailRow(data.sekolah);
+  const ptk = firstDetailRow(data.ptk);
+  const rasioSiswa = firstDetailRow(data.rasio_siswa);
+  const rasioGuru = firstDetailRow(data.rasio_siswa_guru);
+  const rasioRk = firstDetailRow(data.rasio_rombel_ruang_kelas);
+  const pctGuru = firstDetailRow(data.persentase_guru);
+  const pctRk = firstDetailRow(data.persentase_ruang_kelas_layak);
+  const kur = firstDetailRow(data.kurikulum);
+  const fotoRaw = Array.isArray(data.foto_sekolah) ? data.foto_sekolah : [data.foto_sekolah];
+  const fotoList = fotoRaw.map((f) => cleanField(f?.path_file || "")).filter(Boolean);
 
   const provCode = baseSchool.region?.dapodik?.province_code || null;
   const provName = baseSchool.region?.dapodik?.province_name || sp.provinsi || null;
@@ -518,39 +525,45 @@ export class KemendikdasmenAdapter {
 
   async probe() {
     const started = Date.now();
-    const [wilayah, bentuk, nationalCountRes, depokRes, geoProvinces] = await Promise.all([
-      this.fetchPortalWilayah(),
-      this.fetchBentukPendidikan(),
-      this.searchSchoolsPage({ page: 0, size: 1, keyword: "" }),
-      this.searchSchoolsPage({ page: 0, size: 5, kabupatenKota: "Kota Depok" }),
-      this.fetchProvinceGeoJson().catch(() => []),
-    ]);
+    try {
+      const [wilayah, bentuk, nationalCountRes, depokRes, geoProvinces] = await Promise.all([
+        this.fetchPortalWilayah(),
+        this.fetchBentukPendidikan(),
+        this.searchSchoolsPage({ page: 0, size: 1, keyword: "" }),
+        this.searchSchoolsPage({ page: 0, size: 5, kabupatenKota: "Kota Depok" }),
+        this.fetchProvinceGeoJson().catch(() => []),
+      ]);
 
-    const pickedRow =
-      depokRes.rows.find((r) => r.akreditasi === "A") ||
-      depokRes.rows[0] ||
-      nationalCountRes.rows[0] ||
-      null;
+      const pickedRow =
+        depokRes.rows.find((r) => r.akreditasi === "A") ||
+        depokRes.rows[0] ||
+        nationalCountRes.rows[0] ||
+        null;
 
-    const baseSample = pickedRow ? mapSekolahKitaRow(pickedRow) : null;
-    let enrichedSample = baseSample;
-    if (baseSample?.source?.school_id) {
-      const detailPayload = await this.fetchSchoolFullDetail(baseSample.source.school_id);
-      enrichedSample = mergeFullDetailIntoSchool(baseSample, detailPayload);
+      const baseSample = pickedRow ? mapSekolahKitaRow(pickedRow) : null;
+      let enrichedSample = baseSample;
+      if (baseSample?.source?.school_id) {
+        const detailPayload = await this.fetchSchoolFullDetail(baseSample.source.school_id);
+        enrichedSample = mergeFullDetailIntoSchool(baseSample, detailPayload);
+      }
+
+      return {
+        ok: wilayah.provinces.length > 0 && nationalCountRes.total > 0,
+        elapsedMs: Date.now() - started,
+        portalDataUrl: this.portalDataUrl,
+        sekolahKitaUrl: this.sekolahKitaUrl,
+        provincesCount: wilayah.provinces.length,
+        regenciesCount: wilayah.regencies.length,
+        geoProvincesCount: geoProvinces.length,
+        bentukCount: bentuk.length,
+        totalSchoolsAvailable: nationalCountRes.total,
+        depokFilterCount: depokRes.total,
+        sampleSchool: enrichedSample,
+      };
+    } catch (err) {
+      // Probe adalah diagnosis: kegagalan jaringan dilaporkan sebagai ok:false
+      // (seperti probe Dapodik/PDDikti), bukan lemparan yang men-crash CLI.
+      return { ok: false, elapsedMs: Date.now() - started, error: err?.message || String(err) };
     }
-
-    return {
-      ok: wilayah.provinces.length > 0 && nationalCountRes.total > 0,
-      elapsedMs: Date.now() - started,
-      portalDataUrl: this.portalDataUrl,
-      sekolahKitaUrl: this.sekolahKitaUrl,
-      provincesCount: wilayah.provinces.length,
-      regenciesCount: wilayah.regencies.length,
-      geoProvincesCount: geoProvinces.length,
-      bentukCount: bentuk.length,
-      totalSchoolsAvailable: nationalCountRes.total,
-      depokFilterCount: depokRes.total,
-      sampleSchool: enrichedSample,
-    };
   }
 }

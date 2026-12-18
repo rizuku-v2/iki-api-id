@@ -58,9 +58,21 @@ function toNonNegativeInt(value, fallback) {
 }
 
 export function getConfig({ envPath = path.join(ROOT_DIR, ".env"), env = process.env } = {}) {
-  loadEnvFile(envPath, env);
+  // Objek env milik pemanggil tidak boleh dimutasi (bisa frozen atau dipakai
+  // ulang lintas panggilan): .env hanya ditulis ke process.env; env kustom
+  // dibaca lewat salinan gabungan dengan semantik isi-yang-kosong yang sama.
+  let view = env;
+  if (env === process.env) {
+    loadEnvFile(envPath, env);
+  } else {
+    const fileVars = existsSync(envPath) ? parseDotEnv(readFileSync(envPath, "utf8")) : {};
+    view = { ...fileVars };
+    for (const [key, value] of Object.entries(env)) {
+      if (value !== undefined) view[key] = value;
+    }
+  }
   // Kompatibel mundur: dukung prefix baru IKI_ dengan fallback lama NUSADATA_
-  const pick = (ikiKey, legacyKey) => env[ikiKey] ?? env[legacyKey];
+  const pick = (ikiKey, legacyKey) => view[ikiKey] ?? view[legacyKey];
 
   // Nilai spasi-kosong ("   ") itu truthy: tanpa trim, dataDir menjadi direktori
   // bernama spasi dan URL upstream menjadi string kosong (fetch gagal samar).

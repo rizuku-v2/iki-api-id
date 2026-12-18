@@ -193,3 +193,10 @@ jobs:
             sleep 30
           done
           [ -n "$OK" ] || { echo "FATAL: upload rilis prov-$PROVINCE_CODE gagal 3x"; exit 1; }
+          # Jejak sukses: tanpa ini run hijau tak mencatat apa yang terbit.
+          {
+            echo "## Enrich terbit: prov-$PROVINCE_CODE"
+            echo ""
+            echo "- tarball: $(du -h "$TARBALL" | cut -f1) ($(tar -tzf "$TARBALL" | wc -l | tr -d ' ') kab/kota)"
+            echo "- tag: prov-$PROVINCE_CODE · $DATE_STR"
+          } >> "$GITHUB_STEP_SUMMARY"

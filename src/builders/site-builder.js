@@ -28,6 +28,8 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng =
   // Tag eksplisit: shortcut /latest resolve ke rilis TERBARU (prov-*, dump 1 provinsi),
   // bukan tag "latest" (dump nasional penuh). Salah tautan = unduhan 81 KB dikira 32 MB.
   const releaseBase = `https://github.com/${repoSlug}/releases/download/latest`;
+  // Pangkas garis miring akhir agar kanonis/sitemap/placeholder tidak dobel (konsisten dengan rewrite 404).
+  const baseUrl = pagesBaseUrl.replace(/\/+$/, "");
   await ensureDir(path.join(distDir, "assets"));
   await atomicWriteFile(path.join(distDir, "assets", "site.css"), siteCss());
   await atomicWriteFile(path.join(distDir, "assets", "site.js"), siteJs());
@@ -41,10 +43,10 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng =
   } catch (err) {
     // Samarkan path absolut mesin build (dan dist) dari pesan error agar tidak bocor ke log CI.
     const safeMsg = String(err.message || err).split(FONT_SRC).join("assets/fonts/iki-aksara.woff2").split(distDir).join("<dist>");
-    throw new Error(`Font aksara hilang (assets/fonts/iki-aksara.woff2): ${safeMsg}`);
+    throw new Error(`Font aksara hilang (assets/fonts/iki-aksara.woff2): ${safeMsg}`, { cause: err });
   }
   const sitemapUrls = allPages()
-    .map((p) => `  <url><loc>${escAttr(pagesBaseUrl)}/${p.file === "index.html" ? "" : p.file}</loc></url>`)
+    .map((p) => `  <url><loc>${escAttr(baseUrl)}/${p.file === "index.html" ? "" : p.file}</loc></url>`)
     .join("\n");
   await atomicWriteFile(
     path.join(distDir, "sitemap.xml"),
@@ -59,12 +61,12 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng =
       body: page.body,
       head: page.head || "",
       script: page.script || "",
-      pagesBaseUrl,
+      pagesBaseUrl: baseUrl,
       hasPng,
       noindex: extra.noindex === true,
     })
       .replaceAll("__REPO_SLUG__", repoSlug)
-      .replaceAll("__PAGES_BASE_URL__", pagesBaseUrl)
+      .replaceAll("__PAGES_BASE_URL__", baseUrl)
       .replaceAll("__RELEASE_BASE__", releaseBase);
   for (const page of allPages()) {
     await atomicWriteFile(path.join(distDir, page.file), render(page));
@@ -76,7 +78,7 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng =
   for (const page of extraPages()) {
     let html = render(page, { noindex: true });
     if (page.file === "404.html") {
-      const base = escAttr(pagesBaseUrl.replace(/\/+$/, ""));
+      const base = escAttr(baseUrl);
       html = html.split('href="./').join('href="' + base + "/");
       html = html.split('src="./').join('src="' + base + "/");
       html = html.split('register("./sw.js")').join('register("' + base + '/sw.js")');

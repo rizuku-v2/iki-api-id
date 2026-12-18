@@ -71,8 +71,11 @@ export class PddiktiAdapter {
     }
     try {
       return JSON.parse(String(text).replace(/^\uFEFF/, ""));
-    } catch {
-      const err = new Error(`Respons non-JSON dari PDDikti (${path}).`);
+    } catch (parseErr) {
+      // Cuplikan satu baris agar diagnosis tak butuh repro ulang; cause
+      // menyimpan detail sintaks JSON asli.
+      const sample = String(text ?? "").replace(/[\r\n]+/g, " ").slice(0, 160);
+      const err = new Error(`Respons non-JSON dari PDDikti (${path}): ${sample}`, { cause: parseErr });
       err.code = "PDDIKTI_BAD_RESPONSE";
       throw err;
     }

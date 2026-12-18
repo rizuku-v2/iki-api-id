@@ -179,11 +179,20 @@ jobs:
               PROVS=$(derive_provs)
             fi
           fi
+          # Sanitasi sebelum tulis GITHUB_OUTPUT: input dispatch bisa mengandung
+          # newline ("prov\nfoo=bar") yang menyuntik output tak dikenal. Hanya
+          # digit+koma yang lolos; MODE di-whitelist ke dua nilai sah.
+          PROVS=$(printf '%s' "$PROVS" | tr -cd '0-9,')
+          case "$MODE" in
+            national-enriched|national-index) ;;
+            *) echo "FATAL: mode tak dikenal: '$MODE'"; exit 1 ;;
+          esac
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
           echo "provinces=$PROVS" >> "$GITHUB_OUTPUT"
-          echo "Effective: mode=$MODE, $(echo "$PROVS" | tr ',' '\n' | grep -c .) provinsi."
+          echo "Effective: mode=$MODE, $(printf '%s' "$PROVS" | tr ',' '\n' | grep -c .) provinsi."
 
       - name: Overlay enriched provinces dari rilis prov-* (mode national-enriched)
+        id: overlay
         if: ${{ steps.resolve.outputs.mode == 'national-enriched' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -194,6 +203,12 @@ jobs:
           echo "$OVERLAY_PROVS" | tr ',' '\n' | while read -r PROV; do
             PROV="$(echo "$PROV" | tr -d '[:space:]')"
             [ -z "$PROV" ] && continue
+            # Sabuk-pengaman format: token liar tak boleh menjadi nama tag gh.
+            if ! printf '%s' "$PROV" | grep -Eq '^[0-9]{6}$'; then
+              echo "WARN: token provinsi tak valid '$PROV', lewati."
+              echo "$PROV" >> /tmp/enriched-skipped.txt
+              continue
+            fi
             echo "--- Unduh enrich $PROV dari tag prov-$PROV ---"
             # Retry 3x: unduhan bisa gagal/korup bila bersamaan dengan upload ulang
             # enrich-rolling provinsi yang sama (--clobber). Gagal 3x = lewati eksplisit.
@@ -229,17 +244,34 @@ jobs:
           # Sekolah baru upstream dipertahankan, sekolah tutup tetap hilang.
           node scripts/overlay-enriched.mjs --fresh data/raw/schools/regencies --enriched /tmp/enriched
           ls data/raw/schools/regencies | wc -l
+          # Jejak hitung untuk gate parsial di step berikut (loop pipa = subshell,
+          # jadi hitung ulang dari file, bukan variabel).
+          SKIPPED_OUT=$(wc -l < /tmp/enriched-skipped.txt 2>/dev/null | tr -d ' ' || true)
+          echo "skipped=${SKIPPED_OUT:-0}" >> "$GITHUB_OUTPUT"
+          echo "Overlay selesai: skipped=${SKIPPED_OUT:-0} provinsi."
 
-      - name: Gagalkan build bila overlay GPS kosong total (anti-degradasi diam)
+      - name: Gagalkan build bila overlay GPS kosong total / parsial berat
         if: ${{ steps.resolve.outputs.mode == 'national-enriched' }}
+        env:
+          OVERLAY_SKIPPED: ${{ steps.overlay.outputs.skipped }}
         run: |
           # Quality gate (floor geo_indexed_schools=1) tidak menangkap GPS hilang:
           # tanpa guard ini, semua prov-* gagal unduh tetap deploy "hijau" tanpa GPS.
           # Total loss berarti mode salah; pakai national-index bila tanpa-GPS disengaja.
+          # Perbandingan numerik (-eq): keluaran wc -l boleh diawali spasi (BSD/macOS).
           COUNT=$(ls /tmp/enriched/*.json 2>/dev/null | wc -l)
           echo "File enrich ter-overlay: $COUNT"
-          if [ "$COUNT" = "0" ]; then
+          if [ "$COUNT" -eq 0 ]; then
             echo "FATAL: mode national-enriched tanpa satu pun file enrich (semua prov-* gagal 3x?)."
+            exit 1
+          fi
+          # Ambang parsial: >3 provinsi tanpa GPS = gagal. Satu provinsi tanpa GPS
+          # adalah regresi data seprovinsi; 1-3 masih lolos dengan peringatan
+          # summary, selebihnya menandakan kegagalan sistemik (mode salah, API
+          # down) dan build harus gagal tertutup, bukan deploy kotor.
+          SKIPPED_N="${OVERLAY_SKIPPED:-0}"
+          if [ "$SKIPPED_N" -gt 3 ]; then
+            echo "FATAL: $SKIPPED_N provinsi tanpa GPS (ambang maks 3): $(tr '\n' ' ' < /tmp/enriched-skipped.txt)"
             exit 1
           fi
 
@@ -271,6 +303,18 @@ jobs:
         with:
           path: data/baselines
           key: iki-api-baseline-${{ github.run_id }}
+
+      - name: Unggah bukti debug bila build gagal (tanpa scrape ulang)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: debug-build-${{ github.run_id }}
+          path: |
+            dist/v1/quality-report.json
+            dist/v1/anomalies-sample.json
+            logs/probe-2026-apis.json
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Prepare lean GitHub Pages bundle (exclude heavy .gz releases)
         run: |
@@ -373,6 +417,19 @@ jobs:
             echo "WARN: $PURGE_FAIL entry file gagal purge, jsDelivr bisa campur versi sampai cache kedaluwarsa." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Simpan salinan rilis untuk pemulihan manual (best-effort)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dist-releases-${{ github.run_id }}
+          path: dist/releases
+          if-no-files-found: error
+          retention-days: 3
+        # Best-effort: salinan penyelamat tak boleh menggagalkan deploy hijau.
+        # Bila step Publish di bawah gagal 3x, unduh artefak ini lalu:
+        #   gh release upload latest dist-releases/* --clobber
+        # tanpa scrape ulang berjam-jam.
+        continue-on-error: true
+
       - name: Publish validated datasets & SHA256SUMS to GitHub Releases (latest)
         if: ${{ github.event_name == 'schedule' || inputs.publish_release == true }}
         env:
@@ -404,3 +461,25 @@ jobs:
             sleep 30
           done
           [ -n "$OK" ] || { echo "FATAL: upload rilis latest gagal 3x"; exit 1; }
+
+      - name: Ringkasan deploy ke summary (angka + konteks sukses)
+        env:
+          EFFECTIVE_MODE: ${{ steps.resolve.outputs.mode }}
+          OVERLAY_SKIPPED: ${{ steps.overlay.outputs.skipped }}
+        run: |
+          node -e "
+          const fs=require('fs');
+          const q=JSON.parse(fs.readFileSync('dist/v1/quality-report.json','utf8'));
+          const s=q?.schools??{}, w=q?.wilayah_geojson?.totals??{}, m=q?.modules?.totals??{};
+          const lines=[
+            '## Ringkasan sync nasional '+new Date().toISOString().slice(0,10),
+            '',
+            '- mode: '+(process.env.EFFECTIVE_MODE||'(tak diketahui)')+' · overlay skipped: '+(process.env.EFFECTIVE_MODE==='national-enriched'?(process.env.OVERLAY_SKIPPED||'0')+' provinsi':'n/a'),
+            '- sekolah: '+(s.valid??'?')+'/'+(s.total??'?')+' valid ('+(s.validity_rate_pct??'?')+'%)',
+            '- wilayah: '+(w.provinces??'?')+' prov · '+(w.regencies??'?')+' kab/kota · GeoJSON '+(w.geojson_provinces??'?')+'/'+(w.geojson_regencies??'?'),
+            '- modul: '+(m.universities??'?')+' kampus · '+(m.villages??'?')+' desa · '+(m.postal_codes??'?')+' kodepos · GPS '+(m.geo_indexed_schools??'?')+' sekolah',
+            '- overall: '+(q.overall_status??q.overall??'?'),
+          ];
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n')+'\n');
+          console.log(lines.join('\n'));
+          "

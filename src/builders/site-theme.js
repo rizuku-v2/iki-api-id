@@ -288,7 +288,7 @@ export function siteCss() {
     "@media (max-width: 900px) { .site-nav { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); } }",
     ".tbl-wrap table.tbl { min-width: 620px; }",
     "@media print { .site-header, .site-footer, .skip, .console-meta, .copybtn, .form-row > .btn { display: none !important; } body { background: #fff; color: #000; } .bleed, .hero-dark { margin-inline: 0; } .card, .console, .ledger { break-inside: avoid; border-color: #999; } a { color: #000; text-decoration: underline; } pre { max-height: none; } #map { break-inside: avoid; } .tbl-wrap { overflow: visible; border: 0; } .tbl-wrap table.tbl { min-width: 0; } }",
-  ].join("\n");
+  ].join("\n") + "\n";
 }
 
 export function siteJs() {
@@ -309,7 +309,13 @@ export function siteJs() {
     "  }",
     "  async function getJSON(url) {",
     "    const timeoutSignal = (typeof AbortSignal.timeout === 'function') ? AbortSignal.timeout(20000) : undefined;",
-    "    const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: timeoutSignal });",
+    "    let res;",
+    "    try {",
+    "      res = await fetch(url, { headers: { Accept: 'application/json' }, signal: timeoutSignal });",
+    "    } catch (e) {",
+    "      if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) throw new Error('Waktu habis (20 detik) untuk ' + url);",
+    "      throw e;",
+    "    }",
     "    if (!res.ok) throw new Error('HTTP ' + res.status + ' untuk ' + url);",
     "    return res.json();",
     "  }",
@@ -404,7 +410,7 @@ export function siteJs() {
     "  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);",
     "  else boot();",
     "})();",
-  ].join("\n");
+  ].join("\n") + "\n";
 }
 
 // Escape sisi-build untuk konteks atribut HTML dan teks XML (kanonis, OG, sitemap).
@@ -414,6 +420,7 @@ export function escAttr(v) {
 }
 
 export function shell({ page, title, desc, body, head = "", script = "", pagesBaseUrl, hasPng = false, noindex = false }) {
+  const base = String(pagesBaseUrl ?? "").replace(/\/+$/, "");
   const nav = SITE_NAV.map(([href, label, key]) =>
     '<a href="./' + href + '" data-nav="' + key + '">' + label + "</a>"
   ).join("");
@@ -430,13 +437,13 @@ export function shell({ page, title, desc, body, head = "", script = "", pagesBa
       : '') +
     '  <link rel="preconnect" href="https://github.com" />\n' +
     '  <link rel="preconnect" href="https://api.github.com" />\n' +
-    '  <link rel="canonical" href="' + escAttr(pagesBaseUrl + (page === "index.html" ? "/" : "/" + page)) + '" />\n' +
+    '  <link rel="canonical" href="' + escAttr(base + (page === "index.html" ? "/" : "/" + page)) + '" />\n' +
     '  <meta property="og:type" content="website" />\n' +
     '  <meta property="og:site_name" content="IkiApi" />\n' +
     '  <meta property="og:title" content="' + escAttr(title) + '" />\n' +
     '  <meta property="og:description" content="' + escAttr(desc) + '" />\n' +
-    '  <meta property="og:url" content="' + escAttr(pagesBaseUrl + (page === "index.html" ? "/" : "/" + page)) + '" />\n' +
-    '  <meta property="og:image" content="' + escAttr(pagesBaseUrl + (hasPng ? '/icon-512.png' : '/icon-512.svg')) + '" />\n' +
+    '  <meta property="og:url" content="' + escAttr(base + (page === "index.html" ? "/" : "/" + page)) + '" />\n' +
+    '  <meta property="og:image" content="' + escAttr(base + (hasPng ? '/icon-512.png' : '/icon-512.svg')) + '" />\n' +
     '  <meta property="og:image:width" content="512" />\n' +
     '  <meta property="og:image:height" content="512" />\n' +
     '  <meta property="og:image:alt" content="Logo IkiApi" />\n' +
