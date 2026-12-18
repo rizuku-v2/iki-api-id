@@ -157,24 +157,41 @@ const AKSARA_IKI = "ꦲꦶꦏꦶ";
 const ICON_FONT_STACK = "'Javanese Text','Noto Sans Javanese','Noto Serif Javanese',sans-serif";
 
 function buildIconSvg(kind) {
-  // Maskable wajib full-bleed (tanpa transparan); glyph di zona aman tengah 66%.
-  const fullBleed = kind === "maskable";
-  const fontSize = kind === "favicon" ? 30 : fullBleed ? 150 : 200;
+  // Maskable + apple wajib full-bleed (tanpa transparan); glyph di zona aman tengah 66%.
+  // Apple merender sudut transparan jadi hitam, jadi apple = kotak penuh radius 0.
+  const fullBleed = kind === "maskable" || kind === "apple";
+  const fontSize = kind === "favicon" ? 30 : kind === "maskable" ? 150 : 200;
   const size = kind === "favicon" ? 64 : 512;
   const vb = kind === "favicon" ? "0 0 64 64" : "0 0 512 512";
   const radius = kind === "favicon" ? 14 : fullBleed ? 0 : 112;
-  const stripeH = kind === "favicon" ? 8 : fullBleed ? 0 : 64;
+  const stripeH = kind === "favicon" ? 8 : kind === "maskable" ? 0 : 64;
   const stripe = stripeH > 0
     ? `<rect x="0" y="${size - stripeH}" width="${size}" height="${stripeH}" fill="#FFFFFF" opacity="0.92"/>`
     : `<rect x="0" y="${size * 0.78}" width="${size}" height="${size * 0.08}" fill="#FFFFFF" opacity="0.92"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" role="img" aria-label="IkiApi: iki berarti ini, API penarik data Indonesia">` +
-    `<rect x="0" y="0" width="${size}" height="${size}" rx="${radius}" fill="#B91C1C"/>` +
-    stripe +
+  // Stripe di-clip ke rounded rect: tanpa ini strip putih keluar dari sudut ikon.
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${vb}" role="img" aria-label="IkiApi: iki berarti ini, API penarik data Indonesia">` +
+    `<defs><clipPath id="ikiclip"><rect x="0" y="0" width="${size}" height="${size}" rx="${radius}"/></clipPath></defs>` +
+    `<g clip-path="url(#ikiclip)"><rect x="0" y="0" width="${size}" height="${size}" fill="#B91C1C"/>${stripe}</g>` +
     `<text x="50%" y="${kind === "favicon" ? "58%" : "52%"}" text-anchor="middle" dominant-baseline="middle" font-family="${ICON_FONT_STACK}" font-size="${fontSize}" font-weight="700" fill="#FFFFFF">${AKSARA_IKI}</text>` +
     `</svg>`;
 }
 
-function buildWebManifest() {
+function buildWebManifest(hasPng = false) {
+  // PNG diutamakan bila ada (instalasi PWA + iOS mengabaikan SVG).
+  const icons = hasPng
+    ? [
+        { src: "./icon-192.png", sizes: "192x192", type: "image/png" },
+        { src: "./icon-512.png", sizes: "512x512", type: "image/png" },
+        { src: "./icon-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        { src: "./favicon.svg", sizes: "any", type: "image/svg+xml" },
+      ]
+    : [
+        { src: "./favicon.svg", sizes: "any", type: "image/svg+xml" },
+        { src: "./icon-192.svg", sizes: "192x192", type: "image/svg+xml" },
+        { src: "./icon-512.svg", sizes: "512x512", type: "image/svg+xml" },
+        { src: "./icon-maskable.svg", sizes: "512x512", type: "image/svg+xml", purpose: "maskable" },
+        { src: "./apple-touch-icon.svg", sizes: "180x180", type: "image/svg+xml" },
+      ];
   return {
     name: "IkiApi: Pangkalan Data Indonesia (Sekolah, Wilayah, Desa, Peta, Analitik)",
     short_name: "IkiApi",
@@ -186,17 +203,17 @@ function buildWebManifest() {
     background_color: "#0d1117",
     theme_color: "#0d1117",
     lang: "id",
-    icons: [
-      { src: "./favicon.svg", sizes: "any", type: "image/svg+xml" },
-      { src: "./icon-192.svg", sizes: "192x192", type: "image/svg+xml" },
-      { src: "./icon-512.svg", sizes: "512x512", type: "image/svg+xml" },
-      { src: "./icon-maskable.svg", sizes: "512x512", type: "image/svg+xml", purpose: "maskable" },
-      { src: "./apple-touch-icon.svg", sizes: "180x180", type: "image/svg+xml" },
-    ],
+    icons,
   };
 }
 
-function buildServiceWorker(versionStamp) {
+function buildServiceWorker(versionStamp, hasPng = false) {
+  const pngAssets = hasPng
+    ? `,
+  "./icon-192.png",
+  "./icon-512.png",
+  "./apple-touch-icon.png"`
+    : "";
   return `const CACHE_NAME = "iki-api-studio-${versionStamp}";
 const CORE_ASSETS = [
   "./",
@@ -209,11 +226,13 @@ const CORE_ASSETS = [
   "./kualitas.html",
   "./unduh.html",
   "./sumber.html",
+  "./offline.html",
   "./assets/site.css",
   "./assets/site.js",
+  "./assets/fonts/iki-aksara.woff2",
   "./manifest.webmanifest",
   "./openapi.json",
-  "./favicon.svg",
+  "./favicon.svg"${pngAssets},
   "./sdk/iki-api.mjs",
   "./widgets/iki-api-widgets.mjs"
 ];
@@ -257,6 +276,24 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   if (isNeverCached(url.pathname)) return;
+
+  // Navigasi luring: network dulu, gagal = cache halaman, terakhir offline.html.
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(event.request).then((hit) => hit || caches.match("./offline.html"))
+        )
+    );
+    return;
+  }
 
   // Network-first for metadata/catalog, stale-while-revalidate for static shards & geojson
   const isFreshMeta = url.pathname.endsWith("/catalog.json") || url.pathname.endsWith("/quality-report.json");
@@ -306,24 +343,36 @@ export async function buildDocsSite({
 
   const catalog = await readJsonSafe(path.join(distDir, "v1", "catalog.json"), null);
   const openApiSpec = buildOpenApiSpec(catalog, pagesBaseUrl);
-  const { files: pageFiles } = await buildSitePages({ distDir, repoSlug, pagesBaseUrl });
-  const manifest = buildWebManifest();
+
+  // SVG dulu (sumber render PNG), lalu PNG bila resvg terinstal.
+  // Tanpa npm ci: lanjut SVG-only agar build inti tetap zero-dependency.
+  await atomicWriteFile(path.join(distDir, "favicon.svg"), buildIconSvg("favicon"));
+  await atomicWriteFile(path.join(distDir, "icon-192.svg"), buildIconSvg("icon"));
+  await atomicWriteFile(path.join(distDir, "icon-512.svg"), buildIconSvg("icon"));
+  await atomicWriteFile(path.join(distDir, "icon-maskable.svg"), buildIconSvg("maskable"));
+  await atomicWriteFile(path.join(distDir, "apple-touch-icon.svg"), buildIconSvg("apple"));
+  let pngFiles = [];
+  try {
+    const { buildPngIcons } = await import("../../scripts/build-icons.mjs");
+    ({ files: pngFiles } = await buildPngIcons({ distDir, logger: logger ? logger.child("icons") : null }));
+  } catch (err) {
+    logger?.warn(`Ikon PNG dilewati (${err.code === "ERR_MODULE_NOT_FOUND" ? "jalankan npm ci untuk @resvg/resvg-js" : err.message}). Lanjut SVG-only.`);
+  }
+  const hasPng = pngFiles.length > 0;
+
+  const { files: pageFiles } = await buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng });
+  const manifest = buildWebManifest(hasPng);
   const versionStamp = (catalog?.generated_at || new Date().toISOString()).replace(/[^0-9]/g, "").slice(0, 12);
-  const swCode = buildServiceWorker(versionStamp);
+  const swCode = buildServiceWorker(versionStamp, hasPng);
 
   await writeJsonAtomic(path.join(distDir, "openapi.json"), openApiSpec, { pretty: true });
   await writeJsonAtomic(path.join(distDir, "manifest.webmanifest"), manifest, { pretty: true });
   await atomicWriteFile(path.join(distDir, "sw.js"), swCode);
   await atomicWriteFile(path.join(distDir, ".nojekyll"), "");
-  await atomicWriteFile(path.join(distDir, "favicon.svg"), buildIconSvg("favicon"));
-  await atomicWriteFile(path.join(distDir, "icon-192.svg"), buildIconSvg("icon"));
-  await atomicWriteFile(path.join(distDir, "icon-512.svg"), buildIconSvg("icon"));
-  await atomicWriteFile(path.join(distDir, "icon-maskable.svg"), buildIconSvg("maskable"));
-  await atomicWriteFile(path.join(distDir, "apple-touch-icon.svg"), buildIconSvg("icon"));
   await atomicWriteFile(path.join(distDir, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${pagesBaseUrl}/sitemap.xml\n`);
 
-  logger?.info("IkiApi multi-halaman PWA (9 halaman, openapi.json, manifest.webmanifest, sw.js, ikon aksara Jawa) selesai dibuat.");
+  logger?.info(`IkiApi multi-halaman PWA (9 halaman + 404/offline, openapi.json, manifest.webmanifest, sw.js, ikon aksara Jawa${hasPng ? " + PNG" : " SVG-only"}) selesai dibuat.`);
   return {
-    files: [...pageFiles, "openapi.json", "manifest.webmanifest", "sw.js", ".nojekyll", "favicon.svg", "icon-192.svg", "icon-512.svg", "icon-maskable.svg", "apple-touch-icon.svg", "robots.txt"],
+    files: [...pageFiles, ...pngFiles, "openapi.json", "manifest.webmanifest", "sw.js", ".nojekyll", "favicon.svg", "icon-192.svg", "icon-512.svg", "icon-maskable.svg", "apple-touch-icon.svg", "robots.txt"],
   };
 }

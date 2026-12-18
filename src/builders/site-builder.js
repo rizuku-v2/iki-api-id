@@ -1,10 +1,19 @@
 // Orkestrator situs multi-halaman IkiApi: 9 halaman + aset bersama.
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { atomicWriteFile, ensureDir } from "../core/fs-utils.js";
 import { shell, siteCss, siteJs } from "./site-theme.js";
-import { allPages } from "./site-pages.js";
+import { allPages, extraPages } from "./site-pages.js";
 
-export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl }) {
+const FONT_SRC = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "assets",
+  "fonts",
+  "iki-aksara.woff2"
+);
+
+export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl, hasPng = false }) {
   if (!distDir || !repoSlug || !pagesBaseUrl) {
     throw new Error("distDir, repoSlug, dan pagesBaseUrl wajib diisi untuk buildSitePages.");
   }
@@ -13,6 +22,15 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl }) {
   await atomicWriteFile(path.join(distDir, "assets", "site.css"), siteCss());
   await atomicWriteFile(path.join(distDir, "assets", "site.js"), siteJs());
   const files = ["assets/site.css", "assets/site.js"];
+  // Subset aksara 1,5 KB: brand ꦲꦶꦏꦶ tampil di OS tanpa font Jawa.
+  try {
+    const { copyFile } = await import("node:fs/promises");
+    await ensureDir(path.join(distDir, "assets", "fonts"));
+    await copyFile(FONT_SRC, path.join(distDir, "assets", "fonts", "iki-aksara.woff2"));
+    files.push("assets/fonts/iki-aksara.woff2");
+  } catch (err) {
+    throw new Error(`Font aksara hilang (${FONT_SRC}): ${err.message}`);
+  }
   const sitemapUrls = allPages()
     .map((p) => `  <url><loc>${pagesBaseUrl}/${p.file === "index.html" ? "" : p.file}</loc></url>`)
     .join("\n");
@@ -21,8 +39,8 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl }) {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`
   );
   files.push("sitemap.xml");
-  for (const page of allPages()) {
-    const html = shell({
+  const render = (page) =>
+    shell({
       page: page.file,
       title: page.title,
       desc: page.desc,
@@ -30,11 +48,18 @@ export async function buildSitePages({ distDir, repoSlug, pagesBaseUrl }) {
       head: page.head || "",
       script: page.script || "",
       pagesBaseUrl,
+      hasPng,
     })
       .replaceAll("__REPO_SLUG__", repoSlug)
       .replaceAll("__PAGES_BASE_URL__", pagesBaseUrl)
       .replaceAll("__RELEASE_BASE__", releaseBase);
-    await atomicWriteFile(path.join(distDir, page.file), html);
+  for (const page of allPages()) {
+    await atomicWriteFile(path.join(distDir, page.file), render(page));
+    files.push(page.file);
+  }
+  // 404 + offline: di luar sitemap/nav, tapi ikut tema + cache SW.
+  for (const page of extraPages()) {
+    await atomicWriteFile(path.join(distDir, page.file), render(page));
     files.push(page.file);
   }
   return { files };

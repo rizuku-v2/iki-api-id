@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
+import vm from "node:vm";
 import { HttpClient } from "../src/core/http-client.js";
 import { CheckpointManager } from "../src/core/checkpoint.js";
 import { readJsonSafe, writeJsonAtomic } from "../src/core/fs-utils.js";
@@ -44,6 +45,76 @@ test("openapi: path REST dinamis scoped ke Self-Host (bukan Pages statis)", asyn
     // Path statis tetap warisi servers global (Pages + jsDelivr + self-host).
     assert.ok(!("servers" in (openapi.paths["/v1/catalog.json"]?.get || {})));
     assert.equal(openapi.paths["/v1/catalog.json"].get.responses["200"].description, "JSON catalog");
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("buildDocsSite: 404/offline + ikon PNG + font aksara + SW fallback", async () => {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "iki-api-docs-x-"));
+  try {
+    await writeJsonAtomic(path.join(tmpDir, "v1", "catalog.json"), {
+      name: "IkiApi Validated Open API",
+      generated_at: "2026-12-03T12:00:00.000Z",
+      modules: {},
+    });
+    const res = await buildDocsSite({ distDir: tmpDir });
+
+    // Extra pages: tema penuh, di luar sitemap.
+    for (const f of ["404.html", "offline.html"]) {
+      const html = await readFile(path.join(tmpDir, f), "utf8");
+      assert.ok(html.includes("site-header"), `header ${f}`);
+      assert.ok(html.includes("site-footer"), `footer ${f}`);
+      assert.equal(html.match(/data-nav="/g)?.length, 9, `nav ${f}`);
+      assert.ok(!html.includes("__REPO_SLUG__") && !html.includes("__PAGES_BASE_URL__"), `placeholder ${f}`);
+      assert.ok(!html.includes("—") && !html.includes("–"), `dash ${f}`);
+      assert.ok(res.files.includes(f), `files ${f}`);
+      for (const m of html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)) {
+        new vm.Script(m[1], { filename: f });
+      }
+    }
+    const sitemap = await readFile(path.join(tmpDir, "sitemap.xml"), "utf8");
+    assert.ok(!sitemap.includes("404.html") && !sitemap.includes("offline.html"), "extras di luar sitemap");
+    const offline = await readFile(path.join(tmpDir, "offline.html"), "utf8");
+    assert.ok(offline.includes("btn-retry") && offline.includes("addEventListener('online'"), "logika retry offline");
+
+    // Font aksara selalu dibundel (brand anti-tofu di OS tanpa font Jawa).
+    const fontBuf = await readFile(path.join(tmpDir, "assets", "fonts", "iki-aksara.woff2"));
+    assert.equal(fontBuf.subarray(0, 4).toString(), "wOF2");
+    assert.ok(res.files.includes("assets/fonts/iki-aksara.woff2"));
+    const css = await readFile(path.join(tmpDir, "assets", "site.css"), "utf8");
+    assert.ok(css.includes("@font-face") && css.includes("IkiAksara"));
+
+    // SW: fallback navigasi luring + font + halaman offline di-cache.
+    const sw = await readFile(path.join(tmpDir, "sw.js"), "utf8");
+    assert.ok(sw.includes('mode === "navigate"'), "navigate fallback");
+    assert.ok(sw.includes("./offline.html"), "offline precache");
+    assert.ok(sw.includes("./assets/fonts/iki-aksara.woff2"), "font precache");
+
+    // Ikon PNG bila resvg terinstal, else fallback SVG (nol-dep).
+    let hasResvg = false;
+    try {
+      await import("@resvg/resvg-js");
+      hasResvg = true;
+    } catch {
+      hasResvg = false;
+    }
+    const manifest = await readJsonSafe(path.join(tmpDir, "manifest.webmanifest"));
+    const index = await readFile(path.join(tmpDir, "index.html"), "utf8");
+    if (hasResvg) {
+      for (const f of ["icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png"]) {
+        const buf = await readFile(path.join(tmpDir, f));
+        assert.equal(buf.subarray(1, 4).toString(), "PNG", `magic ${f}`);
+        assert.ok(res.files.includes(f), `files ${f}`);
+      }
+      assert.ok(manifest.icons.some((i) => i.src === "./icon-512.png"), "manifest png");
+      assert.ok(index.includes("apple-touch-icon.png"), "head png");
+      assert.ok(index.includes("/icon-512.png"), "og:image png");
+      assert.ok(sw.includes("./icon-192.png"), "sw png");
+    } else {
+      assert.ok(manifest.icons.some((i) => i.src === "./icon-512.svg"), "manifest svg fallback");
+      assert.ok(index.includes("apple-touch-icon.svg"), "head svg fallback");
+    }
   } finally {
     await rm(tmpDir, { recursive: true, force: true });
   }

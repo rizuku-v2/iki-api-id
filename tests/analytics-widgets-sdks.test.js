@@ -7,7 +7,25 @@ import { readJsonSafe, writeGzipLinesAtomic, writeJsonAtomic } from "../src/core
 import { buildAnalyticsApi } from "../src/builders/analytics-builder.js";
 import { buildSearchAndSdk } from "../src/builders/search-builder.js";
 import { buildDocsSite } from "../src/builders/docs-builder.js";
-import { resolveClientIp, safeKeyEqual, startIkiApiServer } from "../src/server/api-server.js";
+import { SlidingWindowLimiter, resolveClientIp, safeKeyEqual, startIkiApiServer } from "../src/server/api-server.js";
+
+test("limiter: Retry-After presisi + eviksi bucket basi dulu", () => {
+  const lim = new SlidingWindowLimiter({ windowMs: 60000, maxRequests: 2 });
+  assert.equal(lim.check("1.1.1.1").allowed, true);
+  assert.equal(lim.check("1.1.1.1").allowed, true);
+  const blocked = lim.check("1.1.1.1");
+  assert.equal(blocked.allowed, false);
+  // Baru saja menghabiskan kuota: tunggu ~60 dtk, bukan default mentah bila logika berubah.
+  assert.ok(blocked.retryAfterSec >= 59 && blocked.retryAfterSec <= 60, `retryAfter=${blocked.retryAfterSec}`);
+
+  // Eviksi: bucket basi (semua hit kedaluwarsa) dihapus dulu, penyerang aktif dipertahankan.
+  const now = Date.now();
+  lim.buckets.set("basi", [now - 61000, now - 62000]);
+  lim.buckets.set("aktif", [now - 1000, now - 2000]);
+  lim.evictStaleBucket(now);
+  assert.equal(lim.buckets.has("basi"), false);
+  assert.equal(lim.buckets.has("aktif"), true);
+});
 
 test("server: XFF hanya dari proxy privat, kunci timing-safe", async () => {
   const req = (ip, xff) => ({ socket: { remoteAddress: ip }, headers: xff ? { "x-forwarded-for": xff } : {} });

@@ -86,7 +86,7 @@ export class IkiApiClient {
     this.maxCacheEntries =
       typeof options === "object" && Number.isInteger(options.maxCacheEntries)
         ? Math.max(10, options.maxCacheEntries)
-        : 150;
+        : 120;
     // Batas waktu per request, selaras SDK Python/PHP (15 detik). 0/negatif = tanpa batas.
     this.timeoutMs =
       typeof options === "object" && Number.isFinite(options.timeoutMs)

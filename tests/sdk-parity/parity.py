@@ -178,6 +178,44 @@ def main():
           and (nres["data"][0].get("npsn") if nres["data"] else None) == n["input"],
           f"got {nres['meta']}")
 
+    # JSON racun + timeout: harus IkiApiError bertipe, bukan ValueError/mentah.
+    import urllib.request
+    real_urlopen = urllib.request.urlopen
+
+    class _FakeResp:
+        def __init__(self, payload: bytes):
+            self._payload = payload
+        def read(self):
+            return self._payload
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    urllib.request.urlopen = lambda req, timeout=None: _FakeResp(b"<html>bukan json</html>")
+    try:
+        sdk.IkiApiClient(base_url="https://uji.local").fetch_json("/v1/catalog.json", use_cache=False)
+        check("json racun bertipe", False, "tidak melempar")
+    except sdk.IkiApiError as exc:
+        check("json racun bertipe", "Invalid JSON" in str(exc), str(exc)[:80])
+    except Exception as exc:  # noqa: BLE001 - justru yang diuji: bukan tipe mentah
+        check("json racun bertipe", False, f"tipe mentah {type(exc).__name__}")
+    finally:
+        urllib.request.urlopen = real_urlopen
+
+    def _boom(req, timeout=None):
+        raise TimeoutError("timed out")
+    urllib.request.urlopen = _boom
+    try:
+        sdk.IkiApiClient(base_url="https://uji.local").fetch_json("/v1/catalog.json", use_cache=False)
+        check("timeout bertipe", False, "tidak melempar")
+    except sdk.IkiApiError as exc:
+        check("timeout bertipe", "Timeout" in str(exc), str(exc)[:80])
+    except Exception as exc:  # noqa: BLE001
+        check("timeout bertipe", False, f"tipe mentah {type(exc).__name__}")
+    finally:
+        urllib.request.urlopen = real_urlopen
+
     print(f"\n{len(FAILURES)} gagal" if FAILURES else "\nSemua paritas Python lolos.")
     return 1 if FAILURES else 0
 

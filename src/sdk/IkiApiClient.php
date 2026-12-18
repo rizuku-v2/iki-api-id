@@ -16,15 +16,18 @@ class IkiApiClient
 {
     private string $baseUrl;
     private int $timeoutSec;
+    private int $maxCacheEntries;
     /** @var array<string, mixed> */
     private array $cache = [];
 
     public function __construct(
         string $baseUrl = 'https://rizuku-v2.github.io/iki-api-id',
-        int $timeoutSec = 15
+        int $timeoutSec = 15,
+        int $maxCacheEntries = 120
     ) {
         $this->baseUrl = rtrim($baseUrl, '/');
         $this->timeoutSec = max(1, $timeoutSec);
+        $this->maxCacheEntries = max(10, $maxCacheEntries);
     }
 
     public function clearCache(): void
@@ -49,17 +52,13 @@ class IkiApiClient
     }
 
     /**
-     * @return mixed
+     * Transport mentah (body + status). Protected agar subclass/mock dapat
+     * menguji jalur decode tanpa network.
+     *
+     * @return array{0: string, 1: int}
      */
-    public function fetchJson(string $relativePath, bool $useCache = true)
+    protected function fetchRaw(string $url): array
     {
-        $clean = str_starts_with($relativePath, '/') ? $relativePath : '/' . $relativePath;
-        $url = $this->baseUrl . $clean;
-
-        if ($useCache && array_key_exists($url, $this->cache)) {
-            return $this->cache[$url];
-        }
-
         $context = stream_context_create([
             'http' => [
                 'method' => 'GET',
@@ -78,6 +77,22 @@ class IkiApiClient
         if (isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $m)) {
             $statusCode = (int) $m[1];
         }
+        return [$raw, $statusCode];
+    }
+
+    /**
+     * @return mixed
+     */
+    public function fetchJson(string $relativePath, bool $useCache = true)
+    {
+        $clean = str_starts_with($relativePath, '/') ? $relativePath : '/' . $relativePath;
+        $url = $this->baseUrl . $clean;
+
+        if ($useCache && array_key_exists($url, $this->cache)) {
+            return $this->cache[$url];
+        }
+
+        [$raw, $statusCode] = $this->fetchRaw($url);
 
         if ($statusCode === 404) {
             return null;
@@ -86,9 +101,14 @@ class IkiApiClient
             throw new IkiApiException("HTTP {$statusCode} pada {$clean}");
         }
 
-        $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+        try {
+            $decoded = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            // Selaras JS/Python: JSON racun = IkiApiException, bukan JsonException mentah.
+            throw new IkiApiException("Invalid JSON pada {$clean}: {$e->getMessage()}");
+        }
         if ($useCache) {
-            if (count($this->cache) >= 120) {
+            if (count($this->cache) >= $this->maxCacheEntries) {
                 array_shift($this->cache);
             }
             $this->cache[$url] = $decoded;

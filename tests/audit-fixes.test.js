@@ -7,6 +7,17 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { buildValidationAndQuality } from "../src/builders/quality-builder.js";
 import { buildDiffAndChangelog } from "../src/builders/diff-builder.js";
 
+test("User-Agent scraper/SDK selaras versi mayor.minor paket (anti-drift)", async () => {
+  const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  const mm = pkg.version.split(".").slice(0, 2).join(".");
+  const httpSrc = await readFile(new URL("../src/core/http-client.js", import.meta.url), "utf8");
+  const pySrc = await readFile(new URL("../src/sdk/iki-api.py", import.meta.url), "utf8");
+  const phpSrc = await readFile(new URL("../src/sdk/IkiApiClient.php", import.meta.url), "utf8");
+  assert.ok(httpSrc.includes(`IkiApiBot/${mm} `), "UA http-client");
+  assert.ok(pySrc.includes(`IkiApiPythonSDK/${mm} `), "UA python");
+  assert.ok(phpSrc.includes(`IkiApiPHPSDK/${mm}`), "UA php");
+});
+
 test("Quality gate: modul hilang menahan passed; lengkap meloloskan", async () => {
   const tmp = await mkdtemp(path.join(os.tmpdir(), "iki-api-qmod-"));
   try {

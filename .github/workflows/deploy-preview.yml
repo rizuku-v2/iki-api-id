@@ -27,6 +27,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "26"
+          cache: "npm"
+
+      - name: Install devDependencies (ikon PNG via resvg)
+        run: npm ci
 
       - name: Restore sample raw (offline, tanpa scrape upstream)
         run: |
@@ -45,9 +49,14 @@ jobs:
       - name: Smoke test studio & artefak
         run: |
           test -f dist/index.html
-          for p in sekolah wilayah kampus peta analitik kualitas unduh sumber; do test -f dist/$p.html; done
+          for p in sekolah wilayah kampus peta analitik kualitas unduh sumber 404 offline; do test -f dist/$p.html; done
           test -f dist/assets/site.css
           test -f dist/assets/site.js
+          test -f dist/assets/fonts/iki-aksara.woff2
+          test -f dist/icon-192.png
+          test -f dist/icon-512.png
+          test -f dist/icon-maskable.png
+          test -f dist/apple-touch-icon.png
           test -f dist/manifest.webmanifest
           test -f dist/sw.js
           test -f dist/openapi.json

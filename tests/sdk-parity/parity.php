@@ -50,6 +50,23 @@ function readBaseUrl(IkiApiClient $c): string
     return $prop->getValue($c);
 }
 
+class PoisonRawClient extends IkiApiClient
+{
+    protected function fetchRaw(string $url): array
+    {
+        return ['<html>bukan json</html>', 200];
+    }
+}
+
+try {
+    (new PoisonRawClient('https://uji.local'))->fetchJson('/v1/catalog.json', false);
+    check('json racun bertipe', false, 'tidak melempar');
+} catch (IkiApiException $e) {
+    check('json racun bertipe', str_contains($e->getMessage(), 'Invalid JSON'), substr($e->getMessage(), 0, 80));
+} catch (Throwable $e) {
+    check('json racun bertipe', false, 'tipe mentah ' . $e::class);
+}
+
 foreach ($vectors['haversine'] as $v) {
     $got = IkiApiClient::haversineKm(...$v['args']);
     check('haversine ' . json_encode($v['args']), abs($got - $v['expect']) <= 1e-6, "got $got");

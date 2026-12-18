@@ -62,7 +62,7 @@ export class HttpClient {
     this.timeoutMs = options.timeoutMs ?? 20000;
     this.baseBackoffMs = options.baseBackoffMs ?? 600;
     this.userAgent =
-      options.userAgent || "IkiApiBot/0.6 (+https://github.com/rizuku-v2/iki-api-id)";
+      options.userAgent || "IkiApiBot/1.2 (+https://github.com/rizuku-v2/iki-api-id)";
     this.defaultHeaders = options.defaultHeaders || {};
     this.logger = options.logger || null;
     this.fetchImpl = options.fetchImpl || globalThis.fetch;

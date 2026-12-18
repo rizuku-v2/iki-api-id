@@ -1,7 +1,18 @@
-# Dependabot: jaga Actions tetap terbaru (Senin pagi WIB).
-# Proyek zero-dependency: ekosistem npm hanya aktif bila package.json punya deps kelak.
+# Dependabot: jaga Actions + npm tetap terbaru (Senin pagi WIB).
+# Runtime tetap zero-dependency; npm hanya untuk devDependencies (ikon PNG).
 version: 2
 updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "01:00"
+      timezone: "Asia/Jakarta"
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

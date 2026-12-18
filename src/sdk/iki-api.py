@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import socket
 import unicodedata
 import urllib.error
 import urllib.parse
@@ -96,11 +97,18 @@ class IkiApiClient:
             )
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
+                    raw_bytes = resp.read()
             except urllib.error.HTTPError as exc:
                 raise IkiApiError(f"HTTP {exc.code} pada {clean}", status=exc.code, url=url) from exc
+            except (TimeoutError, socket.timeout) as exc:
+                raise IkiApiError(f"Timeout ({self.timeout}s) pada {clean}", url=url) from exc
             except urllib.error.URLError as exc:
                 raise IkiApiError(f"Network error pada {clean}: {exc.reason}", url=url) from exc
+            try:
+                data = json.loads(raw_bytes.decode("utf-8"))
+            except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+                # Selaras JS/PHP: JSON racun = IkiApiError, bukan ValueError mentah.
+                raise IkiApiError(f"Invalid JSON pada {clean}: {exc}", url=url) from exc
 
         if use_cache:
             if len(self._cache) >= self.max_cache_entries:

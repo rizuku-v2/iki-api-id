@@ -29,7 +29,7 @@ function createLocalFsFetch(distDir) {
   };
 }
 
-class SlidingWindowLimiter {
+export class SlidingWindowLimiter {
   constructor({ windowMs = 60000, maxRequests = 120 } = {}) {
     this.windowMs = windowMs;
     this.maxRequests = maxRequests;
@@ -45,16 +45,31 @@ class SlidingWindowLimiter {
 
     if (timestamps.length >= this.maxRequests) {
       this.buckets.set(ip, timestamps);
-      return { allowed: false, remaining: 0, retryAfterSec: Math.ceil(this.windowMs / 1000) };
+      // Tunggu riil = sisa umur jendela hit tertua, bukan window penuh.
+      const oldest = timestamps[0] ?? now;
+      return { allowed: false, remaining: 0, retryAfterSec: Math.max(1, Math.ceil((oldest + this.windowMs - now) / 1000)) };
     }
 
     timestamps.push(now);
     this.buckets.set(ip, timestamps);
     if (this.buckets.size > 5000) {
-      const oldestKey = this.buckets.keys().next().value;
-      this.buckets.delete(oldestKey);
+      this.evictStaleBucket(now);
     }
     return { allowed: true, remaining: this.maxRequests - timestamps.length };
+  }
+
+  // Hapus bucket yang SELURUH hit-nya kedaluwarsa dulu. Fallback key tertua
+  // hanya bila semua aktif; tanpa ini penyerang aktif justru di-reset kuotanya.
+  evictStaleBucket(now = Date.now()) {
+    const cutoff = now - this.windowMs;
+    for (const [key, stamps] of this.buckets) {
+      if (!Array.isArray(stamps) || stamps.length === 0 || stamps[stamps.length - 1] <= cutoff) {
+        this.buckets.delete(key);
+        return;
+      }
+    }
+    const oldestKey = this.buckets.keys().next().value;
+    if (oldestKey !== undefined) this.buckets.delete(oldestKey);
   }
 }
 

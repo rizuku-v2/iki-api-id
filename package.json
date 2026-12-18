@@ -50,7 +50,8 @@
     "validate": "node src/cli/index.js validate",
     "validate:strict": "node src/cli/index.js validate --strict",
     "serve": "node src/cli/index.js serve",
-    "test": "node --test tests/*.test.js tests/sdk-parity/*.test.js"
+    "test": "node --test tests/*.test.js tests/sdk-parity/*.test.js",
+    "build:icons": "node scripts/build-icons.mjs dist"
   },
   "repository": {
     "type": "git",
@@ -71,5 +72,8 @@
     "static-api"
   ],
   "author": "RizukiDesz <https://www.rizuku.my.id/>",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
 }

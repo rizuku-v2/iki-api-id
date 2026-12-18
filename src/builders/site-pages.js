@@ -881,3 +881,43 @@ export function allPages() {
     pageSumber(),
   ];
 }
+
+// Halaman non-navigasi: tidak masuk sitemap/nav, tapi memakai shell tema penuh.
+export function extraPages() {
+  return [
+    {
+      file: "404.html",
+      title: "404 Halaman tidak ada | IkiApi",
+      desc: "Halaman yang dicari tidak ada di Pangkalan Data Indonesia.",
+      body:
+        '<main class="container narrow" id="main"><section class="card center">' +
+        '<div class="aksara hero-glyph" aria-hidden="true">ꦲꦶꦏꦶ</div>' +
+        "<h1>404: halaman tidak ketemu</h1>" +
+        '<p class="sub">Tautan salah ketik atau halaman sudah pindah. Data API tidak terpengaruh.</p>' +
+        '<p><a class="btn btn-primary" href="./index.html">Kembali ke beranda</a> ' +
+        '<a class="btn" href="./sekolah.html">Cari sekolah</a></p>' +
+        "</section></main>",
+      head: "",
+      script: "",
+    },
+    {
+      file: "offline.html",
+      title: "Luring | IkiApi",
+      desc: "Mode luring: sebagian halaman dan data tersimpan di perangkat.",
+      body:
+        '<main class="container narrow" id="main"><section class="card center">' +
+        '<div class="aksara hero-glyph" aria-hidden="true">ꦲꦶꦏꦶ</div>' +
+        "<h1>Anda sedang luring</h1>" +
+        '<p class="sub">Sambungan terputus. 9 halaman inti + SDK tersimpan di cache dan tetap bisa dibuka.</p>' +
+        '<p><button class="btn btn-primary" id="btn-retry">Coba lagi</button> ' +
+        '<a class="btn" href="./index.html">Beranda (cache)</a></p>' +
+        '<p class="muted" id="net-state">Menunggu sambungan...</p>' +
+        "</section></main>",
+      head: "",
+      script:
+        "window.addEventListener('online', function () { location.reload(); });\n" +
+        "document.getElementById('btn-retry').addEventListener('click', function () { location.reload(); });\n" +
+        "if (navigator.onLine) { document.getElementById('net-state').textContent = 'Perangkat lapor daring, memuat ulang...'; location.reload(); }\n",
+    },
+  ];
+}

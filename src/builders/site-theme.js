@@ -15,6 +15,7 @@ export const SITE_NAV = [
 
 export function siteCss() {
   return [
+    "@font-face { font-family: 'IkiAksara'; src: url('./fonts/iki-aksara.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }",
     ":root {",
     "  color-scheme: dark;",
     "  --bg: #0d1117; --canvas: #161b22; --border: #30363d; --border-muted: #21262d;",
@@ -26,7 +27,7 @@ export function siteCss() {
     "  --warn: #d29922; --warn-bg: rgba(210,153,34,0.12);",
     "  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;",
     "  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;",
-    "  --jav: 'Javanese Text','Noto Sans Javanese','Noto Serif Javanese',sans-serif;",
+    "  --jav: 'IkiAksara','Javanese Text','Noto Sans Javanese','Noto Serif Javanese',sans-serif;",
     "}",
     "* { box-sizing: border-box; }",
     "html { scroll-behavior: smooth; }",
@@ -75,7 +76,7 @@ export function siteCss() {
     "/* Hero: editorial kiri + ledger kanan. Cahaya merah = identitas brand (alasan R-01). */",
     ".hero-dark { background: var(--ink); color: var(--ink-fg); overflow: hidden; position: relative;",
     "  background-image: radial-gradient(ellipse 55% 42% at 12% 0%, rgba(248,81,73,0.16), transparent 70%); }",
-    ".hero-grid { display: grid; grid-template-columns: 1fr; gap: 36px; padding: 64px 0; align-items: start; }",
+    ".hero-grid { display: grid; grid-template-columns: 1fr; gap: 36px; padding-block: 64px; align-items: start; }",
     "@media (min-width: 900px) { .hero-grid { grid-template-columns: 1.25fr 1fr; } }",
     ".dateline { font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.06em;",
     "  text-transform: uppercase; color: var(--brand-dark); margin: 0 0 14px; }",
@@ -277,6 +278,12 @@ export function siteCss() {
     "::-webkit-scrollbar-thumb { background: #30363d; border-radius: 2em; border: 2px solid var(--bg); }",
     "::-webkit-scrollbar-track { background: transparent; }",
     "section[id] { scroll-margin-top: 76px; }",
+    ".container.narrow { max-width: 640px; }",
+    ".card.center { text-align: center; }",
+    ".hero-glyph { font-size: 3rem; line-height: 1; margin-bottom: 4px; }",
+    ".muted { opacity: 0.75; }",
+    "@media (max-width: 560px) { .fork-part, .gh-word { display: none; } }",
+    "@media (max-width: 900px) { .site-nav { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); } }",
   ].join("\n");
 }
 
@@ -380,7 +387,8 @@ export function siteJs() {
     "      }",
     "    } catch (e) {}",
     "    getJSON('https://api.github.com/repos/' + repo).then(function (j) {",
-    "      const s = j.stargazers_count || 0, f = j.forks_count || 0;",
+    "      if (typeof j.stargazers_count !== 'number' || typeof j.forks_count !== 'number') return;",
+    "      const s = j.stargazers_count, f = j.forks_count;",
     "      render(s, f);",
     "      try { localStorage.setItem('iki-gh', JSON.stringify({ repo: repo, s: s, f: f, at: Date.now() })); } catch (e) {}",
     "    }).catch(function () {});",
@@ -393,7 +401,7 @@ export function siteJs() {
   ].join("\n");
 }
 
-export function shell({ page, title, desc, body, head = "", script = "", pagesBaseUrl }) {
+export function shell({ page, title, desc, body, head = "", script = "", pagesBaseUrl, hasPng = false }) {
   const nav = SITE_NAV.map(([href, label, key]) =>
     '<a href="./' + href + '" data-nav="' + key + '">' + label + "</a>"
   ).join("");
@@ -413,10 +421,11 @@ export function shell({ page, title, desc, body, head = "", script = "", pagesBa
     '  <meta property="og:title" content="' + title + '" />\n' +
     '  <meta property="og:description" content="' + desc + '" />\n' +
     '  <meta property="og:url" content="' + pagesBaseUrl + (page === "index.html" ? "/" : "/" + page) + '" />\n' +
-    '  <meta property="og:image" content="' + pagesBaseUrl + '/icon-512.svg" />\n' +
+    '  <meta property="og:image" content="' + pagesBaseUrl + (hasPng ? '/icon-512.png' : '/icon-512.svg') + '" />\n' +
     '  <meta name="twitter:card" content="summary" />\n' +
     '  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />\n' +
-    '  <link rel="apple-touch-icon" href="./apple-touch-icon.svg" />\n' +
+    (hasPng ? '  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />\n' : '') +
+    '  <link rel="apple-touch-icon" href="' + (hasPng ? './apple-touch-icon.png' : './apple-touch-icon.svg') + '" />\n' +
     '  <link rel="manifest" href="./manifest.webmanifest" />\n' +
     '  <link rel="stylesheet" href="./assets/site.css" />\n' +
     "  <title>" + title + "</title>\n" +

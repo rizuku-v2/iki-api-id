@@ -6,7 +6,9 @@ sebelum buka PR.
 ## Aturan keras (wajib)
 
 1. **Zero-dependency runtime.** `package.json` tidak boleh punya
-   `dependencies`/`devDependencies`. Pakai stdlib Node 20+ saja.
+   `dependencies`. `devDependencies` boleh untuk perkakas build saja
+   (mis. raster ikon) dengan syarat: impor dinamis + fallback tanpa-dep
+   agar `npm test` tetap jalan tanpa `npm ci`.
 2. **Statis dulu.** Fitur data baru wajib bisa disajikan sebagai file di
    `dist/v1/`. Tidak ada server dinamis.
 3. **Jujur soal gap.** Data kosong tampil sebagai empty-state yang jelas,
@@ -16,8 +18,9 @@ sebelum buka PR.
 ## Alur kerja
 
 ```bash
+npm ci                # sekali saja (devDependencies build)
 npm run doctor        # cek environment
-npm test              # 92 test, harus hijau sebelum dan sesudah perubahan
+npm test              # 95 test, harus hijau sebelum dan sesudah perubahan
 npm run build:all     # bila menyentuh builder (berat, ~10 menit)
 ```
 
